@@ -9,7 +9,7 @@
   - `docs/` — tài liệu khảo cứu theo ngày (§11); `plans/` — kế hoạch từng đầu việc (§5).
 - **Sổ quyết định (nguồn sự thật):** `docs/2026-10-19-advisor-decisions/decisions.md` — mọi quyết định có đánh số (#0 trở đi, số mới nhất xem cuối file). Đọc file này trước khi làm việc lớn.
 - **Glossary thuật ngữ:** `docs/2026-10-19-terminology/glossary.md` — tra và tuân theo khi viết, không tự đặt cách dịch mới.
-- Trạng thái (cập nhật 2026-10-19): đã chốt hướng đề tài (decisions #0); câu hỏi "change là gì" và "tín hiệu đầu vào" đang ở dạng đề xuất, chưa chốt; chưa có plan/thực nghiệm nào được duyệt.
+- Trạng thái (cập nhật 2026-10-20): đã chốt hướng đề tài (#0), định nghĩa change (#2), tín hiệu đầu vào (#3), viết song ngữ (#4), nộp tạp chí SE (#5), arXiv khi có kết quả chính (#6); tạp chí cụ thể quyết sau; chưa có plan/thực nghiệm nào được duyệt.
 
 ## 1. Tính chính xác học thuật
 - Mọi claim/số liệu/trích dẫn phải có nguồn kiểm chứng được (DOI, link, tác giả-năm); không bịa nguồn.

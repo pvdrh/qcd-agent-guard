@@ -20,10 +20,46 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 - **Quyết định:** ngôi ẩn (giữ nguyên từ CLAUDE.md §10).
 - **Trạng thái:** tạm thời — chờ chốt ngôn ngữ viết paper và venue (xem mục chờ quyết định Q3).
 
+## #2 — Định nghĩa "change" (2026-10-20)
+
+- **Quyết định:** τ = thời điểm agent mắc lỗi quyết định (decisive error) trong một session.
+- **Metric chính:** tỷ lệ phát hiện trước lock-in ở mức PFA mỗi session ≤ α; kèm EDD và chi phí (ms/bước, $/session).
+- **Nguồn nhãn τ (kiểm chéo):** chèn lỗi bán tổng hợp; LLM gán nhãn trên trajectory có nhãn resolved, kèm human check một mẫu; pushback/interrupt trên SWE-chat (chỉ dùng để validate ngoài).
+- **Phương án đã cân nhắc:** (a) chỉ trong session — **được chọn**; (b) trong session + RQ phụ tầng eval trên AIDev; (c) lượt pushback đầu tiên trên SWE-chat; (d) chỉ tầng eval.
+- **Lý do:** khớp với #0 (giám sát ở harness); phạm vi gọn; nhãn kiểm chứng được.
+- **Hệ quả:** tầng eval (AIDev) ra khỏi phạm vi chính, có thể để ở Future Work.
+
+## #3 — Tín hiệu đầu vào (2026-10-20)
+
+- **Quyết định:** 3 kênh, không gọi LLM lúc chạy.
+  - Artifact code: delta lint/type; pass/fail test; sửa/xóa assert, thêm skip; delta semgrep; self-overwrite; kích thước diff.
+  - Process: exit code; lệnh lặp; lỗi lặp; cycle rate kiểu FSM.
+  - Bám yêu cầu: trùng lặp từ vựng với mô tả task.
+- **Phương án đã cân nhắc:** (a) 3 kênh không LLM — **được chọn**; (b) chỉ artifact code; (c) 3 kênh + embedding nhỏ chạy CPU.
+- **Lý do:** kênh artifact là điểm khác biệt so với Dubey (2608.02464, chưa xác minh); giữ đúng ràng buộc (c) của #0.
+- **Hệ quả:** plan thực nghiệm phải có ablation từng kênh và đo độ trễ từng kênh.
+
+## #4 — Ngôn ngữ viết paper (2026-10-20)
+
+- **Quyết định:** song ngữ — viết bản tiếng Việt trước, sau đó dịch sang tiếng Anh.
+- **Phương án đã cân nhắc:** tiếng Anh; tiếng Việt; song ngữ — **được chọn**.
+- **Hệ quả:** glossary phải có cột thuật ngữ cho cả hai ngôn ngữ; ngôi viết (#1) áp dụng cho bản tiếng Việt, bản tiếng Anh theo quy định venue (chờ Q4).
+
+## #5 — Loại venue (2026-10-20)
+
+- **Quyết định:** nộp tạp chí hướng Software Engineering (không phải hội nghị).
+- **Phương án đã cân nhắc:** hội nghị SE (+/- arXiv sớm); hội nghị ML; venue trong nước; tạp chí SE — **được chọn** (user).
+- **Hệ quả:** bản nộp là tiếng Anh (#4); cần thực nghiệm đầy đủ hơn hội nghị (nhiều dataset, ablation, mục threats to validity); chu kỳ review dài nên rủi ro bị preprint khác vượt trước cao hơn.
+
+## #6 — Preprint arXiv (2026-10-20)
+
+- **Quyết định:** đưa preprint lên arXiv ngay khi có kết quả chính.
+- **Phương án đã cân nhắc:** đưa ngay khi có kết quả chính — **được chọn**; không đưa; quyết sau.
+- **Lý do:** lĩnh vực có nhiều preprint mới (2026-08 → 2026-10) nên cần giữ tính mới.
+- **Hệ quả:** trước khi đăng phải kiểm tra chính sách preprint của tạp chí đích (Q5); plan cần một mốc "kết quả chính" rõ ràng để kích hoạt việc đăng.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)
 
-- **Q1 — "Change" là gì:** đề xuất τ = thời điểm lỗi quyết định trong session; metric chính là tỷ lệ phát hiện trước lock-in ở mức xác suất báo động giả mỗi session ≤ α. Xem `docs/2026-10-19-qcd-related-work/related-work.md` §3.
-- **Q2 — Tín hiệu đầu vào:** đề xuất 3 kênh (artifact code, process, bám yêu cầu), không gọi LLM. Xem cùng file §4.
-- **Q3 — Ngôn ngữ viết paper và venue mục tiêu:** chưa thảo luận.
+- **Q5 — Tạp chí cụ thể:** quyết sau, khi có kết quả sơ bộ (user, 2026-10-20). Tạm thời viết plan theo chuẩn tạp chí SE chung.
