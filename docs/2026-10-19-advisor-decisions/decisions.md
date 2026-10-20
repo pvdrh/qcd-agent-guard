@@ -102,3 +102,4 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 ## Đang chờ quyết định (chưa đánh số)
 
 - **Q5 — Tạp chí cụ thể:** quyết sau, khi có kết quả sơ bộ (user, 2026-10-20). Tạm thời viết plan theo chuẩn tạp chí SE chung.
+- **Q8 — Dataset tái sử dụng (2026-10-20):** user muốn dùng dataset có sẵn của các bài liên quan, train mô hình khác để trả lời câu hỏi khác. Ba phương án A/B/C ở `docs/2026-10-20-dataset-survey/survey.md` §6. Nếu chọn A hoặc B thì thay #9 (dataset chính SWE-chat).
