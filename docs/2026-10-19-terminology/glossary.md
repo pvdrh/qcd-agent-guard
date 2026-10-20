@@ -1,0 +1,30 @@
+# Glossary thuật ngữ
+
+Quy ước: giữ thuật ngữ tiếng Anh, lần đầu xuất hiện trong mỗi mục kèm giải thích tiếng Việt. Thêm thuật ngữ mới vào bảng trước khi dùng trong bản thảo.
+
+| Thuật ngữ (EN) | Ký hiệu | Cách dùng tiếng Việt | Ghi chú |
+|---|---|---|---|
+| Quickest change detection | QCD | phát hiện thay đổi nhanh nhất | Bài toán tìm điểm thay đổi online với độ trễ nhỏ nhất dưới ràng buộc báo động giả |
+| Change point / onset | τ | điểm thay đổi | Trong đề tài: thời điểm lỗi quyết định (chờ chốt Q1) |
+| Cumulative sum | CUSUM | giữ nguyên "CUSUM" | Thủ tục Page (1954) |
+| Shiryaev–Roberts | SR | giữ nguyên | |
+| Average run length | ARL | độ dài chạy trung bình | ARL₀: dưới H₀ (đo báo động giả) |
+| Expected detection delay | EDD | độ trễ phát hiện kỳ vọng | |
+| Probability of false alarm | PFA | xác suất báo động giả | Đề xuất dùng theo từng session |
+| False alarm | — | báo động giả | |
+| Harness | — | giữ nguyên "harness" | Lớp điều phối chạy agent (vòng lặp tool call, hook) |
+| Coding agent | — | coding agent / agent lập trình | |
+| Trajectory | — | trajectory (chuỗi hành động) | |
+| Session | — | session (phiên làm việc) | |
+| Tool call | — | tool call (lời gọi công cụ) | |
+| Decisive error | t_err | lỗi quyết định | Theo Failure as a Process (2607.09510) — chưa xác minh |
+| Lock-in | t_lock | điểm không cứu được | Theo Failure as a Process (2607.09510) — chưa xác minh |
+| Lead time | — | thời gian báo trước | Khoảng cách từ lúc báo động đến t_lock |
+| Conformal calibration | — | hiệu chỉnh conformal | |
+| Calibration bank | — | tập hiệu chỉnh | Tập session "khỏe" dùng để đặt ngưỡng |
+| Pushback | — | phản đối của user | Theo SWE-chat (2604.20779) |
+| Code survival rate | — | tỷ lệ sống sót của code | Theo SWE-chat (2604.20779) |
+| Self-overwrite | — | agent tự ghi đè | Theo SWE-chat (2604.20779) |
+| LLM-as-a-judge | — | LLM làm giám khảo | |
+| Distillation | — | chưng cất mô hình (distillation) | Teacher → student |
+| Baseline | — | baseline (phương pháp đối chứng) | |
