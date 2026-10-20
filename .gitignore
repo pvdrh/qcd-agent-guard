@@ -1,3 +1,4 @@
 data/raw/
 paper/*.pdf
 __pycache__/
+data/processed/
