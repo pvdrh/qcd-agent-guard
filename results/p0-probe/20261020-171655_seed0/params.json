@@ -1,0 +1,9 @@
+{
+  "dataset": "NJU-LINK/CodeTraceBench",
+  "revision": "aa213b84ffb6690fc37ca15766d6ca174ec36d4d",
+  "split": "full",
+  "min_steps": 5,
+  "a1_min_aligned_fraction": 0.7,
+  "sample_fraction": 1.0,
+  "prereg": "docs/2026-10-20-p0-probe/preregistration-part-a.md"
+}

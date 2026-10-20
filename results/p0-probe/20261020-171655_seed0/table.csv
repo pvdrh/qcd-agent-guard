@@ -1,0 +1,57 @@
+metric,scope,num,den,value,threshold,pass
+G1 solved (manifest),all,1306,1,1306.0,300,True
+G1 failed_with_tau (manifest),all,1307,1,1307.0,300,True
+failed_without_tau (manifest),all,702,1,702.0,,
+solved_with_incorrect (manifest),all,444,1,444.0,,
+tau==1 among failed_with_tau (manifest),all,60,1,60.0,,
+tau>step_count (manifest),all,0,1,0.0,,
+G1 solved (aligned),all,1148,1,1148.0,300,True
+G1 failed_with_tau (aligned),all,1074,1,1074.0,300,True
+failed_without_tau (aligned),all,584,1,584.0,,
+solved_with_incorrect (aligned),all,398,1,398.0,,
+tau==1 among failed_with_tau (aligned),all,38,1,38.0,,
+tau>step_count (aligned),all,0,1,0.0,,
+A1 aligned,OpenHands,1002,1242,0.8068,0.7,True
+A1 no_artifact,OpenHands,25,1242,0.0201,,
+A1 parse_error,OpenHands,0,1242,0.0,,
+A1 count_mismatch,OpenHands,215,1242,0.1731,,
+A1 aligned | solved=True,OpenHands,465,553,0.8409,,
+A1 aligned | solved=False,OpenHands,537,689,0.7794,,
+A1 aligned,OpenHands/SWE,285,328,0.8689,,
+A1 aligned,OpenHands/TB,717,914,0.7845,,
+A1 aligned,SWE-agent,122,127,0.9606,0.7,True
+A1 no_artifact,SWE-agent,0,127,0.0,,
+A1 parse_error,SWE-agent,0,127,0.0,,
+A1 count_mismatch,SWE-agent,5,127,0.0394,,
+A1 aligned | solved=True,SWE-agent,94,99,0.9495,,
+A1 aligned | solved=False,SWE-agent,28,28,1.0,,
+A1 aligned,SWE-agent/SWE,122,127,0.9606,,
+A1 aligned,Terminus2,914,923,0.9902,0.7,True
+A1 no_artifact,Terminus2,0,923,0.0,,
+A1 parse_error,Terminus2,0,923,0.0,,
+A1 count_mismatch,Terminus2,9,923,0.0098,,
+A1 aligned | solved=True,Terminus2,306,308,0.9935,,
+A1 aligned | solved=False,Terminus2,608,615,0.9886,,
+A1 aligned,Terminus2/TB,914,923,0.9902,,
+A1 aligned,mini-SWE-agent,768,1024,0.75,0.7,True
+A1 no_artifact,mini-SWE-agent,0,1024,0.0,,
+A1 parse_error,mini-SWE-agent,197,1024,0.1924,,
+A1 count_mismatch,mini-SWE-agent,59,1024,0.0576,,
+A1 aligned | solved=True,mini-SWE-agent,283,347,0.8156,,
+A1 aligned | solved=False,mini-SWE-agent,485,677,0.7164,,
+A1 aligned,mini-SWE-agent/SWE,185,191,0.9686,,
+A1 aligned,mini-SWE-agent/TB,583,833,0.6999,,
+G2 runs_with_py_edit,SWE,355,592,0.5997,0.3,True
+G2 runs_with_py_edit,TB,1140,2214,0.5149,0.3,True
+G2 runs_with_py_edit,all,1495,2806,0.5328,0.3,True
+G3 py_edits_reconstructable,OpenHands,3262,3370,0.968,0.9,True
+G4 test_steps_with_summary,OpenHands,372,1568,0.2372,0.8,False
+G3 py_edits_reconstructable,SWE-agent,435,435,1.0,0.9,True
+G4 test_steps_with_summary,SWE-agent,75,251,0.2988,0.8,False
+G3 py_edits_reconstructable,Terminus2,3458,3760,0.9197,0.9,True
+G4 test_steps_with_summary,Terminus2,156,865,0.1803,0.8,False
+G3 py_edits_reconstructable,mini-SWE-agent,1426,1728,0.8252,0.9,False
+G4 test_steps_with_summary,mini-SWE-agent,136,585,0.2325,0.8,False
+G3 py_edits_reconstructable,all,8581,9293,0.9234,0.9,True
+G4 test_steps_with_summary,all,739,3269,0.2261,0.8,False
+GO/NO-GO: G1(manifest) and A1>=0.70 for >=2 agents,all,1,1,1.0,1,True

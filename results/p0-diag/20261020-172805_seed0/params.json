@@ -1,0 +1,16 @@
+{
+  "runs_csv": "results/p0-probe/20261020-171655_seed0/runs.csv",
+  "n_per_group": 1000000000,
+  "sample_seed": 0,
+  "population": "aligned runs (mọi step_count)",
+  "post_hoc": true,
+  "uses_labels": false,
+  "sample_sizes": {
+    "OpenHands/SWE": 285,
+    "OpenHands/TB": 717,
+    "SWE-agent/SWE": 122,
+    "Terminus2/TB": 914,
+    "mini-SWE-agent/SWE": 185,
+    "mini-SWE-agent/TB": 583
+  }
+}

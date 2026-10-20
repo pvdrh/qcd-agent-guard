@@ -1,0 +1,10 @@
+{
+  "faap_repo": "xz-Sean/cli_trajectory_analysis",
+  "faap_commit": "ea0a3af006276c31db3807c48b3ef7b5ac2aa72b",
+  "faap_file_sha256": "eeb1802358c1d335a3adee6e10fbc4f4914571a1520b2992b8686e06dc0751ef",
+  "ctb_revision": "aa213b84ffb6690fc37ca15766d6ca174ec36d4d",
+  "runs_csv": "results/p0-probe/20261020-171655_seed0/runs.csv",
+  "join": "TB rows; (task_name, agent, model); exactly one candidate with step_count == m",
+  "tau": "Phần A §3 (min incorrect_step_ids)",
+  "faap_fail": "record has t_commit"
+}

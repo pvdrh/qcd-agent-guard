@@ -1,0 +1,6 @@
+{
+  "runs_csv": "results/p0-probe/20261020-171655_seed0/runs.csv",
+  "filter": "step_count>=5 and a1==aligned (Phần A §5)",
+  "fold": "sha256(task_name utf-8) mod 5 (Phần A §6)",
+  "prereg": "docs/2026-10-20-p0-probe/preregistration-part-a.md"
+}
