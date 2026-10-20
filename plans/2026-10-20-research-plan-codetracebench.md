@@ -1,7 +1,7 @@
 # Plan nghiên cứu tổng thể (v2) — Phát hiện online bước lỗi của coding agent bằng QCD nhẹ, trên CodeTraceBench
 
 - **Ngày lập:** 2026-10-20
-- **Trạng thái:** CHỜ DUYỆT
+- **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-20
 - **Thay thế:** `plans/2026-10-20-research-plan.md` (v1, dùng SWE-chat) — theo decisions #10.
 - **Căn cứ:**
   - Sổ quyết định `docs/2026-10-19-advisor-decisions/decisions.md` (#0–#10).
