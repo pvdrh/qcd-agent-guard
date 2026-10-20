@@ -24,7 +24,7 @@
 
 | ID | Tiêu chí | Kiểm chứng bằng |
 |---|---|---|
-| DoD-1 | Pre-registration gồm 2 phần. **Phần A** (định nghĩa dữ liệu: cách tách run, danh sách đuôi file code, ánh xạ nhãn, bộ lọc, cách chia fold) commit cuối P0, trước khi đếm G1 và trước P1. **Phần B** (metric, α, n, seed, kiểm định, ngân sách độ trễ, cấu hình baseline, thủ tục tune) commit cuối P2, trước khi có bất kỳ kết quả nào trên tập test. | Thứ tự commit trong `git log`: Phần A trước commit đầu tiên của P1; Phần B trước commit kết quả test đầu tiên. |
+| DoD-1 | Pre-registration gồm 2 phần. **Phần A** (định nghĩa dữ liệu: cách tách run, danh sách đuôi file code, ánh xạ nhãn, bộ lọc, cách chia fold) commit trong P0, ngay sau khi xem cấu trúc dữ liệu và trước khi đếm G1. **Phần B** (metric, α, n, seed, kiểm định, ngân sách độ trễ, cấu hình baseline, thủ tục tune) commit cuối P2, trước khi có bất kỳ kết quả nào trên tập test. | Thứ tự commit trong `git log`: Phần A trước commit đầu tiên của P1; Phần B trước commit kết quả test đầu tiên. |
 | DoD-2 | RQ1–RQ4 đều có kết quả từ run thật, lưu đúng cấu trúc §12. | Mỗi số trong bản thảo trỏ tới `results/<thi-nghiem>/YYYYMMDD-HHMMSS_seedN/` có `params.json`, `table.csv`, `env.txt`. |
 | DoD-3 | Mọi baseline được tune bằng cùng thủ tục (inner CV) với cùng ngân sách, và đặt ngưỡng bằng cùng thủ tục conformal. Dubey chạy bằng code gốc + adapter. FSM tự cài đã đối chiếu số công bố. | Bảng cấu hình tune trong pre-registration. Ghi chú mức khớp của FSM. Ghi rõ phần bỏ của Dubey (kênh token log-prob). |
 | DoD-4 | Plugin cài được bằng `/plugin marketplace add` + `/plugin install`, chạy được trên máy user (Windows) ở 3 chế độ observe/warn/strict. Có báo cáo độ trễ p50/p95/p99 (đạt hay không đạt ngân sách p95 ≤ 200 ms đều báo cáo). Đã nộp form marketplace chính thức. | Log cài đặt; `results/rq4-latency/...`; ảnh chụp xác nhận đã nộp form. Việc được chấp nhận vào marketplace không thuộc DoD vì do Anthropic quyết định. |
@@ -255,7 +255,7 @@ Nguyên nhân thứ tư: **overclaim phần lý thuyết.** Đảm bảo PFA là
 |---|---|---|
 | Có phương án đơn giản hơn không | Luật cố định có thể đã đủ tốt. | Đã có sẵn trong plan: điểm dừng P3 (ii) so trực tiếp với baseline luật cố định. |
 | Đủ 6 phần theo §5 | Đủ (§1–§6). | — |
-| Ẩn số còn lọt xuống bước thực thi | Định nghĩa dữ liệu (đuôi file code, ánh xạ nhãn, bộ lọc) được dùng ở P0/P1 nhưng lại chỉ chốt ở pre-registration P2. | **Đã sửa:** tách pre-registration thành Phần A (cuối P0, trước khi đếm G1) và Phần B (cuối P2). |
+| Ẩn số còn lọt xuống bước thực thi | Định nghĩa dữ liệu (đuôi file code, ánh xạ nhãn, bộ lọc) được dùng ở P0/P1 nhưng lại chỉ chốt ở pre-registration P2. | **Đã sửa:** tách pre-registration thành Phần A (trong P0, trước khi đếm G1) và Phần B (cuối P2). |
 | Rò dữ liệu giữa tune, hiệu chỉnh và test | Chưa nói rõ vai trò từng fold. | **Đã sửa:** fold test k; fold (k+1) mod 5 để hiệu chỉnh; 3 fold còn lại train với inner CV. |
 | Rò nhãn | Trường `interrupted` và sự kiện interrupt có thể lọt vào feature. | **Đã sửa:** P1 cắt run trước interrupt; có test leakage. |
 | So sánh không cùng điều kiện | Baseline có thể được đặt ngưỡng theo cách khác. | **Đã sửa:** cùng thủ tục conformal, cùng tập hiệu chỉnh cho mọi phương pháp (P3, DoD-3). |
