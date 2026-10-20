@@ -1,7 +1,7 @@
 # Plan nghiên cứu tổng thể — QCD giám sát chất lượng code của coding agent ở tầng harness
 
 - **Ngày lập:** 2026-10-20
-- **Trạng thái:** TẠM DỪNG DUYỆT — chờ chọn dataset (decisions Q8). Plan sẽ được sửa theo dataset được chọn.
+- **Trạng thái:** **BỊ THAY BỞI** `plans/2026-10-20-research-plan-codetracebench.md` (decisions #10: dataset chính chuyển từ SWE-chat sang CodeTraceBench). Giữ lại để truy vết, không dùng để thực thi.
 - **Căn cứ:**
   - Sổ quyết định `docs/2026-10-19-advisor-decisions/decisions.md` (#0–#9).
   - Khảo cứu `docs/2026-10-19-qcd-related-work/related-work.md`.

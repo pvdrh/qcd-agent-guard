@@ -81,7 +81,7 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 - **Phương án đã cân nhắc:** như trên — **được chọn**; bỏ RQ3 (chỉ Claude Code); ngân sách p95 ≤ 100 ms.
 - **Hệ quả:** EDD theo τ thật phụ thuộc nguồn τ ở Phần 1 (Q7).
 
-## #9 — Dữ liệu, đơn vị giám sát, nhãn và cách đánh giá (2026-10-20, có điều kiện)
+## #9 — Dữ liệu, đơn vị giám sát, nhãn và cách đánh giá (2026-10-20, có điều kiện) — **BỊ THAY BỞI #10**, chỉ giữ 2 điểm: đơn vị giám sát = run; báo cáo phân bố vị trí báo động
 
 - **Quyết định (user duyệt phương án A + 4 sửa đổi "Phần 1"):**
   - **Dataset chính:** SWE-chat (paper tham khảo gốc, harness Claude Code). Phụ: nebius/SWE-rebench-openhands, nebius/SWE-agent-trajectories, SWE-smith-trajectories — chỉ dùng cho RQ3.
@@ -97,9 +97,30 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 - **Phương án đã cân nhắc:** nhãn rộng làm chính; giám sát cả session không reset; giữ run ghép để đo EDD; liên hệ tác giả Failure-as-a-Process; chạy thăm dò trước khi viết plan (user chọn để thăm dò thành P0).
 - **Thay thế:** phần nguồn nhãn của #2.
 
+## #10 — Dataset chính: CodeTraceBench (2026-10-20)
+
+- **Quyết định (user chọn phương án A, `docs/2026-10-20-dataset-survey/survey.md` §6):**
+  - **Dataset chính:** CodeTraceBench (`NJU-LINK/CodeTraceBench`, MIT). Bài gốc: CodeTracer, arXiv 2604.11641.
+  - **τ:** bước lỗi do người gán trong dataset. Định nghĩa chính xác chốt trong pre-registration Phần A sau P0.
+  - **Quần thể "khỏe":** run thành công (`solved`), dùng để hiệu chỉnh ngưỡng và đo PFA.
+  - **Đánh giá bổ sung:** trên phần run ghép được với nhãn t_err/t_commit/t_surface của Failure-as-a-Process. Chỉ dùng để đánh giá, không phân phối lại.
+- **Câu hỏi khác bài gốc:** CodeTracer định vị lỗi offline bằng LLM. Đề tài hỏi về phát hiện online chạy trên CPU, không gọi LLM: độ trễ so với τ do người gán; PFA ≤ α trên run thành công; chi phí mỗi step; chuyển giữa 4 scaffold chỉ bằng hiệu chỉnh lại.
+- **So sánh với số đã công bố** (ghi "theo tác giả", nêu rõ khác thiết lập offline/online):
+  - CodeTracer: macro F1 định vị step.
+  - Monitor LLM của Failure-as-a-Process, trên phần run ghép được.
+- **Phương án đã cân nhắc:** (B) trajectory có nhãn kết quả; (C) AIDev ở tầng eval; A + B; giữ SWE-chat theo #9.
+- **Thay thế:** #9.
+- **Hệ quả:**
+  - Ra khỏi pipeline chính: SWE-chat, nebius, oracle B, AIDev, AgentPack. Ngoại lệ: một mẫu `nebius/SWE-agent-trajectories` vẫn dùng để validate FSM tự cài.
+  - Chia 5-fold **nhóm theo task**, vì cùng một task được chạy bởi nhiều scaffold/model.
+  - Thêm metric: EDD (số step từ τ đến lúc báo) và một metric định vị so được với CodeTracer (chốt ở Phần B).
+  - RQ3 làm ngay trong dataset (4 scaffold).
+  - P0 không cần đăng nhập Hugging Face.
+  - Ngưỡng mặc định của plugin cho harness Claude Code quyết ở P5.
+  - Q7 đóng.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)
 
 - **Q5 — Tạp chí cụ thể:** quyết sau, khi có kết quả sơ bộ (user, 2026-10-20). Tạm thời viết plan theo chuẩn tạp chí SE chung.
-- **Q8 — Dataset tái sử dụng (2026-10-20):** user muốn dùng dataset có sẵn của các bài liên quan, train mô hình khác để trả lời câu hỏi khác. Ba phương án A/B/C ở `docs/2026-10-20-dataset-survey/survey.md` §6. Nếu chọn A hoặc B thì thay #9 (dataset chính SWE-chat).
