@@ -24,7 +24,7 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 
 - **Quyết định:** τ = thời điểm agent mắc lỗi quyết định (decisive error) trong một session.
 - **Metric chính:** tỷ lệ phát hiện trước lock-in ở mức PFA mỗi session ≤ α; kèm EDD và chi phí (ms/bước, $/session).
-- **Nguồn nhãn τ (kiểm chéo):** chèn lỗi bán tổng hợp; LLM gán nhãn trên trajectory có nhãn resolved, kèm human check một mẫu; pushback/interrupt trên SWE-chat (chỉ dùng để validate ngoài).
+- **Nguồn nhãn τ (kiểm chéo):** chèn lỗi bán tổng hợp; LLM gán nhãn trên trajectory có nhãn resolved, kèm human check một mẫu; pushback/interrupt trên SWE-chat (chỉ dùng để validate ngoài). — **Phần nguồn nhãn này bị thay bởi #9** (do #7).
 - **Phương án đã cân nhắc:** (a) chỉ trong session — **được chọn**; (b) trong session + RQ phụ tầng eval trên AIDev; (c) lượt pushback đầu tiên trên SWE-chat; (d) chỉ tầng eval.
 - **Lý do:** khớp với #0 (giám sát ở harness); phạm vi gọn; nhãn kiểm chứng được.
 - **Hệ quả:** tầng eval (AIDev) ra khỏi phạm vi chính, có thể để ở Future Work.
@@ -57,6 +57,45 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 - **Phương án đã cân nhắc:** đưa ngay khi có kết quả chính — **được chọn**; không đưa; quyết sau.
 - **Lý do:** lĩnh vực có nhiều preprint mới (2026-08 → 2026-10) nên cần giữ tính mới.
 - **Hệ quả:** trước khi đăng phải kiểm tra chính sách preprint của tạp chí đích (Q5); plan cần một mốc "kết quả chính" rõ ràng để kích hoạt việc đăng.
+
+## #7 — Ràng buộc tài nguyên (2026-10-20)
+
+- **Quyết định (user):**
+  - Ngân sách API LLM = $0.
+  - Không có người kiểm tra nhãn.
+  - Thời gian linh hoạt: plan đặt mốc theo thứ tự công việc, không theo ngày.
+- **Môi trường máy (đo 2026-10-20):** i5-8300H 4C/8T, RAM 16 GB, GTX 1050 Ti 4 GB; ổ trống E: 16 GB, D: 383 GB. Chi tiết ở `docs/2026-10-20-data-baseline-feasibility/notes.md` §6.
+- **Hệ quả:**
+  - Hai nguồn nhãn trong #2 không làm được: LLM gán nhãn τ và human check.
+  - Baseline LLM-judge không chạy được bằng API.
+  - Dữ liệu thô đặt ở ổ D:.
+  - → Cách lấy nhãn τ trong #2 cần sửa lại (Q7).
+
+## #8 — Thiết kế mô hình và đánh giá (2026-10-20)
+
+- **Quyết định (user duyệt "Phần 2"):**
+  - **Kiến trúc:** adapter chuẩn hóa tool call thành Step chung → feature 3 kênh (#3; artifact dùng ruff E/F/S, chỉ Python; không dùng chỉ số bước tuyệt đối) → scorer GBDT (train LightGBM, xuất JSON, suy luận Python thuần; logistic regression làm biến thể) → CUSUM → ngưỡng hiệu chỉnh conformal trên run tốt của harness đích (P(báo động giả mỗi run tốt) ≤ α, mẫu hữu hạn, giả định run exchangeable).
+  - **RQ1:** đóng góp của kênh artifact. **RQ2:** so với monitor không dùng LLM (luật cố định, CUSUM cổ điển, Dubey one-class bỏ kênh log-prob, FSM cycle-rate tự cài + validate); LLM-judge chỉ dẫn số liệu công bố. **RQ3:** chuyển harness chỉ bằng đổi tập hiệu chỉnh, n ∈ {20, 50, 100, 200, 500}. **RQ4:** độ trễ plugin thật.
+  - **Metric cố định trước:** PFA thực nghiệm (CI 95% Clopper–Pearson); tỷ lệ phát hiện tại α ∈ {0,05; 0,1}; lead time; độ trễ p50/p95/p99 với ngân sách p95 ≤ 200 ms trên máy user; 5 seed; bootstrap ghép cặp, McNemar, Holm.
+  - **Plugin:** `UserPromptSubmit` (reset), `PostToolUse`/`PostToolUseFailure` (cập nhật), `PreToolUse` (strict); 3 chế độ observe/warn/strict; skill `/qcd-status`; chỉ phát hành model + ngưỡng.
+- **Phương án đã cân nhắc:** như trên — **được chọn**; bỏ RQ3 (chỉ Claude Code); ngân sách p95 ≤ 100 ms.
+- **Hệ quả:** EDD theo τ thật phụ thuộc nguồn τ ở Phần 1 (Q7).
+
+## #9 — Dữ liệu, đơn vị giám sát, nhãn và cách đánh giá (2026-10-20, có điều kiện)
+
+- **Quyết định (user duyệt phương án A + 4 sửa đổi "Phần 1"):**
+  - **Dataset chính:** SWE-chat (paper tham khảo gốc, harness Claude Code). Phụ: nebius/SWE-rebench-openhands, nebius/SWE-agent-trajectories, SWE-smith-trajectories — chỉ dùng cho RQ3.
+  - **Đơn vị giám sát = run (lượt tự chủ):** chuỗi tool call giữa hai prompt của user; CUSUM reset khi có prompt mới. Với dataset benchmark, cả trajectory là một run. Làm rõ chữ "session" trong #2.
+  - **Quần thể:** chỉ run sinh code (≥ 1 Edit/Write vào file code) và có ≥ 5 tool call.
+  - **Nhãn chính (chặt):** run xấu = prompt kế tiếp là interrupt hoặc pushback `failure_report`/`rejection`. **Nhãn độ nhạy (rộng):** thêm `correction`. Run tốt = `non_pushback`. Loại run cuối session.
+  - **Đánh giá chính "báo trước người":** báo động trước interrupt hoặc trước khi run kết thúc; run tốt bị báo = báo động giả. Run ghép không dùng trong đánh giá chính. EDD theo τ thật chỉ đo được nếu làm oracle hồi quy (B).
+  - Báo cáo phân bố vị trí báo động và trường hợp τ = 1.
+  - Chia 5-fold theo repo; ghim snapshot HF; phân tích độ nhạy có/không repo `entireio/cli`.
+  - **Không dùng:** nhãn vàng Failure-as-a-Process (không có trajectory gốc; user ưu tiên dataset của paper tham khảo, không liên hệ tác giả).
+- **Quyết sau P0:** oracle hồi quy B; vai trò AIDev và AgentPack.
+- **Điều kiện:** chỉ chốt hẳn sau khi thăm dò P0 đạt ngưỡng G1–G4 (xem plan). Không đạt ngưỡng nào thì quay lại hỏi user.
+- **Phương án đã cân nhắc:** nhãn rộng làm chính; giám sát cả session không reset; giữ run ghép để đo EDD; liên hệ tác giả Failure-as-a-Process; chạy thăm dò trước khi viết plan (user chọn để thăm dò thành P0).
+- **Thay thế:** phần nguồn nhãn của #2.
 
 ---
 
