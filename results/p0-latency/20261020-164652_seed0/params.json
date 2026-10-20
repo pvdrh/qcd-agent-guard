@@ -1,0 +1,38 @@
+{
+  "n_repeats": 30,
+  "warmup": 1,
+  "files": {
+    "decoder.py": 356,
+    "argparse.py": 2577
+  },
+  "commands": {
+    "python -I -c pass": [
+      "C:\\Users\\duydz\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+      "-I",
+      "-c",
+      "pass"
+    ],
+    "ruff E,F,S decoder.py": [
+      "ruff",
+      "check",
+      "--no-cache",
+      "--isolated",
+      "--select",
+      "E,F,S",
+      "--output-format",
+      "json",
+      "C:\\Users\\duydz\\AppData\\Local\\Programs\\Python\\Python310\\Lib\\json\\decoder.py"
+    ],
+    "ruff E,F,S argparse.py": [
+      "ruff",
+      "check",
+      "--no-cache",
+      "--isolated",
+      "--select",
+      "E,F,S",
+      "--output-format",
+      "json",
+      "C:\\Users\\duydz\\AppData\\Local\\Programs\\Python\\Python310\\Lib\\argparse.py"
+    ]
+  }
+}

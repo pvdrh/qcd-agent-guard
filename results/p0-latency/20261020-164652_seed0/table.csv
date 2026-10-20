@@ -1,0 +1,4 @@
+command,n,p50_ms,p95_ms,max_ms
+python -I -c pass,30,68.9,115.9,125.2
+"ruff E,F,S decoder.py",30,27.2,31.9,32.1
+"ruff E,F,S argparse.py",30,31.4,38.6,45.8
