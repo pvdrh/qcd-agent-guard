@@ -337,3 +337,11 @@ def test_read_artifact_returns_only_trajectory_files(make_artifact):
 
     path = make_artifact({name: name.encode() for name in TRAJECTORY_FILES + BANNED_FILES})
     assert read_artifact(path) == {name: name.encode() for name in TRAJECTORY_FILES}
+
+
+def test_openhands_run_refused_by_runtime_is_rejected():
+    refused = "ERROR: Cannot execute multiple commands at once.\nPlease run each command separately OR chain them into a single command via && or ;"
+    evs = oh_events()[:2] + [{"id": 2, "source": "agent", "action": "run", "args": run_args("cd a\nls"), "tool_call_metadata": oh_meta("r9")},
+                             {"id": 3, **run_obs(2, refused, -1)}]
+    _, steps = parse("OpenHands", "TB", {f"oh/sessions/sessions/abc/events/{e['id']}.json": json.dumps(e).encode() for e in evs})
+    assert [(s.kind, s.command, s.exit_code) for s in steps] == [("rejected", "cd a\nls", None)]

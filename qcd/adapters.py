@@ -164,6 +164,7 @@ def terminus2(files):
 
 OH_KIND = {"run": "shell", "run_ipython": "python", "edit": "edit", "read": "view", "think": "think", "finish": "finish"}
 OH_AGENT_LOG = re.compile(r"/agent-logs/[0-9a-f-]+\.json$")  # một số run (GPT-5) lưu cả danh sách event trong 1 file
+OH_REFUSED = "ERROR: Cannot execute multiple commands at once"  # runtime từ chối, lệnh không chạy
 
 
 def openhands_events(files):
@@ -202,6 +203,8 @@ def openhands_events(files):
             s.command = a.get("command" if kind == "run" else "code", "")
         else:
             s.args = a
+        if kind == "run" and s.obs.startswith(OH_REFUSED):
+            s.kind = "rejected"
         steps.append(s)
     return task_text(text((user.get("args") or {}).get("content", ""))), steps
 
