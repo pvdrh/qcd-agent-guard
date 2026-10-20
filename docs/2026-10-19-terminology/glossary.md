@@ -5,7 +5,7 @@ Quy ước: giữ thuật ngữ tiếng Anh, lần đầu xuất hiện trong m�
 | Thuật ngữ (EN) | Ký hiệu | Cách dùng tiếng Việt | Ghi chú |
 |---|---|---|---|
 | Quickest change detection | QCD | phát hiện thay đổi nhanh nhất | Bài toán tìm điểm thay đổi online với độ trễ nhỏ nhất dưới ràng buộc báo động giả |
-| Change point / onset | τ | điểm thay đổi | Trong đề tài: thời điểm lỗi quyết định (chờ chốt Q1) |
+| Change point / onset | τ | điểm thay đổi | Trong đề tài: bước `incorrect` đầu tiên của CodeTraceBench (pre-registration Phần A §3, #11). Đây là định nghĩa vận hành, không phải "error-critical step" của CodeTracer. t_err của Failure as a Process chỉ dùng cho phân tích độ nhạy. |
 | Cumulative sum | CUSUM | giữ nguyên "CUSUM" | Thủ tục Page (1954) |
 | Shiryaev–Roberts | SR | giữ nguyên | |
 | Average run length | ARL | độ dài chạy trung bình | ARL₀: dưới H₀ (đo báo động giả) |

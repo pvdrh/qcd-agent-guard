@@ -1,7 +1,7 @@
 # Plan nghiên cứu tổng thể (v2) — Phát hiện online bước lỗi của coding agent bằng QCD nhẹ, trên CodeTraceBench
 
 - **Ngày lập:** 2026-10-20
-- **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-20
+- **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-20. P0 xong (GO, decisions #11, `docs/2026-10-20-p0-probe/report.md`). Sửa sau P0: dòng FaaP của RQ2 (P4).
 - **Thay thế:** `plans/2026-10-20-research-plan.md` (v1, dùng SWE-chat) — theo decisions #10.
 - **Căn cứ:**
   - Sổ quyết định `docs/2026-10-19-advisor-decisions/decisions.md` (#0–#10).
@@ -166,7 +166,7 @@ Bước rẻ đặt trước, có quyền phủ quyết bước đắt: P0 phủ
 - **RQ1:** ablation từng kênh. Đóng góp của kênh artifact chỉ đo trên các scaffold đạt G3. Có thêm ablation **bỏ phần cộng dồn của CUSUM** (đặt ngưỡng trực tiếp trên điểm từng step), để tách riêng phần đóng góp của QCD so với một bộ phân loại prefix thông thường.
 - **RQ2:** so với baseline không dùng LLM, cùng dữ liệu và cùng điều kiện. Thêm bảng tham chiếu số LLM đã công bố, ghi "theo tác giả" và có cột "thiết lập" (offline/online, tập dữ liệu):
   - macro F1 định vị step của CodeTracer — tính trên **dự đoán gộp từ các fold**, để phủ cùng tập đánh giá với CodeTracer (split chốt ở Phần A);
-  - monitor LLM của Failure-as-a-Process trên phần run ghép được (A11);
+  - monitor LLM của Failure-as-a-Process: chỉ trích số tổng "theo tác giả", nêu rõ khác tập dữ liệu. FaaP không công bố kết quả theo từng trajectory (P0, #11);
   - **"sàn quan sát được"** t_surface − t_err trên phần run ghép được, để đặt EDD vào bối cảnh: lỗi chưa lộ ra thì không detector online nào thấy được.
 - **RQ3:** leave-one-scaffold-out — train trên 3 scaffold, test trên scaffold thứ 4. **Vẫn giữ cách chia nhóm theo task**: train trên các task của fold train; test trên các task của fold test thuộc scaffold đích; tập hiệu chỉnh ở scaffold đích lấy từ các task khác với tập test. So 2 cách đặt ngưỡng:
   - (a) ngưỡng hiệu chỉnh ở scaffold nguồn;

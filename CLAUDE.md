@@ -9,7 +9,7 @@
   - `docs/` — tài liệu khảo cứu theo ngày (§11); `plans/` — kế hoạch từng đầu việc (§5).
 - **Sổ quyết định (nguồn sự thật):** `docs/2026-10-19-advisor-decisions/decisions.md` — mọi quyết định có đánh số (#0 trở đi, số mới nhất xem cuối file). Đọc file này trước khi làm việc lớn.
 - **Glossary thuật ngữ:** `docs/2026-10-19-terminology/glossary.md` — tra và tuân theo khi viết, không tự đặt cách dịch mới.
-- Trạng thái (cập nhật 2026-10-20): đã chốt #0–#10 (hướng đề tài, change, tín hiệu, song ngữ, tạp chí SE, arXiv, ràng buộc $0/không người gán nhãn, thiết kế mô hình, dataset chính CodeTraceBench); tạp chí cụ thể quyết sau; plan nghiên cứu `plans/2026-10-20-research-plan-codetracebench.md` đã duyệt 2026-10-20, đang làm P0 (thay plan v1 `plans/2026-10-20-research-plan.md`).
+- Trạng thái (cập nhật 2026-10-20): đã chốt #0–#11 (hướng đề tài, change, tín hiệu, song ngữ, tạp chí SE, arXiv, ràng buộc $0/không người gán nhãn, thiết kế mô hình, dataset chính CodeTraceBench, kết quả P0 = GO); tạp chí cụ thể quyết sau; plan nghiên cứu `plans/2026-10-20-research-plan-codetracebench.md` đã duyệt 2026-10-20 (thay plan v1 `plans/2026-10-20-research-plan.md`), P0 xong (`docs/2026-10-20-p0-probe/report.md`), bước tiếp theo là P1.
 - Dữ liệu thô đặt ở ổ D: (ổ E: chỉ còn ~16 GB trống), xem decisions #7.
 
 ## 1. Tính chính xác học thuật

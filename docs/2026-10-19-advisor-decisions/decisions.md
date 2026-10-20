@@ -119,6 +119,46 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - Ngưỡng mặc định của plugin cho harness Claude Code quyết ở P5.
   - Q7 đóng.
 
+## #11 — Kết quả P0: GO, phạm vi RQ1, ghép Failure-as-a-Process (2026-10-20)
+
+- **Căn cứ:**
+  - Báo cáo `docs/2026-10-20-p0-probe/report.md`.
+  - Pre-registration Phần A `docs/2026-10-20-p0-probe/preregistration-part-a.md`, commit `1241f2a`, trước khi đếm.
+  - Kết quả `results/p0-probe/20261020-171655_seed0` và các run mô tả, chẩn đoán kèm theo.
+- **Quyết định (user chọn các phương án khuyến nghị):**
+  - **GO, chuyển sang P1.** G1 đạt (S 1.306, F⁺ 1.307 trên manifest, ≥ 5 step). A1 đạt ở cả 4 scaffold.
+  - **Phạm vi RQ1, kênh artifact:** theo luật đã đăng ký (G3 ≥ 0,90).
+    - Đánh giá trên OpenHands, SWE-agent, Terminus2.
+    - mini-SWE-agent (G3 = 0,825) để trống feature artifact, ghi limitation.
+    - Báo cáo kèm phân tích độ nhạy G3': Terminus2 còn 0,87–0,90 khi tính các lần sửa file qua script. Số của Terminus2 tách riêng.
+  - **Kênh test (G4 = 0,226, không đạt):**
+    - Dùng dòng tổng kết và exit code khi có; để trống khi không có.
+    - SWE-agent và Terminus2 gần như không có exit code, nên feature test ở hai scaffold này thiếu một phần.
+    - Chi tiết feature chốt ở P2/Phần B.
+  - **Failure-as-a-Process (FaaP):**
+    - Ghép được 1.027 run; 886 run dùng được sau lọc Phần A.
+    - Chỉ dùng nhãn t_err/t_commit/t_surface cho phân tích độ nhạy (τ' và F⁰).
+    - FaaP không công bố kết quả monitor theo từng trajectory. Vì vậy RQ2 chỉ trích số tổng "theo tác giả" (dự phòng A11).
+    - Không phân phối lại dữ liệu FaaP (repo không có license).
+  - **A12 (điều khoản output của model nguồn):**
+    - P1–P4 train và đánh giá trên toàn bộ run.
+    - Quyết định phát hành model đã train trong plugin hoãn tới P5. Khi đó chọn giữa: không phát hành model; hoặc chỉ phát hành model train trên run của model có điều khoản cho phép (ví dụ chỉ DeepSeek: S 202, F⁺ 259).
+- **Phương án đã cân nhắc:**
+  - RQ1: thu hẹp còn OpenHands + SWE-agent. Thận trọng hơn nhưng lệch khỏi pre-registration.
+  - A12: chỉ train trên DeepSeek/Kimi/Qwen ngay từ đầu (S 469, F⁺ 734); hoặc không bao giờ phát hành model.
+  - Hoãn chốt để user đọc báo cáo trước.
+- **Thay thế:** không. Xác nhận #10 khả thi về dữ liệu.
+- **Hệ quả:**
+  - P1 bắt đầu. Adapter 4 scaffold theo Phần A §2. Được cải tiến adapter để tăng tỷ lệ aligned nếu không dùng nhãn; số run phải khớp P0 trong 10%.
+  - Phần B (cuối P2) phải xử lý:
+    - Hiệu chỉnh conformal khi SWE-agent chỉ có 15–23 run S mỗi fold (α = 0,05 cần ≥ 19). Các cách: gộp scaffold, dùng α = 0,1, hoặc báo cáo SWE-agent riêng.
+    - Phần SWE-bench chỉ có 85 run F⁺, nên khoảng tin cậy rộng khi tách SWE/TB.
+    - 35% run S có bước `incorrect` (ở SWE-bench: mini-SWE-agent 81%, SWE-agent 59%). Cần nêu cách diễn giải PFA chính đo trên mọi S.
+    - Ở các scaffold SWE-bench, feature artifact chủ yếu chỉ có đoạn code. Cần kiểm luật ruff nào dùng được trên đoạn code (P2).
+  - Plan: dòng FaaP của RQ2 đổi sang trích số "theo tác giả".
+  - Glossary: ghi τ = bước `incorrect` đầu tiên (Phần A §3).
+  - Ước lượng chi phí dùng số step trung bình đo ở P0: 45,7 step/run.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)
