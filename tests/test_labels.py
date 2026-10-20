@@ -26,7 +26,8 @@ def test_tau_is_first_incorrect_step_over_all_stages_ignoring_unuseful():
     assert tau(np.array([], dtype=object)) is None
 
 
-@pytest.mark.parametrize("solved, t, want", [(True, 4, "S"), (True, None, "S"), (False, 4, "F+"), (False, None, "F0")])
+@pytest.mark.parametrize("solved, t, want", [(True, 4, "S"), (True, None, "S"), (False, 4, "F+"), (False, None, "F0"), (False, pd.NA, "F0"),
+                                             (False, float("nan"), "F0"), (None, 4, None), (pd.NA, None, None)])  # solved không rõ: amendment 1
 def test_population(solved, t, want):
     assert population(solved, t) == want
 
@@ -36,12 +37,13 @@ def test_bench_from_source_relpath(source_relpath, want):
     assert bench(source_relpath) == want
 
 
-@pytest.mark.parametrize("step_count, status, t, want", [
-    (5, "aligned", None, True), (4, "aligned", None, False), (30, "count_mismatch", None, False),
-    (10, "aligned", 10, True), (10, "aligned", 11, False), (10, "aligned", 1, True),
+@pytest.mark.parametrize("step_count, status, t, pop, want", [
+    (5, "aligned", None, "S", True), (4, "aligned", None, "S", False), (30, "count_mismatch", None, "S", False),
+    (10, "aligned", 10, "F+", True), (10, "aligned", 11, "F+", False), (10, "aligned", 1, "F+", True),
+    (10, "aligned", pd.NA, "F0", True), (10, "aligned", None, None, False),
 ])
-def test_include_applies_part_a_filters(step_count, status, t, want):
-    assert include(step_count, status, t) == want
+def test_include_applies_part_a_filters(step_count, status, t, pop, want):
+    assert include(step_count, status, t, pop) == want
 
 
 def test_run_table_keeps_labels_per_run():
@@ -52,6 +54,9 @@ def test_run_table_keeps_labels_per_run():
         {"traj_id": "b", "agent": "OpenHands", "model": "M", "task_name": "abc", "solved": True, "step_count": 30,
          "incorrect_stages": np.array([], dtype=object), "source_relpath": "swe_raw/openhands__pro/y", "artifact_path": None,
          "difficulty": "easy", "category": "x", "trial_name": "t2"},
+        {"traj_id": "c", "agent": "Terminus2", "model": "M", "task_name": "abc", "solved": None, "step_count": 8,
+         "incorrect_stages": np.array([stage([3])], dtype=object), "source_relpath": "terminus2/M/z", "artifact_path": "c.tar.zst",
+         "difficulty": "easy", "category": "x", "trial_name": "t3"},
     ])
     t = run_table(man, verified={"b"})
     assert t.to_dict("records") == [
@@ -59,4 +64,6 @@ def test_run_table_keeps_labels_per_run():
          "step_count": 12, "tau": 7, "incorrect_steps": [7, 9], "pop": "F+", "artifact_path": "bench_artifacts/full/a.tar.zst"},
         {"traj_id": "b", "agent": "OpenHands", "bench": "SWE", "model": "M", "task_name": "abc", "fold": 0, "verified": True, "solved": True,
          "step_count": 30, "tau": None, "incorrect_steps": [], "pop": "S", "artifact_path": None},
+        {"traj_id": "c", "agent": "Terminus2", "bench": "TB", "model": "M", "task_name": "abc", "fold": 0, "verified": False, "solved": None,
+         "step_count": 8, "tau": 3, "incorrect_steps": [3], "pop": None, "artifact_path": "c.tar.zst"},
     ]

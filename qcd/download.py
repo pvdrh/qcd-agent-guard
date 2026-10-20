@@ -12,7 +12,8 @@ REPO_ID = "NJU-LINK/CodeTraceBench"
 REVISION = "aa213b84ffb6690fc37ca15766d6ca174ec36d4d"
 CHECKSUMS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "codetracebench.sha256")
 ROOT_FILES = ["README.md", "bench_manifest.full.parquet", "bench_manifest.verified.parquet", "bench_manifest.parquet", "bench_manifest_full_report.json",
-              "bench_manifest_verified_report.json", "bench_manifest_report.json", "backfill_swe_difficulty_report.json", "fill_swe_fields_report.json"]
+              "bench_manifest_verified_report.json", "bench_manifest_report.json", "backfill_swe_difficulty_report.json", "fill_swe_fields_report.json",
+              "normalize_layout_report.json", "pack_artifacts_report.json"]  # = 11 file gốc trong docs/2026-10-20-p0-probe/checksums_manifest.sha256
 
 
 def sha256(path):
@@ -58,7 +59,7 @@ def main(root):
     from huggingface_hub import hf_hub_download
 
     for p in verify(root, CHECKSUMS):
-        hf_hub_download(REPO_ID, p, repo_type="dataset", revision=REVISION, local_dir=root)
+        hf_hub_download(REPO_ID, p, repo_type="dataset", revision=REVISION, local_dir=root, force_download=True)  # không force thì trả lại bản hỏng đã có
     bad = verify(root, CHECKSUMS)
     print(f"{len(read_checksums(CHECKSUMS)) - len(bad)} file đúng checksum, {len(bad)} sai: {bad[:5]}")
     sys.exit(1 if bad else 0)

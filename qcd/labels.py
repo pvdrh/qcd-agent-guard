@@ -25,8 +25,10 @@ def tau(stages):
 
 
 def population(solved, t):
-    """Phần A §4: S = solved; F+ = thất bại có τ; F0 = thất bại không có τ."""
-    return "S" if solved else ("F+" if t is not None else "F0")
+    """Phần A §4: S = solved; F+ = thất bại có τ; F0 = thất bại không có τ. solved không rõ (null) → None (amendment 1)."""
+    if pd.isna(solved):
+        return None
+    return "S" if solved else ("F0" if pd.isna(t) else "F+")
 
 
 def bench(source_relpath):
@@ -34,18 +36,18 @@ def bench(source_relpath):
     return "SWE" if isinstance(source_relpath, str) and source_relpath.startswith("swe_raw/") else "TB"
 
 
-def include(step_count, status, t):
-    """Phần A §5: ≥ 5 step, aligned, τ ≤ step_count."""
-    return step_count >= MIN_STEPS and status == "aligned" and (t is None or t <= step_count)
+def include(step_count, status, t, pop):
+    """Phần A §5: ≥ 5 step, aligned, τ ≤ step_count; amendment 1: phải thuộc một quần thể (solved đã biết)."""
+    return not pd.isna(pop) and step_count >= MIN_STEPS and status == "aligned" and bool(pd.isna(t) or t <= step_count)
 
 
 def run_table(manifest, verified):
     rows = []
     for r in manifest.itertuples(index=False):
-        t = tau(r.incorrect_stages)
+        t, solved = tau(r.incorrect_stages), None if pd.isna(r.solved) else bool(r.solved)
         rows.append({"traj_id": r.traj_id, "agent": r.agent, "bench": bench(r.source_relpath), "model": r.model, "task_name": r.task_name,
-                     "fold": fold(r.task_name), "verified": r.traj_id in verified, "solved": bool(r.solved), "step_count": int(r.step_count),
-                     "tau": t, "incorrect_steps": incorrect_steps(r.incorrect_stages), "pop": population(bool(r.solved), t),
+                     "fold": fold(r.task_name), "verified": r.traj_id in verified, "solved": solved, "step_count": int(r.step_count),
+                     "tau": t, "incorrect_steps": incorrect_steps(r.incorrect_stages), "pop": population(solved, t),
                      "artifact_path": r.artifact_path if isinstance(r.artifact_path, str) else None})
     t = pd.DataFrame(rows)
     t["tau"] = pd.Series([r["tau"] for r in rows], index=t.index, dtype=object)  # giữ int/None, không để pandas đổi sang float/NaN
