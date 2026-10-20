@@ -1,0 +1,79 @@
+metric,scope,num,den,value
+steps,all,128128,1,128128.0
+kind:shell,all,109593,128128,0.8553
+kind:edit,all,6947,128128,0.0542
+kind:view,all,6103,128128,0.0476
+kind:other,all,1916,128128,0.015
+kind:think,all,1306,128128,0.0102
+kind:python,all,1306,128128,0.0102
+kind:finish,all,957,128128,0.0075
+exit_code available | shell/python,all,42156,110899,0.3801
+file_after available | edit,all,3633,6947,0.523
+message non-empty,all,70856,128128,0.553
+obs non-empty,all,93929,128128,0.7331
+steps,OpenHands/SWE,9543,1,9543.0
+kind:shell,OpenHands/SWE,6214,9543,0.6512
+kind:other,OpenHands/SWE,1681,9543,0.1762
+kind:view,OpenHands/SWE,891,9543,0.0934
+kind:edit,OpenHands/SWE,694,9543,0.0727
+kind:think,OpenHands/SWE,63,9543,0.0066
+exit_code available | shell/python,OpenHands/SWE,6130,6214,0.9865
+file_after available | edit,OpenHands/SWE,0,694,0.0
+message non-empty,OpenHands/SWE,66,9543,0.0069
+obs non-empty,OpenHands/SWE,9543,9543,1.0
+steps,OpenHands/TB,35908,1,35908.0
+kind:shell,OpenHands/TB,23459,35908,0.6533
+kind:edit,OpenHands/TB,5519,35908,0.1537
+kind:view,OpenHands/TB,3675,35908,0.1023
+kind:python,OpenHands/TB,1306,35908,0.0364
+kind:think,OpenHands/TB,1243,35908,0.0346
+kind:finish,OpenHands/TB,659,35908,0.0184
+kind:other,OpenHands/TB,47,35908,0.0013
+exit_code available | shell/python,OpenHands/TB,20834,24765,0.8413
+file_after available | edit,OpenHands/TB,3633,5519,0.6583
+message non-empty,OpenHands/TB,19257,35908,0.5363
+obs non-empty,OpenHands/TB,31592,35908,0.8798
+steps,SWE-agent/SWE,4616,1,4616.0
+kind:shell,SWE-agent/SWE,1859,4616,0.4027
+kind:view,SWE-agent/SWE,1537,4616,0.333
+kind:edit,SWE-agent/SWE,734,4616,0.159
+kind:finish,SWE-agent/SWE,298,4616,0.0646
+kind:other,SWE-agent/SWE,188,4616,0.0407
+exit_code available | shell/python,SWE-agent/SWE,0,1859,0.0
+file_after available | edit,SWE-agent/SWE,0,734,0.0
+message non-empty,SWE-agent/SWE,2356,4616,0.5104
+obs non-empty,SWE-agent/SWE,4228,4616,0.9159
+steps,Terminus2/TB,60646,1,60646.0
+kind:shell,Terminus2/TB,60646,60646,1.0
+exit_code available | shell/python,Terminus2/TB,0,60646,0.0
+file_after available | edit,Terminus2/TB,0,0,
+message non-empty,Terminus2/TB,31909,60646,0.5262
+obs non-empty,Terminus2/TB,31732,60646,0.5232
+steps,mini-SWE-agent/SWE,3374,1,3374.0
+kind:shell,mini-SWE-agent/SWE,3374,3374,1.0
+exit_code available | shell/python,mini-SWE-agent/SWE,2855,3374,0.8462
+file_after available | edit,mini-SWE-agent/SWE,0,0,
+message non-empty,mini-SWE-agent/SWE,3374,3374,1.0
+obs non-empty,mini-SWE-agent/SWE,3374,3374,1.0
+steps,mini-SWE-agent/TB,14041,1,14041.0
+kind:shell,mini-SWE-agent/TB,14041,14041,1.0
+exit_code available | shell/python,mini-SWE-agent/TB,12337,14041,0.8786
+file_after available | edit,mini-SWE-agent/TB,0,0,
+message non-empty,mini-SWE-agent/TB,13894,14041,0.9895
+obs non-empty,mini-SWE-agent/TB,13460,14041,0.9586
+task non-empty,all,2806,2806,1.0
+task chars q50,all,1036,1,1036.5
+task non-empty,OpenHands/SWE,285,285,1.0
+task chars q50,OpenHands/SWE,1259,1,1259.0
+task non-empty,OpenHands/TB,717,717,1.0
+task chars q50,OpenHands/TB,979,1,979.0
+task non-empty,SWE-agent/SWE,122,122,1.0
+task chars q50,SWE-agent/SWE,2175,1,2175.5
+task non-empty,Terminus2/TB,914,914,1.0
+task chars q50,Terminus2/TB,979,1,979.0
+task non-empty,mini-SWE-agent/SWE,185,185,1.0
+task chars q50,mini-SWE-agent/SWE,1006,1,1006.0
+task non-empty,mini-SWE-agent/TB,583,583,1.0
+task chars q50,mini-SWE-agent/TB,999,1,999.0
+Terminus2 episodes without steps (response not pure JSON),Terminus2/TB,276,35103,0.0079
+Terminus2 commands in those episodes (not steps),Terminus2/TB,111,60646,0.0018

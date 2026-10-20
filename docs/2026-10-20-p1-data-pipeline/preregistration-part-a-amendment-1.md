@@ -52,3 +52,8 @@ Phần A §2 cho phép cải tiến adapter để tăng tỷ lệ aligned, với
 ## Ảnh hưởng
 
 Số liệu ở `results/p1-pipeline/` của lần build sau amendment này; xem data card `docs/2026-10-20-p1-data-pipeline/data-card.md`.
+
+## Ghi thêm cùng ngày, sau commit `069d3e0`
+
+- Lệnh `run` của OpenHands bị runtime từ chối (observation bắt đầu bằng "ERROR: Cannot execute multiple commands at once") không chạy gì → kind `rejected`.
+- Chỉ đổi nội dung step: không đổi số step, quần thể hay bộ lọc. Code ở commit `acb50dd`.

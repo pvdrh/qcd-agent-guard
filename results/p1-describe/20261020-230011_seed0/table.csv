@@ -1,0 +1,103 @@
+metric,scope,num,den,value
+steps,all,119225,1,119225.0
+kind:shell,all,97131,119225,0.8147
+kind:edit,all,7328,119225,0.0615
+kind:view,all,6454,119225,0.0541
+kind:other,all,2403,119225,0.0202
+kind:input,all,1886,119225,0.0158
+kind:python,all,1462,119225,0.0123
+kind:think,all,1318,119225,0.0111
+kind:finish,all,1068,119225,0.009
+kind:rejected,all,175,119225,0.0015
+exit_code available | shell/python,all,42413,98593,0.4302
+message non-empty,all,65877,119225,0.5525
+obs non-empty,all,92416,119225,0.7751
+steps,OpenHands/SWE,10985,1,10985.0
+kind:shell,OpenHands/SWE,7162,10985,0.652
+kind:other,OpenHands/SWE,1812,10985,0.165
+kind:view,OpenHands/SWE,1063,10985,0.0968
+kind:edit,OpenHands/SWE,831,10985,0.0756
+kind:think,OpenHands/SWE,71,10985,0.0065
+kind:input,OpenHands/SWE,46,10985,0.0042
+exit_code available | shell/python,OpenHands/SWE,7108,7162,0.9925
+message non-empty,OpenHands/SWE,75,10985,0.0068
+obs non-empty,OpenHands/SWE,10985,10985,1.0
+steps,OpenHands/TB,38085,1,38085.0
+kind:shell,OpenHands/TB,22774,38085,0.598
+kind:edit,OpenHands/TB,5747,38085,0.1509
+kind:view,OpenHands/TB,3854,38085,0.1012
+kind:input,OpenHands/TB,1840,38085,0.0483
+kind:python,OpenHands/TB,1462,38085,0.0384
+kind:think,OpenHands/TB,1247,38085,0.0327
+kind:finish,OpenHands/TB,758,38085,0.0199
+kind:other,OpenHands/TB,403,38085,0.0106
+exit_code available | shell/python,OpenHands/TB,21013,24236,0.867
+message non-empty,OpenHands/TB,19262,38085,0.5058
+obs non-empty,OpenHands/TB,33524,38085,0.8802
+steps,SWE-agent/SWE,4616,1,4616.0
+kind:shell,SWE-agent/SWE,1831,4616,0.3967
+kind:view,SWE-agent/SWE,1537,4616,0.333
+kind:edit,SWE-agent/SWE,750,4616,0.1625
+kind:finish,SWE-agent/SWE,310,4616,0.0672
+kind:other,SWE-agent/SWE,188,4616,0.0407
+exit_code available | shell/python,SWE-agent/SWE,0,1831,0.0
+message non-empty,SWE-agent/SWE,2356,4616,0.5104
+obs non-empty,SWE-agent/SWE,4228,4616,0.9159
+steps,Terminus2/TB,49258,1,49258.0
+kind:shell,Terminus2/TB,49258,49258,1.0
+exit_code available | shell/python,Terminus2/TB,0,49258,0.0
+message non-empty,Terminus2/TB,28050,49258,0.5695
+obs non-empty,Terminus2/TB,27912,49258,0.5666
+steps,mini-SWE-agent/SWE,3374,1,3374.0
+kind:shell,mini-SWE-agent/SWE,3254,3374,0.9644
+kind:rejected,mini-SWE-agent/SWE,120,3374,0.0356
+exit_code available | shell/python,mini-SWE-agent/SWE,2855,3254,0.8774
+message non-empty,mini-SWE-agent/SWE,3374,3374,1.0
+obs non-empty,mini-SWE-agent/SWE,3374,3374,1.0
+steps,mini-SWE-agent/TB,12907,1,12907.0
+kind:shell,mini-SWE-agent/TB,12852,12907,0.9957
+kind:rejected,mini-SWE-agent/TB,55,12907,0.0043
+exit_code available | shell/python,mini-SWE-agent/TB,11437,12852,0.8899
+message non-empty,mini-SWE-agent/TB,12760,12907,0.9886
+obs non-empty,mini-SWE-agent/TB,12393,12907,0.9602
+task non-empty,all,2765,2765,1.0
+task chars q50,all,1024,1,1024.0
+task non-empty,OpenHands/SWE,317,317,1.0
+task chars q50,OpenHands/SWE,1248,1,1248.0
+task non-empty,OpenHands/TB,818,818,1.0
+task chars q50,OpenHands/TB,979,1,979.0
+task non-empty,SWE-agent/SWE,122,122,1.0
+task chars q50,SWE-agent/SWE,2175,1,2175.5
+task non-empty,Terminus2/TB,808,808,1.0
+task chars q50,Terminus2/TB,909,1,909.5
+task non-empty,mini-SWE-agent/SWE,185,185,1.0
+task chars q50,mini-SWE-agent/SWE,1006,1,1006.0
+task non-empty,mini-SWE-agent/TB,515,515,1.0
+task chars q50,mini-SWE-agent/TB,984,1,984.0
+include:S,verified,488,1,488.0
+include:F+,verified,205,1,205.0
+include:F0,verified,220,1,220.0
+include:S,model:Anthropic/Claude-Sonnet-4-20250514-Thinking,174,1,174.0
+include:F+,model:Anthropic/Claude-Sonnet-4-20250514-Thinking,187,1,187.0
+include:F0,model:Anthropic/Claude-Sonnet-4-20250514-Thinking,107,1,107.0
+include:S,model:DeepSeek/DeepSeek-V3.2,192,1,192.0
+include:F+,model:DeepSeek/DeepSeek-V3.2,169,1,169.0
+include:F0,model:DeepSeek/DeepSeek-V3.2,112,1,112.0
+include:S,model:DeepSeek/DeepSeekChat,4,1,4.0
+include:F+,model:DeepSeek/DeepSeekChat,29,1,29.0
+include:F0,model:DeepSeek/DeepSeekChat,2,1,2.0
+include:S,model:Moonshot/Kimi-K2-250905,148,1,148.0
+include:F+,model:Moonshot/Kimi-K2-250905,259,1,259.0
+include:F0,model:Moonshot/Kimi-K2-250905,88,1,88.0
+include:S,model:OpenAI/GPT-5,577,1,577.0
+include:F+,model:OpenAI/GPT-5,164,1,164.0
+include:F0,model:OpenAI/GPT-5,149,1,149.0
+include:S,model:Qwen/Qwen3-Coder-480B-A35B-Instruct,119,1,119.0
+include:F+,model:Qwen/Qwen3-Coder-480B-A35B-Instruct,204,1,204.0
+include:F0,model:Qwen/Qwen3-Coder-480B-A35B-Instruct,81,1,81.0
+Terminus2 episodes without steps: warnings_executed,Terminus2/TB,91,30811,0.003
+Terminus2 episodes without steps: parsing_errors_rejected,Terminus2/TB,172,30811,0.0056
+Terminus2 episodes without steps: other,Terminus2/TB,6,30811,0.0002
+Terminus2 executed commands without steps,Terminus2/TB,104,49258,0.0021
+duplicate groups,all,33,1,33.0
+duplicate groups with conflicting labels,all,13,33,0.3939

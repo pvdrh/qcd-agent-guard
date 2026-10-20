@@ -1,0 +1,6 @@
+{
+  "processed": "data/processed/codetracebench-aa213b8",
+  "root": "data/raw/codetracebench",
+  "population": "runs.include (Phần A §5)",
+  "pipeline_run": "results/p1-pipeline/20261020-211318_seed0"
+}

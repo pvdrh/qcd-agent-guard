@@ -1,0 +1,18 @@
+{
+  "dataset": "NJU-LINK/CodeTraceBench",
+  "revision": "aa213b84ffb6690fc37ca15766d6ca174ec36d4d",
+  "inputs_verified": 3302,
+  "root": "data/raw/codetracebench",
+  "out": "data/processed/codetracebench-aa213b8",
+  "p0_runs": "results/p0-probe/20261020-171655_seed0/runs.csv",
+  "code_commit": "acb50ddb5bc692d43b3c2da0b2838cb40d14418f",
+  "code_dirty": false,
+  "outputs_sha256": {
+    "runs.parquet": "05b8d175975465be25766b87cc8c1d99b91a12acfca9373977e9463cad52b7de",
+    "steps.parquet": "03c5d3697bf58d4a9a016fd355590893acd9435445639e1bba6f8c67168bd5e5"
+  },
+  "prereg": [
+    "docs/2026-10-20-p0-probe/preregistration-part-a.md",
+    "docs/2026-10-20-p1-data-pipeline/preregistration-part-a-amendment-1.md"
+  ]
+}

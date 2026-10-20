@@ -299,3 +299,13 @@ Nguồn: `results/p0-latency/20261020-164652_seed0`. Máy: i5-8300H, Windows 10,
 - Toàn bộ là đếm và mô tả; chưa có kết quả nào của detector.
 - A1 chỉ kiểm số step khớp, chưa kiểm nội dung step khớp nhãn. Riêng OpenHands/TB đã có một lần kiểm thăm dò trước Phần A (không lưu trong `results/`): mọi đoạn trích của FaaP tìm thấy trong trajectory (48/48) đều nằm đúng step t.
 - Thời gian chạy đo trên máy dev với file thư viện chuẩn, chưa phải trên hook thật.
+
+## 12. Đính chính sau code review P1 (2026-10-20)
+
+Các số ở mục 2–5 được tính đúng theo định nghĩa của P0 và giữ nguyên. Code review pipeline P1 cho thấy vài điểm cần đọc lại (amendment 1, quyết định #12, `docs/2026-10-20-p1-data-pipeline/data-card.md`):
+
+- **G1:** số đếm trên manifest đã tính cả 106 run Terminus2 có `solved` = null như run thất bại. Sau khi loại các run này và gộp trajectory trùng, G1 vẫn đạt: S 1.214, F⁺ 1.012 (`results/p1-pipeline/20261020-230601_seed0`).
+- **A1, OpenHands:** trong 215 run "lệch số step" ở mục 2, có 101 run (GPT-5, TB) thực ra lưu event ở `agent-logs/<id>.json`, file mà P0 không đọc. Đọc file này thì cả 101 run đều aligned. Một phần thiên lệch chọn mẫu ở mục 2 đến từ đây.
+- **A1, OpenHands/SWE:** lấy log có nhiều tool call nhất thay vì log mới nhất thì aligned 317/328. Có 11 run chứa nhiều lần chạy dài bằng nhau nên bị loại.
+- **Trajectory trùng:** một số dòng manifest khác `traj_id` nhưng cùng trajectory (mini-SWE-agent/TB, DeepSeek). Có 33 nhóm, 13 nhóm có nhãn mâu thuẫn. Bảng theo model ở mục 3 đã đếm trùng các run này.
+- **G3:** P0 coi lệnh `edit a:b … end_of_edit` kiểu cũ của SWE-agent là lệnh shell, nên không đếm vào G3.

@@ -159,6 +159,42 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - Glossary: ghi τ = bước `incorrect` đầu tiên (Phần A §3).
   - Ước lượng chi phí dùng số step trung bình đo ở P0: 45,7 step/run.
 
+## #12 — Amendment 1 cho pre-registration Phần A sau code review P1 (2026-10-20)
+
+- **Căn cứ:**
+  - Code review pipeline P1 (commit `532336e`) có 15 phát hiện, đều đã kiểm trên dữ liệu thật. Phép so khớp với P0 không bắt được các lỗi này vì `probe.py` có cùng cách xử lý.
+  - Amendment ở `docs/2026-10-20-p1-data-pipeline/preregistration-part-a-amendment-1.md`, commit `069d3e0`, trước P2.
+- **Quyết định (user chọn các phương án khuyến nghị):**
+  - **D1 — `solved` null** (106 run Terminus2/TB, kết quả test không có): không thuộc S/F⁺/F⁰, loại khỏi mọi phép đo, báo cáo số lượng.
+  - **D2 — trajectory trùng** (cùng nội dung, khác `traj_id`):
+    - trong các run đạt bộ lọc, giữ 1 run, ưu tiên `verified` rồi `traj_id` nhỏ nhất;
+    - nhóm có τ hoặc quần thể khác nhau thì loại cả nhóm;
+    - báo cáo tỷ lệ bất đồng nhãn. Kết quả: 33 nhóm, 13 nhóm bất đồng.
+  - **D3 — OpenHands/SWE:**
+    - lấy log gọi LLM có nhiều tool call nhất trong lịch sử `messages`, thay vì log mới nhất;
+    - artifact có nhiều lần chạy dài bằng nhau nhưng khác nội dung thì loại (11 run).
+- **Tự sửa, không cần quyết định:** lỗi code, hoặc cải tiến adapter mà Phần A §2 đã cho phép.
+  - OpenHands/TB đọc thêm `agent-logs/<id>.json` (+101 run aligned).
+  - Run không có file trajectory → `parse_error`.
+  - Nội dung step (không đổi số step):
+    - mini-SWE: `action_regex` của scaffold, kind `rejected`;
+    - Terminus2: keystroke nguyên văn;
+    - OpenHands: `input`; lệnh bị runtime từ chối → `rejected`;
+    - SWE-agent: `create`, `exit_*`, `edit` sai cú pháp, `state` dạng dict.
+  - Bỏ `file_after` (`new_content` chỉ là đoạn `new_str`).
+  - Script tải: đủ 11 file gốc, tải lại bằng `force_download`; build kiểm checksum đầu vào trước khi chạy.
+- **Phương án đã cân nhắc:**
+  - D1: tính `solved` null là thất bại (theo quy ước TerminalBench).
+  - D2: giữ nhãn của run đại diện kể cả khi mâu thuẫn; hoặc giữ nguyên, chỉ ghi limitation.
+  - D3: giữ quy tắc log mới nhất (285/328 aligned).
+  - Fold của task trùng tên khác (1 trường hợp: `swe-bench-astropy-1` và `astropy__astropy-12907`): giữ Phần A §6, ghi limitation.
+- **Thay thế:** không. Phần A giữ nguyên; amendment 1 bổ sung §1, §2, §4.
+- **Hệ quả:**
+  - Dữ liệu P1: `results/p1-pipeline/20261020-230601_seed0` (code `acb50dd`). Giữ 2.765 run (S 1.214, F⁺ 1.012, F⁰ 539); G1 vẫn đạt. 153/3.316 run lệch so với P0 (4,6% < 10%), đều nằm ở nhóm đổi quy tắc.
+  - Quyết định phát hành ở P5 (#11) dùng số theo model trong data card: chỉ DeepSeek S 196, F⁺ 198; bỏ Anthropic và OpenAI S 463, F⁺ 661.
+  - Báo cáo P0 có thêm mục đính chính.
+  - P2 không dùng `tool`, `k`, `turn` trực tiếp làm feature (data card §2).
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)
