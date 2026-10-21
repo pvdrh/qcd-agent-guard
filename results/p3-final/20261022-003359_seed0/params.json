@@ -1,0 +1,331 @@
+{
+  "tune_runs": [
+    "results/p3-tune/20261021-223406_seed0",
+    "results/p3-tune/20261022-000540_seed0"
+  ],
+  "methods": [
+    "M1",
+    "B0",
+    "B1",
+    "M2",
+    "B2",
+    "B4",
+    "B3"
+  ],
+  "selected": {
+    "M1": {
+      "0": {
+        "num_leaves": 15,
+        "learning_rate": 0.1,
+        "n_estimators": 600,
+        "min_child_samples": 50,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 0,
+        "delta": 0,
+        "c": 3
+      },
+      "1": {
+        "num_leaves": 31,
+        "learning_rate": 0.1,
+        "n_estimators": 100,
+        "min_child_samples": 20,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 1.0,
+        "lambda_l2": 0,
+        "delta": 0,
+        "c": Infinity
+      },
+      "2": {
+        "num_leaves": 15,
+        "learning_rate": 0.03,
+        "n_estimators": 600,
+        "min_child_samples": 20,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 1.0,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": Infinity
+      },
+      "3": {
+        "num_leaves": 31,
+        "learning_rate": 0.1,
+        "n_estimators": 100,
+        "min_child_samples": 50,
+        "feature_fraction": 0.7,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": 3
+      },
+      "4": {
+        "num_leaves": 7,
+        "learning_rate": 0.03,
+        "n_estimators": 300,
+        "min_child_samples": 50,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": Infinity
+      }
+    },
+    "B0": {
+      "0": {},
+      "1": {},
+      "2": {},
+      "3": {},
+      "4": {}
+    },
+    "B1": {
+      "0": {},
+      "1": {},
+      "2": {},
+      "3": {},
+      "4": {}
+    },
+    "M2": {
+      "0": {
+        "C": 0.1,
+        "delta": 0,
+        "c": Infinity
+      },
+      "1": {
+        "C": 1,
+        "delta": 0,
+        "c": Infinity
+      },
+      "2": {
+        "C": 1,
+        "delta": 0,
+        "c": 3
+      },
+      "3": {
+        "C": 1,
+        "delta": 0,
+        "c": 3
+      },
+      "4": {
+        "C": 0.1,
+        "delta": 0,
+        "c": 3
+      }
+    },
+    "B2": {
+      "0": {
+        "rule": 1.25,
+        "scope": "scaffold"
+      },
+      "1": {
+        "rule": 1.25,
+        "scope": "pooled"
+      },
+      "2": {
+        "rule": "mle",
+        "scope": "scaffold"
+      },
+      "3": {
+        "rule": "mle",
+        "scope": "scaffold"
+      },
+      "4": {
+        "rule": 1.25,
+        "scope": "scaffold"
+      }
+    },
+    "B4": {
+      "0": {
+        "u_min": {
+          "OpenHands": 4,
+          "SWE-agent": 5,
+          "Terminus2": 2,
+          "mini-SWE-agent": 4
+        }
+      },
+      "1": {
+        "u_min": {
+          "OpenHands": 2,
+          "SWE-agent": 5,
+          "Terminus2": 2,
+          "mini-SWE-agent": 4
+        }
+      },
+      "2": {
+        "u_min": {
+          "OpenHands": 2,
+          "SWE-agent": 3,
+          "Terminus2": 2,
+          "mini-SWE-agent": 4
+        }
+      },
+      "3": {
+        "u_min": {
+          "OpenHands": 2,
+          "SWE-agent": 2,
+          "Terminus2": 2,
+          "mini-SWE-agent": 4
+        }
+      },
+      "4": {
+        "u_min": {
+          "OpenHands": 2,
+          "SWE-agent": 5,
+          "Terminus2": 2,
+          "mini-SWE-agent": 4
+        }
+      }
+    },
+    "B3": {
+      "0": {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 8,
+        "reservoir_size": 256,
+        "leak_rate": 0.1,
+        "spectral_radius": 0.8,
+        "cusum_k": 1.0
+      },
+      "1": {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 8,
+        "reservoir_size": 128,
+        "leak_rate": 0.1,
+        "spectral_radius": 0.9,
+        "cusum_k": 0.25
+      },
+      "2": {
+        "channels": [
+          "e",
+          "m"
+        ],
+        "K": 8,
+        "reservoir_size": 128,
+        "leak_rate": 0.1,
+        "spectral_radius": 0.9,
+        "cusum_k": 0.25
+      },
+      "3": {
+        "channels": [
+          "e",
+          "m"
+        ],
+        "K": 8,
+        "reservoir_size": 128,
+        "leak_rate": 0.1,
+        "spectral_radius": 0.9,
+        "cusum_k": 0.25
+      },
+      "4": {
+        "channels": [
+          "e",
+          "m"
+        ],
+        "K": 8,
+        "reservoir_size": 128,
+        "leak_rate": 0.1,
+        "spectral_radius": 0.9,
+        "cusum_k": 0.25
+      }
+    }
+  },
+  "inputs_sha256": {
+    "runs.parquet": "05b8d175975465be25766b87cc8c1d99b91a12acfca9373977e9463cad52b7de",
+    "steps.parquet": "03c5d3697bf58d4a9a016fd355590893acd9435445639e1bba6f8c67168bd5e5",
+    "features.parquet": "0bb92e6cd57a671a9845f56ef4a36cf5a8f865db26fa4714af5121345152d3c9",
+    "results/p3-tune/20261021-223406_seed0/params.json": "c3757e853336a11091b421ffcad7f4abeed561336df10072fbd94ef7790b3417",
+    "results/p3-tune/20261021-223406_seed0/table.csv": "cfa49758f009490b518c6b017bd0e4937b2f0285a16b0aebbd385e2620140c9d",
+    "results/p3-tune/20261022-000540_seed0/params.json": "9fe2ba0f53b69a6ab07782b28fd1e1a926ac1c3498bebb52dd9f6f8ed9f480b6",
+    "results/p3-tune/20261022-000540_seed0/table.csv": "3e71e67de404b1e239316ef38fd47a78995ef129b3be518b37b47e7ccabbd35c"
+  },
+  "outputs": "E:\\paper_ai\\data\\processed\\codetracebench-aa213b8\\p3\\final-20261022-001051",
+  "outputs_sha256": {
+    "predictions.parquet": "69346217d53d5c1990082dc2fd6090f87f945a3774fdbc589d71a3f22bcbcfa4",
+    "m1_outer0_seed0.json": "aebdd19e3cdb8cdf90ad2cc02ce69368e0038189932e3d61d105cd2b067025e9",
+    "m1_outer0_seed1.json": "5dc100114e320848b1334fd73a3105812341a3e64eb93023bc3762475daad6f0",
+    "m1_outer0_seed2.json": "531baeec29c409da3a04c66d45825a6279f9258d0e2febaa4b492d25c49c1eeb",
+    "m1_outer0_seed3.json": "1b9f389038040c854067b3dd37e01ffdedf2cfa659e7002bd741482f67ea0710",
+    "m1_outer0_seed4.json": "d418eac229f5bd1ef74c868940fa6646c16d3e5c0c0d60d39fe278f6a577b6dc",
+    "m1_outer1_seed0.json": "a97dab0bcb1b38b088baf1017c8608e7ea9fed1158b57f0722c4a29ac9d66091",
+    "m1_outer1_seed1.json": "a97dab0bcb1b38b088baf1017c8608e7ea9fed1158b57f0722c4a29ac9d66091",
+    "m1_outer1_seed2.json": "a97dab0bcb1b38b088baf1017c8608e7ea9fed1158b57f0722c4a29ac9d66091",
+    "m1_outer1_seed3.json": "a97dab0bcb1b38b088baf1017c8608e7ea9fed1158b57f0722c4a29ac9d66091",
+    "m1_outer1_seed4.json": "a97dab0bcb1b38b088baf1017c8608e7ea9fed1158b57f0722c4a29ac9d66091",
+    "m1_outer2_seed0.json": "5bc58f8ac9f85400123261d28a9d485fddc33bb35e13ceb73287d873ca388ff8",
+    "m1_outer2_seed1.json": "5bc58f8ac9f85400123261d28a9d485fddc33bb35e13ceb73287d873ca388ff8",
+    "m1_outer2_seed2.json": "5bc58f8ac9f85400123261d28a9d485fddc33bb35e13ceb73287d873ca388ff8",
+    "m1_outer2_seed3.json": "5bc58f8ac9f85400123261d28a9d485fddc33bb35e13ceb73287d873ca388ff8",
+    "m1_outer2_seed4.json": "5bc58f8ac9f85400123261d28a9d485fddc33bb35e13ceb73287d873ca388ff8",
+    "m1_outer3_seed0.json": "3ab5fa493c02421f002bbf49a7024aac38e4434f602c4e270a3480aad14075da",
+    "m1_outer3_seed1.json": "94d8069ac9a2282d444137de348166b14726759cd473cef73c664f3e5cefa9a1",
+    "m1_outer3_seed2.json": "8ea9660402c104f7c71365d27a123cf1ae83d8264aee0da0dca6bcfa82eca99e",
+    "m1_outer3_seed3.json": "da6a3c6f01ecd823104155a70007a3db9b66d02dd086d3dc918ea05b6db7142a",
+    "m1_outer3_seed4.json": "3407e66e6bf0951ae27103c37bde8714af73d4103d22104b8d115365be2a841b",
+    "m1_outer4_seed0.json": "1d971ad0fb04fa501cd611b41557d041b2708a661ae46f307a78625078a41b94",
+    "m1_outer4_seed1.json": "da6fc2c7314c7bb38e5d11d316f4032e319a27ee97a0f7b221ee8d79443b2f69",
+    "m1_outer4_seed2.json": "4d475cec70e4ff8c89ec25f9f0650396bb934b91ce4df56593190b98b075fb95",
+    "m1_outer4_seed3.json": "7bbcf8d9a75316830b83830217b4c31908369ed72c8f5be7b9b636f7fe40b351",
+    "m1_outer4_seed4.json": "d3b0bb0f64642baa6a0dfa63e4b88f59ec61a5cf83d6f7361fbec4b09b2dd2db"
+  },
+  "failed_runs": {
+    "M1 cal S": 0,
+    "M1 test S": 0,
+    "M1 test F+": 0,
+    "M1 test F0": 0,
+    "B0 cal S": 0,
+    "B0 test S": 0,
+    "B0 test F+": 0,
+    "B0 test F0": 0,
+    "B1 cal S": 0,
+    "B1 test S": 0,
+    "B1 test F+": 0,
+    "B1 test F0": 0,
+    "M2 cal S": 0,
+    "M2 test S": 0,
+    "M2 test F+": 0,
+    "M2 test F0": 0,
+    "B2 cal S": 0,
+    "B2 test S": 0,
+    "B2 test F+": 0,
+    "B2 test F0": 0,
+    "B4 cal S": 0,
+    "B4 test S": 0,
+    "B4 test F+": 0,
+    "B4 test F0": 0,
+    "B3 cal S": 0,
+    "B3 test S": 0,
+    "B3 test F+": 0,
+    "B3 test F0": 0
+  },
+  "h_inf": {
+    "few": 105,
+    "failed": 0
+  },
+  "h_zero": 0,
+  "stop_i_trigger": [],
+  "workers": 3,
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "dubey_python": "3.13.10",
+    "dubey_numpy": "2.4.6",
+    "dubey_scipy": "1.17.1",
+    "dubey_commit": "d756e2d509f7e01967aee43b713112ef29eb89ba",
+    "dubey_threads": "OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1"
+  },
+  "code_commit": "094095768d0991665ac621e72718980457b080de",
+  "code_dirty": false,
+  "code_commit_start": "094095768d0991665ac621e72718980457b080de",
+  "code_dirty_start": false,
+  "started_at": "2026-10-22T00:10:51",
+  "finished_at": "2026-10-22T00:34:01"
+}
