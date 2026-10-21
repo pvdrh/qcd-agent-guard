@@ -1,0 +1,28 @@
+{
+  "processed": "data/processed/codetracebench-aa213b8",
+  "rows": 143013,
+  "features": 49,
+  "ruff": "ruff 0.15.12",
+  "ruff_pinned": "0.15.12",
+  "fragment_unsafe": [
+    "F401",
+    "F701",
+    "F702",
+    "F704",
+    "F706",
+    "F821",
+    "F841",
+    "invalid-syntax"
+  ],
+  "probe_run": "results/p2-ruff-fragments/20261021-103733_seed0",
+  "blank_content_derived": "mini-SWE-agent",
+  "inputs_sha256": {
+    "runs.parquet": "05b8d175975465be25766b87cc8c1d99b91a12acfca9373977e9463cad52b7de",
+    "steps.parquet": "03c5d3697bf58d4a9a016fd355590893acd9435445639e1bba6f8c67168bd5e5"
+  },
+  "outputs_sha256": {
+    "features.parquet": "956577afb02312b60ebe47ca0711ce96d3ebbef4f334414a87542b9ea84d66bb"
+  },
+  "code_commit": "487d5dfd090c0fa5f94e8ad86d1dbd835641b495",
+  "code_dirty": false
+}
