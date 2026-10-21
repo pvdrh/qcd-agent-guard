@@ -156,3 +156,93 @@ def test_adherence():
     assert g["r_path_task"] == 1 and 0 < g["r_overlap_msg"] < 1 and g["r_cov10"] > 0
     assert Tracker("x").update(S("view", "read", args={"path": "src/other.py"}))["r_path_task"] == 0
     assert Tracker("").update(S("shell", "b", "ls"))["r_cov10"] is None and Tracker("x").update(S("shell", "b", "ls"))["r_overlap"] is None
+
+
+def synthetic_run():
+    """30 step đủ loại: shell có/không exit code, sửa file, xem, chạy test, think, rejected, input, python."""
+    out = []
+    for i in range(3):
+        out += [S("shell", "b", "ls -la", obs="a.py\nb.py", exit_code=0),
+                S("edit", "x", args={"command": "create", "path": f"m{i}.py", "file_text": "import os\nx = (\n"}, obs="File created"),
+                S("edit", "x", args={"command": "str_replace", "path": f"m{i}.py", "old_str": "x = (", "new_str": "x = 1"}, obs="edited"),
+                S("view", "read", args={"path": "src/config.py"}, obs="1 def parse_config():"),
+                S("shell", "b", "python -m pytest -q", obs="===== 1 failed, 2 passed in 0.3s =====", exit_code=1),
+                S("shell", "b", "python -m pytest -q", obs="===== 3 passed in 0.3s =====", exit_code=0),
+                S("think", "think", message="maybe the parser is wrong"),
+                S("rejected", "x", message="oops"),
+                S("input", "b", "q", obs="", exit_code=None),
+                S("python", "run_ipython", "open('n.py','w').write('x')", obs="Traceback (most recent call last):\nOSError: no")]
+    return out
+
+
+def test_features_list():
+    from qcd.features import FEATURES
+    assert len(FEATURES) == 49 and len(set(FEATURES)) == 49
+
+
+def test_serialization_roundtrip(ruff):
+    import json
+    from qcd.features import run_features
+    steps, task = synthetic_run(), "fix parse_config in config.py"
+    t = Tracker(task)
+    first = [t.update(s) for s in steps[:15]]
+    t2 = Tracker.from_dict(json.loads(json.dumps(t.to_dict())))
+    assert first + [t2.update(s) for s in steps[15:]] == run_features(task, steps)
+
+
+def test_tool_and_turn_are_ignored(ruff):
+    import dataclasses
+    from qcd.features import run_features
+    steps = synthetic_run()
+    assert run_features("t", steps) == run_features("t", [dataclasses.replace(s, tool="zzz", turn=999) for s in steps])
+
+
+def test_big_observation_is_fast():
+    import time
+    t, s = Tracker("x"), S("shell", "b", "cat big.log", obs="x" * 1_000_000 + "\nValueError: y")
+    t0 = time.perf_counter()
+    f = t.update(s)
+    assert time.perf_counter() - t0 < 0.05 and f["p_err"] == 1
+
+
+DATA = __import__("pathlib").Path("data/processed/codetracebench-aa213b8")
+
+
+@pytest.mark.skipif(not (DATA / "steps.parquet").exists(), reason="không có dữ liệu đã xử lý")
+def test_online_prefix_invariance_on_real_runs(monkeypatch):
+    """Feature của k step đầu tính từ tiền tố = feature tính từ cả run (Phần A §8); chỉ đọc cột không phải nhãn."""
+    import functools
+    import hashlib
+    import pandas as pd
+    from qcd import textops
+    from qcd.features import run_features, steps_from_frame
+    monkeypatch.setattr(textops, "ruff_findings", functools.lru_cache(maxsize=None)(textops.ruff_findings))
+    runs = pd.read_parquet(DATA / "runs.parquet", columns=["traj_id", "agent", "task", "include"])
+    runs = runs[runs.include].assign(h=lambda d: d.traj_id.map(lambda x: hashlib.sha256(x.encode()).hexdigest()))
+    pick = runs.sort_values("h").groupby("agent").head(5)
+    steps = pd.read_parquet(DATA / "steps.parquet", filters=[("traj_id", "in", list(pick.traj_id))]).sort_values(["traj_id", "k"])
+    for tid, task in zip(pick.traj_id, pick.task):
+        ss = steps_from_frame(steps[steps.traj_id == tid])
+        full = run_features(task, ss)
+        for k in sorted({1, len(ss) // 3, 2 * len(ss) // 3, len(ss)} - {0}):
+            assert run_features(task, ss[:k])[-1] == full[k - 1], (tid, k)
+
+
+def test_cli_writes_feature_table(tmp_path, ruff):
+    import json
+    import pandas as pd
+    from qcd.features import CONTENT_DERIVED, FEATURES, main
+    proc = tmp_path / "proc"
+    proc.mkdir()
+    pd.DataFrame({"traj_id": ["m1", "o1"], "agent": ["mini-SWE-agent", "OpenHands"], "task": ["make a.py", "make a.py"]}).to_parquet(proc / "runs.parquet")
+    cmd = "cat > a.py <<EOF\nimport os\nEOF"
+    pd.DataFrame({"traj_id": ["m1", "m1", "o1"], "k": [1, 2, 1], "kind": ["shell"] * 3, "tool": ["bash"] * 3, "command": [cmd, "ls", cmd],
+                  "args": [json.dumps({})] * 3, "message": [""] * 3, "obs": ["", "a.py", ""],
+                  "exit_code": pd.array([0, None, 0], dtype="Int64"), "turn": [0, 1, 0]}).to_parquet(proc / "steps.parquet")
+    res = main(str(proc), results_root=str(tmp_path / "results"))
+    df = pd.read_parquet(proc / "features.parquet")
+    assert list(df.columns) == ["traj_id", "k", *FEATURES] and len(df) == 3
+    mini, oh = df[df.traj_id == "m1"], df[df.traj_id == "o1"]
+    assert mini[list(CONTENT_DERIVED)].isna().all().all() and mini["a_n_edits"].tolist() == [1, 0]
+    assert oh["a_whole"].tolist() == [1.0]  # cùng lệnh, scaffold khác: không bị để trống
+    assert all((res / n).exists() for n in ("params.json", "table.csv", "env.txt"))

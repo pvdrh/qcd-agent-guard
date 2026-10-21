@@ -1,12 +1,19 @@
 """Bộ tính feature online, dùng chung cho offline và plugin (chỉ thư viện chuẩn ở cấp module).
 
 Feature của step k chỉ dùng step 1..k (Phần A §8). Định nghĩa: docs/2026-10-21-p2-design/design.md §2.3.
+Dựng bảng feature (offline, không đọc nhãn):
+  python -I -X utf8 qcd/features.py data/processed/codetracebench-aa213b8
 """
 import hashlib
 import json
 import math
 import numbers
+import os
 import re
+import sys
+
+if __name__ == "__main__":  # -I không thêm thư mục nào vào sys.path; thêm gốc repo (đáng tin) để import qcd
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from qcd.textops import (action_key, edit_ops, editor_error, error_signature, exec_error, is_test_path, lint_counts, scan_text,
                          state_head, test_kind, test_summary, tokens)
@@ -21,6 +28,8 @@ CONTENT_DERIVED = ("a_whole", "a_syn", "a_flake", "a_sec", "a_lint_delta", "a_ad
                    "a_revert", "a_assert_drop", "a_skip_add", "a_lint_w10")  # feature † — để trống ở mini-SWE-agent (#11, #13)
 FEATURES_ATEST = ("t_fw", "t_adhoc", "t_fail", "t_npass", "t_nfail", "t_regress", "t_fail_streak", "t_since_pass")
 FEATURES_R = ("r_overlap", "r_overlap_msg", "r_cov10", "r_path_task")
+FEATURES = FEATURES_P + FEATURES_AEDIT + FEATURES_ATEST + FEATURES_R  # 49
+PROBE_RUN = "results/p2-ruff-fragments/20261021-102327_seed0"
 TOKEN_CHARS = 5_000  # token của kênh bám yêu cầu lấy từ tối đa 5.000 ký tự của action / message
 ASSERT = re.compile(r"^\s*assert\b|\bself\.assert\w*\(", re.M)
 SKIP = re.compile(r"@pytest\.mark\.(?:skip|xfail)|\bpytest\.(?:skip|xfail)\(|@unittest\.skip|\bself\.skipTest\(|\.skip\(")
@@ -63,6 +72,15 @@ class Tracker:
         self.op_paths, self.edit_counts, self.lint_w = [], [], []  # cửa sổ 20 / 10 / 10 step
         self.passed_keys, self.t_streak, self.last_pass = [], 0, None
         self.task_terms, self.act_tokens = sorted(tokens(task)), []  # cửa sổ 10 step
+
+    def to_dict(self):
+        return dict(self.__dict__)
+
+    @classmethod
+    def from_dict(cls, d):
+        t = cls.__new__(cls)
+        t.__dict__.update(d)
+        return t
 
     def _atest(self, step, text):
         kind = test_kind(step.command) if step.kind in ("shell", "python", "input") else None
@@ -174,3 +192,81 @@ class Tracker:
         f.update(self._atest(step, text))
         f.update(self._adherence(step, ops))
         return f
+
+
+def run_features(task, steps):
+    t = Tracker(task)
+    return [t.update(s) for s in steps]
+
+
+def steps_from_frame(df):
+    """Các dòng steps.parquet của một run (đã sắp theo k) → list Step; exit code thiếu → None."""
+    from qcd.adapters import Step
+    out = []
+    for r in df.itertuples(index=False):
+        try:
+            code = int(r.exit_code)
+        except (TypeError, ValueError):
+            code = None
+        args = json.loads(r.args) if isinstance(r.args, str) and r.args else {}
+        out.append(Step(r.kind, r.tool, r.command or "", args if isinstance(args, dict) else {}, r.message or "", r.obs or "", code, int(r.turn)))
+    return out
+
+
+def main(processed_dir, results_root="results"):
+    """Ghi features.parquet (traj_id, k, 49 feature) cho mọi step và results/p2-features/<ts>_seed0. Không đọc nhãn."""
+    import datetime
+    import pathlib
+    import platform
+    import subprocess
+    import time
+
+    import pandas as pd
+    import pyarrow
+
+    from qcd.textops import FRAGMENT_UNSAFE, RUFF, RUFF_VERSION
+
+    runs = pd.read_parquet(os.path.join(processed_dir, "runs.parquet"), columns=["traj_id", "agent", "task"]).set_index("traj_id")
+    steps = pd.read_parquet(os.path.join(processed_dir, "steps.parquet")).sort_values(["traj_id", "k"], kind="stable")
+    rows, times = [], []
+    for tid, g in steps.groupby("traj_id", sort=False):
+        agent, t = runs.at[tid, "agent"], Tracker(runs.at[tid, "task"] or "")
+        for k, step in zip(g.k, steps_from_frame(g)):
+            t0 = time.perf_counter()
+            f = t.update(step)
+            times.append((agent, time.perf_counter() - t0))
+            if agent == "mini-SWE-agent":  # #11/#13: feature suy từ nội dung sửa để trống
+                f.update(dict.fromkeys(CONTENT_DERIVED))
+            rows.append({"traj_id": tid, "k": int(k), **f})
+    df = pd.DataFrame(rows, columns=["traj_id", "k", *FEATURES])
+    df[list(FEATURES)] = df[list(FEATURES)].astype(float)
+    out = os.path.join(processed_dir, "features.parquet")
+    df.to_parquet(out, index=False)
+
+    tab, by = [], df.assign(agent=df.traj_id.map(runs.agent))
+    for scope, x in [("all", by)] + list(by.groupby("agent")):
+        for c in FEATURES:
+            tab += [{"section": "feature", "scope": scope, "metric": f"{c}:missing", "value": round(float(x[c].isna().mean()), 4)},
+                    {"section": "feature", "scope": scope, "metric": f"{c}:mean", "value": round(float(x[c].mean()), 4) if x[c].notna().any() else None}]
+    tm = pd.DataFrame(times, columns=["agent", "s"])
+    for scope, x in [("all", tm)] + list(tm.groupby("agent")):
+        tab += [{"section": "time_ms", "scope": scope, "metric": f"p{q}", "value": round(float(x.s.quantile(q / 100)) * 1000, 3)} for q in (50, 95, 99)]
+    res = pathlib.Path(results_root, "p2-features", datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + "_seed0")
+    res.mkdir(parents=True)
+    pd.DataFrame(tab).to_csv(res / "table.csv", index=False)
+    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
+    sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
+    ruff_v = subprocess.run([RUFF, "--version"], capture_output=True, text=True).stdout.strip()
+    (res / "params.json").write_text(json.dumps({
+        "processed": str(processed_dir), "rows": len(df), "features": len(FEATURES), "ruff": ruff_v, "ruff_pinned": RUFF_VERSION,
+        "fragment_unsafe": sorted(FRAGMENT_UNSAFE), "probe_run": PROBE_RUN, "blank_content_derived": "mini-SWE-agent",
+        "inputs_sha256": {n: sha(os.path.join(processed_dir, n)) for n in ("runs.parquet", "steps.parquet")},
+        "outputs_sha256": {"features.parquet": sha(out)},
+        "code_commit": git("rev-parse", "HEAD"), "code_dirty": bool(git("status", "--porcelain", "qcd"))}, indent=2, ensure_ascii=False), encoding="utf-8")
+    (res / "env.txt").write_text(f"{platform.platform()}\n{platform.processor()}\ncpu_count={os.cpu_count()}\npython={sys.version}\n"
+                                 f"pandas={pd.__version__}\npyarrow={pyarrow.__version__}\n{ruff_v}\n", encoding="utf-8")
+    return res
+
+
+if __name__ == "__main__":
+    print(main(sys.argv[1]))
