@@ -73,7 +73,8 @@ rows = run_features(task, steps)             # offline = lặp update
   - **Lỗi thực thi:** traceback, `XxxError:`/`XxxException:` đầu dòng, `command not found`, `No such file or directory`, `Permission denied`, `fatal:`/`error:` đầu dòng, `Segmentation fault`.
   - **Lỗi editor:** `ERROR:` đầu observation, "No replacement was performed", "did not appear verbatim", "does not exist", "Your proposed edit has introduced new syntax error".
   - Regex chính xác nằm trong code, ghim ở commit Phần B.
-- **Chữ ký lỗi:** dòng đầu tiên khớp mẫu lỗi, thay chữ số bằng `0`, cắt còn 200 ký tự.
+- **Chữ ký lỗi:** dòng **cuối cùng** khớp mẫu lỗi (với traceback là dòng exception), thay chữ số bằng `0`, cắt còn 200 ký tự.
+  - Sửa ngày 2026-10-21 khi viết plan thực thi, trước khi chốt Phần B. Bản trước ghi "dòng đầu tiên", khiến mọi traceback có chung chữ ký "Traceback (most recent call last):".
 - **Trạng thái trừu tượng:** `kind` + đầu lệnh.
   - Shell/python/input: chương trình chạy đầu tiên, sau khi bỏ `cd … &&`, `sudo`, `timeout N` và phần gán biến môi trường.
   - Edit/view: basename của path.
@@ -130,7 +131,7 @@ Ký hiệu † đánh dấu feature suy ra từ nội dung sửa. Các feature n
 |---|---|---|
 | `a_n_edits`, `a_n_py` | số thao tác sửa ở step k (mọi file; riêng `.py`) | — |
 | `a_whole` † | 1 nếu có thao tác `.py` toàn văn; 0 nếu chỉ có đoạn | không có thao tác `.py` có nội dung |
-| `a_syn`, `a_flake`, `a_sec` † | số lỗi ruff nhóm E9 / F / S trên nội dung mới của các thao tác `.py`. Với đoạn code: dedent trước rồi chỉ đếm mã an toàn với đoạn (§2.4) | không có nội dung `.py` |
+| `a_syn`, `a_flake`, `a_sec` † | số lỗi ruff nhóm cú pháp / F / S trên nội dung mới của các thao tác `.py`. Lỗi cú pháp: ruff 0.15.12 dùng mã `invalid-syntax`, không dùng `E999`; đếm cả mã E9xx. Với đoạn code: dedent trước rồi chỉ đếm mã an toàn với đoạn (§2.4) | không có nội dung `.py` |
 | `a_lint_delta` † | Σ trên các thao tác `str_replace` `.py` của số lỗi(new) − số lỗi(old) | không có `str_replace` `.py` |
 | `a_add_lines`, `a_del_lines` † | lp(số dòng của new), lp(số dòng của old) | không có nội dung tương ứng |
 | `a_reedit20` | lp(max qua các thao tác của số lần đã sửa cùng path trong 20 step trước) | không có thao tác |
@@ -165,7 +166,7 @@ Ký hiệu † đánh dấu feature suy ra từ nội dung sửa. Các feature n
 | `r_overlap` | \|token(action_k) ∩ T\| / \|token(action_k)\| | action không có token |
 | `r_overlap_msg` | như trên, tính với `message` | `message` không có token |
 | `r_cov10` | \|(∪ token của 10 action cuối) ∩ T\| / \|T\| | T rỗng |
-| `r_path_task` | 1 nếu basename của một path mà step chạm tới có trong mô tả task | step không chạm path nào |
+| `r_path_task` | 1 nếu basename của một path mà step chạm tới có trong mô tả task. "Path mà step chạm tới" = path của các thao tác sửa (§2.2) cộng `args["path"]`; không đoán path từ đối số của `cat`/`grep` (làm rõ khi viết plan thực thi) | step không có path nào |
 
 - **Tổng cộng 49 feature.**
 - **Không có feature nào chỉ phụ thuộc mô tả task**, ví dụ độ dài task (A20).
