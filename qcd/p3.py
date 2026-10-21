@@ -420,8 +420,13 @@ def max_stat(stats):
     return INF if stats is None else max(stats)
 
 
-def calibrate(cal, stats, seed, alpha):
-    """Phần B §3: 1 run S mỗi task (seed), cặp (M_i, U_i) → ((h, u_h), n, lý do h = +∞: "" | "few" | "failed")."""
+def calibrate(cal, stats, seed, alpha, outer):
+    """Phần B §3: 1 run S mỗi task (seed), cặp (M_i, U_i) → ((h, u_h), n, lý do h = +∞: "" | "few" | "failed").
+
+    Run của fold test của outer → ValueError (D13).
+    """
+    if any(r["fold"] == outer for r in cal):
+        raise ValueError("hàm hiệu chỉnh nhận run của fold test (D13)")
     ids = one_run_per_task([(r["traj_id"], r["task_name"]) for r in cal], seed)
     thr = conformal_threshold([(max_stat(stats[t]), tie_u(seed, t)) for t in ids], alpha)
     n = len(ids)
@@ -459,7 +464,7 @@ def stop_i(preds, runs, seed):
                     cal = [r for r in runs if r["fold"] == c and r["pop"] == "S"]
                     first, second = halves(cal, c)
                     st = preds[(m, seed, k)]
-                    thr, _, why = calibrate([r for r in cal if r["agent"] == a and r["task_name"] in first], st, seed, alpha)
+                    thr, _, why = calibrate([r for r in cal if r["agent"] == a and r["task_name"] in first], st, seed, alpha, k)
                     inf_failed += why == "failed"
                     if thr[0] == INF:
                         continue
@@ -482,7 +487,7 @@ def tables(preds, runs):
         cal = [r for r in runs if r["fold"] == (k + 1) % 5 and r["pop"] == "S"]
         for a in AGENTS:
             for alpha in ALPHAS:
-                (h, u), n, why = calibrate([r for r in cal if r["agent"] == a], preds[(m, s, k)], s, alpha)
+                (h, u), n, why = calibrate([r for r in cal if r["agent"] == a], preds[(m, s, k)], s, alpha, k)
                 rows.append({"section": "threshold", "method": m, "seed": s, "outer": k, "scaffold": a, "alpha": alpha, "n": n,
                              "h": h, "u_h": u, "inf_reason": why})
     for s in sorted({key[1] for key in preds}):

@@ -140,13 +140,20 @@ def test_b3_block_runs_through_runner(runs, two_configs):
 
 
 def test_calibrate_reports_why_threshold_is_infinite():
-    cal = [{"traj_id": f"r{i}", "task_name": f"t{i}"} for i in range(20)]
+    cal = [{"traj_id": f"r{i}", "task_name": f"t{i}", "fold": 1} for i in range(20)]
     stats = {r["traj_id"]: [float(i)] for i, r in enumerate(cal)}
-    (h, _), n, why = p3.calibrate(cal, stats, 0, 0.05)
+    (h, _), n, why = p3.calibrate(cal, stats, 0, 0.05, outer=0)
     assert n == 20 and h < INF and why == ""
-    assert p3.calibrate([], stats, 0, 0.05)[2] == "few"  # scaffold không có run S trong fold hiệu chỉnh
+    assert p3.calibrate([], stats, 0, 0.05, outer=0)[2] == "few"  # scaffold không có run S trong fold hiệu chỉnh
     bad = {**stats, "r19": None}  # r = ⌈21 · 0,95⌉ = 20 = n: run lỗi (M = +∞) nằm đúng ở vị trí thứ 20
-    assert p3.calibrate(cal, bad, 0, 0.05)[0][0] == INF and p3.calibrate(cal, bad, 0, 0.05)[2] == "failed"
+    assert p3.calibrate(cal, bad, 0, 0.05, outer=0)[0][0] == INF and p3.calibrate(cal, bad, 0, 0.05, outer=0)[2] == "failed"
+
+
+def test_calibrate_rejects_test_fold_runs():
+    """D13: hàm hiệu chỉnh (dùng cho ngưỡng và điểm dừng (i)) báo lỗi khi nhận run của fold test."""
+    cal = [{"traj_id": "r0", "task_name": "t0", "fold": 3}]
+    with pytest.raises(ValueError, match="D13"):
+        p3.calibrate(cal, {"r0": [1.0]}, 0, 0.1, outer=3)
 
 
 def test_parity_fails_on_nan_difference(runs):
