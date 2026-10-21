@@ -31,10 +31,13 @@ def to_dubey_steps(task, steps, errs):
     return out
 
 
-def run_dubey(fit, score, config, seed):
-    """Fit ChannelMaxESNMonitor(cusum=True) trên `fit` (chỉ run S), chấm điểm `score`.
+THREADS_1 = {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}  # tiến trình con chạy song song (D7)
 
-    → {traj_id: {"stat": thống kê theo step (max qua kênh), "channels": CUSUM từng kênh}}.
+
+def run_dubey_batch(fit, score, jobs, channels):
+    """Fit ChannelMaxESNMonitor(cusum=True) trên `fit` (chỉ run S) cho từng job {"config", "seed"}, chấm `score` (design P3 D7).
+
+    → list theo jobs: {"runs": {traj_id: {"stat", "channels"?} | {"error"}}}, hoặc {"error"} khi fit của job đó lỗi.
     """
     git = lambda *a: subprocess.run(["git", "-C", DUBEY_REPO, *a], capture_output=True, text=True).stdout.strip()
     if git("rev-parse", "HEAD") != DUBEY_COMMIT or git("status", "--porcelain"):
@@ -42,10 +45,22 @@ def run_dubey(fit, score, config, seed):
     with tempfile.TemporaryDirectory(prefix="dubey-") as d:
         req, resp = os.path.join(d, "request.json"), os.path.join(d, "response.json")
         with open(req, "w", encoding="utf-8") as f:
-            json.dump({"repo": DUBEY_REPO, "fit": fit, "score": score, "config": config, "seed": seed}, f, ensure_ascii=False)
+            json.dump({"repo": DUBEY_REPO, "fit": fit, "score": score, "jobs": jobs, "channels": channels}, f, ensure_ascii=False)
         # -X utf8: stdio của tiến trình con là UTF-8 (mặc định cp1252 trên Windows dưới -I)
-        r = subprocess.run([DUBEY_PY, "-I", "-X", "utf8", RUNNER, req, resp], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        r = subprocess.run([DUBEY_PY, "-I", "-X", "utf8", RUNNER, req, resp], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", env={**os.environ, **THREADS_1})
         if r.returncode:
             raise RuntimeError(f"dubey_runner thất bại (exit {r.returncode}):\n{r.stderr[-3000:]}")
         with open(resp, encoding="utf-8") as f:
             return json.load(f)
+
+
+def run_dubey(fit, score, config, seed):
+    """Một job, có kênh → {traj_id: {"stat": thống kê theo step (max qua kênh), "channels": CUSUM từng kênh} | {"error"}}.
+
+    Fit lỗi → RuntimeError.
+    """
+    out = run_dubey_batch(fit, score, [{"config": config, "seed": seed}], True)[0]
+    if "error" in out:
+        raise RuntimeError(f"dubey_runner: fit lỗi: {out['error']}")
+    return out["runs"]

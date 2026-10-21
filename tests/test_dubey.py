@@ -53,6 +53,7 @@ def test_run_dubey_extended_channel_x_and_errors_surface():
 
 
 CFG = {"channels": ["e", "m"], "K": 4, "reservoir_size": 64, "leak_rate": 0.3, "spectral_radius": 0.9, "cusum_k": 0.5}
+PINNED = "a18de8c"  # commit code mà Phần B ghim
 
 
 @pytest.mark.skipif(not os.path.exists(DUBEY_PY), reason="chưa dựng venv Dubey")
@@ -77,3 +78,50 @@ def test_to_dubey_steps_gives_python_bools():
     import numpy as np
     d = to_dubey_steps("t", [S("shell", "b", "ls", obs="x")] * 3, np.array([0.0, 1.0, np.nan]))
     assert [x["error"] for x in d] == [False, True, False] and json.dumps(d)
+
+
+@pytest.mark.skipif(not os.path.exists(DUBEY_PY), reason="chưa dựng venv Dubey")
+def test_batch_equals_single_jobs():
+    """Một lần gọi nhiều job (dùng chung Episode, monitor chạy nối tiếp) cho đúng số của từng job gọi riêng (design P3 D7)."""
+    from qcd.dubey import run_dubey_batch
+    fit, score = _episodes(20, 1), _episodes(3, 2)
+    jobs = [{"config": CFG, "seed": 0}, {"config": {**CFG, "channels": ["e", "m", "x"], "K": 2}, "seed": 3}]
+    for job, got in zip(jobs, run_dubey_batch(fit, score, jobs, True)):
+        want = run_dubey(fit, score, job["config"], job["seed"])
+        for k, w in want.items():
+            g = got["runs"][k]
+            assert max(abs(a - b) for a, b in zip(g["stat"], w["stat"])) <= 1e-12 and len(g["stat"]) == len(w["stat"])
+            assert all(max(abs(a - b) for a, b in zip(gc, wc)) <= 1e-12 for gc, wc in zip(g["channels"], w["channels"]))
+
+
+@pytest.mark.skipif(not os.path.exists(DUBEY_PY), reason="chưa dựng venv Dubey")
+def test_batch_runner_matches_pinned_runner(tmp_path):
+    """Runner theo lô cho cùng số với runner ở commit Phần B ghim (a18de8c), 1 job có kênh."""
+    import json
+    import subprocess
+    from pathlib import Path
+    from qcd.dubey import DUBEY_REPO, THREADS_1
+    root = Path(__file__).resolve().parents[1]
+    old = tmp_path / "old_runner.py"
+    old.write_text(subprocess.run(["git", "show", f"{PINNED}:qcd/dubey_runner.py"], capture_output=True, text=True, encoding="utf-8",
+                                  cwd=root, check=True).stdout, encoding="utf-8")
+    fit, score = _episodes(20, 1), _episodes(3, 2)
+    req, resp = tmp_path / "req.json", tmp_path / "resp.json"
+    req.write_text(json.dumps({"repo": DUBEY_REPO, "fit": fit, "score": score, "config": CFG, "seed": 0}), encoding="utf-8")
+    subprocess.run([DUBEY_PY, "-I", "-X", "utf8", str(old), str(req), str(resp)], check=True, capture_output=True,
+                   env={**os.environ, **THREADS_1})
+    want, got = json.loads(resp.read_text(encoding="utf-8")), run_dubey(fit, score, CFG, 0)
+    assert sorted(got) == sorted(want)
+    for k, w in want.items():
+        assert max(abs(a - b) for a, b in zip(got[k]["stat"], w["stat"])) <= 1e-12
+
+
+@pytest.mark.skipif(not os.path.exists(DUBEY_PY), reason="chưa dựng venv Dubey")
+def test_fit_error_is_per_job_and_bad_episode_is_per_run():
+    """Amendment 1 E2: fit lỗi chỉ hỏng job đó; episode hỏng chỉ hỏng run đó."""
+    from qcd.dubey import run_dubey_batch
+    score = _episodes(2, 2)
+    score["bad"] = [dict(s, latency_s=-1.0) for s in next(iter(score.values()))]  # TraceSchemaError khi dựng Episode
+    good, bad = run_dubey_batch(_episodes(8, 1), score, [{"config": CFG, "seed": 0}, {"config": {**CFG, "K": 0}, "seed": 0}], False)
+    assert "K must be >= 1" in bad["error"] and "TraceSchemaError" in good["runs"]["bad"]["error"]
+    assert all(len(v["stat"]) == 12 and "channels" not in v for k, v in good["runs"].items() if k != "bad")
