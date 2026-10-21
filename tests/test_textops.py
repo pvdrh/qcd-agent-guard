@@ -122,7 +122,7 @@ def test_lint_counts_whole_file_and_fragment():
 
 
 def test_fragment_unsafe_pinned_from_probe():
-    """Ghim theo results/p2-ruff-fragments/20261021-102327_seed0: precision < 0,9 với ≥ 10 lỗi trên cửa sổ."""
+    """Ghim theo results/p2-ruff-fragments/20261021-103733_seed0: precision < 0,9 với ≥ 10 lỗi trên cửa sổ."""
     from qcd.textops import FRAGMENT_UNSAFE
     assert FRAGMENT_UNSAFE == {"F401", "F701", "F702", "F704", "F706", "F821", "F841", "invalid-syntax"}
 
@@ -139,3 +139,10 @@ def test_test_summary_counts():
     assert test_summary("===== 1 warning, 1 error in 0.51s =====") == (0, 1)
     assert test_summary("Ran 4 tests in 0.010s\n\nFAILED (failures=1)") == (3, 1) and test_summary("Ran 2 tests in 0.1s\n\nOK") == (2, 0)
     assert test_summary("hello") is None
+
+
+def test_test_summary_never_negative():
+    """Tìm thấy khi dựng bảng feature trên dữ liệu thật: unittest lỗi import có 'Ran 0 tests … FAILED (errors=1)'."""
+    from qcd.textops import test_summary
+    assert test_summary("Ran 0 tests in 0.000s\n\nFAILED (errors=1)") == (0, 1)
+    assert test_summary("Tests run: 2, Failures: 2, Errors: 1") == (0, 3)

@@ -205,14 +205,14 @@ def test_summary(text):
     if m := list(re.finditer(r"^Ran (\d+) tests? in", text or "", re.M)):
         f = re.search(r"^FAILED \(([^)]*)\)", text[m[-1].end():], re.M)
         bad = n(r"(?:failures|errors)=(\d+)", f.group(1)) if f else 0
-        return int(m[-1].group(1)) - bad, bad
+        return max(0, int(m[-1].group(1)) - bad), bad  # lỗi setUpModule/import: errors không nằm trong số Ran
     if m := re.findall(r"Tests:\s+(?:(\d+) failed, )?(?:\d+ skipped, )?(?:(\d+) passed, )?\d+ total", text or ""):
         return int(m[-1][1] or 0), int(m[-1][0] or 0)
     if m := re.findall(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed", text or ""):
         return int(m[-1][0]), int(m[-1][1])
     if m := re.findall(r"Tests run: (\d+), Failures: (\d+), Errors: (\d+)", text or ""):
         run, f, e = map(int, m[-1])
-        return run - f - e, f + e
+        return max(0, run - f - e), f + e
     if re.search(r"\d+ (?:passing|failing)\b", text or ""):  # mocha
         return n(r"(\d+) passing\b", text), n(r"(\d+) failing\b", text)
     if re.search(r"\bno tests ran\b", text or ""):
@@ -222,7 +222,7 @@ def test_summary(text):
 
 RUFF, RUFF_VERSION = "ruff", "0.15.12"
 # Mã ruff KHÔNG tin được khi chạy trên đoạn code: precision < 0,9 với ≥ 10 lỗi trên cửa sổ (design.md §2.4).
-# Ghim từ probe không dùng nhãn results/p2-ruff-fragments/20261021-102327_seed0. Mã còn lại (kể cả mã hiếm) được đếm.
+# Ghim từ probe không dùng nhãn results/p2-ruff-fragments/20261021-103733_seed0. Mã còn lại (kể cả mã hiếm) được đếm.
 FRAGMENT_UNSAFE = frozenset({"F401", "F701", "F702", "F704", "F706", "F821", "F841", "invalid-syntax"})
 
 
