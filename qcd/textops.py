@@ -13,6 +13,7 @@ from collections import Counter, namedtuple
 
 Op = namedtuple("Op", "path old new mode")  # mode: whole | fragment | unknown | undo | delete
 SCREEN_MARKER = "Current Terminal Screen"  # Terminus2: observation là ảnh chụp toàn màn hình
+PROMPT = re.compile(r"(?:\([^)\n]*\) ?)?[^\s@]+@[^\s:]+:[^\n]*?[#$] (\S.*)")  # dòng prompt Terminus2: (venv) user@host:path# lệnh
 TAIL = 10_000  # regex chỉ chạy trên 10.000 ký tự cuối của observation
 
 # [ \t]* thay cho \s* sau ^: \s* dưới re.M vượt qua dòng trống và thành bậc hai trên chuỗi dòng trống
@@ -293,12 +294,19 @@ def is_test_path(path):
     return bool(TEST_PATH.search((path or "").replace("\\", "/")))
 
 
-def scan_text(obs, prev_obs=""):
-    """Phần observation để chạy regex: 10.000 ký tự cuối; ảnh chụp toàn màn hình chỉ giữ các dòng chưa có ở prev_obs.
+def scan_text(obs, prev_obs="", cmd=""):
+    """Phần observation để chạy regex: 10.000 ký tự cuối. Ảnh chụp toàn màn hình (#15): còn echo lệnh của step (dòng prompt
+    bắt đầu bằng dòng lệnh đầu, cắt 25 ký tự) → chỉ giữ các dòng sau echo cuối; không thấy → giữ các dòng chưa có ở prev_obs.
 
-    prev_obs = màn hình gần nhất + output mới từ sau nó (Tracker giữ, #15), không chỉ observation ngay trước.
+    prev_obs = màn hình gần nhất + output mới từ sau nó (Tracker giữ), không chỉ observation ngay trước.
     """
     obs = (obs or "").replace("\r\n", "\n")
+    first = next((l.strip() for l in (cmd or "").split("\n") if l.strip()), "")[:25]
+    if SCREEN_MARKER in obs and first:  # chạy lại cùng lệnh ra cùng lỗi: phép trừ bên dưới sẽ coi là dòng cũ
+        lines = obs.split("\n")
+        echo = [i for i, l in enumerate(lines) if first in l and (m := PROMPT.match(l)) and m.group(1).startswith(first)]
+        if echo:
+            return "\n".join(lines[echo[-1] + 1:])[-TAIL:]
     if SCREEN_MARKER in obs and prev_obs:  # trừ theo số lần xuất hiện: lỗi in lại (trùng dòng cũ) vẫn là dòng mới
         left, keep = Counter(prev_obs.replace("\r\n", "\n").split("\n")), []
         for l in obs.split("\n"):

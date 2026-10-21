@@ -169,7 +169,7 @@ class Tracker:
         self.k += 1
         kind = step.kind if step.kind in KINDS else "other"
         f = {f"p_kind_{k}": float(kind == k) for k in KINDS}
-        text = scan_text(step.obs, self.prev_obs)
+        text = scan_text(step.obs, self.prev_obs, step.command)
         err = self._err(step, text)
         if err is not None:
             self.streak = self.streak + 1 if err else 0

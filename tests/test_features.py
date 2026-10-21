@@ -333,3 +333,10 @@ def test_path_task_matches_dotfiles(ruff):
     """Review cuối M5: basename cũng bỏ '.' và '-' ở hai đầu như token của task, nên '.gitignore' khớp."""
     step = S("edit", "x", args={"command": "create", "path": "/app/.gitignore", "file_text": "node_modules\n"})
     assert Tracker("Add node_modules to .gitignore").update(step)["r_path_task"] == 1
+
+
+def test_screen_rerun_of_failing_command_counts_as_new_error():
+    """#15 (neo echo): agent chạy lại cùng lệnh hỏng, bản chạy cũ đã trôi khỏi màn hình → vẫn là lỗi mới."""
+    scr = f"{SCREEN_MARKER}\nroot@host:/app# python3 a.py\nSyntaxError: invalid syntax\nroot@host:/app# "
+    t = seq(S("shell", "keystrokes", "python3 a.py\n", obs=scr), S("shell", "keystrokes", "python3 a.py\n", obs=scr))
+    assert [f["p_err"] for f in t] == [1, 1]

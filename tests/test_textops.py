@@ -286,3 +286,20 @@ def test_test_summary_cargo_sums_every_binary():
            "running 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n")
     assert test_summary(out) == (12, 0)
     assert test_summary("test result: FAILED. 3 passed; 1 failed; 0 ignored\n\ntest result: FAILED. 0 passed; 2 failed; 0 ignored\n") == (3, 3)
+
+
+def test_scan_text_screen_takes_output_after_own_echo():
+    """#15 (neo echo): màn hình có echo lệnh của step → chỉ lấy dòng sau echo cuối; chạy lại cùng lệnh ra cùng lỗi vẫn là lỗi mới."""
+    p = "root@host:/app# "
+    run = f"{p}python3 a.py\nSyntaxError: invalid syntax\n"
+    assert exec_error(scan_text(f"{SCREEN_MARKER}\n{run}{p}", f"{SCREEN_MARKER}\n{run}{p}", "python3 a.py\n"))
+    scr = f"{SCREEN_MARKER}\n{p}wget x\nbash: wget: command not found\n(venv) {p}ls\na.py\n{p}"
+    assert scan_text(scr, "", "ls\n") == f"a.py\n{p}"  # lỗi cũ trên echo không tính, kể cả khi prev_obs không có nó
+    assert exec_error(scan_text(scr, "", ""))  # không có lệnh (step chờ) → trừ như cũ
+
+
+def test_scan_text_prompt_match_is_linear():
+    import time
+    t0 = time.perf_counter()
+    assert scan_text(f"{SCREEN_MARKER}\n" + "a@b:" * 50_000 + "x", "", "x") != ""
+    assert time.perf_counter() - t0 < 0.5
