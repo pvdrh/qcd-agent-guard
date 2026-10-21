@@ -126,3 +126,16 @@ def test_fragment_unsafe_pinned_from_probe():
     from qcd.textops import FRAGMENT_UNSAFE
     assert FRAGMENT_UNSAFE == {"F401", "F701", "F702", "F704", "F706", "F821", "F841", "invalid-syntax"}
 
+
+def test_test_kind():
+    from qcd.textops import test_kind
+    assert test_kind("cd /r && python -m pytest -q tests/") == "framework" and test_kind("python test_repro.py") == "adhoc"
+    assert test_kind("pip install pytest") is None and test_kind("ls tests") is None
+
+
+def test_test_summary_counts():
+    from qcd.textops import test_summary
+    assert test_summary("===== 2 failed, 3 passed in 0.51s =====") == (3, 2)
+    assert test_summary("===== 1 warning, 1 error in 0.51s =====") == (0, 1)
+    assert test_summary("Ran 4 tests in 0.010s\n\nFAILED (failures=1)") == (3, 1) and test_summary("Ran 2 tests in 0.1s\n\nOK") == (2, 0)
+    assert test_summary("hello") is None

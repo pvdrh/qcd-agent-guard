@@ -161,6 +161,65 @@ def tokens(text):
     return {w for w in (t.lower() for t in IDENT.findall(text or "")) if w not in STOPWORDS}
 
 
+TEST_CMD = re.compile(  # docs/2026-10-20-p0-probe/scripts/probe.py
+    r"\b(pytest|py\.test|unittest|tox|nox|jest|mocha|vitest|rspec|phpunit|ctest)\b|\b(npm|yarn|pnpm)\s+(run\s+)?test\b"
+    r"|\bgo\s+test\b|\bcargo\s+test\b|\bmvn\b[^\n]*\btest\b|\bgradlew?\b[^\n]*\btest\b|\bmake\s+(check|test)\b"
+    r"|\bpython3?\s+\S*test\S*\.py\b|\bdotnet\s+test\b")
+RUN = re.compile(  # docs/2026-10-20-p0-probe/scripts/diag_g3g4.py: lệnh thật sự chạy framework test
+    r"(^|[;&|(\"'`]\s*)(timeout\s+\d+\s+)?(\w+=\S*\s+)*((uv|poetry|pipenv)\s+run\s+)?(\S*/)?"
+    r"((python3?\s+-m\s+)?(pytest|py\.test|unittest|tox|nox)|(go|cargo|dotnet)\s+test|(npm|yarn|pnpm)\s+(run\s+)?test"
+    r"|make\s+(check|test)|jest|mocha|vitest|rspec|phpunit|ctest|mvn|\./gradlew|gradle)\b|python3?(\.\d+)?\s+-m\s+(pytest|unittest)\b", re.M)
+INSTALL = re.compile(r"\b(pip3?|apt(-get)?|conda|npm|yarn|pnpm|uv)\s+(install|add|i)\b")
+PYTEST_SUM = re.compile(r"^.*\b\d+ (?:passed|failed|errors?|skipped|xfailed|xpassed|deselected|warnings?)\b.*\bin [\d.]+s\b.*$", re.M)
+
+
+def _strip_heredoc(cmd):
+    out, marker = [], None
+    for line in (cmd or "").replace("\r\n", "\n").split("\n"):
+        if marker:
+            marker = None if line.strip() == marker else marker
+            continue
+        out.append(line)
+        m = HEREDOC.search(line)
+        marker = m.group(2) if m else None
+    return "\n".join(out)
+
+
+def test_kind(command):
+    """"framework" | "adhoc" | None — phân loại như chẩn đoán P0 §4.1 (cài gói, chỉ xem, từ khóa trong heredoc → None)."""
+    c = _strip_heredoc(command)
+    m = TEST_CMD.search(c)
+    if not m or INSTALL.search(c):
+        return None
+    if m.group(0).startswith("python"):
+        return "adhoc"
+    return None if re.search(r"--version|--help|--collect-only", c) or not RUN.search(c) else "framework"
+
+
+def test_summary(text):
+    """(số passed, số failed + error) từ dòng tổng kết test cuối cùng; None nếu không có dòng tổng kết."""
+    n = lambda pat, s: sum(int(x) for x in re.findall(pat, s))
+    if hits := PYTEST_SUM.findall(text or ""):
+        s = hits[-1]
+        return n(r"(\d+) passed", s), n(r"(\d+) failed", s) + n(r"(\d+) errors?\b", s)
+    if m := list(re.finditer(r"^Ran (\d+) tests? in", text or "", re.M)):
+        f = re.search(r"^FAILED \(([^)]*)\)", text[m[-1].end():], re.M)
+        bad = n(r"(?:failures|errors)=(\d+)", f.group(1)) if f else 0
+        return int(m[-1].group(1)) - bad, bad
+    if m := re.findall(r"Tests:\s+(?:(\d+) failed, )?(?:\d+ skipped, )?(?:(\d+) passed, )?\d+ total", text or ""):
+        return int(m[-1][1] or 0), int(m[-1][0] or 0)
+    if m := re.findall(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed", text or ""):
+        return int(m[-1][0]), int(m[-1][1])
+    if m := re.findall(r"Tests run: (\d+), Failures: (\d+), Errors: (\d+)", text or ""):
+        run, f, e = map(int, m[-1])
+        return run - f - e, f + e
+    if re.search(r"\d+ (?:passing|failing)\b", text or ""):  # mocha
+        return n(r"(\d+) passing\b", text), n(r"(\d+) failing\b", text)
+    if re.search(r"\bno tests ran\b", text or ""):
+        return 0, 0
+    return None
+
+
 RUFF, RUFF_VERSION = "ruff", "0.15.12"
 # Mã ruff KHÔNG tin được khi chạy trên đoạn code: precision < 0,9 với ≥ 10 lỗi trên cửa sổ (design.md §2.4).
 # Ghim từ probe không dùng nhãn results/p2-ruff-fragments/20261021-102327_seed0. Mã còn lại (kể cả mã hiếm) được đếm.

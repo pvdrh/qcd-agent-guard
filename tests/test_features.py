@@ -132,3 +132,27 @@ def test_aedit_windows_and_since(ruff):
     assert r[1]["a_lint_w10"] == 1 and r[11]["a_lint_w10"] is None
     assert seq(S("edit", "edit", args={}))[0]["a_n_edits"] == 1  # args rỗng: không lỗi
 
+
+def test_atest_and_adherence_names():
+    from qcd.features import FEATURES_ATEST, FEATURES_R
+    assert len(FEATURES_ATEST) == 8 and len(FEATURES_R) == 4
+
+
+def test_atest_outcomes():
+    py = lambda obs, code=None: S("shell", "b", "python -m pytest -q", obs=obs, exit_code=code)
+    r = seq(py("===== 5 passed in 1.2s ====="), S("shell", "b", "ls"), py("===== 1 failed, 4 passed in 1s ====="))
+    assert (r[0]["t_fw"], r[0]["t_adhoc"], r[0]["t_fail"], r[0]["t_npass"], r[0]["t_nfail"]) == (1, 0, 0, lp(5), 0)
+    assert r[1]["t_fail"] is None and r[1]["t_npass"] is None and r[1]["t_since_pass"] == 1
+    assert (r[2]["t_fail"], r[2]["t_regress"], r[2]["t_fail_streak"], r[2]["t_since_pass"]) == (1, 1, 1, 2)
+    assert seq(py("no summary", code=1))[0]["t_fail"] == 1 and seq(py("no summary"))[0]["t_fail"] is None
+    assert seq(py("no summary"))[0]["t_since_pass"] is None and seq(py("no summary"))[0]["t_regress"] is None
+
+
+def test_adherence():
+    tr = Tracker("parse_config handles empty path in config.py")
+    f = tr.update(S("shell", "b", "cat parse_config.py"))
+    assert f["r_overlap"] == 1.0 and f["r_overlap_msg"] is None and f["r_path_task"] is None
+    g = tr.update(S("view", "read", args={"path": "src/config.py"}, message="look at the config parser"))
+    assert g["r_path_task"] == 1 and 0 < g["r_overlap_msg"] < 1 and g["r_cov10"] > 0
+    assert Tracker("x").update(S("view", "read", args={"path": "src/other.py"}))["r_path_task"] == 0
+    assert Tracker("").update(S("shell", "b", "ls"))["r_cov10"] is None and Tracker("x").update(S("shell", "b", "ls"))["r_overlap"] is None
