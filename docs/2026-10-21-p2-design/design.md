@@ -1,7 +1,7 @@
 # Thiết kế P2 — bộ tính feature 3 kênh, lõi detector và các baseline
 
 - **Ngày:** 2026-10-21.
-- **Trạng thái:** CHỜ DUYỆT. Chỉ sau khi user duyệt mới viết plan thực thi P2 và code.
+- **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-21 (quyết định #13). Bước tiếp theo là plan thực thi P2, cũng cần user duyệt trước khi code.
 - **Plan:** `plans/2026-10-20-research-plan-codetracebench.md`, mục P2.
 - **Đi kèm:**
   - bản nháp pre-registration Phần B: `preregistration-part-b.md`;
@@ -25,7 +25,7 @@
 3. **Baseline luật cố định = StuckDetector của OpenHands**, báo cáo 2 chế độ: nguyên bản và hiệu chỉnh conformal.
 4. **Định vị:** metric QCD làm chính; F1 theo công thức README của CodeTraceBench đặt ở phụ lục.
 
-**Đề xuất sau review vòng 3, chờ user chọn** (lý do ở mục 5 và 9):
+**User chọn thêm ngày 2026-10-21, sau review vòng 3** (đều là phương án khuyến nghị; lý do ở mục 5 và 9):
 
 5. **Thêm baseline B0 "đếm bước"** vào họ kiểm định chính, làm đối chứng cho độ dài run.
    - Run F⁺ dài hơn run S: trung vị 34 so với 25 step, phân vị 90 là 114 so với 52.
@@ -360,10 +360,10 @@ Mọi baseline, trừ B1′, dùng cùng thủ tục hiệu chỉnh, trên cùng
 | Cách cài bộ tính feature | (a) vector hóa bằng pandas cho offline, bản riêng cho plugin; (b) một bản tuần tự, thư viện chuẩn | (b) | Một đường code nên offline và plugin không lệch nhau. Chi phí offline khoảng 10 phút. |
 | Luật ruff trên đoạn code | (a) giữ mọi luật; (b) tự chọn danh sách luật "không phụ thuộc ngữ cảnh"; (c) probe không dùng nhãn | (c) | Có số đo thay vì đoán, không dùng nhãn, và trả lời câu hỏi P0 còn để ngỏ. |
 | Bộ đếm lặp | (a) cộng dồn từ đầu run; (b) trong cửa sổ 20 step | (b) | Cộng dồn đóng vai trò đồng hồ (#8). |
-| Đối chứng độ dài run | (a) không có; (b) chỉ phân tích độ nhạy theo độ dài; (c) B0 trong họ kiểm định chính, kèm phân tích độ nhạy | (c), **chờ user** | Run F⁺ dài hơn run S. Không có B0 thì không tách được "phát hiện thay đổi" khỏi "run dài". |
-| Tập hiệu chỉnh khi run gom cụm theo task | (a) mọi run S: n lớn, đảm bảo chỉ danh nghĩa; (b) 1 run mỗi task: đảm bảo hợp lệ ở mức task, n nhỏ hơn; (c) max theo task: đảm bảo cho cả task, bảo thủ hơn | (b), **chờ user** | (b) cho đúng điều mà paper muốn phát biểu. Số task mỗi fold vẫn đủ cho α = 0,05, trừ SWE-agent (đã như vậy từ trước). (a) dùng làm phân tích độ nhạy. |
+| Đối chứng độ dài run | (a) không có; (b) chỉ phân tích độ nhạy theo độ dài; (c) B0 trong họ kiểm định chính, kèm phân tích độ nhạy | (c), user chọn | Run F⁺ dài hơn run S. Không có B0 thì không tách được "phát hiện thay đổi" khỏi "run dài". |
+| Tập hiệu chỉnh khi run gom cụm theo task | (a) mọi run S: n lớn, đảm bảo chỉ danh nghĩa; (b) 1 run mỗi task: đảm bảo hợp lệ ở mức task, n nhỏ hơn; (c) max theo task: đảm bảo cho cả task, bảo thủ hơn | (b), user chọn | (b) cho đúng điều mà paper muốn phát biểu. Số task mỗi fold vẫn đủ cho α = 0,05, trừ SWE-agent (đã như vậy từ trước). (a) dùng làm phân tích độ nhạy. |
 | Giá trị trùng của thống kê | (a) chỉ dùng bất đẳng thức chặt; (b) phá thế hòa ngẫu nhiên | (b) | Với (a), thống kê rời rạc dùng ít hơn α, nên so sánh không cùng mức. |
-| Feature artifact của mini-SWE-agent | (a) để trống cả kênh; (b) để trống nhóm A-edit; (c) chỉ để trống feature † | (c), **chờ user** | G3 (căn cứ của #11) chỉ đo khả năng tái dựng nội dung. (a) và (b) khiến giá trị thiếu tự đánh dấu scaffold, trái tinh thần Phần A §8. |
+| Feature artifact của mini-SWE-agent | (a) để trống cả kênh; (b) để trống nhóm A-edit; (c) chỉ để trống feature † | (c), user chọn | G3 (căn cứ của #11) chỉ đo khả năng tái dựng nội dung. (a) và (b) khiến giá trị thiếu tự đánh dấu scaffold, trái tinh thần Phần A §8. |
 | Biến thể FSM | (a) monitor luật cycle-rate (monitor online của bài gốc, #8); (b) thêm GBT trên feature FSM, áp lên tiền tố | (a) | Đúng "FSM cycle-rate" của #8. Pipeline GBT là offline và thiếu nhiều công thức. Ablation A4 của RQ1 đã đại diện cho dạng "bộ phân loại tiền tố + ngưỡng". |
 | So `message` trong StuckDetector | (a) như bản gốc; (b) chỉ so ở OpenHands; (c) không so ở mọi scaffold | (c) | Vị trí `message` là quy ước của adapter. (b) làm baseline phụ thuộc tên scaffold. |
 | Commit của Dubey | `d756e2d` (khớp bản arXiv) hoặc HEAD | `d756e2d` | Theo sub agent, `esn.py` không đổi logic giữa hai commit. `d756e2d` không chạy được thì dùng HEAD và ghi rõ. |

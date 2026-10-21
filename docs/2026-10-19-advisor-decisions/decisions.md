@@ -195,6 +195,59 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - Báo cáo P0 có thêm mục đính chính.
   - P2 không dùng `tool`, `k`, `turn` trực tiếp làm feature (data card §2).
 
+## #13 — Thiết kế P2: feature, baseline, bản nháp pre-registration Phần B (2026-10-21)
+
+- **Căn cứ:**
+  - Các tài liệu trong `docs/2026-10-21-p2-design/`:
+    - thiết kế `design.md`;
+    - bản nháp Phần B `preregistration-part-b.md`;
+    - ghi chú khảo cứu `research-notes.md`, ghi nguồn của mọi thông tin về baseline kèm commit SHA.
+  - Số liệu mô tả: `results/p2-design-stats/20261021-094740_seed0`.
+  - Review 3 vòng. Vòng 3 do một sub agent độc lập làm, tìm ra 1 lỗi chặn, 8 lỗi lớn và 10 lỗi nhỏ; tất cả đã được xử lý (`design.md` §9).
+- **Quyết định** (user chọn các phương án khuyến nghị, 2026-10-21):
+  1. **Phát hiện theo nghĩa chặt.** Báo động đầu tiên ở bước ≥ τ mới tính là phát hiện. Báo động trước τ là "báo sớm", báo cáo riêng. Mục tiêu tune của mọi phương pháp dùng định nghĩa này.
+  2. **Ngưỡng conformal đặt theo từng scaffold.** Hiệu chỉnh gộp mọi scaffold là phân tích độ nhạy. Với SWE-agent ở α = 0,05, 3/5 lượt test có ngưỡng = ∞.
+  3. **Baseline luật cố định = StuckDetector của OpenHands.** Port luật 1, 2 và 4, license MIT. Báo cáo 2 chế độ: nguyên bản và hiệu chỉnh conformal.
+  4. **CodeTracer:** chỉ trích số "theo tác giả", kèm lý do không so trực tiếp được:
+     - F1 của họ đo độ trùng tập bước, không phải bước lỗi đầu tiên;
+     - công thức trong README chỉ đạt tối đa 40,50 trên `verified`;
+     - split đánh giá không rõ;
+     - chế độ batch trong code dựng cây phân tích từ nhãn.
+     - Định vị đo bằng τ̂. F1 theo README đặt ở phụ lục.
+  5. **Thêm baseline B0 "đếm bước"** vào họ kiểm định chính. Lý do: run F⁺ dài hơn run S (trung vị 34 so với 25 step).
+  6. **Hiệu chỉnh trên 1 run S mỗi task**, để đảm bảo PFA vẫn hợp lệ khi các run cùng task gom cụm. Hiệu chỉnh trên mọi run S là phân tích độ nhạy.
+  7. **#11 với mini-SWE-agent:** chỉ để trống 12 feature suy ra từ nội dung sửa. Giữ các feature "có sửa file" và kênh test.
+  - User duyệt toàn bộ thiết kế và bản nháp Phần B.
+- **Phương án đã cân nhắc:** bảng §5 của `design.md`, và các phương án khác của 7 điểm trên:
+  - phát hiện theo nghĩa rộng;
+  - hiệu chỉnh gộp mọi scaffold, hoặc theo scaffold × benchmark;
+  - luật cố định tự thiết kế, hoặc thêm luật của Gemini CLI/Cline;
+  - chỉ trích số CodeTracer, hoặc đặt cạnh số của mình;
+  - B0 chỉ dùng trong phân tích độ nhạy, hoặc không thêm;
+  - hiệu chỉnh trên mọi run S, hoặc trên max theo task;
+  - để trống cả nhóm A-edit, hoặc cả kênh artifact.
+- **Thay thế một phần:**
+  - **#8:**
+    - kiểm định McNemar → kiểm định hoán vị đổi dấu ở mức task, vì 1.012 run F⁺ chỉ đến từ 271 task;
+    - danh sách baseline thêm B0;
+    - "FSM cycle-rate" là monitor dạng luật của bài gốc, được validate theo các điểm vận hành ở Table 40/41/25.
+  - **Plan v2:**
+    - dòng CodeTracer của RQ2 và A14;
+    - thứ tự trong P2: Phần B chốt trước mọi metric tính theo nhãn, kể cả inner CV;
+    - điểm dừng của P3;
+    - vai trò fold của RQ3.
+- **Hệ quả:**
+  - Plan tổng thể được cập nhật theo `design.md` §6.
+  - Thứ tự còn lại của P2:
+    1. viết plan thực thi P2, user duyệt;
+    2. code theo TDD;
+    3. probe ruff không dùng nhãn;
+    4. validate FSM trên nebius;
+    5. smoke test các baseline, không tính metric;
+    6. code review;
+    7. chốt Phần B và commit;
+    8. sau đó mới chạy inner CV.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)

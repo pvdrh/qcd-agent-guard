@@ -1,7 +1,11 @@
 # Plan nghiên cứu tổng thể (v2) — Phát hiện online bước lỗi của coding agent bằng QCD nhẹ, trên CodeTraceBench
 
 - **Ngày lập:** 2026-10-20
-- **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-20. P0 xong (GO, decisions #11, `docs/2026-10-20-p0-probe/report.md`). Sửa sau P0: dòng FaaP của RQ2 (P4).
+- **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-20.
+  - P0 xong: GO, quyết định #11, `docs/2026-10-20-p0-probe/report.md`. P1 xong (#12).
+  - Thiết kế P2 duyệt ngày 2026-10-21: quyết định #13, `docs/2026-10-21-p2-design/`.
+  - Sửa sau P0: dòng FaaP của RQ2 (P4).
+  - Sửa sau thiết kế P2 (#13): A14; mục P2, P3; RQ2 (dòng CodeTracer, B0); RQ3; kiểm định.
 - **Thay thế:** `plans/2026-10-20-research-plan.md` (v1, dùng SWE-chat) — theo decisions #10.
 - **Căn cứ:**
   - Sổ quyết định `docs/2026-10-19-advisor-decisions/decisions.md` (#0–#10).
@@ -62,7 +66,7 @@ Câu hỏi đặt ra là câu bài gốc CodeTracer **chưa trả lời**. CodeT
 | A11 | Ghép được với Failure-as-a-Process: `case_id` (`task__scaffold__model`) ↔ (`task_name`, `agent`, `model`, `trial_name`). File của run thất bại có t_err/t_commit/t_surface. `results/oracle_results*.json` có kết quả theo từng trajectory. | Mất so sánh trực tiếp với monitor LLM. | P0 — **không phải** điều kiện go/no-go. | Chỉ trích số tổng của họ "theo tác giả", nêu rõ là khác tập dữ liệu. |
 | A12 | License. CodeTraceBench: MIT. Nhãn của Failure-as-a-Process: không có license → chỉ dùng để đánh giá và trích dẫn. Điều khoản output của các model nguồn (Qwen, Kimi, DeepSeek, …) khi dùng để train model nhỏ: **cần xác minh**. | Rủi ro khi phát hành plugin. | P0: đọc điều khoản. | Không phát hành model đã train, chỉ phát hành code + hướng dẫn tự train. |
 | A13 | Code của Dubey chạy được khi bỏ kênh token log-prob. | Mất baseline gốc. | P2. | Cài lại theo mô tả và ghi rõ (CLAUDE.md §3). |
-| A14 | FSM tự cài khớp số công bố trên `nebius/SWE-agent-trajectories`. Theo tác giả: AUROC 0,799; monitor F1 0,904. | Baseline bị nghi là cài sai. | P2: chạy theo cấu hình mẫu của paper gốc. Cỡ mẫu (sub agent báo 2.000 trace) **chưa xác minh**, phải đọc full text để chốt. | Báo cáo mức lệch. |
+| A14 | FSM tự cài khớp số công bố trên `nebius/SWE-agent-trajectories`. Theo tác giả, monitor online (dạng luật) đạt F1 0,904. Sau khi đọc full text (#13): bài dùng mẫu 2.000 trace, không công bố code, công thức cycle rate hay bảng ánh xạ lệnh. AUROC 0,799 là của pipeline GBT offline, không phải của monitor. | Baseline bị nghi là cài sai. | P2: so với các điểm vận hành của monitor ở Table 40, 41, 25, trên 5 mẫu × 2.000 trace (`docs/2026-10-21-p2-design/design.md` §4.4). | Báo cáo mức lệch; không có tiêu chí đạt/không đạt. |
 | A15 | Ngân sách độ trễ khả thi, gồm thời gian khởi động Python và chạy ruff. | Plugin vượt ngân sách. | P0 đo lần đầu; P5 đo lại. | Chọn feature theo ngân sách. |
 | A16 | Hook chạy ổn trên Windows. | Plugin không chạy trên máy user. | P5: spike sớm. | Hướng dẫn cài riêng cho Windows. |
 | A17 | Ghim được revision HF của CodeTraceBench. | Không reproduce được. | P0. | Lưu checksum và ngày tải. |
@@ -132,54 +136,68 @@ Bước rẻ đặt trước, có quyền phủ quyết bước đắt: P0 phủ
 
 ### P2 — Feature, baseline, pre-registration Phần B
 
+- **Thiết kế:** `docs/2026-10-21-p2-design/design.md` cùng bản nháp Phần B, user duyệt ngày 2026-10-21 (#13).
 - **Việc chính:**
-  1. Bộ tính feature 3 kênh, dùng chung cho offline và plugin.
-  2. Baseline:
-     - luật cố định;
-     - CUSUM cổ điển;
-     - Dubey: code gốc + adapter, môi trường Python ≥ 3.13 riêng;
-     - FSM: tự cài lại và validate trên mẫu nebius (A14).
-  3. Viết và commit pre-registration Phần B.
-- **Đầu ra:** module feature kèm test; baseline chạy được trên dữ liệu validation (inner CV); Phần B đã commit.
-- **Checkpoint:** user duyệt Phần B; có ghi chú mức khớp của FSM.
-- **Skill:** `superpowers:brainstorming` trước khi chốt cấu hình baseline; `code-review`.
+  1. Bộ tính feature 3 kênh (49 feature), dùng chung cho offline và plugin. Chạy probe ruff không dùng nhãn để chọn luật áp dụng cho đoạn code.
+  2. Lõi detector: CUSUM, hiệu chỉnh conformal theo scaffold trên 1 run S mỗi task, phá thế hòa ngẫu nhiên, metric.
+  3. Baseline:
+     - B0: đếm bước (#13);
+     - B1/B1′: StuckDetector của OpenHands, chế độ hiệu chỉnh và nguyên bản;
+     - B2: CUSUM cổ điển (Bernoulli);
+     - B3: Dubey, code gốc + adapter, môi trường Python ≥ 3.13 riêng;
+     - B4: FSM cycle-rate, tự cài lại, validate trên mẫu nebius (A14).
+  4. Smoke test mọi baseline trên mẫu nhỏ, **không tính metric theo nhãn**.
+  5. Code review; chốt và commit pre-registration Phần B.
+- **Thứ tự bắt buộc (#13):** Phần B được commit trước khi chạy bất kỳ detector nào có tính metric theo nhãn trên CodeTraceBench, kể cả inner CV. Lý do: fold xoay vòng, nên dữ liệu inner CV cũng là tập test của outer fold khác. Inner CV đầy đủ chạy ngay sau khi commit.
+- **Đầu ra:**
+  - module feature kèm test; `results/p2-ruff-fragments`, `results/p2-features`, `results/p2-fsm-validation`;
+  - baseline qua được smoke test;
+  - Phần B đã commit.
+- **Checkpoint:** user duyệt bản chốt Phần B; có ghi chú mức khớp của FSM.
+- **Skill:** `superpowers:brainstorming` (đã dùng cho thiết kế); `superpowers:test-driven-development`; `code-review`.
 
 ### P3 — Mô hình và hiệu chỉnh
 
 - **Vai trò các fold:** với mỗi fold test k:
-  - fold (k+1) mod 5 làm tập hiệu chỉnh (chỉ dùng run `solved`);
+  - fold (k+1) mod 5 làm tập hiệu chỉnh (chỉ dùng run `solved`, mỗi task 1 run — #13);
   - 3 fold còn lại để train, tune bằng inner 3-fold CV nhóm theo task;
   - tập hiệu chỉnh không tham gia train hay tune.
 - **Việc chính:**
   1. Train GBDT và LR, 5 fold × 5 seed.
   2. Xuất JSON, kèm test parity: suy luận bằng Python thuần phải khớp LightGBM với sai số ≤ 1e-6.
-  3. Chạy CUSUM; hiệu chỉnh ngưỡng conformal. Điều kiện để ngưỡng hữu hạn: n ≥ ⌈(1−α)/α⌉, tức n ≥ 19 khi α = 0,05 và n ≥ 9 khi α = 0,1.
+  3. Chạy CUSUM; hiệu chỉnh ngưỡng conformal theo từng scaffold, có phá thế hòa ngẫu nhiên (#13). Điều kiện để ngưỡng hữu hạn: n (số task) ≥ ⌈(1−α)/α⌉, tức n ≥ 19 khi α = 0,05 và n ≥ 9 khi α = 0,1.
   4. **Cùng thủ tục hiệu chỉnh, trên cùng tập hiệu chỉnh, áp dụng cho mọi baseline.**
-  5. Kiểm PFA trên run thành công held-out.
+  5. Kiểm PFA trên nửa còn lại (chia theo task) của run S trong fold hiệu chỉnh. Không dùng fold test (#13).
 - **Đầu ra:** model JSON và ngưỡng theo từng fold; `results/p3-sanity/...`.
 - **Điểm dừng:**
-  - (i) PFA thực nghiệm vượt α ra ngoài CI 95% → dừng, debug bằng `superpowers:systematic-debugging`.
-  - (ii) Trên dữ liệu validation của inner CV, tỷ lệ phát hiện tại α = 0,1 không cao hơn baseline luật cố định → dừng, báo user, xem lại feature. Không tự đổi metric.
+  - (i) Ở một scaffold, PFA theo trọng số task trên nửa giữ lại của fold hiệu chỉnh có cận dưới CI bootstrap theo cụm > α → dừng, debug bằng `superpowers:systematic-debugging`.
+  - (ii) Trên inner CV, mục tiêu tune của M1 không cao hơn max(B0, B1) → dừng, báo user, xem lại feature. Không tự đổi metric. Nếu M1 bị sửa, bản M1 đã chốt luôn được báo cáo cạnh bản sửa (Phần B §9, §10).
 
 ### P4 — Thực nghiệm chính RQ1–RQ3 (mốc "kết quả chính")
 
 - **RQ1:** ablation từng kênh. Đóng góp của kênh artifact chỉ đo trên các scaffold đạt G3. Có thêm ablation **bỏ phần cộng dồn của CUSUM** (đặt ngưỡng trực tiếp trên điểm từng step), để tách riêng phần đóng góp của QCD so với một bộ phân loại prefix thông thường.
-- **RQ2:** so với baseline không dùng LLM, cùng dữ liệu và cùng điều kiện. Thêm bảng tham chiếu số LLM đã công bố, ghi "theo tác giả" và có cột "thiết lập" (offline/online, tập dữ liệu):
-  - macro F1 định vị step của CodeTracer — tính trên **dự đoán gộp từ các fold**, để phủ cùng tập đánh giá với CodeTracer (split chốt ở Phần A);
+- **RQ2:** so với baseline không dùng LLM (B0–B4, #13), cùng dữ liệu và cùng điều kiện. Thêm bảng tham chiếu số LLM đã công bố, ghi "theo tác giả" và có cột "thiết lập" (offline/online, tập dữ liệu, dự đoán một tập bước hay một bước):
+  - macro F1 định vị step của CodeTracer: chỉ trích số, kèm lý do không so trực tiếp (#13). Định vị của detector đo bằng τ̂; F1 theo công thức README đặt ở phụ lục;
   - monitor LLM của Failure-as-a-Process: chỉ trích số tổng "theo tác giả", nêu rõ khác tập dữ liệu. FaaP không công bố kết quả theo từng trajectory (P0, #11);
   - **"sàn quan sát được"** t_surface − t_err trên phần run ghép được, để đặt EDD vào bối cảnh: lỗi chưa lộ ra thì không detector online nào thấy được.
-- **RQ3:** leave-one-scaffold-out — train trên 3 scaffold, test trên scaffold thứ 4. **Vẫn giữ cách chia nhóm theo task**: train trên các task của fold train; test trên các task của fold test thuộc scaffold đích; tập hiệu chỉnh ở scaffold đích lấy từ các task khác với tập test. So 2 cách đặt ngưỡng:
+- **RQ3:** leave-one-scaffold-out — train trên 3 scaffold, test trên scaffold thứ 4. **Vẫn giữ cách chia nhóm theo task.** Vai trò fold theo Phần B §7 (#13):
+  - train trên 2 fold;
+  - hiệu chỉnh trên 2 fold khác, mỗi task 1 run;
+  - test trên fold còn lại;
+  - không task nào trùng giữa ba phần.
+
+  So 2 cách đặt ngưỡng:
   - (a) ngưỡng hiệu chỉnh ở scaffold nguồn;
   - (b) ngưỡng hiệu chỉnh lại bằng n run thành công của scaffold đích. Quét n trong {20, 50, 100, 200, 500}, giới hạn bởi số run có thật (theo card, SWE-agent chỉ có 127 run).
 - **Metric** (định nghĩa chính xác ở Phần B):
-  - PFA trên run thành công, kèm CI 95% Clopper–Pearson.
-  - Tỷ lệ phát hiện trên run thất bại tại α ∈ {0,05; 0,1}.
+  - PFA trên run thành công, kèm CI 95% Clopper–Pearson; PFA theo trọng số task (đại lượng được đảm bảo, #13).
+  - Tỷ lệ phát hiện trên run thất bại tại α ∈ {0,05; 0,1}; phát hiện-trong-d.
   - EDD: số step từ τ đến lúc báo.
   - Tỷ lệ báo trước τ, báo cáo riêng.
   - Tỷ lệ báo trước t_lock (trên phần run ghép được).
-  - Metric định vị so được với CodeTracer.
+  - Định vị bằng τ̂ (detector dạng CUSUM); F1 theo README của CodeTraceBench ở phụ lục (#13).
   - Độ trễ ms mỗi step.
-  - Thống kê: 5 seed, bootstrap ghép cặp, McNemar, Holm.
+  - Thống kê: 5 seed; kiểm định hoán vị đổi dấu ở mức task, Holm riêng cho từng mức α; bootstrap theo cụm task (#13, thay McNemar).
 - **Phân tích độ nhạy:** `full` so với `verified`; có/không TerminalBench; có/không chỉ số bước; phân bố vị trí báo động (τ = 1).
 - **Checkpoint:** mọi số trong bảng truy được về run gốc (`superpowers:verification-before-completion`). Đạt mốc này thì bắt đầu chuẩn bị arXiv (#6).
 

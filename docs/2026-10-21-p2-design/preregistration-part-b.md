@@ -1,6 +1,6 @@
 # Pre-registration — Phần B: thủ tục đánh giá (BẢN NHÁP)
 
-- **Trạng thái:** BẢN NHÁP ngày 2026-10-21, chờ user duyệt cùng `design.md`. Bản nháp đã sửa theo review 3 vòng trước khi trình user (`design.md` §9).
+- **Trạng thái:** BẢN NHÁP ngày 2026-10-21, user đã duyệt nội dung cùng `design.md` ngày 2026-10-21 (quyết định #13). Bản nháp đã sửa theo review 3 vòng trước khi trình user (`design.md` §9).
   - Sau khi user duyệt, §1–§10 coi như đã chốt.
   - Trước khi commit bản chốt ở cuối P2, chỉ được bổ sung chi tiết cài đặt theo §10, mỗi bổ sung ghi vào mục "Thay đổi so với bản nháp".
   - Bản chốt được commit **trước khi chạy bất kỳ detector nào có tính metric theo nhãn trên CodeTraceBench**, kể cả inner CV. Như vậy bản chốt có trước mọi kết quả trên tập test (DoD-1 của plan).
@@ -10,7 +10,7 @@
   - Hai văn bản này đã định nghĩa dữ liệu, τ, quần thể và fold.
 - **Dữ liệu:** 2.765 run được giữ (S 1.214, F⁺ 1.012, F⁰ 539), `results/p1-pipeline/20261020-230601_seed0`. Run bị loại theo Phần A hoặc amendment 1 không được đánh giá.
 - **Thiết kế chi tiết** của feature, detector và baseline nằm ở `design.md` (cùng thư mục). Văn bản này viện dẫn tới đó.
-- **Điểm còn chờ user chọn** (`design.md` §1, điểm 5–7): baseline B0; hiệu chỉnh trên 1 run S mỗi task; cách hiểu #11 cho mini-SWE-agent. Văn bản dưới đây viết theo phương án khuyến nghị của từng điểm.
+- **Ba điểm user chọn sau review** (`design.md` §1, điểm 5–7): thêm baseline B0 vào họ kiểm định chính; hiệu chỉnh trên 1 run S mỗi task; với mini-SWE-agent chỉ để trống feature suy ra từ nội dung sửa.
 
 ## 1. Các phương pháp được so sánh (danh sách đóng)
 
