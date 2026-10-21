@@ -2,7 +2,7 @@
 import math
 
 from qcd.detect import cusum
-from qcd.textops import PREFIX, action_key, edit_ops, editor_error, state_head
+from qcd.textops import PREFIX, TAIL, action_key, edit_ops, state_head
 
 
 def stat_b0(n_steps):
@@ -16,26 +16,30 @@ SYNTAX_MSGS = ("SyntaxError: unterminated string literal (detected at line", "Sy
 
 
 def _stuck_err(step):
-    """Lớp observation lỗi của luật 2: "E" (gần ErrorObservation) hoặc thông báo SyntaxError IPython; None nếu không lỗi."""
-    if step.kind == "rejected" or (step.kind in ("edit", "view") and editor_error(step.obs)):
+    """Lớp observation lỗi của luật 2 như ErrorObservation của OpenHands: "E" cho rejected, hoặc thông báo SyntaxError IPython.
+
+    Lỗi editor KHÔNG tính: ở bản gốc chúng là FileEditObservation/FileReadObservation (quyết định Task 12, (1)).
+    """
+    if step.kind == "rejected":
         return "E"
     if step.kind == "python":
-        lines = [l for l in (step.obs or "").split("\n") if l.strip() and not l.startswith("[Jupyter")]
+        lines = [l for l in (step.obs or "")[-TAIL:].split("\n") if l.strip() and not l.startswith("[Jupyter")]
         return next((m for m in SYNTAX_MSGS if lines and m in lines[-1]), None)
     return None
 
 
 def stuck_stats(steps):
     """B1: s_k = max(r1/4, r2/3, r4/6), r = độ dài phần đuôi thỏa luật 1, 2, 4 (r4 = 0 nếu < 3); s_k = 0 khi k < 3."""
-    acts = [action_key(s) for s in steps]  # so (kind, command, args), không so message
-    obs = [(s.command, s.exit_code) if s.kind in ("shell", "input") else s.obs for s in steps]  # shell: bỏ qua output
+    acts = [action_key(s) for s in steps]  # so (kind, command, args); message chỉ so ở think
+    # shell có exit code: so (lệnh, exit code), bỏ qua output như _eq_no_pid; thiếu exit code thì so cả output (quyết định Task 12, (2))
+    obs = [(s.command, s.exit_code) if s.kind in ("shell", "input") and s.exit_code is not None else s.obs for s in steps]
     errs = [_stuck_err(s) for s in steps]
     out, r1, r2, r4 = [], 0, 0, 0
     for k in range(len(steps)):
         same = k > 0 and acts[k] == acts[k - 1]
         r1 = r1 + 1 if same and obs[k] == obs[k - 1] else 1
         r2 = (r2 + 1 if same and errs[k] == errs[k - 1] else 1) if errs[k] else 0
-        r4 = r4 + 1 if k >= 2 and acts[k] == acts[k - 2] and obs[k] == obs[k - 2] else min(k + 1, 2)
+        r4 = r4 + 1 if k >= 2 and acts[k] == acts[k - 2] and obs[k] == obs[k - 2] else 2  # k < 2: không đọc tới
         out.append(0.0 if k < 2 else max(r1 / 4, r2 / 3, (r4 if r4 >= 3 else 0) / 6))
     return out
 
@@ -45,16 +49,21 @@ def stuck_asis_alarm(steps):
     return next((k for k, s in enumerate(stuck_stats(steps), 1) if s >= 1), None)
 
 
+def _missing(x):
+    return x is None or math.isnan(x)
+
+
 def b2_fit(err_pre, err_post, rule):
-    """p0 = tỷ lệ lỗi trước thay đổi; p1 = MLE sau thay đổi ("mle") hoặc rule·p0; p1 chặn trên 0,95."""
-    p0 = sum(err_pre) / len(err_pre)
-    return p0, min(0.95, sum(err_post) / len(err_post) if rule == "mle" else rule * p0)
+    """p0 = tỷ lệ lỗi trước thay đổi; p1 = MLE sau thay đổi ("mle") hoặc rule·p0; p1 chặn trên 0,95. Bỏ p_err thiếu (None/NaN)."""
+    pre, post = [x for x in err_pre if not _missing(x)], [x for x in err_post if not _missing(x)]
+    p0 = sum(pre) / len(pre)
+    return p0, min(0.95, sum(post) / len(post) if rule == "mle" else rule * p0)
 
 
 def b2_stats(errs, p0, p1):
     """B2: CUSUM Bernoulli (Page 1954) trên p_err; p_err thiếu (None/NaN) cho gia số 0."""
     a, b = math.log(p1 / p0), math.log((1 - p1) / (1 - p0))
-    return cusum([0.0 if x is None or math.isnan(x) else a if x else b for x in errs])
+    return cusum([0.0 if _missing(x) else a if x else b for x in errs])
 
 
 SEARCH = {"grep", "rg", "find", "ag", "ack"}
@@ -73,7 +82,7 @@ def b4_symbol(step):
     if step.kind in ("think", "rejected", "other"):
         return "assistant"
     prog, words = state_head(step).split(":", 1)[1], PREFIX.sub("", step.command or "").split()
-    if prog == "submit":
+    if prog == "submit" or "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT" in (step.command or ""):  # lệnh submit của mini-SWE-agent
         return "submit"
     if prog in SEARCH:
         return "search"

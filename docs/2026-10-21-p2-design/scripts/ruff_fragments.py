@@ -59,7 +59,7 @@ rows = [{"code": c, "n_fragment": n_frag[c], "tp": tp[c], "precision": round(tp[
 res = pathlib.Path("results", "p2-ruff-fragments", datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + "_seed0")
 res.mkdir(parents=True)
 pd.DataFrame(rows).to_csv(res / "table.csv", index=False)
-git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
+git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, cwd=pathlib.Path(__file__).resolve().parents[3]).stdout.strip()
 ruff_v = subprocess.run(["ruff", "--version"], capture_output=True, text=True).stdout.strip()
 (res / "params.json").write_text(json.dumps({
     "processed": out_dir, "population": "runs.include", "seed": 0, "windows_per_file": 3, "precision_min": PRECISION_MIN, "rare_below": RARE,

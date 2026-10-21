@@ -97,7 +97,7 @@ def main(data_dir, results_root="results"):
     cols = list(tab[0])
     with open(res / "table.csv", "w", encoding="utf-8", newline="") as fh:
         fh.write(",".join(cols) + "\n" + "".join(",".join(str(r[c]) for c in cols) + "\n" for r in tab))
-    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
+    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, cwd=pathlib.Path(__file__).resolve().parents[2]).stdout.strip()
     sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
     lens = [len(runs[i][0]) for i in need]
     (res / "params.json").write_text(json.dumps({

@@ -4,24 +4,29 @@
 """
 import hashlib
 import json
-import os
+import posixpath
 import re
+import shlex
 import subprocess
 import textwrap
-from collections import namedtuple
+from collections import Counter, namedtuple
 
 Op = namedtuple("Op", "path old new mode")  # mode: whole | fragment | unknown | undo | delete
 SCREEN_MARKER = "Current Terminal Screen"  # Terminus2: observation là ảnh chụp toàn màn hình
 TAIL = 10_000  # regex chỉ chạy trên 10.000 ký tự cuối của observation
 
-EXEC_ERR = re.compile(r"Traceback \(most recent call last\)|^\s*[A-Za-z_][\w.]*(?:Error|Exception):|command not found"
+# [ \t]* thay cho \s* sau ^: \s* dưới re.M vượt qua dòng trống và thành bậc hai trên chuỗi dòng trống
+EXEC_ERR = re.compile(r"Traceback \(most recent call last\)|^[ \t]*[A-Za-z_][\w.]*(?:Error|Exception):|command not found"
                       r"|No such file or directory|Permission denied|^(?:[Ff]atal|[Ee]rror|ERROR):\s|Segmentation fault", re.M)
-EDITOR_ERR = re.compile(r"^\s*ERROR:|No replacement was performed|did not appear verbatim|does not exist"
-                        r"|Your proposed edit has introduced new syntax error", re.M)
-HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1")
-REDIRECT = re.compile(r"(>>?)\s*([^\s;&|<>]+)")
-TEE = re.compile(r"\btee\s+(-a\s+)?([^\s;&|<>]+)")
+EDITOR_ERR = re.compile(r"\A\s*ERROR:|No replacement was performed|did not appear verbatim|does not exist"  # ERROR: ở đầu observation
+                        r"|Your proposed edit has introduced new syntax error")
+NUMBERED = re.compile(r"^[ \t]*\d+(?:\t|:).*$", re.M)  # dòng nội dung file có đánh số: cat -n (OpenHands), open (SWE-agent)
+HEREDOC = re.compile(r"(?<!<)<<(?!<)-?[ \t]*(['\"]?)([A-Za-z_]\w*)\1")  # không khớp here-string <<< và phép dịch bit 1 << 3
 PY_WRITE = re.compile(r"""open\(\s*['"]([^'"]+)['"]\s*,\s*['"][wa]b?\+?['"]|Path\(\s*['"]([^'"]+)['"]\s*\)\.write_(?:text|bytes)\(""")
+PY_WRITE_ANY = re.compile(r"""\bopen\([^\n]*?,\s*(?:mode\s*=\s*)?['"][wa]b?\+?['"]|\.write_(?:text|bytes)\(""")  # kể cả path là biến
+PYTHON = re.compile(r"(\S*/)?python[\d.]*")
+PUNCT, SEPARATORS = frozenset("();<>|&"), {"&&", "||", ";", "|", "&", "|&", ";;", ";&"}
+WRITE_REDIR, NULL_PATHS = {">", ">>", ">|", "&>", "&>>"}, {"/dev/null", "/dev/stdout", "/dev/stderr"}
 PREFIX = re.compile(r"^\s*(?:cd\s+\S+\s*(?:&&|;)\s*|sudo\s+|timeout\s+\S+\s+|\w+=\S*\s+)+")
 TEST_PATH = re.compile(r"(^|/)(tests?|testing)/|(^|/)test_[^/]*\.py$|_test\.py$|(^|/)conftest\.py$")
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]{2,}")
@@ -42,71 +47,200 @@ def _args(step):
     return step.args if isinstance(step.args, dict) else {}
 
 
-def _shell_segment_ops(seg):
-    seg = re.sub(r"^\s*(?:sudo\s+|\w+=\S*\s+)*", "", seg)
-    words = seg.split()
+def _unq(w):
+    return w[1:-1] if len(w) >= 2 and w[0] == w[-1] and w[0] in "'\"" else w
+
+
+def _quote_state(s, q=None):
+    """Trạng thái sau khi đọc dòng s, bắt đầu từ q: None (đã đóng), "'" hoặc '"' (nháy chưa đóng), "\\" (gạch chéo ngược nối dòng)."""
+    i = 0
+    while i < len(s):
+        c = s[i]
+        if q == "'":
+            q = None if c == "'" else q
+        elif c == "\\":
+            if i + 1 == len(s):
+                return q or "\\"
+            i += 1
+        elif q == '"':
+            q = None if c == '"' else q
+        elif c in "'\"":
+            q = c
+        elif c == "#" and (i == 0 or s[i - 1].isspace()):  # chú thích
+            break
+        i += 1
+    return q
+
+
+def _segments(line):
+    """Token shell (POSIX) của một dòng logic, theo từng lệnh con (tách ở && || ; | &); nháy lẻ → tách theo khoảng trắng."""
+    line = re.sub(r"(?<![\w\\])(\d+)(?=[<>])", "\\1\x01", line)  # số fd dính liền toán tử (2>f, 2>&1) được đánh dấu \x01
+    lex = shlex.shlex(line, posix=True, punctuation_chars=True)
+    lex.whitespace_split = True
+    try:
+        toks = list(lex)
+    except ValueError:
+        toks = [_unq(t) for t in line.split()]
+    seg = []
+    for t in toks:
+        if t and set(t) <= PUNCT:
+            t = t.replace("(", "").replace(")", "")
+            if not t:
+                continue
+            if t in SEPARATORS:
+                yield seg
+                seg = []
+                continue
+        seg.append(t)
+    yield seg
+
+
+def _parse(toks):
+    """(words, ghi): words đã bỏ chuyển hướng và tiền tố sudo/VAR=/timeout; ghi = [(toán tử, đích)] của stdout."""
+    words, outs, i = [], [], 0
+    while i < len(toks):
+        t = toks[i]
+        if t and set(t) <= PUNCT and ("<" in t or ">" in t):  # chuyển hướng; token sau là đích
+            fd = words.pop()[:-1] if words and words[-1].endswith("\x01") else None
+            target = toks[i + 1].replace("\x01", "") if i + 1 < len(toks) else ""
+            if t in WRITE_REDIR and fd in (None, "1") and target not in NULL_PATHS:
+                outs.append((t, target))
+            i += 2
+            continue
+        words.append(t)
+        i += 1
+    words = [w.replace("\x01", "") for w in words]
+    while words:
+        if words[0] == "sudo" or re.fullmatch(r"\w+=.*", words[0], re.S):
+            words = words[1:]
+        elif words[0] == "timeout" and len(words) > 1:
+            words = words[2:]
+        else:
+            break
+    return words, outs
+
+
+def _py_ops(code):
+    """Script Python mở file để ghi: path hằng chuỗi; ghi qua path là biến → một thao tác path rỗng."""
+    lit = [Op(a or b, None, None, "unknown") for a, b in PY_WRITE.findall(code)]
+    return lit or ([Op("", None, None, "unknown")] if PY_WRITE_ANY.search(code) else [])
+
+
+def _seg_ops(toks):
+    words, outs = _parse(toks)
     if not words:
         return []
-    w0 = words[0]
-    if w0 in ("sed", "perl") and re.search(r"\s-\w*i", seg):
-        return [Op(words[-1], None, None, "unknown")]
-    if w0 in ("echo", "printf") and (m := REDIRECT.findall(seg)):
-        return [Op(m[-1][1], None, None, "unknown")]
-    if w0 in ("cp", "mv") and len(words) > 2:
-        return [Op(words[-1], None, None, "unknown")]
-    if w0 == "patch" or (w0 == "git" and len(words) > 1 and words[1] == "apply"):
+    w0, args = words[0], words[1:]
+    pos = [w for w in args if not w.startswith("-")]
+    if w0 in ("bash", "sh", "zsh"):  # bash -lc 'script': phân tích script
+        j = next((j for j, w in enumerate(args) if re.fullmatch(r"-[a-z]*c[a-z]*", w)), None)
+        return _shell_ops(args[j + 1]) if j is not None and j + 1 < len(args) else []
+    if w0 in ("sed", "perl") and any(w == "--in-place" or w.startswith("--in-place=") or re.fullmatch(r"-[A-Za-z]*i\S*", w) for w in args):
+        files, script, it = [], False, iter(args)
+        for w in it:
+            if w in ("-e", "-f", "--expression", "--file") or (w0 == "perl" and re.fullmatch(r"-[A-Za-z]*e", w)):
+                next(it, None)
+                script = True
+            elif w.startswith(("--expression=", "--file=")):
+                script = True
+            elif not w.startswith("-"):
+                files.append(w)
+        return [Op(f, None, None, "unknown") for f in (files if script else files[1:])]  # không có -e: đối số đầu là script
+    if w0 in ("echo", "printf"):
+        return [Op(outs[-1][1], None, None, "unknown")] if outs else []
+    if w0 in ("cp", "mv"):
+        return [Op(pos[-1], None, None, "unknown")] if len(pos) >= 2 else []
+    if w0 == "patch" or (w0 == "git" and pos[:1] == ["apply"]):
         return [Op("", None, None, "unknown")]
     if w0 == "rm":
-        return [Op(w, None, None, "delete") for w in words[1:] if not w.startswith("-")]
-    return [Op(a or b, None, None, "unknown") for a, b in PY_WRITE.findall(seg)]
+        return [Op(w, None, None, "delete") for w in pos]
+    code = " ".join(words)
+    return _py_ops(code) if PYTHON.fullmatch(w0) else [Op(a or b, None, None, "unknown") for a, b in PY_WRITE.findall(code)]
+
+
+def _heredoc_ops(segs, body):
+    """Dòng mở heredoc: lệnh nhận heredoc (cat/tee ghi file, python, patch/git apply) dùng thân heredoc; lệnh khác như thường."""
+    ops, fed = [], None
+    for toks in segs:
+        if fed is None and "<<" in toks:
+            words, outs = _parse(toks)
+            w0, fed = (words or [""])[0], []
+            if w0 == "cat" and outs:
+                fed = [Op(outs[-1][1], None, body, "fragment" if outs[-1][0] in (">>", "&>>") else "whole")]
+            elif w0 == "tee" and (files := [w for w in words[1:] if not w.startswith("-")]):
+                fed = [Op(files[0], None, body, "fragment" if {"-a", "--append"} & set(words) else "whole")]
+            elif PYTHON.fullmatch(w0):
+                fed = _py_ops(body)
+            elif w0 == "patch" or words[:2] == ["git", "apply"]:
+                paths = [p for p in re.findall(r"^\+\+\+ (?:[ab]/)?(\S+)", body, re.M) if p != "/dev/null"]
+                fed = [Op(p, None, None, "unknown") for p in paths] or [Op("", None, None, "unknown")]
+            ops += fed
+        elif fed == [] and toks[:1] == ["tee"]:  # cat <<EOF | tee f
+            words, _ = _parse(toks)
+            files = [w for w in words[1:] if not w.startswith("-")]
+            fed = [Op(files[0], None, body, "fragment" if {"-a", "--append"} & set(words) else "whole")] if files else []
+            ops += fed
+        else:
+            ops += _seg_ops(toks)
+    return ops
 
 
 def _shell_ops(cmd):
-    lines, ops, i = (cmd or "").replace("\r\n", "\n").split("\n"), [], 0
+    """Thao tác ghi file của một lệnh shell. Dòng logic = các dòng nối nhau khi nháy chưa đóng hoặc dòng kết thúc bằng gạch chéo ngược."""
+    lines, ops, i, join = (cmd or "").replace("\r\n", "\n").split("\n"), [], 0, True
     while i < len(lines):
-        line, m = lines[i], HEREDOC.search(lines[i])
+        start, line = i, lines[i]
         i += 1
-        if not m:
-            for seg in re.split(r"&&|\|\||;|\|", line):
-                ops += _shell_segment_ops(seg)
+        if not line.strip():
+            continue
+        parts, q = [line], _quote_state(line) if join else None
+        while q and i < len(lines):
+            if q == "\\":
+                parts[-1], q = parts[-1][:-1] + " ", _quote_state(lines[i])
+                parts.append(lines[i])
+            else:
+                q = _quote_state(lines[i], q)
+                parts.append("\n" + lines[i])
+            i += 1
+        if q:  # tới hết lệnh vẫn chưa đóng: chỉ xét dòng đầu, các dòng sau xét riêng (giữ thời gian tuyến tính)
+            i, join = start + 1, False
+        else:
+            line = "".join(parts)
+        segs = list(_segments(line))
+        marker = next((t[j + 1].lstrip("-") for t in segs for j in range(len(t) - 1)
+                       if t[j] == "<<" and re.fullmatch(r"-?[A-Za-z_]\w*", t[j + 1])), None)
+        if marker is None:
+            for toks in segs:
+                ops += _seg_ops(toks)
             continue
         body = []
-        while i < len(lines) and lines[i].strip() != m.group(2):  # heredoc thiếu dòng kết thúc → lấy tới hết lệnh
+        while i < len(lines) and lines[i].strip() != marker:  # heredoc thiếu dòng kết thúc → lấy tới hết lệnh
             body.append(lines[i])
             i += 1
         i += 1
-        text = "\n".join(body)
-        for seg in re.split(r"&&|\|\||;|\|", line):  # các lệnh khác nối trên dòng mở heredoc, vd. rm … && cat <<EOF > f
-            hm = HEREDOC.search(seg)
-            if not hm:
-                ops += _shell_segment_ops(seg)
-                continue
-            head, tee = seg[:hm.start()], TEE.search(seg)
-            red = REDIRECT.search(seg[hm.end():]) or REDIRECT.search(head)
-            if re.search(r"\bcat\b", seg) and red:
-                ops.append(Op(red.group(2), None, text, "fragment" if red.group(1) == ">>" else "whole"))
-            elif tee:
-                ops.append(Op(tee.group(2), None, text, "fragment" if tee.group(1) else "whole"))
-            elif re.search(r"\bpython3?\b", head):
-                ops += [Op(a or b, None, None, "unknown") for a, b in PY_WRITE.findall(text)]
+        ops += _heredoc_ops(segs, "\n".join(body))
     return ops
 
 
 def edit_ops(step):
-    """Các thao tác sửa file của một step (design.md §2.2); phần không biết để None."""
+    """Các thao tác sửa file của một step (design.md §2.2); phần không biết (kể cả args không phải chuỗi) để None."""
     if step.kind == "edit":
         a = _args(step)
-        cmd, path = a.get("command", ""), a.get("path") or ""
+        s = lambda k: v if isinstance(v := a.get(k), str) else None
+        cmd, path = a.get("command", ""), s("path") or ""
         if cmd == "create":
-            return [Op(path, None, a.get("file_text") or "", "whole")]
+            return [Op(path, None, "" if a.get("file_text") is None else s("file_text"), "whole")]
         if cmd == "str_replace":
-            return [Op(path, a.get("old_str"), a.get("new_str"), "fragment")]
+            return [Op(path, s("old_str"), s("new_str"), "fragment")]
         if cmd in ("insert", "edit"):
-            return [Op(path, None, a.get("new_str"), "fragment")]
+            return [Op(path, None, s("new_str"), "fragment")]
         if cmd == "undo_edit":
             return [Op(path, None, None, "undo")]
         return [Op(path, None, None, "unknown")]
-    if step.kind in ("shell", "python", "input"):
+    if step.kind == "python":  # ô IPython là code Python; dòng `!lệnh` là shell
+        code = step.command or ""
+        return _py_ops(code) + [o for l in code.split("\n") if l.lstrip().startswith("!") for o in _shell_ops(l.lstrip()[1:])]
+    if step.kind in ("shell", "input"):
         return _shell_ops(step.command)
     return []
 
@@ -116,31 +250,39 @@ def exec_error(text):
 
 
 def editor_error(text):
-    return bool(EDITOR_ERR.search(text or ""))
+    """Lỗi editor; bỏ các dòng nội dung file có đánh số trước khi tìm (file có thể chứa chính chuỗi "does not exist")."""
+    return bool(EDITOR_ERR.search(NUMBERED.sub("", text or "")))
 
 
 def error_signature(text):
-    """Dòng cuối cùng khớp mẫu lỗi (với traceback là dòng exception), chữ số → 0, ≤ 200 ký tự."""
-    hits = [l.strip() for l in (text or "").split("\n") if EXEC_ERR.search(l) or EDITOR_ERR.search(l)]
-    return re.sub(r"\d+", "0", hits[-1])[:200] if hits else None
+    """Dòng cuối cùng khớp mẫu lỗi; với traceback là dòng exception (dòng không thụt lề đầu tiên sau tiêu đề). Chữ số → 0, ≤ 200 ký tự."""
+    lines = (text or "").split("\n")
+    hits = [i for i, l in enumerate(lines) if EXEC_ERR.search(l) or EDITOR_ERR.search(l)]
+    if not hits:
+        return None
+    line = lines[hits[-1]]
+    if "Traceback (most recent call last)" in line:
+        line = next((l for l in lines[hits[-1] + 1:] if l.strip() and not l[0].isspace()), line)
+    return re.sub(r"\d+", "0", line.strip())[:200]
 
 
 def state_head(step):
-    """Trạng thái trừu tượng: kind + chương trình chạy (shell/python/input) hoặc basename của path (edit/view)."""
+    """Trạng thái trừu tượng: kind + chương trình chạy (shell/python/input) hoặc basename của path (edit/view). Path theo POSIX."""
     if step.kind in ("shell", "python", "input"):
         m = re.match(r"[^\s;&|()]+", PREFIX.sub("", (step.command or "").strip()))
-        return f"{step.kind}:{os.path.basename(m.group(0)) if m else ''}"
+        return f"{step.kind}:{posixpath.basename(m.group(0)) if m else ''}"
     if step.kind in ("edit", "view"):
         path = _args(step).get("path") or ""
         if not path and len(words := (step.command or "").split()) > 1:  # SWE-agent: open a.py, search_dir foo
             path = words[1]
-        return f"{step.kind}:{os.path.basename(str(path).rstrip('/'))}"
+        return f"{step.kind}:{posixpath.basename(str(path).rstrip('/'))}"
     return f"{step.kind}:"
 
 
 def action_key(step):
-    """Khóa action: kind + lệnh chuẩn hóa khoảng trắng + args (JSON sắp key); không gồm message."""
-    s = "\x1f".join([step.kind, " ".join((step.command or "").split()), json.dumps(_args(step), sort_keys=True, ensure_ascii=False, default=str)])
+    """Khóa action: kind + lệnh chuẩn hóa khoảng trắng + args (JSON sắp key); không gồm message, trừ think (nội dung think nằm ở message)."""
+    parts = [step.kind, " ".join((step.command or "").split()), json.dumps(_args(step), sort_keys=True, ensure_ascii=False, default=str)]
+    s = "\x1f".join(parts + [step.message or ""] if step.kind == "think" else parts)
     return hashlib.sha1(s.encode("utf-8")).hexdigest()[:12]
 
 
@@ -151,9 +293,14 @@ def is_test_path(path):
 def scan_text(obs, prev_obs=""):
     """Phần observation để chạy regex: 10.000 ký tự cuối; ảnh chụp toàn màn hình chỉ giữ các dòng chưa có ở observation trước."""
     obs = (obs or "").replace("\r\n", "\n")
-    if SCREEN_MARKER in obs and prev_obs:
-        seen = set(prev_obs.replace("\r\n", "\n").split("\n"))
-        obs = "\n".join(l for l in obs.split("\n") if l not in seen)
+    if SCREEN_MARKER in obs and prev_obs:  # trừ theo số lần xuất hiện: lỗi in lại (trùng dòng cũ) vẫn là dòng mới
+        left, keep = Counter(prev_obs.replace("\r\n", "\n").split("\n")), []
+        for l in obs.split("\n"):
+            if left[l] > 0:
+                left[l] -= 1
+            else:
+                keep.append(l)
+        obs = "\n".join(keep)
     return obs[-TAIL:]
 
 
@@ -203,9 +350,10 @@ def test_summary(text):
         s = hits[-1]
         return n(r"(\d+) passed", s), n(r"(\d+) failed", s) + n(r"(\d+) errors?\b", s)
     if m := list(re.finditer(r"^Ran (\d+) tests? in", text or "", re.M)):
-        f = re.search(r"^FAILED \(([^)]*)\)", text[m[-1].end():], re.M)
-        bad = n(r"(?:failures|errors)=(\d+)", f.group(1)) if f else 0
-        return max(0, int(m[-1].group(1)) - bad), bad  # lỗi setUpModule/import: errors không nằm trong số Ran
+        f = re.search(r"^(?:OK|FAILED)(?: \(([^)]*)\))?", text[m[-1].end():], re.M)
+        kv = {k.strip(): int(v) for k, v in re.findall(r"([a-z ]+)=(\d+)", (f.group(1) or "") if f else "")}
+        bad, skip = kv.get("failures", 0) + kv.get("errors", 0), kv.get("skipped", 0) + kv.get("expected failures", 0)
+        return max(0, int(m[-1].group(1)) - bad - skip), bad  # max: lỗi setUpModule/import cho errors không nằm trong số Ran
     if m := re.findall(r"Tests:\s+(?:(\d+) failed, )?(?:\d+ skipped, )?(?:(\d+) passed, )?\d+ total", text or ""):
         return int(m[-1][1] or 0), int(m[-1][0] or 0)
     if m := re.findall(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed", text or ""):
@@ -213,6 +361,10 @@ def test_summary(text):
     if m := re.findall(r"Tests run: (\d+), Failures: (\d+), Errors: (\d+)", text or ""):
         run, f, e = map(int, m[-1])
         return max(0, run - f - e), f + e
+    if re.search(r"^(?:ok|FAIL)\s+\S+\s+(?:[\d.]+s|\(cached\))|^--- (?:PASS|FAIL):", text or "", re.M):  # go test: số test, không có thì số package
+        fails = len(re.findall(r"^\s*--- FAIL:", text, re.M)) or len(re.findall(r"^FAIL\s+\S+\s+[\d.]+s", text, re.M))
+        passes = len(re.findall(r"^\s*--- PASS:", text, re.M)) or len(re.findall(r"^ok\s+\S+\s+(?:[\d.]+s|\(cached\))", text, re.M))
+        return passes, fails
     if re.search(r"\d+ (?:passing|failing)\b", text or ""):  # mocha
         return n(r"(\d+) passing\b", text), n(r"(\d+) failing\b", text)
     if re.search(r"\bno tests ran\b", text or ""):
@@ -230,7 +382,7 @@ def ruff_findings(code):
     """[(mã, dòng)] của ruff E9/F/S; None nếu không có ruff, ruff lỗi hoặc quá 10 s. --isolated: bỏ qua cấu hình của repo."""
     try:
         r = subprocess.run([RUFF, "check", "--isolated", "--no-cache", "--select", "E9,F,S", "--output-format", "json",
-                            "--stdin-filename", "x.py", "-"], input=code, capture_output=True, text=True, encoding="utf-8", timeout=10)
+                            "--stdin-filename", "x.py", "-"], input=code.encode("utf-8"), capture_output=True, timeout=10)  # bytes: không đổi \n → \r\n
         return [(d.get("code") or "", d["location"]["row"]) for d in json.loads(r.stdout)]
     except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError):
         return None

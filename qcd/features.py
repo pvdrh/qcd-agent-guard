@@ -31,11 +31,12 @@ FEATURES_R = ("r_overlap", "r_overlap_msg", "r_cov10", "r_path_task")
 FEATURES = FEATURES_P + FEATURES_AEDIT + FEATURES_ATEST + FEATURES_R  # 49
 PROBE_RUN = "results/p2-ruff-fragments/20261021-103733_seed0"
 TOKEN_CHARS = 5_000  # token của kênh bám yêu cầu lấy từ tối đa 5.000 ký tự của action / message
-ASSERT = re.compile(r"^\s*assert\b|\bself\.assert\w*\(", re.M)
+ASSERT = re.compile(r"^[ \t]*assert\b|\bself\.assert\w*\(", re.M)  # [ \t]*: \s* dưới re.M bậc hai trên dòng trống
 SKIP = re.compile(r"@pytest\.mark\.(?:skip|xfail)|\bpytest\.(?:skip|xfail)\(|@unittest\.skip|\bself\.skipTest\(|\.skip\(")
 WIN, PREV_OBS_MAX, SINCE_CAP = 20, 20_000, 50
 HASH_CAP = 5_000  # ponytail: giữ 5.000 hash dòng gần nhất mỗi path cho a_self_over, đủ cho run benchmark; tăng nếu plugin cần
-lp = math.log1p
+def lp(x):
+    return math.log1p(min(x, 1e18))  # số đếm cực lớn từ đầu ra lạ không làm tràn float
 
 
 def _h(text):
@@ -74,21 +75,22 @@ class Tracker:
         self.task_terms, self.act_tokens = sorted(tokens(task)), []  # cửa sổ 10 step
 
     def to_dict(self):
-        return dict(self.__dict__)
+        return json.loads(json.dumps(self.__dict__))  # ảnh chụp: không dùng chung list/dict với tracker đang chạy
 
     @classmethod
     def from_dict(cls, d):
         t = cls.__new__(cls)
-        t.__dict__.update(d)
+        t.__dict__.update(json.loads(json.dumps(d)))
         return t
 
-    def _atest(self, step, text):
+    def _atest(self, step, text, key):
         kind = test_kind(step.command) if step.kind in ("shell", "python", "input") else None
         summ = test_summary(text) if kind else None
         code, fail = _exit(step), None
-        if kind:
-            fail = 1 if summ and summ[1] > 0 else 0 if summ and summ[0] > 0 else int(code != 0) if code is not None else None
-        key = action_key(step)
+        if kind and summ:  # có dòng tổng kết: 0 passed và 0 failed → không biết kết quả
+            fail = 1 if summ[1] > 0 else 0 if summ[0] > 0 else None
+        elif kind:
+            fail = int(code != 0) if code is not None else None
         regress = None if fail is None else int(fail == 1 and key in self.passed_keys)
         if fail is not None:
             self.t_streak = self.t_streak + 1 if fail else 0
@@ -105,11 +107,12 @@ class Tracker:
         self.act_tokens = (self.act_tokens + [sorted(at)])[-10:]
         paths = [o.path for o in ops if o.path] + ([str(a["path"])] if a.get("path") else [])
         base = [p.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1] for p in paths]
+        names = {w.strip(".-") for w in re.findall(r"[\w.\-]+", self.task)} if base else set()  # token của task, bỏ dấu câu ở hai đầu
         return dict(r_overlap=len(at & terms) / len(at) if at else None, r_overlap_msg=len(mt & terms) / len(mt) if mt else None,
                     r_cov10=len({t for ts in self.act_tokens for t in ts} & terms) / len(terms) if terms else None,
-                    r_path_task=int(any(b and b in self.task for b in base)) if base else None)
+                    r_path_task=int(any(b.strip(".-") and b in names for b in base)) if base else None)
 
-    def _aedit(self, step, ops):
+    def _aedit(self, ops):
         py =[o for o in ops if o.path.endswith(".py") and o.new is not None and o.mode in ("whole", "fragment")]
         lint = [lint_counts(o.new, o.mode == "fragment") for o in py]
         ok = [x for x in lint if x is not None]
@@ -137,7 +140,7 @@ class Tracker:
                  a_add_lines=lp(sum(len(o.new.splitlines()) for o in news)) if news else None,
                  a_del_lines=lp(sum(len(o.old.splitlines()) for o in olds)) if olds else None,
                  a_reedit20=lp(max(recent.count(o.path) if o.path else 0 for o in ops)) if ops else None,
-                 a_self_over=int(any(_h(l) in self.added.get(o.path, ()) for o in olds for l in _long_lines(o.old))) if olds else None,
+                 a_self_over=int(any(not set(map(_h, _long_lines(o.old))).isdisjoint(self.added.get(o.path, ())) for o in olds)) if olds else None,
                  a_revert=int(any(o.mode == "undo" or (o.new is not None and _h(o.new) in self.olds.get(o.path, ())) for o in ops)) if ops else None,
                  a_test_file=int(any(is_test_path(o.path) for o in ops)) if ops else None,
                  a_assert_drop=sum(drop) if drop else None, a_skip_add=sum(add) if add else None,
@@ -188,8 +191,8 @@ class Tracker:
         if step.obs:
             self.prev_obs = step.obs[-PREV_OBS_MAX:]
         ops = edit_ops(step)
-        f.update(self._aedit(step, ops))
-        f.update(self._atest(step, text))
+        f.update(self._aedit(ops))
+        f.update(self._atest(step, text, key))
         f.update(self._adherence(step, ops))
         return f
 
@@ -254,7 +257,8 @@ def main(processed_dir, results_root="results"):
     res = pathlib.Path(results_root, "p2-features", datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + "_seed0")
     res.mkdir(parents=True)
     pd.DataFrame(tab).to_csv(res / "table.csv", index=False)
-    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True).stdout.strip()
+    root = pathlib.Path(__file__).resolve().parents[1]  # git chạy ở gốc repo: pathspec "qcd" không phụ thuộc cwd
+    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, cwd=root).stdout.strip()
     sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
     ruff_v = subprocess.run([RUFF, "--version"], capture_output=True, text=True).stdout.strip()
     (res / "params.json").write_text(json.dumps({

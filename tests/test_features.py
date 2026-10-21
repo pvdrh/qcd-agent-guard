@@ -205,7 +205,7 @@ def test_big_observation_is_fast():
     assert time.perf_counter() - t0 < 0.05 and f["p_err"] == 1
 
 
-DATA = __import__("pathlib").Path("data/processed/codetracebench-aa213b8")
+DATA = __import__("pathlib").Path(__file__).resolve().parents[1] / "data" / "processed" / "codetracebench-aa213b8"  # V13: không phụ thuộc cwd
 
 
 @pytest.mark.skipif(not (DATA / "steps.parquet").exists(), reason="không có dữ liệu đã xử lý")
@@ -228,10 +228,11 @@ def test_online_prefix_invariance_on_real_runs(monkeypatch):
             assert run_features(task, ss[:k])[-1] == full[k - 1], (tid, k)
 
 
-def test_cli_writes_feature_table(tmp_path, ruff):
+def test_cli_writes_feature_table(tmp_path, ruff, monkeypatch):
     import json
     import pandas as pd
     from qcd.features import CONTENT_DERIVED, FEATURES, main
+    monkeypatch.chdir(tmp_path)  # V14: chạy từ thư mục khác vẫn ghi đúng commit của code
     proc = tmp_path / "proc"
     proc.mkdir()
     pd.DataFrame({"traj_id": ["m1", "o1"], "agent": ["mini-SWE-agent", "OpenHands"], "task": ["make a.py", "make a.py"]}).to_parquet(proc / "runs.parquet")
@@ -246,3 +247,69 @@ def test_cli_writes_feature_table(tmp_path, ruff):
     assert mini[list(CONTENT_DERIVED)].isna().all().all() and mini["a_n_edits"].tolist() == [1, 0]
     assert oh["a_whole"].tolist() == [1.0]  # cùng lệnh, scaffold khác: không bị để trống
     assert all((res / n).exists() for n in ("params.json", "table.csv", "env.txt"))
+    assert __import__("re").fullmatch(r"[0-9a-f]{40}", json.loads((res / "params.json").read_text(encoding="utf-8"))["code_commit"])
+
+
+# --- Sửa theo code review (Task 12) ---
+
+def test_snapshot_is_independent_of_later_updates(ruff):
+    """V1: to_dict là ảnh chụp; khôi phục từ ảnh chụp không thấy thao tác xảy ra sau đó, hai lần khôi phục không dùng chung state."""
+    line = "value = compute_something(x)"
+    t = Tracker("t")
+    d = t.to_dict()
+    t.update(S("edit", "x", args={"command": "create", "path": "a.py", "file_text": line + "\n"}))
+    over = S("edit", "x", args={"command": "str_replace", "path": "a.py", "old_str": line, "new_str": "v = 1"})
+    assert Tracker.from_dict(d).update(over)["a_self_over"] == 0
+    t2, t3 = Tracker.from_dict(t.to_dict()), Tracker.from_dict(t.to_dict())
+    assert t2.added is not t.added and t2.added is not t3.added and t2.added == t.added
+
+
+def test_path_task_match_is_token_bounded(ruff):
+    """V8: basename phải là một token của mô tả task, không phải chuỗi con ('a.py' trong 'data.py', '.' trong câu)."""
+    def f(task, step):
+        return Tracker(task).update(step)["r_path_task"]
+    def create(p):
+        return S("edit", "x", args={"command": "create", "path": p, "file_text": ""})
+    assert f("Fix bug in data.py", create("a.py")) == 0 and f("Fix bug in data.py.", create("src/data.py")) == 1
+    assert f("Fix the parser. Thanks", S("shell", "bash", "cp src/x.py .")) == 0
+
+
+def test_self_overwrite_check_is_fast():
+    """V9: kiểm a_self_over không được nhân số dòng old với số hash đã lưu."""
+    import time
+    t = Tracker("t")
+    t.added["a.txt"] = [f"{i:012x}" for i in range(5000)]
+    old = "\n".join(f"line number {i} of the old text" for i in range(3000))
+    t0 = time.perf_counter()
+    t.update(S("edit", "x", args={"command": "str_replace", "path": "a.txt", "old_str": old, "new_str": "x"}))
+    assert time.perf_counter() - t0 < 0.2
+
+
+def test_zero_zero_summary_is_unknown():
+    """V20: có dòng tổng kết nhưng 0 passed, 0 failed → không biết kết quả (None), không dùng exit code (design §2.3)."""
+    ok = S("shell", "bash", "cargo test my_test", obs="test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out", exit_code=0)
+    bad = S("shell", "bash", "cargo test my_test", obs="error[E0425]: cannot find value", exit_code=101)
+    f = seq(ok, bad)
+    assert f[0]["t_fail"] is None and (f[1]["t_fail"], f[1]["t_regress"]) == (1, 0)
+
+
+def test_huge_test_counts_do_not_overflow():
+    """V36: số test cực lớn (đầu ra lạ) không được làm step ném lỗi."""
+    f = seq(S("shell", "bash", "pytest tests/", obs="=== " + "9" * 400 + " passed in 1.0s ===", exit_code=0))[0]
+    assert f["t_fail"] == 0 and math.isfinite(f["t_npass"])
+
+
+def test_malformed_args_do_not_raise(ruff):
+    """V39: args không phải chuỗi không được làm Tracker.update ném lỗi (Review Focus 2)."""
+    t = Tracker("t")
+    for a in ({"command": "create", "path": ["a.py"], "file_text": "x=1"}, {"command": "str_replace", "path": "a.py", "old_str": "o", "new_str": 5},
+              {"command": "create", "path": "a.py", "file_text": {"x": 1}}):
+        t.update(S("edit", "x", args=a))
+
+
+def test_assert_count_linear_on_blank_lines(ruff):
+    """V32: đếm assert trên file test không được bậc hai theo số dòng trống."""
+    import time
+    t0 = time.perf_counter()
+    Tracker("t").update(S("edit", "x", args={"command": "create", "path": "tests/test_x.py", "file_text": "assert x\n" + "\n" * 40_000}))
+    assert time.perf_counter() - t0 < 0.5

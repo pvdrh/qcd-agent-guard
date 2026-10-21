@@ -9,8 +9,11 @@ INF = float("inf")
 
 
 def cusum(incs, delta=0.0):
-    """W_k = max(0, W_{k−1} + ℓ_k − δ), W_0 = 0."""
-    return list(accumulate(incs, lambda w, x: max(0.0, w + x - delta), initial=0.0))[1:]
+    """W_k = max(0, W_{k−1} + ℓ_k − δ), W_0 = 0. Gia số NaN → ValueError (max(0, NaN) sẽ âm thầm đặt lại về 0)."""
+    out = list(accumulate(incs, lambda w, x: max(0.0, w + x - delta), initial=0.0))[1:]
+    if any(math.isnan(x) for x in incs) or any(math.isnan(w) for w in out):  # inf − inf cũng ra NaN
+        raise ValueError("CUSUM nhận gia số NaN")
+    return out
 
 
 def tie_u(seed, traj_id):
@@ -27,6 +30,8 @@ def one_run_per_task(runs, seed):
 
 
 def _kth(pairs, r):
+    if any(math.isnan(m) for m, _ in pairs):  # NaN làm thứ tự sắp xếp phụ thuộc thứ tự đầu vào
+        raise ValueError("max thống kê M_i là NaN")
     return tuple(sorted(pairs)[r - 1]) if 1 <= r <= len(pairs) else (INF, 1.0)
 
 
@@ -42,6 +47,7 @@ def insample_threshold(pairs, q=0.9):
 
 def first_alarm(stats, u, thr):
     """Bước đầu tiên (đánh số từ 1) có (s_k, U) > (h, u_h) theo thứ tự từ điển; None nếu không báo động."""
+    thr = tuple(thr)  # ngưỡng đọc lại từ JSON là list
     return next((k for k, s in enumerate(stats, 1) if (s, u) > thr), None)
 
 

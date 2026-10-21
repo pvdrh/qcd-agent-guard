@@ -65,3 +65,17 @@ def _realized_pfa(alpha, tie_break, reps=200, n_cal=50, n_test=2000):
 def test_tie_breaking_makes_discrete_statistics_use_alpha():
     assert 0.08 <= _realized_pfa(0.1, tie_break=True) <= 0.105
     assert _realized_pfa(0.1, tie_break=False) < 0.05  # không phá hòa: thống kê rời rạc dùng ít hơn α nhiều
+
+
+def test_first_alarm_accepts_threshold_read_back_from_json():
+    """V43: ngưỡng lưu qua JSON thành list; so sánh tuple với list không được ném lỗi."""
+    assert first_alarm([0, 20], 0.7, [18.0, 0.5]) == 2 and first_alarm([0, 1], 0.7, [INF, 1.0]) is None
+
+
+def test_nan_is_rejected_loudly():
+    """V45: NaN không được âm thầm đặt lại CUSUM hoặc làm ngưỡng phụ thuộc thứ tự."""
+    import pytest
+    with pytest.raises(ValueError):
+        cusum([1.0, float("nan")])
+    with pytest.raises(ValueError):
+        conformal_threshold([(float("nan"), 0.3)] + [(float(i), 0.5) for i in range(19)], 0.05)

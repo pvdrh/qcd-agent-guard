@@ -18,7 +18,8 @@ def main(req_path, resp_path):
     cfg = dict(req["config"])
     channels = tuple(cfg.pop("channels"))
     extended = "x" in channels  # kênh x chỉ có khi dựng Episode mở rộng
-    fit = [episode_from_trace(v, k, extended=extended) for k, v in req["fit"].items()]
+    # sắp theo id: tác giả tách 85/15 theo vị trí trong list, nên thứ tự dict của caller không được đổi kết quả
+    fit = [episode_from_trace(v, k, extended=extended) for k, v in sorted(req["fit"].items())]
     mon = ChannelMaxESNMonitor(Standardizer().fit(fit), cusum=True, seed=req["seed"], channels=channels, **cfg)
     mon.fit(fit)
     out = {}

@@ -146,3 +146,124 @@ def test_test_summary_never_negative():
     from qcd.textops import test_summary
     assert test_summary("Ran 0 tests in 0.000s\n\nFAILED (errors=1)") == (0, 1)
     assert test_summary("Tests run: 2, Failures: 2, Errors: 1") == (0, 3)
+
+
+# --- Sửa theo code review (Task 12) ---
+
+def test_error_regexes_linear_on_blank_lines():
+    """V4: `^\s*` dưới re.M bậc hai trên chuỗi dòng trống; thời gian mỗi step phải bị chặn (Review Focus 1)."""
+    import time
+    blank = "\n" * 20_000 + "x"
+    t = time.perf_counter()
+    exec_error(blank), editor_error(blank)
+    assert time.perf_counter() - t < 0.2
+
+
+def test_editor_error_ignores_file_content_and_needs_error_at_start():
+    """V3: dòng nội dung file có đánh số (cat -n, open của SWE-agent) không phải lỗi editor; ERROR: chỉ tính ở đầu observation."""
+    assert not editor_error('    25\t    assert p.exists(), f"File {p} does not exist"')
+    assert not editor_error('[File: /r/a.py (40 lines total)]\n25:        raise ValueError("does not exist")')
+    assert not editor_error("Here's the result of running `cat -n`:\n     1\tERROR: x") and not editor_error("foo\nERROR: bar")
+    assert editor_error("ERROR:\nInvalid `path` parameter: /x. The path /x does not exist.")
+    assert editor_error("The path /x does not exist. Please provide a valid path.")
+
+
+def test_shell_ops_respect_quotes_and_redirects():
+    """V5, V15: tách đoạn theo nháy; bỏ chuyển hướng fd và /dev/null; bỏ nháy quanh path; bỏ tiền tố timeout."""
+    ops = lambda c: edit_ops(S("shell", "bash", c))
+    assert ops("sed -i 's/a/b/; s/c/d/' f.py") == [Op("f.py", None, None, "unknown")]
+    assert ops("sed -i s/a/b/ x.py 2>&1") == [Op("x.py", None, None, "unknown")]
+    assert ops("sed -i -e 's/a/b/' -e 's/c|d/e/' a.py b.py") == [Op("a.py", None, None, "unknown"), Op("b.py", None, None, "unknown")]
+    assert ops("perl -pi -e 's/a/b/' f.pl") == [Op("f.pl", None, None, "unknown")]
+    assert ops("echo hi > a.txt 2>/dev/null") == [Op("a.txt", None, None, "unknown")]
+    assert ops('echo "x -> y"') == [] and ops("echo hi > /dev/null") == []
+    assert ops("rm -f a.txt 2>/dev/null") == [Op("a.txt", None, None, "delete")]
+    assert ops('rm "tests/test_x.py"') == [Op("tests/test_x.py", None, None, "delete")]
+    assert ops("timeout 5 rm tests/test_x.py") == [Op("tests/test_x.py", None, None, "delete")]
+    assert ops('cat > "$TMPDIR/test_x.py" <<EOF\nx\nEOF') == [Op("$TMPDIR/test_x.py", None, "x", "whole")]
+
+
+def test_python_cells_are_python_not_shell():
+    """V5: ô IPython là code Python; chỉ dòng `!lệnh` mới là shell."""
+    cell = "mv = 50.0  # mM\nx = 1 << 3\nopen('out.py', 'w').write(s)\n!sed -i 's/a/b/' f.py"
+    assert edit_ops(S("python", "run_ipython", cell)) == [Op("out.py", None, None, "unknown"), Op("f.py", None, None, "unknown")]
+
+
+def test_heredoc_opener_is_strict():
+    """V33: `<<<` (here-string) và phép dịch bit `<<` không mở heredoc."""
+    from qcd.textops import test_kind
+    assert edit_ops(S("shell", "bash", "grep -c foo <<< hello\nsed -i 's/a/b/' src/x.py")) == [Op("src/x.py", None, None, "unknown")]
+    cmd = "python3 -c \"print(1 << 3)\"\ncat > fix.py << 'EOF'\nx = 1\nEOF\npytest tests/"
+    assert edit_ops(S("shell", "bash", cmd)) == [Op("fix.py", None, "x = 1", "whole")] and test_kind(cmd) == "framework"
+
+
+def test_more_write_forms():
+    """V37: python ghi qua path biến, patch/git apply với heredoc, `cat <<EOF | tee f`."""
+    ops = lambda c: edit_ops(S("shell", "bash", c))
+    assert ops("python - <<'PY'\npath = 'src/x.py'\nopen(path, 'w').write(s)\nPY") == [Op("", None, None, "unknown")]
+    assert ops("patch -p1 <<'EOF'\n--- a/src/x.py\n+++ b/src/x.py\n@@ -1 +1 @@\n-a\n+b\nEOF") == [Op("src/x.py", None, None, "unknown")]
+    assert ops("git apply <<'EOF'\n--- a/x\n+++ b/x\nEOF") == [Op("x", None, None, "unknown")]
+    assert ops("cat <<EOF | tee f.py\nx\nEOF") == [Op("f.py", None, "x", "whole")]
+
+
+def test_shell_ops_skip_blank_lines_fast():
+    """V50: lệnh hàng chục nghìn dòng trống (step thật k=241) không được làm chậm hook."""
+    import time
+    t = time.perf_counter()
+    assert edit_ops(S("shell", "bash", "\n" * 100_000 + "xxd /app/input.csv | head -5")) == []
+    assert time.perf_counter() - t < 0.1
+
+
+def test_edit_ops_non_string_args():
+    """V39: args dị dạng không được ném lỗi (Review Focus 2); phần không đọc được để None."""
+    assert edit_ops(S("edit", "x", args={"command": "create", "path": ["a.py"], "file_text": {"x": 1}})) == [Op("", None, None, "whole")]
+    assert edit_ops(S("edit", "x", args={"command": "str_replace", "path": "a.py", "old_str": 5, "new_str": "n"})) == [Op("a.py", None, "n", "fragment")]
+
+
+def test_error_signature_uses_exception_line():
+    """V38: chữ ký của traceback là dòng exception, kể cả exception không kết thúc bằng Error/Exception hoặc không có dấu hai chấm."""
+    tb = 'Traceback (most recent call last):\n  File "r.py", line 3, in <module>\n    f()\n'
+    assert error_signature(tb + "Exception: WebSocket handshake failed") == "Exception: WebSocket handshake failed"
+    assert error_signature(tb + "KeyboardInterrupt") == "KeyboardInterrupt" and error_signature(tb + "AssertionError") == "AssertionError"
+    assert error_signature(tb + "struct.error: unpack requires 4 bytes\n$ ") == "struct.error: unpack requires 0 bytes"
+
+
+def test_state_head_is_posix():
+    """V7: path trong trace là POSIX; kết quả không được phụ thuộc hệ điều hành chạy code."""
+    assert state_head(S("input", "keys", "C-\\")) == "input:C-\\" and state_head(S("shell", "b", "\curl -s x")) == "shell:\curl"
+    assert state_head(S("view", "x", args={"path": "C:x/a.py"})) == "view:a.py"
+
+
+def test_action_key_of_think_includes_thought():
+    """Quyết định Task 12 (3): nội dung think nằm ở message; hai think khác nội dung là hai action khác nhau."""
+    assert action_key(S("think", "think", message="a")) != action_key(S("think", "think", message="b"))
+    assert action_key(S("shell", "bash", "ls", message="a")) == action_key(S("shell", "bash", "ls", message="b"))
+
+
+def test_scan_text_keeps_reprinted_lines():
+    """V6: lỗi in lại trên màn hình (dòng trùng dòng cũ) vẫn là dòng mới nếu số lần xuất hiện tăng."""
+    scr1 = f"{SCREEN_MARKER}\n$ python a.py\nTraceback (most recent call last):\nValueError: bad\n$ "
+    scr2 = scr1 + "python a.py\nTraceback (most recent call last):\nValueError: bad\n$ "
+    t = scan_text(scr2, scr1)
+    assert exec_error(t) and t.count("ValueError: bad") == 1  # bản in lại được giữ, bản cũ bị trừ
+
+
+def test_ruff_input_keeps_crlf_rows():
+    """V35: stdin dạng text trên Windows đổi \n → \r\n; code có sẵn CRLF thành \r\r\n và số dòng nhân đôi."""
+    from qcd.textops import ruff_findings
+    assert ruff_findings("import os\r\n\r\n\r\ndef f():\r\n    return undefined_name\r\n") == [("F401", 1), ("F821", 5)]
+
+
+def test_test_summary_unittest_skips_and_expected_failures():
+    """V48: skipped và expected failures không phải passed; "expected failures=" không phải failures."""
+    from qcd.textops import test_summary
+    assert test_summary("Ran 460 tests in 1.0s\n\nFAILED (failures=3, skipped=11, expected failures=2)") == (444, 3)
+    assert test_summary("Ran 109 tests in 0.1s\n\nOK (skipped=109)") == (0, 0)
+    assert test_summary("Ran 5 tests in 0.1s\n\nOK (expected failures=1)") == (4, 0)
+
+
+def test_test_summary_go():
+    """V41: dòng tổng kết của `go test` (P0 TEST_SUM: ^(ok|FAIL)\s+\S+\s+[\d.]+s)."""
+    from qcd.textops import test_summary
+    assert test_summary("--- FAIL: TestX (0.00s)\n    x_test.go:9: bad\nFAIL\nFAIL\tgithub.com/x/y\t0.203s") == (0, 1)
+    assert test_summary("ok  \tgo.flipt.io/flipt/rpc/flipt\t0.005s\nok  \tgo.flipt.io/flipt/x\t(cached)") == (2, 0)

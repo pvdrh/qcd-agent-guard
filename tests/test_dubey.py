@@ -48,3 +48,32 @@ def test_run_dubey_extended_channel_x_and_errors_surface():
     assert all(len(o["channels"]) == 3 and len(o["stat"]) == 12 for o in out.values())
     with pytest.raises(RuntimeError, match="K must be >= 1"):  # lỗi trong venv phải hiện stderr, không chỉ exit code
         run_dubey(_episodes(8, 3), _episodes(1, 4), {**cfg, "K": 0}, seed=1)
+    with pytest.raises(RuntimeError, match="kênh"):  # V24: stderr có ký tự ngoài ASCII vẫn đọc được
+        run_dubey(_episodes(8, 3), _episodes(1, 4), {**cfg, "channels": ["kênh"]}, seed=1)
+
+
+CFG = {"channels": ["e", "m"], "K": 4, "reservoir_size": 64, "leak_rate": 0.3, "spectral_radius": 0.9, "cusum_k": 0.5}
+
+
+@pytest.mark.skipif(not os.path.exists(DUBEY_PY), reason="chưa dựng venv Dubey")
+def test_run_dubey_does_not_depend_on_fit_order():
+    """V23: tác giả tách 85/15 theo vị trí trong list; thứ tự dict của caller không được đổi kết quả."""
+    fit = _episodes(20, 1)
+    assert run_dubey(fit, _episodes(2, 2), CFG, seed=0) == run_dubey(dict(reversed(fit.items())), _episodes(2, 2), CFG, seed=0)
+
+
+@pytest.mark.skipif(not os.path.exists(DUBEY_PY), reason="chưa dựng venv Dubey")
+def test_run_dubey_checks_pinned_commit(monkeypatch):
+    """V22: code của tác giả phải đúng commit đã ghim và cây làm việc sạch."""
+    from qcd import dubey
+    monkeypatch.setattr(dubey, "DUBEY_COMMIT", "0" * 40)
+    with pytest.raises(RuntimeError, match="commit"):
+        run_dubey(_episodes(8, 3), _episodes(1, 4), CFG, seed=0)
+
+
+def test_to_dubey_steps_gives_python_bools():
+    """V25: errs dạng mảng numpy vẫn cho bool Python (json.dump được)."""
+    import json
+    import numpy as np
+    d = to_dubey_steps("t", [S("shell", "b", "ls", obs="x")] * 3, np.array([0.0, 1.0, np.nan]))
+    assert [x["error"] for x in d] == [False, True, False] and json.dumps(d)

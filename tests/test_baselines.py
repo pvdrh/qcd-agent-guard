@@ -11,17 +11,32 @@ def test_b0_counts_steps():
 
 
 def test_stuck_identical_action_and_observation():
-    ls = [S("shell", "b", "ls", obs=f"out{i}", message=f"m{i}") for i in range(4)]  # output và message khác vẫn tính là giống
+    ls = [S("shell", "b", "ls", obs=f"out{i}", message=f"m{i}", exit_code=0) for i in range(4)]  # có exit code: output, message khác vẫn là giống
     assert stuck_stats(ls) == [0, 0, 0.75, 1.0] and stuck_asis_alarm(ls) == 4
     assert stuck_stats(ls[:2]) == [0, 0] and stuck_asis_alarm(ls[:2]) is None
 
 
+def test_stuck_without_exit_code_compares_output():
+    """Quyết định Task 12 (2): thiếu exit code (SWE-agent, Terminus2) thì so (lệnh, observation)."""
+    waits = [S("shell", "keystrokes", "", obs=f"Downloading {i * 100} MB") for i in range(4)]
+    assert stuck_asis_alarm(waits) is None
+    assert stuck_asis_alarm([S("shell", "keystrokes", "", obs="$ ")] * 4) == 4
+
+
 def test_stuck_repeated_action_with_error():
+    """Quyết định Task 12 (1): như OpenHands @18365e0, lỗi editor không phải ErrorObservation; luật 2 chỉ tính rejected và SyntaxError IPython."""
     er = [S("edit", "x", args={"command": "str_replace", "path": "a.py", "old_str": "q", "new_str": "w"},
             obs="No replacement was performed") for _ in range(3)]
-    assert stuck_stats(er)[2] == 1.0 and stuck_asis_alarm(er) == 3
+    assert stuck_stats(er)[2] == 0.75 and stuck_asis_alarm(er) is None  # chỉ luật 1 (3/4)
+    assert stuck_asis_alarm([S("rejected", "x", obs="Invalid action")] * 3) == 3
     py = [S("python", "run_ipython", "x = 'a", obs="  Cell In[1], line 1\nSyntaxError: unterminated string literal (detected at line 1)")] * 3
     assert stuck_asis_alarm(py) == 3
+
+
+def test_stuck_thinks_with_different_thoughts():
+    """Quyết định Task 12 (3): think khác nội dung là action khác (bản gốc so thought)."""
+    assert stuck_asis_alarm([S("think", "think", message=f"idea {i}", obs="Your thought has been logged.") for i in range(4)]) is None
+    assert stuck_asis_alarm([S("think", "think", message="same", obs="Your thought has been logged.")] * 4) == 4
 
 
 def test_stuck_alternating_pattern():
@@ -36,6 +51,7 @@ def test_b2_fit_and_stats():
     s = b2_stats([1, None, 0], 0.1, 0.3)
     assert s[0] > 0 and s[1] == s[0] and s[2] < s[1]
     assert b2_stats([float("nan")], 0.1, 0.3) == [0.0]  # p_err thiếu đọc từ parquet là NaN, không phải None
+    assert b2_fit([0, None, float("nan"), 1], [1, None], "mle") == (0.5, 0.95)  # V2: b2_fit bỏ giá trị thiếu như b2_stats
 
 
 def test_b4_symbols():
@@ -45,6 +61,7 @@ def test_b4_symbols():
     assert {k: b4_symbol(st) for k, st in sym.items()} == {k: k for k in sym}
     assert b4_symbol(S("view", "search_dir", "search_dir foo")) == "search" and b4_symbol(S("view", "open", "open a.py")) == "navigate"
     assert b4_symbol(S("shell", "b", "cat > a.py <<EOF\nx\nEOF")) == "edit"
+    assert b4_symbol(S("shell", "bash", "echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT")) == "submit"  # V44: lệnh submit của mini-SWE-agent
 
 
 def test_b4_warmup_and_stats():

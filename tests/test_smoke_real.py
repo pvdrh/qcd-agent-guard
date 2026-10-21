@@ -48,12 +48,15 @@ def test_baseline_statistics_on_real_runs(sample):
         assert a is None or 1 <= a <= T
         for name, s in stats.items():
             by.setdefault((name, agent), []).append((tid, s))
-    for runs in by.values():
-        thr = conformal_threshold([(max(s), tie_u(0, tid)) for tid, s in runs], 0.1)
-        assert len(thr) == 2
+    alarms = 0
+    for runs in by.values():  # α = 0,5: với 6 run mỗi nhóm, r = ⌈7·0,5⌉ = 4 ≤ n nên ngưỡng hữu hạn (α = 0,1 cho h = ∞, kiểm suông)
+        thr = conformal_threshold([(max(s), tie_u(0, tid)) for tid, s in runs], 0.5)
+        assert len(thr) == 2 and math.isfinite(thr[0])
         for tid, s in runs:
             a = first_alarm(s, tie_u(0, tid), thr)
             assert a is None or 1 <= a <= len(s)
+            alarms += a is not None
+    assert alarms > 0
 
 
 @pytest.mark.skipif(not Path(DUBEY_PY).exists(), reason="chưa dựng venv Dubey")

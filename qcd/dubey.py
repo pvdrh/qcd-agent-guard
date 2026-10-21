@@ -19,7 +19,7 @@ def to_dubey_steps(task, steps, errs):
     """Step chuẩn → dict step của tác giả. errs: p_err từng step (None/NaN → không lỗi)."""
     out = []
     for s, e in zip(steps, errs):
-        action, error = ACTION.get(s.kind, "tool_call"), e == 1
+        action, error = ACTION.get(s.kind, "tool_call"), bool(e == 1)  # bool(): errs có thể là mảng numpy
         call = s.command or (json.dumps(s.args, ensure_ascii=False, sort_keys=True) if s.args else "")
         text, events = s.message, []
         if action == "tool_call":  # harness của tác giả: lời agent + [name(args) -> result[:100]] cho mỗi tool call
@@ -36,11 +36,15 @@ def run_dubey(fit, score, config, seed):
 
     → {traj_id: {"stat": thống kê theo step (max qua kênh), "channels": CUSUM từng kênh}}.
     """
+    git = lambda *a: subprocess.run(["git", "-C", DUBEY_REPO, *a], capture_output=True, text=True).stdout.strip()
+    if git("rev-parse", "HEAD") != DUBEY_COMMIT or git("status", "--porcelain"):
+        raise RuntimeError(f"code Dubey ở {DUBEY_REPO} không đúng commit đã ghim {DUBEY_COMMIT} hoặc có thay đổi chưa commit")
     with tempfile.TemporaryDirectory(prefix="dubey-") as d:
         req, resp = os.path.join(d, "request.json"), os.path.join(d, "response.json")
         with open(req, "w", encoding="utf-8") as f:
             json.dump({"repo": DUBEY_REPO, "fit": fit, "score": score, "config": config, "seed": seed}, f, ensure_ascii=False)
-        r = subprocess.run([DUBEY_PY, "-I", RUNNER, req, resp], capture_output=True, text=True, encoding="utf-8")
+        # -X utf8: stdio của tiến trình con là UTF-8 (mặc định cp1252 trên Windows dưới -I)
+        r = subprocess.run([DUBEY_PY, "-I", "-X", "utf8", RUNNER, req, resp], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode:
             raise RuntimeError(f"dubey_runner thất bại (exit {r.returncode}):\n{r.stderr[-3000:]}")
         with open(resp, encoding="utf-8") as f:
