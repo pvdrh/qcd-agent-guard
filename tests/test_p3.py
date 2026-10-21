@@ -156,6 +156,62 @@ def test_calibrate_rejects_test_fold_runs():
         p3.calibrate(cal, {"r0": [1.0]}, 0, 0.1, outer=3)
 
 
+def _cal_runs(n_tasks=150):
+    """Mỗi task 1 run S của OpenHands; fold = t mod 5 → mỗi fold hiệu chỉnh 30 task, nửa fold 15 task."""
+    return [{"traj_id": f"r{t:03d}", "task_name": f"t{t:03d}", "fold": t % 5, "pop": "S", "agent": "OpenHands"} for t in range(n_tasks)]
+
+
+def test_stop_i_pools_finite_folds_reports_each_fold_and_triggers():
+    runs = _cal_runs()
+    cell = lambda rows: {(r["scaffold"], r["alpha"]): r for r in rows if r["section"] == "stop_i"}
+    rows = p3.stop_i({("M1", 0, k): {r["traj_id"]: [0.0] for r in runs} for k in range(5)}, runs, 0)
+    c = cell(rows)
+    assert c[("OpenHands", 0.1)]["folds"] == 5 and c[("OpenHands", 0.1)]["status"] == "pass"
+    assert c[("OpenHands", 0.05)]["status"] == "untestable"  # nửa fold 15 task < 19: h = +∞ ở mọi fold
+    assert c[("SWE-agent", 0.1)]["status"] == "untestable"
+    second = set()
+    for k in range(5):
+        cf = (k + 1) % 5
+        second |= p3.halves([r for r in runs if r["fold"] == cf], cf)[1]
+    hot = {r["traj_id"]: [100.0] if r["task_name"] in second else [0.0] for r in runs}  # nửa đo vượt ngưỡng của nửa hiệu chỉnh
+    rows = p3.stop_i({("M1", 0, k): hot for k in range(5)}, runs, 0)
+    assert cell(rows)[("OpenHands", 0.1)]["status"] == "trigger" and cell(rows)[("OpenHands", 0.1)]["pfa"] == 1.0
+    folds = [r for r in rows if r["section"] == "stop_i_fold" and r["scaffold"] == "OpenHands" and r["alpha"] == 0.1]
+    assert sorted(r["outer"] for r in folds) == list(range(5)) and all(r["pfa"] == 1.0 for r in folds)  # D11: giá trị từng fold
+    inf = [r for r in rows if r["section"] == "stop_i_fold" and r["scaffold"] == "OpenHands" and r["alpha"] == 0.05]
+    assert len(inf) == 5 and all(r["inf_reason"] == "few" and r["pfa"] is None for r in inf)
+
+
+def test_stop_ii_tie_stops():
+    rows = [{"method": m, "outer": k, "config_id": 0, "objective": 0.5} for m in ("M1", "B0", "B1") for k in range(5) for _ in range(3)]
+    sel = {"M1": {k: 0 for k in range(5)}}
+    assert p3.stop_ii(rows, sel)["stop"] is True  # M1 = max(B0, B1) → dừng (Phần B §9: M1 ≤ max)
+    assert p3.stop_ii([dict(r, objective=0.6) if r["method"] == "M1" else r for r in rows], sel)["stop"] is False
+
+
+def test_b3_fits_on_s_runs_only(runs, monkeypatch):
+    seen = {}
+
+    def fake(fit, score, jobs, channels):
+        seen["fit"] = set(fit)
+        return [{"runs": {t: {"stat": [0.0] * len(v)} for t, v in score.items()}} for _ in jobs]
+
+    monkeypatch.setattr(p3, "run_dubey_batch", fake)
+    train = p3.pick(runs, (0, 1))
+    p3.method_stats("B3", [p3.B3_DEFAULT], train, p3.pick(runs, (2,)))
+    assert seen["fit"] == {r["traj_id"] for r in train if r["pop"] == "S"}  # Phần B §2: B3 chỉ fit trên run S
+
+
+def test_pair_grouping_matches_fitting_each_split(runs, two_configs):
+    pair, ks = next((p, k) for p, k in sorted(p3.splits().items()) if len(k) == 2)
+    rows = p3.tune_block("M1", runs, pair, ks)["rows"]
+    for k, v in ks:  # fit tất định: chấm riêng từng fold validation phải cho cùng mục tiêu như khi gộp theo cặp
+        val = p3.pick(runs, (v,))
+        res = p3.method_stats("M1", p3.configs("M1"), p3.pick(runs, pair), val)
+        for i in range(2):
+            assert [r["objective"] for r in rows if r["outer"] == k and r["config_id"] == i] == [p3.objective(val, res[(i, 0)]["stats"], k)]
+
+
 def test_parity_fails_on_nan_difference(runs):
     """D9: lệch NaN cũng là lệch; max() của Python bỏ qua NaN nếu NaN không đứng đầu."""
     from qcd.models import m1_fit

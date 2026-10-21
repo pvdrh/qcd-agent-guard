@@ -458,25 +458,30 @@ def stop_i(preds, runs, seed):
     for m in sorted({key[0] for key in preds}):
         for a in AGENTS:
             for alpha in ALPHAS:
-                pfas, folds, inf_failed = [], 0, 0
+                pfas, folds, inf_failed, per_fold = [], 0, 0, []
                 for k in range(5):
                     c = (k + 1) % 5
                     cal = [r for r in runs if r["fold"] == c and r["pop"] == "S"]
                     first, second = halves(cal, c)
                     st = preds[(m, seed, k)]
-                    thr, _, why = calibrate([r for r in cal if r["agent"] == a and r["task_name"] in first], st, seed, alpha, k)
+                    thr, n, why = calibrate([r for r in cal if r["agent"] == a and r["task_name"] in first], st, seed, alpha, k)
                     inf_failed += why == "failed"
-                    if thr[0] == INF:
-                        continue
-                    folds += 1
-                    by = defaultdict(list)
-                    for r in cal:
-                        if r["agent"] == a and r["task_name"] in second:
-                            by[r["task_name"]].append(alarmed(st[r["traj_id"]], tie_u(seed, r["traj_id"]), thr))
-                    pfas += [sum(x) / len(x) for x in by.values()]
+                    fold_pfas = []
+                    if thr[0] < INF:  # chỉ gộp fold có h hữu hạn (amendment 1 E1.5)
+                        folds += 1
+                        by = defaultdict(list)
+                        for r in cal:
+                            if r["agent"] == a and r["task_name"] in second:
+                                by[r["task_name"]].append(alarmed(st[r["traj_id"]], tie_u(seed, r["traj_id"]), thr))
+                        fold_pfas = [sum(x) / len(x) for x in by.values()]
+                        pfas += fold_pfas
+                    per_fold.append({"section": "stop_i_fold", "method": m, "seed": seed, "scaffold": a, "alpha": alpha, "outer": k,
+                                     "n": n, "inf_reason": why, "tasks": len(fold_pfas),
+                                     "pfa": sum(fold_pfas) / len(fold_pfas) if fold_pfas else None})  # D11: giá trị từng fold, chỉ mô tả
                 pfa, lo, hi, status = pooled(pfas, alpha)
                 rows.append({"section": "stop_i", "method": m, "seed": seed, "scaffold": a, "alpha": alpha, "tasks": len(pfas),
                              "folds": folds, "inf_failed": inf_failed, "pfa": pfa, "lo": lo, "hi": hi, "status": status})
+                rows += per_fold
     return rows
 
 
