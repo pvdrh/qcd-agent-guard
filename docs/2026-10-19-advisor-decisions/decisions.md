@@ -309,6 +309,35 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - Bảng feature dựng lại: `results/p2-features/20261021-155710_seed0`. Validate FSM chạy lại: `results/p2-fsm-validation/20261021-155849_seed0`, bảng trùng run trước. Hai run ghi code `a407d5b`, có `qcd/` trùng `a18de8c`.
   - Phần B ghi (1) vào nhóm C, điểm 19, và ghi (2) vào điểm 21. User duyệt bản chốt; Phần B commit ở `36dbd4c`.
 
+## #16 — Thiết kế P3 và amendment 1 của Phần B (2026-10-21)
+
+- **Căn cứ:**
+  - Thiết kế `docs/2026-10-21-p3-design/design.md`, sau review 3 vòng (§10). Vòng 3 do một subagent context sạch làm: 0 lỗi Critical, 4 Important, 9 Minor, đều đã xử lý trong thiết kế.
+  - Amendment `docs/2026-10-21-p3-design/preregistration-part-b-amendment-1.md`, làm trước mọi bước của P3. Lúc đó chưa có run nào tính metric theo nhãn trên bất kỳ fold nào.
+- **Quyết định** (user chọn phương án khuyến nghị qua AskUserQuestion, 2026-10-21):
+  1. **Điểm dừng (i)** (Phần B §9 ghi chưa đủ):
+     - kiểm mọi phương pháp có hiệu chỉnh conformal (M1, M2, B0–B4), ở seed 0;
+     - gộp 5 fold hiệu chỉnh theo từng scaffold, ở α = 0,05 và 0,1;
+     - chỉ gộp fold có ngưỡng hữu hạn; không fold nào có thì ghi "không kiểm được";
+     - phản ứng định trước: debug; không tìm ra lỗi code thì báo user, giữ nguyên ngưỡng, chạy tiếp.
+  2. **Kiến trúc:**
+     - một bộ điều phối chung cho 8 phương pháp (`qcd/p3.py`, `qcd/models.py`, `qcd/gbdt.py`); runner của Dubey chạy theo lô;
+     - luồng: tune M1, B0, B1 → điểm dừng (ii) → tune M2, B2, B4, B3 → train lại, hiệu chỉnh, điểm dừng (i);
+     - P3 ghi thống kê của fold test nhưng không tính metric nào trên đó; P4 mới tính.
+  3. **Chi tiết cài đặt mà Phần B không ghi:** D1–D16 của thiết kế. Ví dụ: cách rút 30 cấu hình, tham số cố định của LightGBM, pipeline của M2, warm-up của B4 trên S ∪ F⁺, so hòa sau khi làm tròn 9 chữ số.
+  4. **Amendment 1 của Phần B:**
+     - E1: điểm dừng (i) như điểm 1;
+     - E2: quy tắc cho run lỗi và cấu hình lỗi;
+     - E3: đính chính câu lý do ở Phần B §4 về việc chọn u_min theo scaffold. Quy tắc chọn giữ nguyên.
+- **Phương án đã cân nhắc:**
+  - Điểm dừng (i): chỉ kiểm M1; kiểm mọi phương pháp × 5 seed.
+  - Kiến trúc: mỗi phương pháp một script; `GridSearchCV`.
+  - Chỉ ghi cách hiểu điểm dừng (i) trong thiết kế, không viết amendment. Không chọn, vì câu chữ của Phần B §9 có thể đọc là kiểm riêng từng fold, nên gộp fold phải công khai như một amendment.
+- **Hệ quả:**
+  - Amendment 1 commit cùng quyết định này, trước mọi run `p3-*`.
+  - Plan thực thi P3: `plans/2026-10-21-p3-implementation.md`, viết sau quyết định này, user duyệt trước khi chạy.
+  - Chi phí ước 4–6 giờ thực, chạy qua đêm. Bước đầu của plan đo lại; vượt 24 giờ CPU thì hỏi user.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)

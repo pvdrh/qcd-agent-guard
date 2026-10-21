@@ -4,6 +4,7 @@
 - **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-20.
   - P0 xong: GO, quyết định #11, `docs/2026-10-20-p0-probe/report.md`. P1 xong (#12).
   - Thiết kế P2 duyệt ngày 2026-10-21: quyết định #13, `docs/2026-10-21-p2-design/`.
+  - Thiết kế P3 duyệt ngày 2026-10-21: quyết định #16, `docs/2026-10-21-p3-design/`, kèm amendment 1 của Phần B.
   - Sửa sau P0: dòng FaaP của RQ2 (P4).
   - Sửa sau thiết kế P2 (#13): A14; mục P2, P3; RQ2 (dòng CodeTracer, B0); RQ3; kiểm định.
 - **Thay thế:** `plans/2026-10-20-research-plan.md` (v1, dùng SWE-chat) — theo decisions #10.
@@ -159,6 +160,7 @@ Bước rẻ đặt trước, có quyền phủ quyết bước đắt: P0 phủ
 
 ### P3 — Mô hình và hiệu chỉnh
 
+- **Thiết kế:** `docs/2026-10-21-p3-design/design.md`, user duyệt ngày 2026-10-21 (#16). Amendment 1 của Phần B (`docs/2026-10-21-p3-design/preregistration-part-b-amendment-1.md`) làm rõ điểm dừng (i) và quy tắc cho run lỗi. Plan thực thi: `plans/2026-10-21-p3-implementation.md`.
 - **Vai trò các fold:** với mỗi fold test k:
   - fold (k+1) mod 5 làm tập hiệu chỉnh (chỉ dùng run `solved`, mỗi task 1 run — #13);
   - 3 fold còn lại để train, tune bằng inner 3-fold CV nhóm theo task;

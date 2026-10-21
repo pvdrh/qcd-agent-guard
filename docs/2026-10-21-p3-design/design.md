@@ -1,7 +1,7 @@
 # Thiết kế P3 — tune, train lại, hiệu chỉnh và hai điểm dừng
 
 - **Ngày:** 2026-10-21.
-- **Trạng thái:** bản nháp, chờ user đọc. Khi user duyệt sẽ ghi quyết định #16.
+- **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-21, quyết định #16. Plan thực thi: `plans/2026-10-21-p3-implementation.md`.
 - **Căn cứ:**
   - Pre-registration Phần B, bản chốt (commit `36dbd4c`, code ghim `a18de8c`): `docs/2026-10-21-p2-design/preregistration-part-b.md`.
   - Phần A và amendment 1: `docs/2026-10-20-p0-probe/preregistration-part-a.md`, `docs/2026-10-20-p1-data-pipeline/preregistration-part-a-amendment-1.md`.
@@ -9,7 +9,7 @@
   - Thiết kế P2: `docs/2026-10-21-p2-design/design.md` (§3 lõi detector, §4 baseline, §8 chi phí).
 - **Quan hệ với pre-registration:**
   - Thủ tục do Phần B quy định.
-  - Hai chỗ Phần B ghi chưa đủ được làm rõ bằng **amendment 1 của Phần B** (`preregistration-part-b-amendment-1.md`, cùng thư mục, bản nháp):
+  - Hai chỗ Phần B ghi chưa đủ được làm rõ bằng **amendment 1 của Phần B** (`preregistration-part-b-amendment-1.md`, cùng thư mục, đã chốt):
     - đơn vị và phạm vi của điểm dừng (i);
     - xử lý run lỗi và cấu hình lỗi.
   - Amendment được commit **trước khi** chạy bất kỳ bước nào của P3.

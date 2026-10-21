@@ -7,7 +7,7 @@ Mã nguồn và tài liệu của một nghiên cứu về phát hiện sớm l�
 - Sản phẩm đích là một plugin Claude Code (hook + skill).
 - Dữ liệu chính: CodeTraceBench.
 
-Trạng thái và mọi quyết định thiết kế: `docs/2026-10-19-advisor-decisions/decisions.md`. Plan tổng thể: `plans/2026-10-20-research-plan-codetracebench.md`. Pre-registration: Phần A `docs/2026-10-20-p0-probe/preregistration-part-a.md` (kèm amendment 1), Phần B `docs/2026-10-21-p2-design/preregistration-part-b.md` (chốt 2026-10-21).
+Trạng thái và mọi quyết định thiết kế: `docs/2026-10-19-advisor-decisions/decisions.md`. Plan tổng thể: `plans/2026-10-20-research-plan-codetracebench.md`. Pre-registration: Phần A `docs/2026-10-20-p0-probe/preregistration-part-a.md` (kèm amendment 1), Phần B `docs/2026-10-21-p2-design/preregistration-part-b.md` (chốt 2026-10-21; kèm amendment 1 `docs/2026-10-21-p3-design/preregistration-part-b-amendment-1.md`).
 
 ## Cấu trúc
 

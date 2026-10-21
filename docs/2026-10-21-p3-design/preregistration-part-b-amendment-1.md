@@ -1,6 +1,6 @@
 # Pre-registration — Phần B, bổ sung 1 (amendment 1)
 
-- **Trạng thái:** BẢN NHÁP, chờ user duyệt cùng thiết kế P3. Khi duyệt sẽ ghi quyết định #16.
+- **Trạng thái:** ĐÃ CHỐT ngày 2026-10-21. User duyệt cùng thiết kế P3 (quyết định #16).
 - **Bổ sung cho:** `docs/2026-10-21-p2-design/preregistration-part-b.md` (bản chốt, commit `36dbd4c`). File gốc giữ nguyên.
 - **Thời điểm:** trước mọi bước của P3.
   - Chưa có run nào tính metric theo nhãn trên bất kỳ fold nào, kể cả inner CV. `results/` chưa có run `p3-*`.
