@@ -29,7 +29,8 @@ Ngày chạy: 2026-10-21. Thuộc Task 9 của `plans/2026-10-21-p2-implementati
 - **Báo động:** run được tính là báo động nếu có step k ≥ w vượt ngưỡng (bất đẳng thức chặt).
   - V1: chỉ cycle rate, cycle_k = 1 − u_k/k.
   - V2: monitor `b4_stats` với θ = 0,778 và u_min ∈ {2..6}.
-- **Run:** `results/p2-fsm-validation/20261021-105133_seed0/`, code `c890d4d`, `code_dirty = false`.
+- **Run:** `results/p2-fsm-validation/20261021-141514_seed0/`, code `f6b57bf` (sau code review của Task 12), `code_dirty = false`.
+  - Run trước `20261021-105133_seed0` (code `c890d4d`) cho cùng kết luận. Bộ trích thao tác sửa file đổi ở code review, nên ký hiệu `edit` đổi ở một số step. Mức chênh trong từng ô (seed, split, biến thể) tối đa là 0,05 điểm % precision và 0,31 điểm % recall.
 
 ## 3. Kết quả
 
@@ -45,10 +46,10 @@ Các bảng báo trung bình ± độ lệch chuẩn qua 5 seed. ΔP và ΔR tí
 | V1 | > 0,917 | 0,971 ± 0,017 | 0,174 ± 0,033 | 0,294 ± 0,049 | 0,956 | 0,389 | +1,5 | −21,5 |
 | V1 | > 0,957 | 0,991 ± 0,019 | 0,054 ± 0,014 | 0,102 ± 0,025 | 1,000 | 0,113 | −0,9 | −5,9 |
 | V2 | 2 | 0,911 ± 0,024 | 0,615 ± 0,026 | 0,734 ± 0,024 | 0,859 | 0,955 | +5,2 | −34,0 |
-| V2 | 3 | 0,911 ± 0,023 | 0,593 ± 0,025 | 0,718 ± 0,024 | 0,859 | 0,955 | +5,2 | −36,2 |
-| V2 | 4 | 0,910 ± 0,029 | 0,556 ± 0,032 | 0,690 ± 0,033 | 0,859 | 0,955 | +5,1 | −39,9 |
-| V2 | 5 | 0,909 ± 0,033 | 0,412 ± 0,026 | 0,567 ± 0,030 | 0,859 | 0,955 | +5,0 | −54,3 |
-| V2 | 6 | 0,926 ± 0,024 | 0,371 ± 0,019 | 0,530 ± 0,023 | 0,859 | 0,955 | +6,7 | −58,4 |
+| V2 | 3 | 0,911 ± 0,023 | 0,593 ± 0,026 | 0,718 ± 0,025 | 0,859 | 0,955 | +5,2 | −36,2 |
+| V2 | 4 | 0,910 ± 0,029 | 0,556 ± 0,033 | 0,690 ± 0,033 | 0,859 | 0,955 | +5,1 | −39,9 |
+| V2 | 5 | 0,909 ± 0,033 | 0,413 ± 0,026 | 0,567 ± 0,030 | 0,859 | 0,955 | +5,0 | −54,2 |
+| V2 | 6 | 0,926 ± 0,024 | 0,372 ± 0,019 | 0,530 ± 0,023 | 0,859 | 0,955 | +6,7 | −58,3 |
 | flag_all | — | 0,820 ± 0,022 | 1,000 ± 0,000 | 0,901 ± 0,013 | — | — | — | — |
 
 **Cả 2.000 dòng** (độ dao động giữa các seed nhỏ hơn phần test, vì cỡ mẫu lớn hơn 5 lần)
@@ -61,10 +62,10 @@ Các bảng báo trung bình ± độ lệch chuẩn qua 5 seed. ΔP và ΔR tí
 | V1 | > 0,917 | 0,970 ± 0,004 | 0,169 ± 0,005 | 0,288 ± 0,007 | 0,956 | 0,389 | +1,4 | −22,0 |
 | V1 | > 0,957 | 0,986 ± 0,009 | 0,058 ± 0,006 | 0,110 ± 0,010 | 1,000 | 0,113 | −1,4 | −5,5 |
 | V2 | 2 | 0,917 ± 0,010 | 0,623 ± 0,011 | 0,742 ± 0,010 | 0,859 | 0,955 | +5,8 | −33,2 |
-| V2 | 3 | 0,917 ± 0,009 | 0,596 ± 0,010 | 0,722 ± 0,010 | 0,859 | 0,955 | +5,8 | −35,9 |
+| V2 | 3 | 0,917 ± 0,009 | 0,596 ± 0,010 | 0,723 ± 0,010 | 0,859 | 0,955 | +5,8 | −35,9 |
 | V2 | 4 | 0,916 ± 0,010 | 0,559 ± 0,011 | 0,694 ± 0,011 | 0,859 | 0,955 | +5,7 | −39,6 |
 | V2 | 5 | 0,918 ± 0,013 | 0,430 ± 0,007 | 0,586 ± 0,008 | 0,859 | 0,955 | +5,9 | −52,5 |
-| V2 | 6 | 0,933 ± 0,010 | 0,389 ± 0,012 | 0,549 ± 0,012 | 0,859 | 0,955 | +7,4 | −56,6 |
+| V2 | 6 | 0,933 ± 0,010 | 0,389 ± 0,011 | 0,549 ± 0,012 | 0,859 | 0,955 | +7,4 | −56,6 |
 | flag_all | — | 0,829 ± 0,011 | 1,000 ± 0,000 | 0,906 ± 0,006 | — | — | — | — |
 
 ## 4. Nhận xét (mô tả, không kết luận cài đúng hay sai)
@@ -79,7 +80,7 @@ Các bảng báo trung bình ± độ lệch chuẩn qua 5 seed. ΔP và ΔR tí
   - Monitor của bài gốc gần với báo động mọi run: precision 0,859 chỉ cao hơn tỷ lệ thất bại 0,843 khoảng 1,6 điểm %, recall 0,955.
   - Monitor của mình thận trọng hơn nhiều: recall cao nhất 0,615 (u_min = 2), precision khoảng 0,91.
   - Trong 300 dòng đã kiểm (shard 3) không có ký hiệu `assistant`, nên u_k ≤ 5 ở mọi step. Hệ quả:
-    - với u_min = 6, cổng cycle không bao giờ mở và V2 chỉ còn luật L_k ≥ 5 (recall 0,371). Trên 300 dòng này, V2 với u_min = 6 trùng hoàn toàn với luật L_k ≥ 5;
+    - với u_min = 6, cổng cycle không bao giờ mở và V2 chỉ còn luật L_k ≥ 5 (recall 0,372). Trên 300 dòng này, V2 với u_min = 6 trùng hoàn toàn với luật L_k ≥ 5;
     - với u_min = 5, cổng chỉ mở từ step `submit` đầu tiên. Trong 300 dòng, `submit` nằm ở step cuối ở mọi run trừ 1.
 - **Dữ liệu khớp bài gốc ở 2 điểm kiểm được:** tổng số dòng (80.036) và tỷ lệ thất bại (trung bình 0,829 trên 2.000 dòng, so với 0,843).
 
