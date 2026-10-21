@@ -1,0 +1,982 @@
+{
+  "stage": 2,
+  "methods": [
+    "M2",
+    "B2",
+    "B4",
+    "B3"
+  ],
+  "configs": {
+    "M2": [
+      {
+        "C": 0.01,
+        "delta": 0,
+        "c": 3
+      },
+      {
+        "C": 0.01,
+        "delta": 0,
+        "c": Infinity
+      },
+      {
+        "C": 0.01,
+        "delta": 0.5,
+        "c": 3
+      },
+      {
+        "C": 0.01,
+        "delta": 0.5,
+        "c": Infinity
+      },
+      {
+        "C": 0.01,
+        "delta": 1,
+        "c": 3
+      },
+      {
+        "C": 0.01,
+        "delta": 1,
+        "c": Infinity
+      },
+      {
+        "C": 0.1,
+        "delta": 0,
+        "c": 3
+      },
+      {
+        "C": 0.1,
+        "delta": 0,
+        "c": Infinity
+      },
+      {
+        "C": 0.1,
+        "delta": 0.5,
+        "c": 3
+      },
+      {
+        "C": 0.1,
+        "delta": 0.5,
+        "c": Infinity
+      },
+      {
+        "C": 0.1,
+        "delta": 1,
+        "c": 3
+      },
+      {
+        "C": 0.1,
+        "delta": 1,
+        "c": Infinity
+      },
+      {
+        "C": 1,
+        "delta": 0,
+        "c": 3
+      },
+      {
+        "C": 1,
+        "delta": 0,
+        "c": Infinity
+      },
+      {
+        "C": 1,
+        "delta": 0.5,
+        "c": 3
+      },
+      {
+        "C": 1,
+        "delta": 0.5,
+        "c": Infinity
+      },
+      {
+        "C": 1,
+        "delta": 1,
+        "c": 3
+      },
+      {
+        "C": 1,
+        "delta": 1,
+        "c": Infinity
+      },
+      {
+        "C": 10,
+        "delta": 0,
+        "c": 3
+      },
+      {
+        "C": 10,
+        "delta": 0,
+        "c": Infinity
+      },
+      {
+        "C": 10,
+        "delta": 0.5,
+        "c": 3
+      },
+      {
+        "C": 10,
+        "delta": 0.5,
+        "c": Infinity
+      },
+      {
+        "C": 10,
+        "delta": 1,
+        "c": 3
+      },
+      {
+        "C": 10,
+        "delta": 1,
+        "c": Infinity
+      }
+    ],
+    "B2": [
+      {
+        "rule": "mle",
+        "scope": "pooled"
+      },
+      {
+        "rule": "mle",
+        "scope": "scaffold"
+      },
+      {
+        "rule": 1.25,
+        "scope": "pooled"
+      },
+      {
+        "rule": 1.25,
+        "scope": "scaffold"
+      },
+      {
+        "rule": 1.5,
+        "scope": "pooled"
+      },
+      {
+        "rule": 1.5,
+        "scope": "scaffold"
+      },
+      {
+        "rule": 2,
+        "scope": "pooled"
+      },
+      {
+        "rule": 2,
+        "scope": "scaffold"
+      },
+      {
+        "rule": 3,
+        "scope": "pooled"
+      },
+      {
+        "rule": 3,
+        "scope": "scaffold"
+      },
+      {
+        "rule": 4,
+        "scope": "pooled"
+      },
+      {
+        "rule": 4,
+        "scope": "scaffold"
+      }
+    ],
+    "B4": [
+      {
+        "u_min": 2
+      },
+      {
+        "u_min": 3
+      },
+      {
+        "u_min": 4
+      },
+      {
+        "u_min": 5
+      },
+      {
+        "u_min": 6
+      }
+    ],
+    "B3": [
+      {
+        "channels": [
+          "e",
+          "m"
+        ],
+        "K": 8,
+        "reservoir_size": 128,
+        "leak_rate": 0.3,
+        "spectral_radius": 0.9,
+        "cusum_k": 0.5
+      },
+      {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 4,
+        "reservoir_size": 128,
+        "leak_rate": 0.3,
+        "spectral_radius": 0.8,
+        "cusum_k": 0.25
+      },
+      {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 4,
+        "reservoir_size": 256,
+        "leak_rate": 0.1,
+        "spectral_radius": 0.8,
+        "cusum_k": 0.25
+      },
+      {
+        "channels": [
+          "e",
+          "m"
+        ],
+        "K": 4,
+        "reservoir_size": 64,
+        "leak_rate": 0.5,
+        "spectral_radius": 0.8,
+        "cusum_k": 1.0
+      },
+      {
+        "channels": [
+          "e",
+          "m"
+        ],
+        "K": 8,
+        "reservoir_size": 128,
+        "leak_rate": 0.5,
+        "spectral_radius": 0.99,
+        "cusum_k": 0.5
+      },
+      {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 8,
+        "reservoir_size": 64,
+        "leak_rate": 0.5,
+        "spectral_radius": 0.8,
+        "cusum_k": 0.5
+      },
+      {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 8,
+        "reservoir_size": 64,
+        "leak_rate": 0.1,
+        "spectral_radius": 0.99,
+        "cusum_k": 0.25
+      },
+      {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 4,
+        "reservoir_size": 128,
+        "leak_rate": 0.5,
+        "spectral_radius": 0.8,
+        "cusum_k": 0.5
+      },
+      {
+        "channels": [
+          "e",
+          "m"
+        ],
+        "K": 8,
+        "reservoir_size": 256,
+        "leak_rate": 0.5,
+        "spectral_radius": 0.9,
+        "cusum_k": 0.25
+      },
+      {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 8,
+        "reservoir_size": 64,
+        "leak_rate": 0.1,
+        "spectral_radius": 0.8,
+        "cusum_k": 1.0
+      },
+      {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 4,
+        "reservoir_size": 64,
+        "leak_rate": 0.5,
+        "spectral_radius": 0.9,
+        "cusum_k": 0.5
+      },
+      {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 8,
+        "reservoir_size": 256,
+        "leak_rate": 0.1,
+        "spectral_radius": 0.8,
+        "cusum_k": 1.0
+      },
+      {
+        "channels": [
+          "e",
+          "m"
+        ],
+        "K": 8,
+        "reservoir_size": 128,
+        "leak_rate": 0.1,
+        "spectral_radius": 0.9,
+        "cusum_k": 0.25
+      },
+      {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 8,
+        "reservoir_size": 64,
+        "leak_rate": 0.3,
+        "spectral_radius": 0.99,
+        "cusum_k": 0.5
+      },
+      {
+        "channels": [
+          "e",
+          "m"
+        ],
+        "K": 4,
+        "reservoir_size": 256,
+        "leak_rate": 0.3,
+        "spectral_radius": 0.99,
+        "cusum_k": 1.0
+      },
+      {
+        "channels": [
+          "e",
+          "m"
+        ],
+        "K": 8,
+        "reservoir_size": 256,
+        "leak_rate": 0.3,
+        "spectral_radius": 0.8,
+        "cusum_k": 0.5
+      },
+      {
+        "channels": [
+          "e",
+          "m"
+        ],
+        "K": 4,
+        "reservoir_size": 128,
+        "leak_rate": 0.5,
+        "spectral_radius": 0.9,
+        "cusum_k": 0.25
+      },
+      {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 8,
+        "reservoir_size": 256,
+        "leak_rate": 0.5,
+        "spectral_radius": 0.8,
+        "cusum_k": 1.0
+      },
+      {
+        "channels": [
+          "e",
+          "m"
+        ],
+        "K": 8,
+        "reservoir_size": 128,
+        "leak_rate": 0.5,
+        "spectral_radius": 0.9,
+        "cusum_k": 0.25
+      },
+      {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 8,
+        "reservoir_size": 128,
+        "leak_rate": 0.1,
+        "spectral_radius": 0.9,
+        "cusum_k": 0.25
+      },
+      {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 8,
+        "reservoir_size": 256,
+        "leak_rate": 0.3,
+        "spectral_radius": 0.9,
+        "cusum_k": 0.25
+      },
+      {
+        "channels": [
+          "e",
+          "m"
+        ],
+        "K": 4,
+        "reservoir_size": 256,
+        "leak_rate": 0.5,
+        "spectral_radius": 0.9,
+        "cusum_k": 0.25
+      },
+      {
+        "channels": [
+          "e",
+          "m"
+        ],
+        "K": 8,
+        "reservoir_size": 256,
+        "leak_rate": 0.5,
+        "spectral_radius": 0.99,
+        "cusum_k": 0.25
+      },
+      {
+        "channels": [
+          "e",
+          "m"
+        ],
+        "K": 4,
+        "reservoir_size": 128,
+        "leak_rate": 0.5,
+        "spectral_radius": 0.9,
+        "cusum_k": 1.0
+      },
+      {
+        "channels": [
+          "e",
+          "m"
+        ],
+        "K": 4,
+        "reservoir_size": 128,
+        "leak_rate": 0.3,
+        "spectral_radius": 0.8,
+        "cusum_k": 0.5
+      },
+      {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 4,
+        "reservoir_size": 64,
+        "leak_rate": 0.1,
+        "spectral_radius": 0.99,
+        "cusum_k": 1.0
+      },
+      {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 4,
+        "reservoir_size": 256,
+        "leak_rate": 0.5,
+        "spectral_radius": 0.99,
+        "cusum_k": 1.0
+      },
+      {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 8,
+        "reservoir_size": 128,
+        "leak_rate": 0.3,
+        "spectral_radius": 0.99,
+        "cusum_k": 1.0
+      },
+      {
+        "channels": [
+          "e",
+          "m"
+        ],
+        "K": 4,
+        "reservoir_size": 128,
+        "leak_rate": 0.5,
+        "spectral_radius": 0.99,
+        "cusum_k": 0.25
+      },
+      {
+        "channels": [
+          "e",
+          "m",
+          "x"
+        ],
+        "K": 4,
+        "reservoir_size": 64,
+        "leak_rate": 0.5,
+        "spectral_radius": 0.8,
+        "cusum_k": 1.0
+      }
+    ]
+  },
+  "selected": {
+    "B2": {
+      "0": 3,
+      "1": 2,
+      "2": 1,
+      "3": 1,
+      "4": 3
+    },
+    "B3": {
+      "0": 11,
+      "1": 19,
+      "2": 12,
+      "3": 12,
+      "4": 12
+    },
+    "B4": {
+      "0": {
+        "OpenHands": 2,
+        "SWE-agent": 3,
+        "Terminus2": 0,
+        "mini-SWE-agent": 2
+      },
+      "1": {
+        "OpenHands": 0,
+        "SWE-agent": 3,
+        "Terminus2": 0,
+        "mini-SWE-agent": 2
+      },
+      "2": {
+        "OpenHands": 0,
+        "SWE-agent": 1,
+        "Terminus2": 0,
+        "mini-SWE-agent": 2
+      },
+      "3": {
+        "OpenHands": 0,
+        "SWE-agent": 0,
+        "Terminus2": 0,
+        "mini-SWE-agent": 2
+      },
+      "4": {
+        "OpenHands": 0,
+        "SWE-agent": 3,
+        "Terminus2": 0,
+        "mini-SWE-agent": 2
+      }
+    },
+    "M2": {
+      "0": 7,
+      "1": 13,
+      "2": 12,
+      "3": 12,
+      "4": 6
+    }
+  },
+  "failed_runs": {
+    "M2": {
+      "S": 0,
+      "F+": 0
+    },
+    "B2": {
+      "S": 0,
+      "F+": 0
+    },
+    "B4": {
+      "S": 0,
+      "F+": 0
+    },
+    "B3": {
+      "S": 0,
+      "F+": 0
+    }
+  },
+  "fit_errors": {
+    "M2": 0,
+    "B2": 0,
+    "B4": 0,
+    "B3": 0
+  },
+  "seconds": {
+    "M2": 31.4,
+    "B2": 5.7,
+    "B4": 1.8,
+    "B3": 17321.1
+  },
+  "inputs_sha256": {
+    "runs.parquet": "05b8d175975465be25766b87cc8c1d99b91a12acfca9373977e9463cad52b7de",
+    "steps.parquet": "03c5d3697bf58d4a9a016fd355590893acd9435445639e1bba6f8c67168bd5e5",
+    "features.parquet": "0bb92e6cd57a671a9845f56ef4a36cf5a8f865db26fa4714af5121345152d3c9"
+  },
+  "workers": 4,
+  "cache": "E:\\paper_ai\\data\\processed\\codetracebench-aa213b8\\p3\\cache-77fecb8a846a4f0d",
+  "after": "results/p3-tune/20261021-223406_seed0",
+  "m2_not_converged": [],
+  "m2_width": [
+    [
+      [
+        0,
+        1
+      ],
+      0.01,
+      76
+    ],
+    [
+      [
+        0,
+        1
+      ],
+      0.1,
+      76
+    ],
+    [
+      [
+        0,
+        1
+      ],
+      1.0,
+      76
+    ],
+    [
+      [
+        0,
+        1
+      ],
+      10.0,
+      76
+    ],
+    [
+      [
+        0,
+        2
+      ],
+      0.01,
+      76
+    ],
+    [
+      [
+        0,
+        2
+      ],
+      0.1,
+      76
+    ],
+    [
+      [
+        0,
+        2
+      ],
+      1.0,
+      76
+    ],
+    [
+      [
+        0,
+        2
+      ],
+      10.0,
+      76
+    ],
+    [
+      [
+        0,
+        3
+      ],
+      0.01,
+      76
+    ],
+    [
+      [
+        0,
+        3
+      ],
+      0.1,
+      76
+    ],
+    [
+      [
+        0,
+        3
+      ],
+      1.0,
+      76
+    ],
+    [
+      [
+        0,
+        3
+      ],
+      10.0,
+      76
+    ],
+    [
+      [
+        0,
+        4
+      ],
+      0.01,
+      76
+    ],
+    [
+      [
+        0,
+        4
+      ],
+      0.1,
+      76
+    ],
+    [
+      [
+        0,
+        4
+      ],
+      1.0,
+      76
+    ],
+    [
+      [
+        0,
+        4
+      ],
+      10.0,
+      76
+    ],
+    [
+      [
+        1,
+        2
+      ],
+      0.01,
+      76
+    ],
+    [
+      [
+        1,
+        2
+      ],
+      0.1,
+      76
+    ],
+    [
+      [
+        1,
+        2
+      ],
+      1.0,
+      76
+    ],
+    [
+      [
+        1,
+        2
+      ],
+      10.0,
+      76
+    ],
+    [
+      [
+        1,
+        3
+      ],
+      0.01,
+      76
+    ],
+    [
+      [
+        1,
+        3
+      ],
+      0.1,
+      76
+    ],
+    [
+      [
+        1,
+        3
+      ],
+      1.0,
+      76
+    ],
+    [
+      [
+        1,
+        3
+      ],
+      10.0,
+      76
+    ],
+    [
+      [
+        1,
+        4
+      ],
+      0.01,
+      76
+    ],
+    [
+      [
+        1,
+        4
+      ],
+      0.1,
+      76
+    ],
+    [
+      [
+        1,
+        4
+      ],
+      1.0,
+      76
+    ],
+    [
+      [
+        1,
+        4
+      ],
+      10.0,
+      76
+    ],
+    [
+      [
+        2,
+        3
+      ],
+      0.01,
+      76
+    ],
+    [
+      [
+        2,
+        3
+      ],
+      0.1,
+      76
+    ],
+    [
+      [
+        2,
+        3
+      ],
+      1.0,
+      76
+    ],
+    [
+      [
+        2,
+        3
+      ],
+      10.0,
+      76
+    ],
+    [
+      [
+        2,
+        4
+      ],
+      0.01,
+      76
+    ],
+    [
+      [
+        2,
+        4
+      ],
+      0.1,
+      76
+    ],
+    [
+      [
+        2,
+        4
+      ],
+      1.0,
+      76
+    ],
+    [
+      [
+        2,
+        4
+      ],
+      10.0,
+      76
+    ],
+    [
+      [
+        3,
+        4
+      ],
+      0.01,
+      76
+    ],
+    [
+      [
+        3,
+        4
+      ],
+      0.1,
+      76
+    ],
+    [
+      [
+        3,
+        4
+      ],
+      1.0,
+      76
+    ],
+    [
+      [
+        3,
+        4
+      ],
+      10.0,
+      76
+    ]
+  ],
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "dubey_python": "3.13.10",
+    "dubey_numpy": "2.4.6",
+    "dubey_scipy": "1.17.1",
+    "dubey_commit": "d756e2d509f7e01967aee43b713112ef29eb89ba",
+    "dubey_threads": "OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1"
+  },
+  "code_commit": "97ba6ab514e060f5fda38f97937b1fb9bfc8bf33",
+  "code_dirty": false,
+  "code_commit_start": "97ba6ab514e060f5fda38f97937b1fb9bfc8bf33",
+  "code_dirty_start": false,
+  "started_at": "2026-10-21T22:37:11",
+  "finished_at": "2026-10-22T00:05:42"
+}
