@@ -311,13 +311,15 @@ def tune_block(method, runs, pair, ks):
     vals = {(k, v): pick(runs, (v,)) for k, v in ks}
     score = [r for v in sorted({v for _, v in ks}) for r in pick(runs, (v,))]
     res = method_stats(method, cfgs, pick(runs, pair), score)
-    rows, failed, errors = [], defaultdict(int), 0
+    rows, failed, errors = [], {"S": set(), "F+": set()}, 0
     for i in range(len(cfgs)):
         out = res[(i, 0)]
         errors += "error" in out
         if "error" not in out:
             for pop in ("S", "F+"):
-                failed[pop] += tripwire(method, f"validation {pop}", {r["traj_id"]: out["stats"][r["traj_id"]] for r in score if r["pop"] == pop})
+                sub = {r["traj_id"]: out["stats"][r["traj_id"]] for r in score if r["pop"] == pop}
+                tripwire(method, f"validation {pop}", sub)
+                failed[pop] |= {t for t, v in sub.items() if v is None}  # D8: đếm run, không đếm lặp theo cấu hình
         for (k, v), val in vals.items():
             for a in (AGENTS if method == "B4" else ("",)):
                 sub = [r for r in val if not a or r["agent"] == a]
@@ -325,9 +327,14 @@ def tune_block(method, runs, pair, ks):
                              "objective": 0.0 if "error" in out else objective(val, out["stats"], k, a or None),  # amendment 1 E2.4
                              "n_S": sum(r["pop"] == "S" for r in sub), "n_F+": sum(r["pop"] == "F+" for r in sub),
                              "fit_error": out.get("error", "")})
-    not_converged = sorted({cfgs[i]["C"] for i in range(len(cfgs)) if res[(i, 0)].get("fit", {}).get("converged") is False})  # M2, D3
-    return {"rows": rows, "failed_runs": dict(failed), "fit_errors": errors, "not_converged": not_converged,
-            "seconds": round(time.perf_counter() - t0, 1)}
+    fits = [res[(i, 0)].get("fit", {}) for i in range(len(cfgs))]
+    not_converged = sorted({cfgs[i]["C"] for i, f in enumerate(fits) if f.get("converged") is False})  # M2, D3
+    widths = {cfgs[i]["C"]: f["width"] for i, f in enumerate(fits) if "width" in f}  # M2, D3: số cột sau biến đổi
+    seconds = round(time.perf_counter() - t0, 1)
+    for r in rows:
+        r["block_seconds"] = seconds  # §4.5: thời gian của khối (fit + chấm mọi cấu hình)
+    return {"rows": rows, "failed_runs": {p: len(s) for p, s in failed.items()}, "fit_errors": errors,
+            "not_converged": not_converged, "widths": widths, "seconds": seconds}
 
 
 def _git(*a):
@@ -413,15 +420,19 @@ def tune(stage, runs, inputs, workdir, results_root=ROOT / "results", workers=4,
     done = [block(b) for b in order if b[0] != "B3"]
     with ThreadPoolExecutor(workers) as ex:  # B3: mỗi khối là một tiến trình con (D7)
         done += list(ex.map(block, [b for b in order if b[0] == "B3"]))
-    rows, failed, errors = [r for d in done for r in d["rows"]], defaultdict(int), defaultdict(int)
+    rows = [r for d in done for r in d["rows"]]
+    failed, errors, seconds = defaultdict(lambda: {"S": 0, "F+": 0}), defaultdict(int), defaultdict(float)
     for (m, *_), d in zip(order, done):
-        failed[m] += sum(d["failed_runs"].values())
+        for pop, n in d["failed_runs"].items():
+            failed[m][pop] += n
         errors[m] += d["fit_errors"]
+        seconds[m] += d["seconds"]
     sel = select_all(rows)
     params = {"stage": stage, "methods": list(methods), "configs": {m: configs(m) for m in methods}, "selected": sel,
-              "failed_runs": dict(failed), "fit_errors": dict(errors), "inputs_sha256": inputs, "workers": workers,
-              "cache": str(cache) if cache else None, "after": str(after) if after else None,
-              "m2_not_converged": [[list(pair), c] for (m, pair, _), d in zip(order, done) for c in d.get("not_converged", [])]}
+              "failed_runs": dict(failed), "fit_errors": dict(errors), "seconds": {m: round(s, 1) for m, s in seconds.items()},
+              "inputs_sha256": inputs, "workers": workers, "cache": str(cache) if cache else None, "after": str(after) if after else None,
+              "m2_not_converged": [[list(pair), c] for (m, pair, _), d in zip(order, done) for c in d.get("not_converged", [])],
+              "m2_width": [[list(pair), float(c), w] for (m, pair, _), d in zip(order, done) for c, w in d.get("widths", {}).items()]}
     if set(STAGES[1]) <= set(methods):
         params["stop_ii"] = stop_ii(rows, sel)
     return write_run("p3-tune", rows, params, started, results_root)

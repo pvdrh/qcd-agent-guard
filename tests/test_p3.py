@@ -145,6 +145,15 @@ def test_main_exit_codes_do_not_collide_with_argparse(monkeypatch, tmp_path):
     assert e.value.code == 2 and p3.EXIT_STOP_I not in (0, 1, 2, p3.EXIT_STOP_II)
 
 
+def test_tune_records_timing_failures_by_role_and_m2_width(runs, tmp_path, two_configs):
+    """§4.5: bảng tune có cột thời gian; D8: run lỗi đếm theo phương pháp × vai trò; D3: số cột sau biến đổi của M2."""
+    t = p3.tune(1, runs, {"x": "1"}, tmp_path / "w", tmp_path / "r", methods=("B0", "M2"))
+    tab, prm = pd.read_csv(t / "table.csv"), json.loads((t / "params.json").read_text(encoding="utf-8"))
+    assert "block_seconds" in tab.columns and (tab.block_seconds >= 0).all()
+    assert prm["failed_runs"] == {"B0": {"S": 0, "F+": 0}, "M2": {"S": 0, "F+": 0}} and set(prm["seconds"]) == {"B0", "M2"}
+    assert len(prm["m2_width"]) == 10 and all(w == 2 * len(FEATURES) for _, _, w in prm["m2_width"])  # 10 cặp × 1 giá trị C
+
+
 def test_same_qcd_refuses_unknown_commit():
     with pytest.raises(SystemExit, match="qcd/"):
         p3._same_qcd("0" * 40)
