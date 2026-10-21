@@ -1,0 +1,16 @@
+{
+  "processed": "data/processed/codetracebench-aa213b8",
+  "scaffold": "Terminus2 (mọi run, không lọc include)",
+  "columns_read": [
+    "traj_id",
+    "k",
+    "command",
+    "obs"
+  ],
+  "inputs_sha256": {
+    "steps.parquet": "03c5d3697bf58d4a9a016fd355590893acd9435445639e1bba6f8c67168bd5e5"
+  },
+  "prev_obs_max": 20000,
+  "code_commit": "a407d5bde968afa700f355455888618b5086cf24",
+  "code_dirty": false
+}

@@ -250,6 +250,66 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 
 ---
 
+## #14 — Sửa định nghĩa baseline và feature sau code review P2 (2026-10-21)
+
+- **Căn cứ:**
+  - Code review Task 12 của `plans/2026-10-21-p2-implementation.md`: 50 ứng viên, mỗi ứng viên được một agent kiểm chứng tái hiện bằng code; 4 bị bác.
+  - Bằng chứng nằm trong `design.md` §4.1, §4.4 và §10. Số trên dữ liệu thật chỉ đếm trên nội dung step và cột `include`, **không dùng nhãn**.
+- **Quyết định** (user chọn cả 4 phương án khuyến nghị qua AskUserQuestion, 2026-10-21):
+  1. **B1 luật 2 theo bản gốc.**
+     - "Observation lỗi" chỉ gồm step `rejected` và 3 thông báo SyntaxError của IPython.
+     - Ở OpenHands @18365e0, lỗi editor là `FileEditObservation`, không phải `ErrorObservation`. Câu "gần với ErrorObservation" của bản nháp là sai.
+     - Trên OpenHands, B1′ báo động ở 35 thay vì 44 run.
+  2. **B1 so output khi thiếu exit code.**
+     - Áp dụng cho 100% step shell của SWE-agent và Terminus2.
+     - Nếu không, luật 1 thành "4 lệnh giống nhau": trên Terminus2, B1′ báo động ở 158/917 run, 140 trong đó là 4 lần chờ trong khi màn hình vẫn đổi.
+  3. **Khóa action của `think` gồm `message`.** Nếu không, 1.318 step think có chung một khóa. Thay đổi ảnh hưởng `p_rep_cmd20`, `p_rep_consec` và B1.
+  4. **B4 tune u_min theo từng scaffold** (5 giá trị × 4 scaffold).
+     - Lý do: Terminus2 có tối đa 4 ký hiệu phân biệt mỗi run, nên một u_min chung ≥ 5 tắt thành phần cycle trên mọi run Terminus2.
+- **Phương án đã cân nhắc:**
+  - Giữ đúng chữ của design và ghi thành hạn chế.
+  - Với (2): so cả `message`, nhưng vị trí `message` phụ thuộc adapter.
+- **Thay thế một phần:**
+  - #13 / `design.md` §4.1: định nghĩa "observation lỗi" và "giống nhau" của B1.
+  - §2.1: khóa action.
+  - §4.4: u_min của B4.
+- **Hệ quả:**
+  - Phần B ghi 4 điểm này vào mục "Thay đổi so với bản nháp" và sửa phụ lục (u_min của B4).
+  - Bảng feature dựng lại: `results/p2-features/20261021-142721_seed0` (code `f6b57bf`).
+  - Ước lượng chi phí tune Dubey được sửa: khoảng 25–46 giờ thay vì 1,5 giờ. Plan P3 phải gom nhiều cấu hình vào một lần gọi runner.
+
+---
+
+## #15 — Ảnh chụp màn hình Terminus2 và giữ B4 sau review cuối P2 (2026-10-21)
+
+- **Căn cứ:**
+  - Review cuối toàn nhánh của `plans/2026-10-21-p2-implementation.md` (Task 13): một subagent context sạch xem `cbd67e9..cc8a7b1`. Kết quả: 0 lỗi Critical, 3 Important, 6 Minor.
+  - Các lỗi được tái hiện độc lập trước khi quyết. Số trên dữ liệu thật chỉ đếm trên nội dung step, **không dùng nhãn**.
+  - Kết quả validate B4 trên nebius: `docs/2026-10-21-fsm-validation/notes.md`.
+- **Quyết định** (user chọn phương án khuyến nghị qua AskUserQuestion, 2026-10-21; điểm 1 hỏi hai lần):
+  1. **Ảnh chụp màn hình Terminus2** (`design.md` §2.1). Terminus2 không có exit code, nên quy tắc này quyết định `p_err`, các feature chuỗi lỗi, B2 và B3 trên Terminus2.
+     - **Lần 1, sau review cuối:** phần đem trừ = màn hình đầy đủ gần nhất cộng mọi output mới từ sau nó, giữ tối đa 20.000 ký tự cuối.
+       - Bản trước chỉ trừ observation ngay trước. Khi observation đó chỉ là output mới, lỗi cũ còn hiện trên màn hình bị đếm lại là lỗi mới. Ví dụ: một lần chờ `apt-get update` chạy tốt bị tính lỗi vì dòng `wget: command not found` từ 4 step trước.
+       - Câu hỏi lúc đó ghi "khoảng 144 step có `p_err` = 1 sai" (đếm khi review) và "lỗi lặp lại mà bản cũ đã trôi khỏi màn hình vẫn bị bỏ sót, như hiện nay".
+     - **Lần 2, sau khi đo trên bảng feature dựng lại ở `ff46496`:** 143 step đổi `p_err` từ 1 sang 0. Phân tích vị trí dòng lỗi trên màn hình xếp 107 step là lỗi cũ hiện lại (sửa đúng) và 36 step là lỗi mới bị trừ nhầm: agent chạy lại cùng lệnh hỏng và ra cùng dòng lỗi, mà dòng cũ giống hệt nằm trong phần đem trừ.
+       - Câu "như hiện nay" ở lần 1 là sai: phép trừ rộng hơn làm giới hạn này nặng hơn, đúng vào kiểu lặp lỗi mà detector cần bắt.
+       - User chọn thêm bước neo: màn hình còn echo lệnh của step thì chỉ lấy các dòng sau echo cuối; không thấy echo thì trừ như lần 1.
+     - **Số đo** (`results/p2-screen-rule/20261021-155804_seed0`, mọi run Terminus2, chỉ nội dung step): số step có `p_err` = 1 là 3.502 theo quy tắc bản nháp, 3.359 sau lần 1, 3.339 sau lần 2. Quy tắc chốt giữ `p_err` = 0 cho cả 107 lỗi cũ và lấy lại 20/36 lỗi mới. Còn bỏ sót 16, khi echo đã trôi khỏi màn hình hoặc step đang chờ. Bước neo đổi thêm 82 step khác; kiểm tay 6 mẫu đều đúng.
+  2. **Giữ B4 trong họ kiểm định chính** như thiết kế (5 so sánh).
+     - Ở cùng ngưỡng, recall của B4 trên nebius thấp hơn số công bố 5,9–22,8 điểm %; precision cao hơn ở 4/5 ngưỡng. Bài gốc không công bố công thức cycle rate, nên chưa rõ lệch do đâu.
+     - Lệch này được báo cáo thành giới hạn. Ngưỡng conformal vẫn giữ PFA của B4 không vượt α, nên so sánh vẫn cùng điều kiện.
+     - Citation Cho et al. (arXiv 2608.23670) chưa được user xác minh.
+- **Phương án đã cân nhắc:**
+  - Với (1), lần 1: giữ quy tắc như chữ và ghi thành giới hạn. Lần 2: giữ phép trừ của lần 1, chỉ sửa mô tả và ghi 36 lỗi mới bị trừ nhầm thành giới hạn.
+  - Với (2): B4 chỉ báo cáo mô tả, họ chính còn 4 so sánh; hoặc bỏ B4.
+- **Thay thế một phần:** `design.md` §2.1, quy tắc ảnh chụp toàn màn hình.
+- **Hệ quả:**
+  - Code: lần 1 ở commit `ff46496`, cùng các sửa khác của review cuối (cargo, `r_path_task` với dotfile, `shlex` với dòng quá dài, guard NaN); bước neo ở commit `a18de8c`. Phần B ghim `a18de8c`.
+  - Bảng feature dựng lại: `results/p2-features/20261021-155710_seed0`. Validate FSM chạy lại: `results/p2-fsm-validation/20261021-155849_seed0`, bảng trùng run trước. Hai run ghi code `a407d5b`, có `qcd/` trùng `a18de8c`.
+  - Phần B ghi (1) vào nhóm C, điểm 19, và ghi (2) vào điểm 21.
+
+---
+
 ## Đang chờ quyết định (chưa đánh số)
 
 - **Q5 — Tạp chí cụ thể:** quyết sau, khi có kết quả sơ bộ (user, 2026-10-20). Tạm thời viết plan theo chuẩn tạp chí SE chung.

@@ -1,0 +1,13 @@
+section,scope,metric,value
+terminus2,all,steps_with_obs,31831
+terminus2,all,screen_obs,5758
+p_err_positive,B,count,3502
+p_err_positive,A,count,3359
+p_err_positive,C,count,3339
+flips_B1_A0,echo: chỉ lỗi cũ trên echo,C=0,14
+flips_B1_A0,echo: lỗi mới sau echo,C=1,20
+flips_B1_A0,không echo: lỗi cũ trên prompt cuối,C=0,93
+flips_B1_A0,không echo: lỗi mới của lệnh step này,C=0,15
+flips_B1_A0,không echo: lỗi mới của lệnh đang chạy,C=0,1
+other_A_ne_C,all,"A=0,C=1",21
+other_A_ne_C,all,"A=1,C=0",61

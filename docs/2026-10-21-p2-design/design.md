@@ -69,20 +69,29 @@ rows = run_features(task, steps)             # offline = lặp update
   - Không có ruff hoặc ruff lỗi → các feature lint = None.
   - Danh sách mã "an toàn với đoạn code" (§2.4) gắn với phiên bản ruff này.
 - **Khóa action:** `kind` + lệnh đã chuẩn hóa khoảng trắng + JSON của `args` (sắp key). Không gồm `message`.
+  - Ngoại lệ: với `think`, khóa gồm cả `message`, vì nội dung think nằm ở đó. Nếu không, mọi step think có chung một khóa. (Sửa sau code review, quyết định #14.)
 - **Mẫu lỗi:**
   - **Lỗi thực thi:** traceback, `XxxError:`/`XxxException:` đầu dòng, `command not found`, `No such file or directory`, `Permission denied`, `fatal:`/`error:` đầu dòng, `Segmentation fault`.
   - **Lỗi editor:** `ERROR:` đầu observation, "No replacement was performed", "did not appear verbatim", "does not exist", "Your proposed edit has introduced new syntax error".
+    - Trước khi tìm, bỏ các dòng nội dung file có đánh số (`cat -n` của OpenHands, `open` của SWE-agent), vì file được xem có thể chứa chính các chuỗi này. Trên dữ liệu thật có 72 step như vậy. (Sửa sau code review.)
+  - Sau `^` dùng `[ \t]*` thay cho `\s*`. Với `\s*`, regex thành bậc hai trên chuỗi dòng trống. (Sửa sau code review.)
   - Regex chính xác nằm trong code, ghim ở commit Phần B.
 - **Chữ ký lỗi:** dòng **cuối cùng** khớp mẫu lỗi (với traceback là dòng exception), thay chữ số bằng `0`, cắt còn 200 ký tự.
   - Sửa ngày 2026-10-21 khi viết plan thực thi, trước khi chốt Phần B. Bản trước ghi "dòng đầu tiên", khiến mọi traceback có chung chữ ký "Traceback (most recent call last):".
+  - "Dòng exception" là dòng không thụt lề đầu tiên sau tiêu đề traceback cuối. Định nghĩa này bao cả exception không khớp `XxxError:`, như `KeyboardInterrupt`, `AssertionError` không có thông báo, `struct.error: …`. (Sửa sau code review.)
 - **Trạng thái trừu tượng:** `kind` + đầu lệnh.
   - Shell/python/input: chương trình chạy đầu tiên, sau khi bỏ `cd … &&`, `sudo`, `timeout N` và phần gán biến môi trường.
-  - Edit/view: basename của path.
+  - Edit/view: basename của path, tách theo POSIX để kết quả không phụ thuộc hệ điều hành. (Sửa sau code review.)
 - **Đường dẫn test:** `test_*.py`, `*_test.py`, `conftest.py`, hoặc nằm dưới thư mục `test/`, `tests/`, `testing/`.
 - **Ảnh chụp toàn màn hình:**
   - Ở Terminus2, 4.910/27.912 observation không rỗng chứa "Current Terminal Screen", tức là cả màn hình. Phần còn lại chứa "New Terminal Output", tức chỉ phần output mới.
   - Lỗi cũ vẫn còn trên màn hình nên sẽ khớp mẫu lỗi lặp lại.
-  - **Quy tắc:** observation chứa chuỗi đánh dấu ảnh chụp toàn màn hình thì mọi regex chỉ chạy trên các dòng không có trong observation của step trước.
+  - **Quy tắc:** observation chứa chuỗi đánh dấu ảnh chụp toàn màn hình thì mọi regex chỉ chạy trên phần output mới, xác định theo hai bước (quyết định #15).
+    - **Neo theo echo lệnh:** nếu màn hình còn echo lệnh của step thì chỉ giữ các dòng sau echo cuối. Echo là dòng prompt shell dạng `user@host:path# ` hoặc `user@host:path$ `, có thể có tiền tố `(venv)`, mà phần lệnh bắt đầu bằng dòng lệnh đầu tiên của step, cắt 25 ký tự. Các dòng sau echo là output của chính lệnh đó, kể cả khi trùng từng ký tự với output cũ.
+    - **Trừ phần đã thấy:** không thấy echo thì giữ các dòng không có trong **phần đem trừ**. Đó là các step chờ (phím rỗng), phím đặc biệt, lệnh gõ vào chương trình tương tác, hoặc output dài đẩy echo khỏi màn hình. Phần đem trừ là màn hình đầy đủ gần nhất cộng mọi output mới từ sau nó, giữ tối đa 20.000 ký tự cuối.
+    - Phép trừ tính theo **số lần xuất hiện**: một dòng xuất hiện nhiều lần hơn so với phần đem trừ vẫn là dòng mới. (Sửa sau code review; bản trước bỏ mọi dòng đã có, nên 11 lỗi lặp thật có `p_err` = 0.)
+    - Lịch sử sửa: bản duyệt chỉ trừ observation ngay trước, nên lỗi cũ còn hiện trên màn hình bị đếm lại khi observation đó chỉ là output mới. Review cuối mở rộng phần đem trừ như trên. Đo trên bảng feature dựng lại cho thấy phép trừ rộng hơn lại coi lỗi mới là dòng cũ khi agent chạy lại cùng lệnh hỏng và ra cùng dòng lỗi, nên bước neo được thêm. Số đo ở Phần B, mục "Thay đổi so với bản nháp", điểm 19.
+    - Giới hạn còn lại: khi không thấy echo, lỗi mới trùng từng ký tự với một dòng trong phần đem trừ vẫn bị bỏ sót.
   - Quy tắc dựa trên nội dung observation, không dựa trên tên scaffold. Plugin Claude Code không gặp chuỗi này.
 
 ### 2.2 Trích thao tác sửa file
@@ -102,6 +111,21 @@ Mỗi thao tác gồm (path, old, new, toàn văn hay đoạn). Phần nào khô
 
 - Phân loại `command` lấy từ dữ liệu thật (mục `edit_args` của run số liệu mô tả). Ví dụ OpenHands/TB có 3.790 `str_replace`, 1.901 `create`, 55 `insert` và 1 `undo_edit`.
 - mini-SWE-agent và Terminus2 không có step `edit`; mọi thao tác sửa đi qua shell.
+- **Cách tách lệnh shell** (chi tiết cài đặt, viết lại sau code review):
+  - Tách token theo quy tắc nháy POSIX (`shlex`). Dòng logic dài hơn 20.000 ký tự tách theo khoảng trắng, vì `shlex` chạy bậc hai theo độ dài token: 1 MB mất 22–28 s. Dòng logic thật dài nhất là 12.472 ký tự, nên dữ liệu thật không đổi. (Sửa sau review cuối.)
+  - Các dòng được ghép thành một dòng logic khi nháy chưa đóng hoặc dòng kết thúc bằng gạch chéo ngược. Nhờ vậy `python -c "…"`, script `sed` và `echo` nhiều dòng được giữ nguyên.
+  - Lệnh con được tách ở `&&`, `||`, `;`, `|`, `&`, không tách bên trong nháy. Script của `bash/sh -c '…'` được phân tích đệ quy; mini-SWE-agent với GPT-5 thường bọc cả lệnh trong `bash -lc '…'`.
+  - Bỏ tiền tố `sudo`, `timeout N`, `VAR=…`.
+  - Chuyển hướng: bỏ chuyển hướng của fd khác 1 (`2>…`, `2>&1`) và đích `/dev/null`.
+  - `sed`/`perl -i`: đích là các file đứng sau script, không phải từ cuối cùng.
+  - **Heredoc:**
+    - Nhận bằng token `<<` ngoài nháy, nên here-string `<<<` và phép dịch bit (`1 << 3`) không bị nhầm.
+    - Thân heredoc được dùng khi lệnh nhận nó là `cat`/`tee` ghi file (kể cả `cat <<EOF | tee f`) hoặc `python`.
+    - Với `patch`/`git apply`, path lấy từ các dòng `+++` của thân heredoc.
+  - Script Python mở file để ghi qua path là biến → một thao tác "không rõ" có path rỗng.
+  - Ô IPython (`kind = python`) được đọc như code Python; chỉ dòng `!lệnh` là shell.
+  - Giá trị `args` không phải chuỗi → None.
+  - So với bộ tách cũ, 2.311/143.013 step đổi thao tác trên dữ liệu thật. Mẫu ngẫu nhiên đều là sửa đúng: đích `sed -i` đúng file, không còn path `2>/dev/null`, nhận ra ghi file bên trong `bash -lc`. Còn 91 path đáng ngờ, đến từ lệnh shell sai cú pháp.
 
 ### 2.3 Danh sách feature
 
@@ -150,8 +174,8 @@ Ký hiệu † đánh dấu feature suy ra từ nội dung sửa. Các feature n
 | Feature | Định nghĩa | None khi |
 |---|---|---|
 | `t_fw`, `t_adhoc` | step chạy framework test / chạy script test tự viết (phân loại như chẩn đoán P0 §4.1) | — |
-| `t_fail` | Có dòng tổng kết: 1 nếu số failed + error > 0; 0 nếu passed > 0 và không có lỗi. Không có dòng tổng kết: 1 nếu exit code ≠ 0 | không phải step test; hoặc không biết kết quả |
-| `t_npass`, `t_nfail` | lp(số test passed), lp(số test failed + error), lấy từ dòng tổng kết | không có dòng tổng kết |
+| `t_fail` | Có dòng tổng kết: 1 nếu số failed + error > 0; 0 nếu passed > 0 và không có lỗi; 0 passed và 0 failed (vd. "no tests ran", mọi test bị skip) → không biết. Không có dòng tổng kết: 1 nếu exit code ≠ 0 | không phải step test; hoặc không biết kết quả |
+| `t_npass`, `t_nfail` | lp(số test passed), lp(số test failed + error), lấy từ dòng tổng kết cuối; riêng cargo in một dòng `test result:` cho mỗi binary nên cộng mọi dòng đó (sửa sau review cuối). Dạng tổng kết: pytest, unittest, Jest, cargo, Maven, go test, mocha. Với unittest: passed = Ran − failures − errors − skipped − expected failures. Với go test: số test `--- PASS/FAIL`, không có thì số package `ok`/`FAIL` | không có dòng tổng kết |
 | `t_regress` | 1 nếu `t_fail` = 1 và một lần chạy trước của cùng khóa action đã pass | không phải step test có kết quả |
 | `t_fail_streak` | số lần chạy test liên tiếp gần nhất bị fail | — |
 | `t_since_pass` | min(k − lần test pass gần nhất, 50) | chưa có lần pass nào |
@@ -166,7 +190,7 @@ Ký hiệu † đánh dấu feature suy ra từ nội dung sửa. Các feature n
 | `r_overlap` | \|token(action_k) ∩ T\| / \|token(action_k)\| | action không có token |
 | `r_overlap_msg` | như trên, tính với `message` | `message` không có token |
 | `r_cov10` | \|(∪ token của 10 action cuối) ∩ T\| / \|T\| | T rỗng |
-| `r_path_task` | 1 nếu basename của một path mà step chạm tới có trong mô tả task. "Path mà step chạm tới" = path của các thao tác sửa (§2.2) cộng `args["path"]`; không đoán path từ đối số của `cat`/`grep` (làm rõ khi viết plan thực thi) | step không có path nào |
+| `r_path_task` | 1 nếu basename của một path mà step chạm tới **trùng một token** của mô tả task. Token = chuỗi chữ, số, `_`, `.`, `-` liên tiếp, bỏ `.` và `-` ở hai đầu. "Path mà step chạm tới" = path của các thao tác sửa (§2.2) cộng `args["path"]`; không đoán path từ đối số của `cat`/`grep` (làm rõ khi viết plan thực thi). Bản trước so chuỗi con, nên `a.py` khớp trong `data.py`, còn `.` khớp mọi câu (sửa sau code review). Basename cũng bỏ `.` và `-` ở hai đầu, nên `.gitignore` khớp (sửa sau review cuối) | step không có path nào |
 
 - **Tổng cộng 49 feature.**
 - **Không có feature nào chỉ phụ thuộc mô tả task**, ví dụ độ dài task (A20).
@@ -261,12 +285,15 @@ Mọi detector (đề xuất và baseline) quy về một **thống kê theo ste
   - Luật 3 (độc thoại) và luật 5 (condensation) không áp dụng được: chuỗi step không có message action hay condensation.
   - Run có < 3 step: không xét.
 - **"Giống nhau":**
-  - Action so trên (`kind`, `command`, `args`), **không** so `message`. Bản gốc có so `thought`. Ở đây bỏ, vì vị trí của `message` là quy ước của adapter: Terminus2 chỉ gắn vào lệnh đầu của episode, còn GPT-5 trên OpenHands/SWE gần như không có.
-  - Observation của shell/input so (`command`, `exit_code`), bỏ qua output, như `_eq_no_pid`. Loại step khác so nguyên văn `obs`.
-- **"Observation lỗi":** gần với `ErrorObservation`, tức lỗi do tool hoặc runtime, **không** phải exit code ≠ 0. Gồm:
+  - Action so bằng khóa action (§2.1): `kind`, `command`, `args`, **không** so `message`. Bản gốc có so `thought`. Ở đây bỏ, vì vị trí của `message` là quy ước của adapter: Terminus2 chỉ gắn vào lệnh đầu của episode, còn GPT-5 trên OpenHands/SWE gần như không có.
+    - Riêng `think`: so cả `message`, vì đó là nội dung thought (quyết định #14).
+  - Observation của shell/input **có exit code** so (`command`, `exit_code`), bỏ qua output, như `_eq_no_pid`. Loại step khác so nguyên văn `obs`.
+  - Shell/input **không có exit code** so (`command`, `obs`). Trường hợp này gồm 100% step shell của SWE-agent và Terminus2. (Quyết định #14.)
+    - Nếu không so output, luật 1 thành "4 lệnh giống nhau". Trên Terminus2 khi đó B1′ báo động ở 158/917 run, 140 trong đó là 4 lần chờ (phím rỗng) liên tiếp trong khi màn hình vẫn đổi. Bản gốc không báo trường hợp này vì còn so `thought`.
+- **"Observation lỗi"** (luật 2): như `ErrorObservation` của bản gốc, tức lỗi do tool hoặc runtime, **không** phải exit code ≠ 0. Gồm:
   - `kind = rejected`;
-  - edit/view khớp mẫu lỗi editor;
-  - python có output kết thúc bằng 1 trong 3 thông báo SyntaxError mà OpenHands liệt kê.
+  - python có output kết thúc bằng 1 trong 3 thông báo SyntaxError mà OpenHands liệt kê; 3 output phải cùng một thông báo.
+  - **Không** gồm lỗi editor (quyết định #14). Ở OpenHands @18365e0, lỗi editor được trả về trong `FileEditObservation`/`FileReadObservation` (`f'ERROR:\n{result.error}'`), không phải `ErrorObservation`, nên luật 2 gốc không kích hoạt vì chúng. Bản nháp viết "gần với `ErrorObservation`" và tính cả lỗi editor; như vậy là sai so với bản gốc.
 - **Hai chế độ:**
   - **Nguyên bản (B1′):** báo động khi một luật kích hoạt. Không có α; PFA chỉ đo được.
   - **Hiệu chỉnh (B1):** s_k = max(r1_k/4, r2_k/3, r4_k/6).
@@ -315,7 +342,7 @@ Mọi detector (đề xuất và baseline) quy về một **thống kê theo ste
   - **edit:** `kind = edit`, và lệnh shell có ghi file (§2.2).
   - **search:** `search_*`, `find_file`, và `grep`/`rg`/`find`/`ag`/`ack`.
   - **navigate:** các view còn lại; `cat`/`head`/`tail`/`less`/`nl`/`ls`/`tree`/`pwd`; `git diff|status|log|show`.
-  - **submit:** finish, `submit`.
+  - **submit:** finish, `submit`, và lệnh submit của mini-SWE-agent (`echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`; sửa sau code review).
   - **assistant:** think/rejected/other.
   - **execute:** mọi lệnh còn lại.
   - Bỏ hậu tố loại message của bài gốc (`:text`/`:tool_call`), vì hậu tố chỉ phản ánh định dạng của scaffold.
@@ -325,7 +352,9 @@ Mọi detector (đề xuất và baseline) quy về một **thống kê theo ste
   - L_k = độ dài chuỗi cùng ký hiệu liên tiếp kết thúc ở k.
   - s_k = 1[k ≥ w] · max(cycle_k · 1[u_k ≥ u_min], 1 − 1/L_k), trong đó:
     - w = ⌈0,1 × độ dài trung bình của các trace train⌉;
-    - u_min ∈ {2, …, 6}, chọn bằng inner CV.
+    - u_min ∈ {2, …, 6}, chọn bằng inner CV **riêng cho từng scaffold** (quyết định #14).
+      - Số ký hiệu phân biệt mỗi run khác nhau theo scaffold: Terminus2 tối đa 4, mini-SWE-agent tối đa 5.
+      - Vì vậy một u_min chung ≥ 5 sẽ tắt thành phần cycle trên mọi run Terminus2.
   - **Quan hệ với monitor gốc:**
     - Ở ngưỡng 0,778, s_k > 0,778 ⇔ (cycle > 0,778 và đủ u_min) hoặc L_k ≥ 5, vì 1 − 1/5 = 0,8 còn 1 − 1/4 = 0,75.
     - Đó là logic OR của monitor gốc **theo cách hiểu của mình**; công thức cycle rate vẫn là của mình.
@@ -350,7 +379,7 @@ Mọi detector (đề xuất và baseline) quy về một **thống kê theo ste
 | B1 StuckDetector hiệu chỉnh | — | — | — | max(r1/4, r2/3, r4/6) |
 | B2 CUSUM cổ điển | step S + F⁺ | τ (để ước p0, p1) | p1 × gộp/theo scaffold (12 cấu hình) | CUSUM Bernoulli trên `p_err` |
 | B3 Dubey | chỉ run S | — | kênh, ESN, cusum_k (ngân sách chung) | max qua kênh của CUSUM ESN |
-| B4 FSM cycle-rate | độ dài trace train (cho w) | — | u_min (5 cấu hình) | max(cycle rate có cổng, 1 − 1/L) |
+| B4 FSM cycle-rate | độ dài trace train (cho w) | — | u_min theo scaffold (5 giá trị × 4 scaffold) | max(cycle rate có cổng, 1 − 1/L) |
 
 Mọi baseline, trừ B1′, dùng cùng thủ tục hiệu chỉnh, trên cùng tập hiệu chỉnh và với cùng metric (Phần B).
 
@@ -410,6 +439,8 @@ Mọi baseline, trừ B1′, dùng cùng thủ tục hiệu chỉnh, trên cùng
   - Tính feature: khoảng 120 nghìn step × < 1 ms, cộng khoảng 10 nghìn lần gọi ruff × 30 ms → khoảng 10 phút.
   - Probe ruff: khoảng 10 phút.
   - Dubey: tune 30 cấu hình × 3 inner fold × 5 outer fold; mỗi lần fit + chấm điểm khoảng 10 s → khoảng 1,5 giờ.
+    - **Ước lượng này quá thấp** (đo lại ở code review). Một lần gọi trên mẫu 100 run thật mất khoảng 16 s, trong đó khoảng 60% là dựng lại feature của tác giả. Ngoại suy tuyến tính lên một fold thật (khoảng 55 nghìn step) là 3–4 phút mỗi lần gọi. 450 lần gọi sẽ mất khoảng 25–46 giờ.
+    - Plan P3 phải gom nhiều cấu hình vào một lần gọi runner, hoặc giữ lại Episode đã dựng giữa các lần gọi. Thủ tục tune không đổi.
   - B0, B1, B2, B4: vài phút.
   - Validate FSM: tải 1,1 GB, chạy vài phút.
 - **P4:** tune lại ablation A1–A3 (Phần B §4): thêm khoảng 7,5 giờ CPU.
@@ -469,3 +500,100 @@ Mọi baseline, trừ B1′, dùng cùng thủ tục hiệu chỉnh, trên cùng
 - B1 và B4 là bản port / cài lại, có các điểm lệch đã ghi rõ.
 - Các phương pháp khác nhau về mức giám sát: M1, M2, B2 dùng τ; B3 chỉ dùng run S.
 - Nhãn τ có nhiễu: κ = 0,73 theo tác giả CodeTracer; 13/33 nhóm trajectory trùng có nhãn bất đồng (#12).
+
+## 10. Sửa đổi sau khi duyệt (code review P2, 2026-10-21, trước khi chốt Phần B)
+
+- **Bối cảnh:**
+  - Code review (Task 12 của plan thực thi) kiểm 50 ứng viên lỗi; 4 bị bác.
+  - Mọi sửa đổi làm **không nhìn nhãn**: chỉ đọc nội dung step, cột `include` và dữ liệu tổng hợp.
+  - Các sửa đổi đã ghi vào mục "Thay đổi so với bản nháp" của Phần B. Code ở commit `f6b57bf`.
+- **Quyết định của user** (AskUserQuestion, ghi ở quyết định #14):
+  - B1 luật 2 theo bản gốc, tức không tính lỗi editor (§4.1);
+  - B1 so output khi thiếu exit code (§4.1);
+  - khóa action của `think` gồm `message` (§2.1);
+  - B4 tune u_min theo từng scaffold (§4.4).
+- **Sửa cài đặt cho đúng ý định của thiết kế:**
+  - Trích thao tác shell (§2.2).
+  - Lỗi editor và regex tuyến tính (§2.1).
+  - Dòng exception của traceback (§2.1).
+  - Màn hình Terminus2 trừ theo số lần xuất hiện (§2.1).
+  - Basename theo POSIX (§2.1).
+  - `r_path_task` theo token (§2.3).
+  - Dòng tổng kết test: tổng kết 0/0 là "không biết"; unittest bỏ skipped và expected failures; thêm go test (§2.3).
+  - Lệnh submit của mini-SWE-agent (§4.4).
+- **Ước lượng chi phí Dubey** ở §8 được sửa lại.
+- **Review cuối toàn nhánh** (Task 13, sau commit `f6b57bf`): một subagent context sạch xem cả nhánh `cbd67e9..cc8a7b1`.
+  - Kết quả: 0 lỗi Critical, 3 Important, 6 Minor. Các lỗi được sửa đều đã được tái hiện độc lập trước khi sửa.
+  - Sửa ở commit `ff46496`, mỗi sửa có test tái hiện lỗi:
+    - tách shell: dòng logic quá dài không qua `shlex` (§2.2);
+    - cargo: cộng mọi dòng `test result:` (§2.3);
+    - `r_path_task`: basename bỏ `.` và `-` ở hai đầu (§2.3);
+    - lõi detector báo lỗi với NaN sinh từ inf − inf và NaN trong thống kê (§3). Phần B điểm 14 đã khẳng định điều này, nhưng lần sửa trước chưa đủ.
+  - **Quyết định của user** (#15):
+    - ảnh chụp màn hình Terminus2 (§2.1): phần đem trừ = màn hình gần nhất + output mới từ sau nó (`ff46496`); sau khi đo trên bảng feature dựng lại, thêm bước neo theo echo lệnh của step (`a18de8c`);
+    - B4 giữ trong họ kiểm định chính.
+  - **Lỗi Minor không sửa**, ghi thành giới hạn:
+    - lệnh dị dạng mà bash không chạy được vẫn có thể sinh thao tác sửa với path giả (khoảng 139 path theo đếm khi review, chủ yếu `sed`);
+    - vài mẫu lệnh hiếm không được nhận, mỗi mẫu ≤ 14 step thật;
+    - hai regex chạy bậc hai trên đầu vào đối kháng (rất nhiều `open(` hoặc `mvn` trên một dòng).
+
+## 11. Review 3 vòng của bản chốt Phần B (CLAUDE.md §6, 2026-10-21)
+
+Phạm vi: mục "Thay đổi so với bản nháp" của Phần B, §10 ở trên và quyết định #14, #15, trước khi trình user duyệt bản chốt. Lượt đầu làm sau code review; lượt này làm lại sau review cuối toàn nhánh và quyết định #15. Các mục giữ nguyên từ lượt đầu không chép lại.
+
+### Vòng 1 — Đúng/sai, có bằng chứng
+
+| Mục kiểm | Kết quả | Bằng chứng / xử lý |
+|---|---|---|
+| Số liệu khớp run | Đạt | Probe ruff: `20261021-103733_seed0` và `20261021-142032_seed0` có cùng 8 mã `safe = False`; code `791bcb9`, `f6b57bf`, `code_dirty = false`. Bảng feature `20261021-155710_seed0`: 143.013 dòng, 49 feature, code `a407d5b` (`qcd/` trùng `a18de8c`, kiểm bằng `git diff`), `code_dirty = false`; `time_ms` p50/p95/p99 = 0,251/20,885/40,825; p95 của SWE-agent 39,851; tập feature thiếu 100% trùng run `142721`. Phần B điểm 19 khớp từng số với `table.csv` của `20261021-155804_seed0`. `table.csv` của FSM `20261021-155849_seed0` trùng từng byte với `20261021-141514_seed0`. |
+| Số từ so hai bảng feature | Đạt | Điểm 9, 10 và 20 so `features.parquet` của run `142721` (sha256 `3a70fb10…`), `152825` (`848aba31…`) và `155710` (`0bb92e6c…`). Các sha256 này khớp `outputs_sha256` của từng run. Script `scripts/diff_features.py` assert không có cột nhãn. |
+| Số không có run | **Đã ghi rõ** | 2.311, 72, 11, khoảng 139, ≤ 14, 12.472, 2.283 và thời gian chạy `shlex` là số đếm khi review, không có run trong `results/`. Phần B nói rõ điều này. Cỡ mẫu kiểm bằng mắt của bộ tách shell không được ghi lại. |
+| Trích dẫn | Đạt | Cho et al. được đánh dấu chưa xác minh (CLAUDE.md §1). |
+| Logic | Đạt; **sửa 1 khẳng định** | Mô tả bước neo ở §2.1 và Phần B điểm 19 khớp `scan_text` (`textops.py`): dòng khớp `PROMPT`, phần lệnh bắt đầu bằng dòng lệnh đầu cắt 25 ký tự, lấy các dòng sau echo cuối. Lần hỏi đầu của #15 ghi "144 step `p_err` = 1 sai" và giới hạn "như hiện nay"; đo lại thì 36/143 step là lỗi mới bị trừ nhầm. Khẳng định đã sửa ở #15 và Phần B điểm 19. |
+| Tham chiếu chéo | **Đã sửa** | Nhóm D đổi số (bảng feature 19 → 20, FSM 20 → 21). Đầu Phần B trỏ "nhóm C, điểm 19" và "nhóm D, điểm 21". Vòng 3 bên dưới trỏ điểm 20. |
+
+### Vòng 2 — Thẩm định thiết kế
+
+- **Thứ tự so với nhãn (#13):**
+  - Code review, review cuối, probe ruff, bảng feature và phân tích quy tắc màn hình chỉ đọc nội dung step và cột `include`. Phân tích màn hình chỉ đọc `traj_id`, `k`, `command`, `obs`; danh sách cột ghi trong `params.json` của run.
+  - Validate FSM dùng nhãn của nebius, là dataset ngoài.
+  - `tune_objective` chưa chạy trên dữ liệu thật. Smoke test assert không nạp cột nhãn.
+- **Phân loại thay đổi:**
+  - Nhóm A nằm trong phạm vi §10 của Phần B.
+  - Nhóm B sửa cài đặt cho đúng ý định của bản nháp.
+  - Nhóm C vượt phạm vi §10, nên do user quyết (#14, #15).
+  - Không thay đổi nào đổi metric, endpoint, kiểm định hay ngân sách tune. Riêng phụ lục B4 thành 5 giá trị × 4 scaffold: 20 lần đánh giá, vẫn trong ngân sách 30.
+- **Quy tắc màn hình có phương án đơn giản hơn không:**
+  - Giữ phép trừ của lần hỏi đầu không cần thêm code, nhưng bỏ sót 36 lỗi mới. Các lỗi này tập trung ở lệnh hỏng chạy lặp, đúng hành vi detector cần bắt.
+  - Bước neo thêm vài dòng code và lùi về phép trừ khi không thấy echo. User chọn sau khi thấy số đo (#15).
+- **Cùng điều kiện giữa các phương pháp:**
+  - Quy tắc màn hình chỉ đổi `p_err` và các feature suy ra từ nó trên Terminus2. Mô hình đề xuất, B2 và B3 dùng chung `p_err`; B0, B1 và B4 không dùng.
+  - Quy tắc dựa trên nội dung observation, không dựa trên tên scaffold.
+- **Bậc tự do của người làm:** khi sửa, người làm đã thấy thống kê mô tả của feature (tỷ lệ thiếu, trung bình, số step đổi giá trị), nhưng không thấy nhãn. Vì vậy không thể chọn sửa theo kết quả phát hiện.
+- **B4:** validate không có tiêu chí đạt/không đạt. Mức lệch được trình user, và user giữ B4 trong họ chính (#15) trước khi B4 chạy trên CodeTraceBench.
+- **Nhất quán với quyết định:**
+  - #12 (cấm cột `tool`/`turn`): bước neo dùng `command`, là nội dung step.
+  - #13 (thứ tự chốt); #14 (4 điểm user chọn); #15 (quy tắc màn hình, giữ B4).
+
+### Vòng 3 — Phản biện
+
+1. **"Định nghĩa feature đổi sau khi duyệt thiết kế; có phải đã chỉnh để có lợi?"**
+   - Mọi thay đổi có trước metric theo nhãn, có commit và thời điểm; thứ tự kiểm được bằng `git log` (DoD-1).
+   - Nguồn của các thay đổi là code review và review cuối trên nội dung step.
+   - Quy tắc màn hình Terminus2 đổi hai lần sau review cuối. Cả hai lần dựa trên đo vị trí dòng lỗi trên nội dung màn hình, có run (`p2-screen-rule`) và do user quyết. Không lần nào dựa trên kết quả phát hiện.
+   - **Giới hạn còn lại:** không chứng minh được bằng máy rằng người làm chưa từng nhìn nhãn ngoài quy trình. Bằng chứng chỉ là quy trình, thứ tự commit và test không nạp cột nhãn.
+2. **"B4 không tái lập được số công bố; có phải baseline yếu cố ý (strawman)?"**
+   - Bài gốc thiếu công thức cycle rate, bảng ánh xạ lệnh và seed.
+   - Validate không có tiêu chí đạt đặt trước; mức lệch được báo đầy đủ.
+   - Ngưỡng conformal đặt lại thang của thống kê, nên bù được một phần chênh lệch về thang.
+   - User giữ B4 (#15) trước khi thấy kết quả trên CodeTraceBench. Bài phải ghi điểm này vào phần hạn chế.
+3. **Giả định chưa kiểm:**
+   - Giả thuyết "công thức cycle rate của bài gốc cho giá trị cao hơn" chỉ dựa trên 2 cặp điểm.
+   - Cỡ mẫu kiểm bằng mắt của bộ tách shell không được ghi lại.
+   - Phân tích vị trí của quy tắc màn hình là heuristic. Bằng chứng độc lập chỉ là 14 màn hình kiểm tay: 8 trong 143 step đổi, 6 trong 82 step đổi thêm. 76/82 step đổi thêm chưa ai xem.
+   - Review cuối đã dẫn tới sửa `qcd/`. Commit ghim (`a18de8c`), bảng feature và validate FSM đã cập nhật theo code này trước khi commit bản chốt.
+4. **Mâu thuẫn với tài liệu khác:** không thấy mâu thuẫn giữa Phần B, §2.1, §10, #14, #15 và `notes.md` của FSM. `notes.md` vẫn trỏ run `141514`; bảng của run này trùng run `155849`, và Phần B điểm 21 nói rõ điều đó.
+5. **Nghe xuôi nhưng chưa có bằng chứng:**
+   - Câu "không sửa nào đổi danh sách feature, thống kê hay thủ tục" đúng với danh sách 49 feature và công thức ở §3.
+   - Nhưng **giá trị** feature có đổi. Phần B điểm 20 ghi số step đổi theo từng feature, so giữa hai bảng feature.
+   - Lần hỏi đầu của #15 đã đưa user một khẳng định chưa đo ("như hiện nay"). Khẳng định đó suy từ lúc review, chưa đo; đo trên bảng feature dựng lại thì nó sai. Từ đó, mọi số về quy tắc màn hình trong Phần B đều lấy từ run.
