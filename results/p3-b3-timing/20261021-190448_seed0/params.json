@@ -1,0 +1,69 @@
+{
+  "pair": [
+    0,
+    1
+  ],
+  "splits": [
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      2
+    ]
+  ],
+  "fit_runs": 560,
+  "score_runs": 838,
+  "score_steps": 35057,
+  "configs": {
+    "small": {
+      "channels": [
+        "e",
+        "m"
+      ],
+      "K": 4,
+      "reservoir_size": 64,
+      "leak_rate": 0.3,
+      "spectral_radius": 0.9,
+      "cusum_k": 0.5
+    },
+    "default": {
+      "channels": [
+        "e",
+        "m"
+      ],
+      "K": 8,
+      "reservoir_size": 128,
+      "leak_rate": 0.3,
+      "spectral_radius": 0.9,
+      "cusum_k": 0.5
+    },
+    "large": {
+      "channels": [
+        "e",
+        "m",
+        "x"
+      ],
+      "K": 8,
+      "reservoir_size": 256,
+      "leak_rate": 0.3,
+      "spectral_radius": 0.9,
+      "cusum_k": 0.5
+    }
+  },
+  "stop_if": {
+    "cpu_hours_gt": 24,
+    "ram_gb_gt": 12
+  },
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1"
+  },
+  "code_commit": "85500dac913ddef1141cb764ad8969c723849239",
+  "code_dirty": false,
+  "started_at": "2026-10-21T18:55:15",
+  "finished_at": "2026-10-21T19:04:48"
+}
