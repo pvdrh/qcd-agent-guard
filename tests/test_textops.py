@@ -114,7 +114,15 @@ def test_ruff_hanging_gives_none(monkeypatch):
 
 
 def test_lint_counts_whole_file_and_fragment():
-    from qcd.textops import FRAGMENT_SAFE, lint_counts
+    from qcd.textops import lint_counts
     assert lint_counts("import os\n", fragment=False) == (0, 1, 0)
     assert lint_counts("x = (\n", fragment=False) == (1, 0, 0)
-    assert lint_counts("    import os\n", fragment=True)[1] == (1 if "F401" in FRAGMENT_SAFE else 0)  # dedent trước khi chạy
+    assert lint_counts("    import os\n", fragment=True) == (0, 0, 0)  # F401 không tin được trên đoạn code
+    assert lint_counts("    assert x\n", fragment=True) == (0, 0, 1)  # dedent trước khi chạy; S101 tin được
+
+
+def test_fragment_unsafe_pinned_from_probe():
+    """Ghim theo results/p2-ruff-fragments/20261021-102327_seed0: precision < 0,9 với ≥ 10 lỗi trên cửa sổ."""
+    from qcd.textops import FRAGMENT_UNSAFE
+    assert FRAGMENT_UNSAFE == {"F401", "F701", "F702", "F704", "F706", "F821", "F841", "invalid-syntax"}
+

@@ -162,7 +162,9 @@ def tokens(text):
 
 
 RUFF, RUFF_VERSION = "ruff", "0.15.12"
-FRAGMENT_SAFE = frozenset()  # mã ruff tin được trên đoạn code; ghim theo probe không dùng nhãn (design.md §2.4)
+# Mã ruff KHÔNG tin được khi chạy trên đoạn code: precision < 0,9 với ≥ 10 lỗi trên cửa sổ (design.md §2.4).
+# Ghim từ probe không dùng nhãn results/p2-ruff-fragments/20261021-102327_seed0. Mã còn lại (kể cả mã hiếm) được đếm.
+FRAGMENT_UNSAFE = frozenset({"F401", "F701", "F702", "F704", "F706", "F821", "F841", "invalid-syntax"})
 
 
 def ruff_findings(code):
@@ -176,10 +178,10 @@ def ruff_findings(code):
 
 
 def lint_counts(code, fragment):
-    """(lỗi cú pháp, F, S). Đoạn code: dedent trước và chỉ đếm mã trong FRAGMENT_SAFE. None nếu không chạy được ruff."""
+    """(lỗi cú pháp, F, S). Đoạn code: dedent trước và bỏ mã trong FRAGMENT_UNSAFE. None nếu không chạy được ruff."""
     found = ruff_findings(textwrap.dedent(code) if fragment else code)
     if found is None:
         return None
-    codes = [c for c, _ in found if not fragment or c in FRAGMENT_SAFE]
+    codes = [c for c, _ in found if not fragment or c not in FRAGMENT_UNSAFE]
     return (sum(c == "invalid-syntax" or c.startswith("E9") for c in codes), sum(c.startswith("F") for c in codes),
             sum(c.startswith("S") for c in codes))
