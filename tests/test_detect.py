@@ -79,3 +79,15 @@ def test_nan_is_rejected_loudly():
         cusum([1.0, float("nan")])
     with pytest.raises(ValueError):
         conformal_threshold([(float("nan"), 0.3)] + [(float(i), 0.5) for i in range(19)], 0.05)
+
+
+def test_nan_from_inf_and_in_statistics_is_rejected():
+    """Review cuối M4: inf − inf trong CUSUM, NaN trong s_k của first_alarm và trong max của run S đều phải báo lỗi (Phần B điểm 14)."""
+    import pytest
+    with pytest.raises(ValueError):
+        cusum([INF, -INF, 1.0])
+    with pytest.raises(ValueError):
+        first_alarm([0.0, float("nan"), 5.0], 0.5, (1.0, 0.5))
+    with pytest.raises(ValueError):
+        tune_objective([{"pop": "S", "agent": "a", "stats": [1.0, float("nan")], "u": 0.5},
+                        {"pop": "F+", "agent": "a", "stats": [2.0], "u": 0.5, "tau": 1}])

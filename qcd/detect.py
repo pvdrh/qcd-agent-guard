@@ -9,11 +9,18 @@ INF = float("inf")
 
 
 def cusum(incs, delta=0.0):
-    """W_k = max(0, W_{k−1} + ℓ_k − δ), W_0 = 0. Gia số NaN → ValueError (max(0, NaN) sẽ âm thầm đặt lại về 0)."""
-    out = list(accumulate(incs, lambda w, x: max(0.0, w + x - delta), initial=0.0))[1:]
-    if any(math.isnan(x) for x in incs) or any(math.isnan(w) for w in out):  # inf − inf cũng ra NaN
-        raise ValueError("CUSUM nhận gia số NaN")
-    return out
+    """W_k = max(0, W_{k−1} + ℓ_k − δ), W_0 = 0. NaN (gia số NaN hoặc inf − inf) → ValueError: max(0, NaN) âm thầm đặt lại về 0."""
+    def step(w, x):
+        if math.isnan(v := w + x - delta):
+            raise ValueError("CUSUM gặp NaN")
+        return max(0.0, v)
+    return list(accumulate(incs, step, initial=0.0))[1:]
+
+
+def _no_nan(stats):
+    if any(math.isnan(s) for s in stats):  # max() và phép so tuple bỏ qua NaN không báo gì
+        raise ValueError("thống kê s_k là NaN")
+    return stats
 
 
 def tie_u(seed, traj_id):
@@ -48,7 +55,7 @@ def insample_threshold(pairs, q=0.9):
 def first_alarm(stats, u, thr):
     """Bước đầu tiên (đánh số từ 1) có (s_k, U) > (h, u_h) theo thứ tự từ điển; None nếu không báo động."""
     thr = tuple(thr)  # ngưỡng đọc lại từ JSON là list
-    return next((k for k, s in enumerate(stats, 1) if (s, u) > thr), None)
+    return next((k for k, s in enumerate(_no_nan(stats), 1) if (s, u) > thr), None)
 
 
 def outcome(alarm, tau):
@@ -75,7 +82,7 @@ def tune_objective(runs):
     pairs = defaultdict(list)
     for r in runs:
         if r["pop"] == "S":
-            pairs[r["agent"]].append((max(r["stats"]), r["u"]))
+            pairs[r["agent"]].append((max(_no_nan(r["stats"])), r["u"]))
     thr = {a: insample_threshold(p) for a, p in pairs.items()}
     f = [r for r in runs if r["pop"] == "F+"]
     return sum(outcome(first_alarm(r["stats"], r["u"], thr.get(r["agent"], (INF, 1.0))), r["tau"]) == "detected" for r in f) / len(f)

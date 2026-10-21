@@ -25,6 +25,7 @@ HEREDOC = re.compile(r"(?<!<)<<(?!<)-?[ \t]*(['\"]?)([A-Za-z_]\w*)\1")  # không
 PY_WRITE = re.compile(r"""open\(\s*['"]([^'"]+)['"]\s*,\s*['"][wa]b?\+?['"]|Path\(\s*['"]([^'"]+)['"]\s*\)\.write_(?:text|bytes)\(""")
 PY_WRITE_ANY = re.compile(r"""\bopen\([^\n]*?,\s*(?:mode\s*=\s*)?['"][wa]b?\+?['"]|\.write_(?:text|bytes)\(""")  # kể cả path là biến
 PYTHON = re.compile(r"(\S*/)?python[\d.]*")
+SHLEX_MAX = 20_000  # dòng logic dài nhất trong dữ liệu thật: 12.472 ký tự (CodeTraceBench), 2.283 (nebius)
 PUNCT, SEPARATORS = frozenset("();<>|&"), {"&&", "||", ";", "|", "&", "|&", ";;", ";&"}
 WRITE_REDIR, NULL_PATHS = {">", ">>", ">|", "&>", "&>>"}, {"/dev/null", "/dev/stdout", "/dev/stderr"}
 PREFIX = re.compile(r"^\s*(?:cd\s+\S+\s*(?:&&|;)\s*|sudo\s+|timeout\s+\S+\s+|\w+=\S*\s+)+")
@@ -73,11 +74,13 @@ def _quote_state(s, q=None):
 
 
 def _segments(line):
-    """Token shell (POSIX) của một dòng logic, theo từng lệnh con (tách ở && || ; | &); nháy lẻ → tách theo khoảng trắng."""
+    """Token shell (POSIX) của một dòng logic, theo từng lệnh con (tách ở && || ; | &); nháy lẻ hoặc dòng quá dài → tách theo khoảng trắng."""
     line = re.sub(r"(?<![\w\\])(\d+)(?=[<>])", "\\1\x01", line)  # số fd dính liền toán tử (2>f, 2>&1) được đánh dấu \x01
-    lex = shlex.shlex(line, posix=True, punctuation_chars=True)
-    lex.whitespace_split = True
     try:
+        if len(line) > SHLEX_MAX:  # shlex nối token từng ký tự → bậc hai theo độ dài token
+            raise ValueError("dòng logic quá dài")
+        lex = shlex.shlex(line, posix=True, punctuation_chars=True)
+        lex.whitespace_split = True
         toks = list(lex)
     except ValueError:
         toks = [_unq(t) for t in line.split()]
@@ -291,7 +294,10 @@ def is_test_path(path):
 
 
 def scan_text(obs, prev_obs=""):
-    """Phần observation để chạy regex: 10.000 ký tự cuối; ảnh chụp toàn màn hình chỉ giữ các dòng chưa có ở observation trước."""
+    """Phần observation để chạy regex: 10.000 ký tự cuối; ảnh chụp toàn màn hình chỉ giữ các dòng chưa có ở prev_obs.
+
+    prev_obs = màn hình gần nhất + output mới từ sau nó (Tracker giữ, #15), không chỉ observation ngay trước.
+    """
     obs = (obs or "").replace("\r\n", "\n")
     if SCREEN_MARKER in obs and prev_obs:  # trừ theo số lần xuất hiện: lỗi in lại (trùng dòng cũ) vẫn là dòng mới
         left, keep = Counter(prev_obs.replace("\r\n", "\n").split("\n")), []
@@ -346,6 +352,8 @@ def test_kind(command):
 def test_summary(text):
     """(số passed, số failed + error) từ dòng tổng kết test cuối cùng; None nếu không có dòng tổng kết."""
     n = lambda pat, s: sum(int(x) for x in re.findall(pat, s))
+    if m := re.findall(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed", text or ""):  # cargo: một dòng mỗi binary → cộng
+        return sum(int(p) for p, _ in m), sum(int(f) for _, f in m)
     if hits := PYTEST_SUM.findall(text or ""):
         s = hits[-1]
         return n(r"(\d+) passed", s), n(r"(\d+) failed", s) + n(r"(\d+) errors?\b", s)
@@ -356,8 +364,6 @@ def test_summary(text):
         return max(0, int(m[-1].group(1)) - bad - skip), bad  # max: lỗi setUpModule/import cho errors không nằm trong số Ran
     if m := re.findall(r"Tests:\s+(?:(\d+) failed, )?(?:\d+ skipped, )?(?:(\d+) passed, )?\d+ total", text or ""):
         return int(m[-1][1] or 0), int(m[-1][0] or 0)
-    if m := re.findall(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed", text or ""):
-        return int(m[-1][0]), int(m[-1][1])
     if m := re.findall(r"Tests run: (\d+), Failures: (\d+), Errors: (\d+)", text or ""):
         run, f, e = map(int, m[-1])
         return max(0, run - f - e), f + e

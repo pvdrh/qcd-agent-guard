@@ -15,8 +15,8 @@ import sys
 if __name__ == "__main__":  # -I không thêm thư mục nào vào sys.path; thêm gốc repo (đáng tin) để import qcd
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from qcd.textops import (action_key, edit_ops, editor_error, error_signature, exec_error, is_test_path, lint_counts, scan_text,
-                         state_head, test_kind, test_summary, tokens)
+from qcd.textops import (SCREEN_MARKER, action_key, edit_ops, editor_error, error_signature, exec_error, is_test_path, lint_counts,
+                         scan_text, state_head, test_kind, test_summary, tokens)
 
 KINDS = ("shell", "input", "edit", "view", "python", "think", "finish", "rejected", "other")
 FEATURES_P = tuple(f"p_kind_{k}" for k in KINDS) + ("p_err", "p_err_streak", "p_err_rate5", "p_rep_cmd20", "p_rep_consec",
@@ -107,10 +107,10 @@ class Tracker:
         self.act_tokens = (self.act_tokens + [sorted(at)])[-10:]
         paths = [o.path for o in ops if o.path] + ([str(a["path"])] if a.get("path") else [])
         base = [p.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1] for p in paths]
-        names = {w.strip(".-") for w in re.findall(r"[\w.\-]+", self.task)} if base else set()  # token của task, bỏ dấu câu ở hai đầu
+        names = {w.strip(".-") for w in re.findall(r"[\w.\-]+", self.task)} - {""} if base else set()  # token của task, bỏ dấu câu ở hai đầu
         return dict(r_overlap=len(at & terms) / len(at) if at else None, r_overlap_msg=len(mt & terms) / len(mt) if mt else None,
                     r_cov10=len({t for ts in self.act_tokens for t in ts} & terms) / len(terms) if terms else None,
-                    r_path_task=int(any(b.strip(".-") and b in names for b in base)) if base else None)
+                    r_path_task=int(any(b.strip(".-") in names for b in base)) if base else None)  # basename bỏ . - như token: .gitignore
 
     def _aedit(self, ops):
         py =[o for o in ops if o.path.endswith(".py") and o.new is not None and o.mode in ("whole", "fragment")]
@@ -188,8 +188,9 @@ class Tracker:
                  p_cycle10=1 - len(set(self.heads)) / len(self.heads) if len(self.heads) >= 2 else None,
                  p_obs_len=lp(len(step.obs or "")), p_cmd_len=lp(len(action_text(step))))
         self.keys, self.sigs, self.last_key = (self.keys + [key])[-WIN:], (self.sigs + [sig])[-WIN:], key
-        if step.obs:
-            self.prev_obs = step.obs[-PREV_OBS_MAX:]
+        if step.obs:  # phần đem trừ của ảnh chụp màn hình: màn hình gần nhất + output mới từ sau nó (#15)
+            tail = step.obs[-PREV_OBS_MAX:]
+            self.prev_obs = (tail if SCREEN_MARKER in step.obs or not self.prev_obs else self.prev_obs + "\n" + tail)[-PREV_OBS_MAX:]
         ops = edit_ops(step)
         f.update(self._aedit(ops))
         f.update(self._atest(step, text, key))

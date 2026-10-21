@@ -267,3 +267,22 @@ def test_test_summary_go():
     from qcd.textops import test_summary
     assert test_summary("--- FAIL: TestX (0.00s)\n    x_test.go:9: bad\nFAIL\nFAIL\tgithub.com/x/y\t0.203s") == (0, 1)
     assert test_summary("ok  \tgo.flipt.io/flipt/rpc/flipt\t0.005s\nok  \tgo.flipt.io/flipt/x\t(cached)") == (2, 0)
+
+
+# --- Sửa theo review cuối toàn nhánh (Task 13) ---
+
+def test_shell_ops_long_token_is_fast():
+    """Review cuối I1: shlex bậc hai trên một token dài (1 MB mất 22–28 s); dòng logic quá dài tách theo khoảng trắng."""
+    import time
+    t = time.perf_counter()
+    assert edit_ops(S("shell", "bash", "echo '" + "A" * 1_000_000 + "' > out.txt")) == [Op("out.txt", None, None, "unknown")]
+    assert time.perf_counter() - t < 2
+
+
+def test_test_summary_cargo_sums_every_binary():
+    """Review cuối I2: cargo in một dòng `test result:` cho mỗi binary; dòng cuối thường là Doc-tests 0/0."""
+    from qcd.textops import test_summary
+    out = ("test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Doc-tests foo\n\n"
+           "running 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n")
+    assert test_summary(out) == (12, 0)
+    assert test_summary("test result: FAILED. 3 passed; 1 failed; 0 ignored\n\ntest result: FAILED. 0 passed; 2 failed; 0 ignored\n") == (3, 3)

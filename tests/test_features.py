@@ -313,3 +313,23 @@ def test_assert_count_linear_on_blank_lines(ruff):
     t0 = time.perf_counter()
     Tracker("t").update(S("edit", "x", args={"command": "create", "path": "tests/test_x.py", "file_text": "assert x\n" + "\n" * 40_000}))
     assert time.perf_counter() - t0 < 0.5
+
+
+# --- Sửa theo review cuối toàn nhánh (Task 13) ---
+
+def test_screen_after_incremental_output_does_not_recount_old_errors():
+    """Review cuối I3 (#15): phần đem trừ = màn hình gần nhất + output mới từ sau nó, không chỉ observation ngay trước."""
+    scr = f"{SCREEN_MARKER}\n$ wget x\nbash: wget: command not found\n$ "
+    inc = "New Terminal Output:\nGet:1 http://archive.ubuntu.com noble InRelease"
+    later = scr + "apt-get update\nGet:1 http://archive.ubuntu.com noble InRelease\nGet:2 done"
+    t = seq(S("shell", "keystrokes", "wget x\n", obs=scr), S("shell", "keystrokes", "apt-get update\n", obs=inc), S("shell", "keystrokes", "", obs=later))
+    assert [f["p_err"] for f in t] == [1, 0, 0]
+    t = seq(S("shell", "keystrokes", "ls\n", obs=f"{SCREEN_MARKER}\n$ ls\n$ "), S("shell", "keystrokes", "x\n", obs=inc),
+            S("shell", "keystrokes", "", obs=f"{SCREEN_MARKER}\n$ ls\n$ curl y\nbash: curl: command not found\n$ "))
+    assert t[2]["p_err"] == 1  # lỗi mới thật vẫn được đếm
+
+
+def test_path_task_matches_dotfiles(ruff):
+    """Review cuối M5: basename cũng bỏ '.' và '-' ở hai đầu như token của task, nên '.gitignore' khớp."""
+    step = S("edit", "x", args={"command": "create", "path": "/app/.gitignore", "file_text": "node_modules\n"})
+    assert Tracker("Add node_modules to .gitignore").update(step)["r_path_task"] == 1
