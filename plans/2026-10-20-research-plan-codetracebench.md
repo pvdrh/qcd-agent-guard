@@ -5,7 +5,7 @@
   - P0 xong: GO, quyết định #11, `docs/2026-10-20-p0-probe/report.md`. P1 xong (#12).
   - Thiết kế P2 duyệt ngày 2026-10-21: quyết định #13, `docs/2026-10-21-p2-design/`.
   - Thiết kế P3 duyệt ngày 2026-10-21: quyết định #16, `docs/2026-10-21-p3-design/`, kèm amendment 1 của Phần B.
-  - P3 chạy xong ngày 2026-10-22, không điểm dừng nào kích hoạt (xem mục P3).
+  - P3 chạy xong ngày 2026-10-22. Không điểm dừng nào kích hoạt theo thủ tục (điểm dừng (i) xét seed 0); seed 1 và 2 có kích hoạt ở một ô, xem mục P3.
   - Sửa sau P0: dòng FaaP của RQ2 (P4).
   - Sửa sau thiết kế P2 (#13): A14; mục P2, P3; RQ2 (dòng CodeTracer, B0); RQ3; kiểm định.
 - **Thay thế:** `plans/2026-10-20-research-plan.md` (v1, dùng SWE-chat) — theo decisions #10.
@@ -181,8 +181,11 @@ Bước rẻ đặt trước, có quyền phủ quyết bước đắt: P0 phủ
   - Tune đợt 2 `results/p3-tune/20261022-000540_seed0`: M2, B2, B4, B3; 0 lỗi fit.
   - Final `results/p3-final/20261022-003359_seed0`:
     - điểm dừng (i) ở seed 0 **không kích hoạt**: 42 ô pass, 14 ô không kiểm được (SWE-agent và Terminus2 ở α = 0,05: nửa hiệu chỉnh chỉ có 7–17 task, dưới 19);
+    - seed 1–4, chỉ báo kèm (amendment 1 E1.2): ô B1 / mini-SWE-agent / α = 0,1 **kích hoạt ở seed 1** (PFA 0,183, cận dưới CI 0,114) **và seed 2** (0,167; 0,101). PFA điểm của ô này > 0,1 ở cả 5 seed (0,118–0,183);
+    - ở seed 0, 10 ô baseline có PFA điểm > α nhưng cận dưới CI ≤ α: B0 Terminus2 0,10; B1 SWE-agent 0,10, Terminus2 0,10, mini-SWE-agent 0,05 và 0,10; B2 SWE-agent 0,10, mini-SWE-agent 0,05 và 0,10; B3 mini-SWE-agent 0,05; B4 Terminus2 0,10. M1 và M2 không có ô nào như vậy ở seed 0. Chưa debug, vì điểm dừng không kích hoạt ở seed 0. Hai nửa của fold hiệu chỉnh cố định qua các seed, và CI không phản ánh độ biến thiên của nửa hiệu chỉnh (E1.8);
     - parity của 25 model M1: lệch xác suất lớn nhất 1,7e-16;
-    - 105/1.400 ô ngưỡng có h = +∞, đều là SWE-agent ở α = 0,05 do thiếu task (15–23 task hiệu chỉnh); 0 ô h = 0; 0 run lỗi.
+    - 105/1.400 ô ngưỡng có h = +∞, đều là SWE-agent ở α = 0,05, outer 0–2, do thiếu task (15–17 task hiệu chỉnh); 0 ô h = 0; 0 run lỗi;
+    - M1 ở outer 1 và 2 cho cùng một model qua 5 seed (sha256 trùng), vì cấu hình chọn có `feature_fraction` = `bagging_fraction` = 1,0 nên LightGBM tất định. Ở hai outer này, độ lệch chuẩn theo seed của M1 chỉ đến từ hiệu chỉnh (rút run, U), không từ model; P4 phải nêu rõ.
   - Dự đoán và 25 model JSON nằm trên D: `data/processed/codetracebench-aa213b8/p3/final-20261022-001051/`, sha256 ghi trong `params.json` của run final.
   - Chưa tính metric nào trên fold test. P4 cần plan riêng.
 
