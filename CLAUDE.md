@@ -125,6 +125,7 @@
 ## 12. Quy ước git & chạy thực nghiệm
 - Commit theo conventional commits, mô tả tiếng Việt, scope theo thư mục/chủ đề: `feat(demo): ...`, `docs(decisions): ...`, `fix(experiments): ...`.
 - Mỗi run kết quả ghi vào `results/<ten-thi-nghiem>/YYYYMMDD-HHMMSS_seedN/` gồm `params.json` + `table.csv` + `env.txt`; không sửa tay kết quả đã ghi — sai thì chạy lại thành run mới.
+- Chỉ trích số từ run có `params.json` ghi `code_dirty: false` (script lưu `code_commit` và `git status --porcelain` của `qcd/` cùng chính script). Commit code trước rồi mới chạy; khi run đang chạy không commit và không sửa `qcd/`, vì script đọc HEAD lúc ghi `params.json` ở cuối run. Áp dụng từ P3; các run cũ thiếu trường này (`p0-*`, `p1-describe`, `p2-design-stats`) giữ nguyên như đã ghi.
 
 ## 13. Nguyên tắc chung khi làm mọi việc
 - **Nghĩ trước khi làm, không đoán.** Hiểu rõ yêu cầu và đọc code/tài liệu liên quan trước khi sửa. Chỗ nào không biết hoặc không chắc thì hỏi user (xem §9), không tự đoán rồi làm.
