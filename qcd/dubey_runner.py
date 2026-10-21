@@ -23,27 +23,31 @@ def main(req_path, resp_path):
             built[(part, k, extended)] = episode_from_trace(req[part][k], k, extended=extended)
         return built[(part, k, extended)]
 
+    # Ngoại lệ dự kiến (Phần B amendment 1 E2): ValueError (gồm LinAlgError, TraceSchemaError của tác giả) và ArithmeticError.
+    # Ngoại lệ khác là lỗi code: để lan ra, cả lần gọi dừng.
+    expected = (ValueError, ArithmeticError)
     out = []
     for job in req["jobs"]:
         cfg = dict(job["config"])
         channels = tuple(cfg.pop("channels"))
         extended = "x" in channels  # kênh x chỉ có khi dựng Episode mở rộng
-        try:  # lỗi khi fit = cấu hình lỗi (Phần B amendment 1 E2)
-            # sắp theo id: tác giả tách 85/15 theo vị trí trong list, nên thứ tự dict của caller không được đổi kết quả
-            fit = [episode("fit", k, extended) for k in sorted(req["fit"])]
+        # sắp theo id: tác giả tách 85/15 theo vị trí trong list, nên thứ tự dict của caller không được đổi kết quả.
+        # Dựng ngoài try: trace train hỏng là lỗi dữ liệu, không phải cấu hình lỗi.
+        fit = [episode("fit", k, extended) for k in sorted(req["fit"])]
+        try:  # lỗi khi fit = cấu hình lỗi (E2.4)
             mon = ChannelMaxESNMonitor(Standardizer().fit(fit), cusum=True, seed=job["seed"], channels=channels, **cfg)
             mon.fit(fit)
-        except Exception as e:
+        except expected as e:
             out.append({"error": f"{type(e).__name__}: {e}"})
             continue
         runs = {}
         for k in req["score"]:
-            try:  # lỗi khi chấm một episode = run lỗi
+            try:  # lỗi khi chấm một episode = run lỗi (E2.1)
                 ep = episode("score", k, extended)
                 runs[k] = {"stat": [float(x) for x in mon.score_episode(ep)]}  # score_step từng bước = max qua kênh
                 if req["channels"]:
                     runs[k]["channels"] = [[float(x) for x in sub.score_episode_components(ep)["fused"]] for sub in mon.subs]
-            except Exception as e:
+            except expected as e:
                 runs[k] = {"error": f"{type(e).__name__}: {e}"}
         out.append({"runs": runs})
     with open(resp_path, "w", encoding="utf-8") as f:

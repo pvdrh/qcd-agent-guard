@@ -113,7 +113,38 @@ def test_batch_runner_matches_pinned_runner(tmp_path):
     want, got = json.loads(resp.read_text(encoding="utf-8")), run_dubey(fit, score, CFG, 0)
     assert sorted(got) == sorted(want)
     for k, w in want.items():
-        assert max(abs(a - b) for a, b in zip(got[k]["stat"], w["stat"])) <= 1e-12
+        assert len(got[k]["stat"]) == len(w["stat"]) and max(abs(a - b) for a, b in zip(got[k]["stat"], w["stat"])) <= 1e-12
+        assert len(got[k]["channels"]) == len(w["channels"])
+        assert all(len(g) == len(c) and max(abs(a - b) for a, b in zip(g, c)) <= 1e-12 for g, c in zip(got[k]["channels"], w["channels"]))
+
+
+@pytest.mark.skipif(not os.path.exists(DUBEY_PY), reason="chưa dựng venv Dubey")
+def test_batch_shares_episodes_between_same_extended_jobs():
+    """Hai job cùng `extended` dùng chung Episode đã dựng (đúng như 30 job của tune); kết quả phải trùng từng job gọi riêng."""
+    from qcd.dubey import run_dubey_batch
+    fit, score = _episodes(20, 1), _episodes(3, 2)
+    jobs = [{"config": CFG, "seed": 0}, {"config": {**CFG, "K": 2}, "seed": 1}]
+    for job, got in zip(jobs, run_dubey_batch(fit, score, jobs, True)):
+        for k, w in run_dubey(fit, score, job["config"], job["seed"]).items():
+            assert got["runs"][k]["stat"] == w["stat"] and got["runs"][k]["channels"] == w["channels"]
+
+
+@pytest.mark.skipif(not os.path.exists(DUBEY_PY), reason="chưa dựng venv Dubey")
+def test_bad_fit_trace_fails_the_whole_call():
+    """Trace train hỏng là lỗi dữ liệu, không phải cấu hình lỗi: cả lần gọi dừng (amendment 1 E2.1)."""
+    from qcd.dubey import run_dubey_batch
+    fit = _episodes(8, 1)
+    fit["bad"] = [dict(s, latency_s=-1.0) for s in next(iter(fit.values()))]
+    with pytest.raises(RuntimeError, match="TraceSchemaError"):
+        run_dubey_batch(fit, _episodes(2, 2), [{"config": CFG, "seed": 0}], False)
+
+
+@pytest.mark.skipif(not os.path.exists(DUBEY_PY), reason="chưa dựng venv Dubey")
+def test_unexpected_exception_is_not_a_config_error():
+    """Ngoại lệ ngoài ValueError/ArithmeticError (ví dụ TypeError do tham số lạ) là lỗi code: cả lần gọi dừng."""
+    from qcd.dubey import run_dubey_batch
+    with pytest.raises(RuntimeError, match="TypeError"):
+        run_dubey_batch(_episodes(8, 1), _episodes(2, 2), [{"config": {**CFG, "bogus": 1}, "seed": 0}], False)
 
 
 @pytest.mark.skipif(not os.path.exists(DUBEY_PY), reason="chưa dựng venv Dubey")
