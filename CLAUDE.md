@@ -5,11 +5,12 @@
 - Trong file này, "luận văn"/"chương" hiểu là bản thảo paper/các mục của paper; "GVHD"/"hội đồng" hiểu là người hướng dẫn/reviewer.
 - Paper tham khảo gốc: `paper/` (AgentPack 2509.21891, AIDev 2602.09185, SWE-chat 2604.20779).
 - Cấu trúc thư mục:
-  - `results/` — kết quả run; `data/raw/` không commit (script tải + checksum).
+  - `qcd/` — package code (pipeline dữ liệu P1; feature, detector, baseline P2); `tests/` — test pytest (`python -m pytest -q tests/`).
+  - `results/` — kết quả run; `data/raw/` và `data/processed/` là junction sang D:, không commit (script tải + checksum: `qcd/download.py`).
   - `docs/` — tài liệu khảo cứu theo ngày (§11); `plans/` — kế hoạch từng đầu việc (§5).
 - **Sổ quyết định (nguồn sự thật):** `docs/2026-10-19-advisor-decisions/decisions.md` — mọi quyết định có đánh số (#0 trở đi, số mới nhất xem cuối file). Đọc file này trước khi làm việc lớn.
 - **Glossary thuật ngữ:** `docs/2026-10-19-terminology/glossary.md` — tra và tuân theo khi viết, không tự đặt cách dịch mới.
-- Trạng thái (cập nhật 2026-10-21): đã chốt #0–#13 (hướng đề tài, change, tín hiệu, song ngữ, tạp chí SE, arXiv, ràng buộc $0/không người gán nhãn, thiết kế mô hình, dataset chính CodeTraceBench, kết quả P0 = GO, amendment 1 cho Phần A, thiết kế P2); tạp chí cụ thể quyết sau; plan nghiên cứu `plans/2026-10-20-research-plan-codetracebench.md` đã duyệt 2026-10-20 (thay plan v1 `plans/2026-10-20-research-plan.md`); P0 xong (`docs/2026-10-20-p0-probe/report.md`); P1 xong (package `qcd/`, data card `docs/2026-10-20-p1-data-pipeline/data-card.md`); thiết kế P2 + bản nháp Phần B đã duyệt (`docs/2026-10-21-p2-design/`), bước tiếp theo là plan thực thi P2 rồi code. Phần B phải commit trước mọi metric tính theo nhãn (#13).
+- Trạng thái (cập nhật 2026-10-21): đã chốt #0–#15 (hướng đề tài, change, tín hiệu, song ngữ, tạp chí SE, arXiv, ràng buộc $0/không người gán nhãn, thiết kế mô hình, dataset chính CodeTraceBench, kết quả P0 = GO, amendment 1 cho Phần A, thiết kế P2, sửa baseline/feature sau code review P2, quy tắc màn hình Terminus2 và giữ B4 sau review cuối P2); tạp chí cụ thể quyết sau; plan nghiên cứu `plans/2026-10-20-research-plan-codetracebench.md` đã duyệt 2026-10-20 (thay plan v1 `plans/2026-10-20-research-plan.md`); P0 xong (`docs/2026-10-20-p0-probe/report.md`); P1 xong (package `qcd/`, data card `docs/2026-10-20-p1-data-pipeline/data-card.md`); P2 xong (`docs/2026-10-21-p2-design/`, plan thực thi `plans/2026-10-21-p2-implementation.md`): pre-registration Phần B **đã chốt**, commit `36dbd4c`, code ghim `a18de8c`. Từ đây mọi thay đổi thủ tục đánh giá phải viết thành amendment (Phần B §10). Bước tiếp theo: P3 (inner CV, mô hình, hiệu chỉnh), cần plan thực thi được duyệt trước khi chạy.
 - Dữ liệu thô đặt ở ổ D: (ổ E: chỉ còn ~16 GB trống), xem decisions #7.
 
 ## 1. Tính chính xác học thuật
@@ -105,7 +106,7 @@
 ## 9. Hỏi lại khi thông tin mơ hồ hoặc cần ra quyết định
 - Khi yêu cầu của user còn mơ hồ, thiếu thông tin cần thiết, hoặc có thể hiểu theo nhiều cách khác nhau: hỏi lại để làm rõ trước khi làm, không tự đoán rồi làm theo hướng có thể sai.
 - Khi cần ra quyết định có ảnh hưởng đến luận văn (chọn hướng nghiên cứu, chọn dataset, chọn baseline, đổi phạm vi, đổi cấu trúc chương...) mà có nhiều phương án hợp lý: trình bày trade-off của từng phương án và hỏi user chọn, không tự quyết định âm thầm rồi thông báo sau.
-- Quyết định đã chốt (kể cả quyết định tạm chờ GVHD xác nhận) phải ghi vào `docs/2026-09-21-advisor-decisions/decisions.md`, đánh số tiếp theo, kèm phương án, lý do và hệ quả cho plan liên quan.
+- Quyết định đã chốt (kể cả quyết định tạm chờ GVHD xác nhận) phải ghi vào `docs/2026-10-19-advisor-decisions/decisions.md`, đánh số tiếp theo, kèm phương án, lý do và hệ quả cho plan liên quan.
 - Ngoại lệ: việc nhỏ, có thể đảo ngược dễ dàng (sửa câu chữ, format, việc rõ ràng chỉ có một cách làm hợp lý) thì có thể tự làm và báo lại, không cần hỏi trước.
 - Khi không chắc chắn về một fact/số liệu/trích dẫn, không tự bịa hoặc đoán — nói rõ "chưa xác minh" và hỏi user hoặc đề xuất cách kiểm chứng.
 

@@ -154,6 +154,7 @@ Bước rẻ đặt trước, có quyền phủ quyết bước đắt: P0 phủ
   - baseline qua được smoke test;
   - Phần B đã commit.
 - **Checkpoint:** user duyệt bản chốt Phần B; có ghi chú mức khớp của FSM.
+- **Trạng thái (2026-10-21):** xong. Plan thực thi `plans/2026-10-21-p2-implementation.md`. User duyệt bản chốt Phần B, commit `36dbd4c`; code ghim `a18de8c`. Ghi chú FSM: `docs/2026-10-21-fsm-validation/notes.md`. Các thay đổi sau code review và review cuối ở quyết định #14, #15.
 - **Skill:** `superpowers:brainstorming` (đã dùng cho thiết kế); `superpowers:test-driven-development`; `code-review`.
 
 ### P3 — Mô hình và hiệu chỉnh

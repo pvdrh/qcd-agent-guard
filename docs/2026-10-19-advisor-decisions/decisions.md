@@ -247,6 +247,7 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
     6. code review;
     7. chốt Phần B và commit;
     8. sau đó mới chạy inner CV.
+  - Bước 1–7 xong ngày 2026-10-21: Phần B chốt ở commit `36dbd4c`, code ghim `a18de8c`. Lúc commit, `results/` chưa có run nào tính metric theo nhãn trên CodeTraceBench.
 
 ---
 
@@ -306,7 +307,7 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 - **Hệ quả:**
   - Code: lần 1 ở commit `ff46496`, cùng các sửa khác của review cuối (cargo, `r_path_task` với dotfile, `shlex` với dòng quá dài, guard NaN); bước neo ở commit `a18de8c`. Phần B ghim `a18de8c`.
   - Bảng feature dựng lại: `results/p2-features/20261021-155710_seed0`. Validate FSM chạy lại: `results/p2-fsm-validation/20261021-155849_seed0`, bảng trùng run trước. Hai run ghi code `a407d5b`, có `qcd/` trùng `a18de8c`.
-  - Phần B ghi (1) vào nhóm C, điểm 19, và ghi (2) vào điểm 21.
+  - Phần B ghi (1) vào nhóm C, điểm 19, và ghi (2) vào điểm 21. User duyệt bản chốt; Phần B commit ở `36dbd4c`.
 
 ---
 
