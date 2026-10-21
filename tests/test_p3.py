@@ -107,6 +107,12 @@ def test_objective_rejects_test_and_cal_folds(runs):
     assert p3.objective([r for r in val if r["pop"] == "S"], stats, 0) is None  # không có F⁺ → không xác định
 
 
+def test_write_run_never_reuses_a_run_dir(tmp_path):
+    a = p3.write_run("x", [{"a": 1}], {}, p3._now(), tmp_path)
+    b = p3.write_run("x", [{"a": 1}], {}, p3._now(), tmp_path)  # cùng một giây: không được ghi đè hay báo lỗi
+    assert a != b and (a / "params.json").exists() and (b / "params.json").exists()
+
+
 def test_same_qcd_refuses_unknown_commit():
     with pytest.raises(SystemExit, match="qcd/"):
         p3._same_qcd("0" * 40)
@@ -131,3 +137,61 @@ def test_b3_block_runs_through_runner(runs, two_configs):
     out = p3.tune_block("B3", runs, pair, ks)
     assert len(out["rows"]) == 2 * len(ks) and out["fit_errors"] == 0
     assert all(r["objective"] is not None for r in out["rows"])
+
+
+def test_calibrate_reports_why_threshold_is_infinite():
+    cal = [{"traj_id": f"r{i}", "task_name": f"t{i}"} for i in range(20)]
+    stats = {r["traj_id"]: [float(i)] for i, r in enumerate(cal)}
+    (h, _), n, why = p3.calibrate(cal, stats, 0, 0.05)
+    assert n == 20 and h < INF and why == ""
+    assert p3.calibrate([], stats, 0, 0.05)[2] == "few"  # scaffold không có run S trong fold hiệu chỉnh
+    bad = {**stats, "r19": None}  # r = ⌈21 · 0,95⌉ = 20 = n: run lỗi (M = +∞) nằm đúng ở vị trí thứ 20
+    assert p3.calibrate(cal, bad, 0, 0.05)[0][0] == INF and p3.calibrate(cal, bad, 0, 0.05)[2] == "failed"
+
+
+def test_halves_and_pooled(runs):
+    cal = p3.pick(runs, (1,), ("S",))
+    first, second = p3.halves(cal, 1)
+    tasks = {r["task_name"] for r in cal}
+    assert first | second == tasks and not first & second and len(first) == math.ceil(len(tasks) / 2)
+    assert p3.halves(cal, 1) == (first, second)
+    assert p3.pooled([], 0.1)[3] == "untestable" and p3.pooled([1.0] * 30, 0.1)[3] == "trigger"
+    pfa, lo, hi, status = p3.pooled([0.0] * 27 + [1.0] * 3, 0.1)
+    assert status == "pass" and pfa == pytest.approx(0.1) and lo < 0.1 < hi
+
+
+def test_tune_and_final_end_to_end(runs, tmp_path, two_configs, monkeypatch):
+    seen = []
+    real = p3.method_stats
+
+    def spy(method, cfgs, train, score, *a, **kw):
+        seen.append(({r["fold"] for r in train}, {r["fold"] for r in score}, {r["pop"] for r in train}))
+        return real(method, cfgs, train, score, *a, **kw)
+
+    monkeypatch.setattr(p3, "method_stats", spy)
+    work, res = tmp_path / "work", tmp_path / "results"
+    t1 = p3.tune(1, runs, {"x": "1"}, work, res)
+    prm = json.loads((t1 / "params.json").read_text(encoding="utf-8"))
+    assert set(prm["stop_ii"]) == {"M1", "B0", "B1", "stop"} and not prm["stop_ii"]["stop"]
+    assert len(pd.read_csv(t1 / "table.csv")) == 15 * (2 + 1 + 1)
+    t2 = p3.tune(2, runs, {"x": "1"}, work, res, after=t1, methods=("M2", "B2", "B4"))
+    assert len(pd.read_csv(t2 / "table.csv")) == 15 * (2 + 2 + 2 * 4)
+    assert json.loads((t2 / "params.json").read_text(encoding="utf-8"))["m2_not_converged"] == []  # D3: đếm fit không hội tụ
+    for train, score, pops in seen:  # tune: fit trên 2 fold, chấm fold validation khác
+        assert len(train) == 2 and not train & score and pops <= {"S", "F+"}
+    seen.clear()
+    methods = ("M1", "M2", "B0", "B1", "B2", "B4")
+    fin = p3.final([t1, t2], runs, {"x": "1"}, work, res, methods=methods)
+    for train, score, pops in seen:  # final: fit trên 3 fold train, chấm fold hiệu chỉnh + fold test
+        assert len(train) == 3 and len(score) == 2 and not train & score and pops <= {"S", "F+"}
+    tab, prm = pd.read_csv(fin / "table.csv"), json.loads((fin / "params.json").read_text(encoding="utf-8"))
+    assert (tab.section == "threshold").sum() == len(methods) * 5 * 5 * 4 * 2
+    par = tab[tab.section == "parity"]
+    assert len(par) == 25 and par.max_d_margin.max() <= 1e-6 and par.max_d_prob.max() <= 1e-6
+    pred = pd.read_parquet(prm["outputs"] + "/predictions.parquet")
+    assert not p3.LABELS & set(pred.columns)  # D13: file dự đoán không có cột nhãn
+    n_rows = sum(len(p3.pick(runs, ((k + 1) % 5,), ("S",))) + len(p3.pick(runs, (k,), ("S", "F+", "F0"))) for k in range(5))
+    assert len(pred) == len(methods) * 5 * n_rows
+    preds, fold = p3.read_preds(prm["outputs"] + "/predictions.parquet"), {r["traj_id"]: r["fold"] for r in runs}
+    poisoned = {key: {t: [math.nan] if fold[t] == key[2] else v for t, v in d.items()} for key, d in preds.items()}
+    assert p3.tables(poisoned, runs) == p3.tables(preds, runs)  # thống kê fold test thành NaN: ngưỡng, điểm dừng (i) không đổi (D13)

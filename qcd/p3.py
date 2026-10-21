@@ -351,13 +351,20 @@ def _now():
     return datetime.datetime.now().isoformat(timespec="seconds")
 
 
+def _new_dir(parent, fmt):
+    """Thư mục mới đặt tên theo giờ (tới giây); hai lần gọi trong cùng một giây thì chờ sang giây sau, giữ quy ước tên của §12."""
+    while (d := pathlib.Path(parent, fmt.format(datetime.datetime.now().strftime("%Y%m%d-%H%M%S")))).exists():
+        time.sleep(0.2)
+    d.mkdir(parents=True)
+    return d
+
+
 def write_run(name, rows, params, started, results_root):
     """results/<name>/<ts>_seed0 gồm table.csv, params.json, env.txt (CLAUDE.md §12)."""
     import lightgbm
     import pandas as pd
     import sklearn
-    res = pathlib.Path(results_root, name, datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + "_seed0")
-    res.mkdir(parents=True)
+    res = _new_dir(pathlib.Path(results_root, name), "{}_seed0")
     pd.DataFrame(rows).to_csv(res / "table.csv", index=False)
     commit, dirty = _git_state()
     versions = {"lightgbm": lightgbm.__version__, "sklearn": sklearn.__version__, "numpy": np.__version__, "pandas": pd.__version__}
@@ -407,3 +414,201 @@ def tune(stage, runs, inputs, workdir, results_root=ROOT / "results", workers=4,
     if set(STAGES[1]) <= set(methods):
         params["stop_ii"] = stop_ii(rows, sel)
     return write_run("p3-tune", rows, params, started, results_root)
+
+
+def max_stat(stats):
+    return INF if stats is None else max(stats)
+
+
+def calibrate(cal, stats, seed, alpha):
+    """Phần B §3: 1 run S mỗi task (seed), cặp (M_i, U_i) → ((h, u_h), n, lý do h = +∞: "" | "few" | "failed")."""
+    ids = one_run_per_task([(r["traj_id"], r["task_name"]) for r in cal], seed)
+    thr = conformal_threshold([(max_stat(stats[t]), tie_u(seed, t)) for t in ids], alpha)
+    n = len(ids)
+    why = "" if thr[0] < INF else "few" if math.ceil(round((n + 1) * (1 - alpha), 9)) > n else "failed"
+    return thr, n, why
+
+
+def halves(cal, c):
+    """Amendment 1 E1.4: task có run S trong fold hiệu chỉnh c, sắp theo tên, xáo bằng Random(f"0:{c}") → (nửa hiệu chỉnh, nửa đo)."""
+    tasks = sorted({r["task_name"] for r in cal})
+    random.Random(f"0:{c}").shuffle(tasks)
+    cut = math.ceil(len(tasks) / 2)
+    return set(tasks[:cut]), set(tasks[cut:])
+
+
+def pooled(pfas, alpha, reps=10_000):
+    """PFA theo trọng số task gộp các fold; CI 95% bootstrap percentile theo task, seed 0 → (pfa, lo, hi, trạng thái)."""
+    if not pfas:
+        return None, None, None, "untestable"
+    v = np.array(pfas, dtype=float)
+    boot = v[np.random.default_rng(0).integers(0, len(v), size=(reps, len(v)))].mean(axis=1)
+    lo, hi = np.percentile(boot, [2.5, 97.5])
+    return float(v.mean()), float(lo), float(hi), "trigger" if lo > alpha else "pass"
+
+
+def stop_i(preds, runs, seed):
+    """Điểm dừng (i) (Phần B §9, amendment 1 E1) cho một seed: mỗi (phương pháp, scaffold, α), gộp nửa đo của các fold có h hữu hạn."""
+    rows = []
+    for m in sorted({key[0] for key in preds}):
+        for a in AGENTS:
+            for alpha in ALPHAS:
+                pfas, folds, inf_failed = [], 0, 0
+                for k in range(5):
+                    c = (k + 1) % 5
+                    cal = [r for r in runs if r["fold"] == c and r["pop"] == "S"]
+                    first, second = halves(cal, c)
+                    st = preds[(m, seed, k)]
+                    thr, _, why = calibrate([r for r in cal if r["agent"] == a and r["task_name"] in first], st, seed, alpha)
+                    inf_failed += why == "failed"
+                    if thr[0] == INF:
+                        continue
+                    folds += 1
+                    by = defaultdict(list)
+                    for r in cal:
+                        if r["agent"] == a and r["task_name"] in second:
+                            by[r["task_name"]].append(alarmed(st[r["traj_id"]], tie_u(seed, r["traj_id"]), thr))
+                    pfas += [sum(x) / len(x) for x in by.values()]
+                pfa, lo, hi, status = pooled(pfas, alpha)
+                rows.append({"section": "stop_i", "method": m, "seed": seed, "scaffold": a, "alpha": alpha, "tasks": len(pfas),
+                             "folds": folds, "inf_failed": inf_failed, "pfa": pfa, "lo": lo, "hi": hi, "status": status})
+    return rows
+
+
+def tables(preds, runs):
+    """Ngưỡng (phương pháp × seed × outer × scaffold × α) và điểm dừng (i) mọi seed (seed 0 quyết định); chỉ đọc run S của fold hiệu chỉnh."""
+    rows = []
+    for m, s, k in sorted(preds):
+        cal = [r for r in runs if r["fold"] == (k + 1) % 5 and r["pop"] == "S"]
+        for a in AGENTS:
+            for alpha in ALPHAS:
+                (h, u), n, why = calibrate([r for r in cal if r["agent"] == a], preds[(m, s, k)], s, alpha)
+                rows.append({"section": "threshold", "method": m, "seed": s, "outer": k, "scaffold": a, "alpha": alpha, "n": n,
+                             "h": h, "u_h": u, "inf_reason": why})
+    for s in sorted({key[1] for key in preds}):
+        rows += stop_i(preds, runs, s)
+    return rows
+
+
+def read_preds(path):
+    import pandas as pd
+    out = defaultdict(dict)
+    for r in pd.read_parquet(path, columns=["method", "seed", "outer", "traj_id", "stats"]).itertuples(index=False):
+        out[(r.method, int(r.seed), int(r.outer))][r.traj_id] = None if r.stats is None else [float(x) for x in r.stats]
+    return dict(out)
+
+
+def parity(booster, model, runs, k, s):
+    """D9: margin và xác suất của gbdt.py so với LightGBM trên mọi step của 50 run rút từ fold test (chỉ đọc feature)."""
+    pool = sorted(r["traj_id"] for r in runs if r["fold"] == k)
+    chosen = set(random.Random(f"{k}:{s}").sample(pool, min(PARITY_RUNS, len(pool))))
+    X = np.concatenate([r["X"] for r in runs if r["traj_id"] in chosen])
+    xs = X.tolist()
+    dm = max(abs(a - gbdt.margin(model, x)) for a, x in zip(booster.predict(X, raw_score=True), xs))
+    dp = max(abs(a - gbdt.prob(model, x)) for a, x in zip(booster.predict(X), xs))
+    if max(dm, dp) > PARITY_TOL:
+        raise RuntimeError(f"parity M1 outer {k} seed {s}: lệch {max(dm, dp):.2e} > {PARITY_TOL} (D9)")
+    return {"section": "parity", "outer": k, "seed": s, "steps": len(xs), "max_d_margin": dm, "max_d_prob": dp}
+
+
+def chosen_config(method, sel_k):
+    cfgs = configs(method)
+    return {"u_min": {a: cfgs[i]["u_min"] for a, i in sel_k.items()}} if method == "B4" else cfgs[sel_k]
+
+
+def final(tune_runs, runs, inputs, workdir, results_root=ROOT / "results", workers=4, methods=METHODS):
+    """Bước 3 (§4.4): train lại mỗi outer fold × 5 seed, chấm fold hiệu chỉnh + fold test, ngưỡng, điểm dừng (i), parity, tự kiểm."""
+    import pandas as pd
+    started, sel, sha = _now(), {}, {}
+    for t in tune_runs:
+        prev = json.loads((pathlib.Path(t) / "params.json").read_text(encoding="utf-8"))
+        _same_qcd(prev["code_commit"])
+        if prev.get("stop_ii", {}).get("stop"):
+            raise SystemExit(f"{t}: điểm dừng (ii) đã kích hoạt (Phần B §9)")
+        sel.update(prev["selected"])
+        sha.update({f"{t}/{n}": sha256(pathlib.Path(t) / n) for n in ("params.json", "table.csv")})
+    if set(methods) - set(sel):
+        raise SystemExit(f"thiếu cấu hình đã chọn của {sorted(set(methods) - set(sel))}")
+    out_dir = _new_dir(workdir, "final-{}")
+
+    def job(mk):
+        m, k = mk
+        roles = outer_roles(k)
+        cal, test = pick(runs, (roles["cal"],), ("S",)), pick(runs, (k,), ("S", "F+", "F0"))
+        res = method_stats(m, [chosen_config(m, sel[m][str(k)])], pick(runs, roles["train"]), cal + test, SEEDS, channels=m == "B3")
+        return m, k, cal, test, res
+
+    todo = [(m, k) for m in methods for k in range(5)]
+    done = [job(mk) for mk in todo if mk[0] != "B3"]
+    with ThreadPoolExecutor(workers) as ex:  # B3: mỗi outer fold là một tiến trình con (D7)
+        done += list(ex.map(job, [mk for mk in todo if mk[0] == "B3"]))
+    preds, prows, rows, failed = {}, [], [], defaultdict(int)
+    for m, k, cal, test, res in done:
+        for s in SEEDS:
+            out = res[(0, s)]
+            if "error" in out:
+                raise RuntimeError(f"{m} outer {k} seed {s}: fit lỗi ({out['error']}); dừng, báo user (D14)")
+            for role, rs in (("cal S", cal), ("test S", [r for r in test if r["pop"] == "S"]),
+                             ("test F+", [r for r in test if r["pop"] == "F+"]), ("test F0", [r for r in test if r["pop"] == "F0"])):
+                failed[f"{m} {role}"] += tripwire(m, role, {r["traj_id"]: out["stats"][r["traj_id"]] for r in rs})
+            preds[(m, s, k)] = out["stats"]
+            for role, rs in (("cal", cal), ("test", test)):
+                for r in rs:
+                    tid = r["traj_id"]
+                    st = out["stats"][tid]
+                    prows.append({"method": m, "seed": s, "outer": k, "role": role, "traj_id": tid, "failed": st is None,
+                                  "stats": None if st is None else [float(x) for x in st],
+                                  "margins": [float(x) for x in out["margins"][tid]] if out.get("margins") else None,
+                                  "channels": out["channels"][tid] if out.get("channels") else None})
+            rows += [{"section": "fit", "method": m, "outer": k, "seed": s, "param": p, "value": json.dumps(v, default=str)}
+                     for p, v in out["fit"].items()]
+            if m == "M1":
+                path = out_dir / f"m1_outer{k}_seed{s}.json"
+                path.write_text(json.dumps(out["model"].dump_model()), encoding="utf-8")
+                rows.append(parity(out["model"], gbdt.load(path), runs, k, s))
+                sha[path.name] = sha256(path)
+    tab = tables(preds, runs)
+    pred_path = out_dir / "predictions.parquet"
+    pd.DataFrame(prows).to_parquet(pred_path, index=False)
+    if tables(read_preds(pred_path), runs) != tab:
+        raise RuntimeError("tự kiểm D15: tính lại từ predictions.parquet không khớp kết quả trong bộ nhớ")
+    th = [r for r in tab if r["section"] == "threshold"]
+    trigger = [r for r in tab if r["section"] == "stop_i" and r["seed"] == 0 and r["status"] == "trigger"]
+    params = {"tune_runs": [str(t) for t in tune_runs], "methods": list(methods),
+              "selected": {m: {str(k): chosen_config(m, sel[m][str(k)]) for k in range(5)} for m in methods},
+              "inputs_sha256": {**inputs, **{n: v for n, v in sha.items() if not n.startswith("m1_")}}, "outputs": str(out_dir),
+              "outputs_sha256": {"predictions.parquet": sha256(pred_path), **{n: v for n, v in sha.items() if n.startswith("m1_")}},
+              "failed_runs": dict(failed), "h_inf": {w: sum(r["inf_reason"] == w for r in th) for w in ("few", "failed")},
+              "h_zero": sum(r["h"] == 0 for r in th),
+              "stop_i_trigger": [f"{r['method']} {r['scaffold']} alpha={r['alpha']}" for r in trigger], "workers": workers}
+    return write_run("p3-final", tab + rows, params, started, results_root)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="P3: tune, train lại, hiệu chỉnh (design P3).")
+    ap.add_argument("cmd", choices=("tune", "final"))
+    ap.add_argument("stage", nargs="?", type=int, choices=(1, 2))
+    ap.add_argument("--after", help="run tune đợt 1 (bắt buộc với tune 2)")
+    ap.add_argument("--tune", nargs=2, help="2 run tune (bắt buộc với final)")
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--processed", default=str(PROCESSED))
+    a = ap.parse_args(argv)
+    if (a.cmd == "tune" and (a.stage is None or (a.stage == 2) != bool(a.after))) or (a.cmd == "final" and not a.tune):
+        ap.error("tune 1 | tune 2 --after <run> | final --tune <run 1> <run 2>")
+    if _git_state()[1]:
+        raise SystemExit("qcd/ có thay đổi chưa commit: commit trước rồi mới chạy (CLAUDE.md §12)")
+    runs, inputs, work = load(a.processed), input_hashes(a.processed), pathlib.Path(a.processed, "p3")
+    if a.cmd == "tune":
+        res = tune(a.stage, runs, inputs, work, workers=a.workers, after=a.after)
+        print(res)
+        if json.loads((res / "params.json").read_text(encoding="utf-8")).get("stop_ii", {}).get("stop"):
+            raise SystemExit(2)  # điểm dừng (ii): dừng, báo user
+    else:
+        res = final(a.tune, runs, inputs, work, workers=a.workers)
+        print(res)
+        if json.loads((res / "params.json").read_text(encoding="utf-8"))["stop_i_trigger"]:
+            raise SystemExit(3)  # điểm dừng (i): debug theo amendment 1 E1.7
+
+
+if __name__ == "__main__":
+    main()
