@@ -1557,7 +1557,7 @@ if __name__ == "__main__":
   - `failed_runs`, `fit_errors`;
   - `code_dirty: false`.
   - Expected: exit code 0.
-  - **Exit code 2** (điểm dừng (ii) kích hoạt): dừng plan, báo user ba số M1, B0, B1 (Phần B §9). Không tự đổi metric hay feature.
+  - **Exit code 10** (điểm dừng (ii) kích hoạt; sửa sau code review vì mã 2 trùng mã lỗi cú pháp lệnh của argparse): dừng plan, báo user ba số M1, B0, B1 (Phần B §9). Không tự đổi metric hay feature.
 - [ ] **Bước 3: Commit run:** `feat(p3): run tune đợt 1 (M1, B0, B1; điểm dừng (ii))`.
 
 ### Task 10: Chạy `tune` đợt 2 (gồm B3)
@@ -1579,7 +1579,7 @@ if __name__ == "__main__":
   - `parity`: 25 dòng ≤ 1e-6;
   - `h_inf`, `h_zero`, `failed_runs`;
   - section `stop_i` của seed 0.
-  - **Exit code 3** (điểm dừng (i) kích hoạt): làm theo amendment 1 E1.7:
+  - **Exit code 11** (điểm dừng (i) kích hoạt; sửa sau code review): làm theo amendment 1 E1.7:
     - debug bằng `superpowers:systematic-debugging`;
     - lỗi code → sửa, chạy lại từ bước bị ảnh hưởng;
     - không có lỗi → báo user, giữ ngưỡng, đi tiếp.

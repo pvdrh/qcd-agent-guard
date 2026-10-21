@@ -113,6 +113,38 @@ def test_write_run_never_reuses_a_run_dir(tmp_path):
     assert a != b and (a / "params.json").exists() and (b / "params.json").exists()
 
 
+def test_stage_handoff_is_strict(runs, tmp_path, two_configs):
+    """§4.3, §4.4: đợt 2 chỉ nhận run đợt 1 cùng đầu vào; final chỉ nhận đúng cặp run (đợt 2 có after = run đợt 1)."""
+    w, r = tmp_path / "w", tmp_path / "r"
+    t1 = p3.tune(1, runs, {"x": "1"}, w, r)
+    t1b = p3.tune(1, runs, {"x": "1"}, w, r)
+    t2 = p3.tune(2, runs, {"x": "1"}, w, r, after=t1, methods=("B4",))
+    with pytest.raises(SystemExit, match="đợt 1"):
+        p3.tune(2, runs, {"x": "1"}, w, r, after=t2, methods=("B4",))
+    with pytest.raises(SystemExit, match="đầu vào"):
+        p3.tune(2, runs, {"x": "2"}, w, r, after=t1, methods=("B4",))
+    with pytest.raises(SystemExit, match="after"):
+        p3.final([t1b, t2], runs, {"x": "1"}, w, r, methods=("M1", "B0", "B1", "B4"))
+    with pytest.raises(SystemExit, match="đầu vào"):
+        p3.final([t1, t2], runs, {"x": "2"}, w, r, methods=("M1", "B0", "B1", "B4"))
+
+
+def test_main_exit_codes_do_not_collide_with_argparse(monkeypatch, tmp_path):
+    monkeypatch.setattr(p3, "_git_state", lambda *a: ("c" * 40, False))
+    monkeypatch.setattr(p3, "load", lambda processed: [])
+    monkeypatch.setattr(p3, "input_hashes", lambda processed: {})
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "params.json").write_text(json.dumps({"stop_ii": {"stop": True}}), encoding="utf-8")
+    monkeypatch.setattr(p3, "tune", lambda *a, **kw: run)
+    with pytest.raises(SystemExit) as e:
+        p3.main(["tune", "1"])
+    assert e.value.code == p3.EXIT_STOP_II and p3.EXIT_STOP_II not in (0, 1, 2)
+    with pytest.raises(SystemExit) as e:
+        p3.main(["tune"])  # thiếu stage: argparse thoát mã 2, không được đọc nhầm là điểm dừng (ii)
+    assert e.value.code == 2 and p3.EXIT_STOP_I not in (0, 1, 2, p3.EXIT_STOP_II)
+
+
 def test_same_qcd_refuses_unknown_commit():
     with pytest.raises(SystemExit, match="qcd/"):
         p3._same_qcd("0" * 40)

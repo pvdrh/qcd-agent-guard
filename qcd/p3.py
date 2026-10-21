@@ -42,6 +42,7 @@ STAGES = {1: ("M1", "B0", "B1"), 2: ("M2", "B2", "B4", "B3")}
 METHODS = STAGES[1] + STAGES[2]
 DETERMINISTIC = ("B0", "B1", "B2", "B4")
 SEEDS, ALPHAS, PARITY_RUNS, PARITY_TOL = range(5), (0.05, 0.1), 50, 1e-6
+EXIT_STOP_II, EXIT_STOP_I = 10, 11  # mã thoát của hai điểm dừng; khác mã 2 của argparse
 LABELS = {"pop", "tau", "solved", "incorrect_steps", "y"}
 
 M1_GRID = {"num_leaves": (7, 15, 31, 63), "learning_rate": (0.03, 0.1), "n_estimators": (100, 300, 600),
@@ -343,6 +344,15 @@ def _same_qcd(commit):
         raise SystemExit(f"qcd/ ở HEAD khác commit {commit[:7]} của run trước: chạy lại từ đầu")
 
 
+def _prev(run, inputs):
+    """params.json của một run tune trước; phải cùng qcd/ và cùng đầu vào với lần chạy này (§4.3, §4.4)."""
+    p = json.loads((pathlib.Path(run) / "params.json").read_text(encoding="utf-8"))
+    _same_qcd(p["code_commit"])
+    if p.get("inputs_sha256") != inputs:
+        raise SystemExit(f"{run}: đầu vào (sha256 của bảng run, step, feature) khác lần chạy này")
+    return p
+
+
 def _key(commit, inputs):
     return hashlib.sha256((commit + json.dumps(inputs, sort_keys=True)).encode()).hexdigest()[:16]
 
@@ -379,9 +389,10 @@ def tune(stage, runs, inputs, workdir, results_root=ROOT / "results", workers=4,
     """Bước 1 (stage 1: M1, B0, B1 + điểm dừng (ii)) hoặc bước 2 (stage 2: M2, B2, B4, B3) của §4."""
     started, (commit, dirty) = _now(), _git_state()
     if stage == 2:
-        prev = json.loads((pathlib.Path(after) / "params.json").read_text(encoding="utf-8"))
-        _same_qcd(prev["code_commit"])
-        if prev.get("stop_ii", {}).get("stop"):
+        prev = _prev(after, inputs)
+        if prev.get("stage") != 1 or "stop_ii" not in prev:
+            raise SystemExit(f"{after}: --after phải là run tune đợt 1 có điểm dừng (ii)")
+        if prev["stop_ii"]["stop"]:
             raise SystemExit("điểm dừng (ii) đã kích hoạt ở đợt 1: không chạy đợt 2 (Phần B §9)")
     methods = methods or STAGES[stage]
     cache = None if dirty else pathlib.Path(workdir, "cache-" + _key(commit, inputs))  # D10: chỉ dùng cache khi cây sạch
@@ -529,14 +540,19 @@ def chosen_config(method, sel_k):
 def final(tune_runs, runs, inputs, workdir, results_root=ROOT / "results", workers=4, methods=METHODS):
     """Bước 3 (§4.4): train lại mỗi outer fold × 5 seed, chấm fold hiệu chỉnh + fold test, ngưỡng, điểm dừng (i), parity, tự kiểm."""
     import pandas as pd
-    started, sel, sha = _now(), {}, {}
+    started, sha, prev = _now(), {}, {}
     for t in tune_runs:
-        prev = json.loads((pathlib.Path(t) / "params.json").read_text(encoding="utf-8"))
-        _same_qcd(prev["code_commit"])
-        if prev.get("stop_ii", {}).get("stop"):
-            raise SystemExit(f"{t}: điểm dừng (ii) đã kích hoạt (Phần B §9)")
-        sel.update(prev["selected"])
+        p = _prev(t, inputs)
+        prev[p.get("stage")] = (t, p)
         sha.update({f"{t}/{n}": sha256(pathlib.Path(t) / n) for n in ("params.json", "table.csv")})
+    if len(tune_runs) != 2 or sorted(prev) != [1, 2]:
+        raise SystemExit("final cần đúng 1 run tune đợt 1 và 1 run tune đợt 2")
+    (t1, p1), (t2, p2) = prev[1], prev[2]
+    if "stop_ii" not in p1 or p1["stop_ii"]["stop"]:
+        raise SystemExit(f"{t1}: điểm dừng (ii) chưa có hoặc đã kích hoạt (Phần B §9)")
+    if pathlib.Path(p2["after"]).resolve() != pathlib.Path(t1).resolve():
+        raise SystemExit(f"{t2}: after = {p2['after']}, không phải run đợt 1 {t1}")
+    sel = {**p1["selected"], **p2["selected"]}
     if set(methods) - set(sel):
         raise SystemExit(f"thiếu cấu hình đã chọn của {sorted(set(methods) - set(sel))}")
     out_dir = _new_dir(workdir, "final-{}")
@@ -612,12 +628,12 @@ def main(argv=None):
         res = tune(a.stage, runs, inputs, work, workers=a.workers, after=a.after)
         print(res)
         if json.loads((res / "params.json").read_text(encoding="utf-8")).get("stop_ii", {}).get("stop"):
-            raise SystemExit(2)  # điểm dừng (ii): dừng, báo user
+            raise SystemExit(EXIT_STOP_II)  # điểm dừng (ii): dừng, báo user
     else:
         res = final(a.tune, runs, inputs, work, workers=a.workers)
         print(res)
         if json.loads((res / "params.json").read_text(encoding="utf-8"))["stop_i_trigger"]:
-            raise SystemExit(3)  # điểm dừng (i): debug theo amendment 1 E1.7
+            raise SystemExit(EXIT_STOP_I)  # điểm dừng (i): debug theo amendment 1 E1.7
 
 
 if __name__ == "__main__":
