@@ -5,6 +5,7 @@
   - P0 xong: GO, quyết định #11, `docs/2026-10-20-p0-probe/report.md`. P1 xong (#12).
   - Thiết kế P2 duyệt ngày 2026-10-21: quyết định #13, `docs/2026-10-21-p2-design/`.
   - Thiết kế P3 duyệt ngày 2026-10-21: quyết định #16, `docs/2026-10-21-p3-design/`, kèm amendment 1 của Phần B.
+  - P3 chạy xong ngày 2026-10-22, không điểm dừng nào kích hoạt (xem mục P3).
   - Sửa sau P0: dòng FaaP của RQ2 (P4).
   - Sửa sau thiết kế P2 (#13): A14; mục P2, P3; RQ2 (dòng CodeTracer, B0); RQ3; kiểm định.
 - **Thay thế:** `plans/2026-10-20-research-plan.md` (v1, dùng SWE-chat) — theo decisions #10.
@@ -175,6 +176,15 @@ Bước rẻ đặt trước, có quyền phủ quyết bước đắt: P0 phủ
 - **Điểm dừng:**
   - (i) Ở một scaffold, PFA theo trọng số task trên nửa giữ lại của fold hiệu chỉnh có cận dưới CI bootstrap theo cụm > α → dừng, debug bằng `superpowers:systematic-debugging`.
   - (ii) Trên inner CV, mục tiêu tune của M1 không cao hơn max(B0, B1) → dừng, báo user, xem lại feature. Không tự đổi metric. Nếu M1 bị sửa, bản M1 đã chốt luôn được báo cáo cạnh bản sửa (Phần B §9, §10).
+- **Trạng thái (2026-10-22):** đã chạy theo plan thực thi `plans/2026-10-21-p3-implementation.md`. Đầu ra là `results/p3-tune` và `results/p3-final` thay cho `results/p3-sanity` (ánh xạ ở design §4.5). Mọi run có `code_dirty: false`.
+  - Tune đợt 1 `results/p3-tune/20261021-223406_seed0`: điểm dừng (ii) **không kích hoạt**. Mục tiêu inner CV: M1 0,329; B0 0,278; B1 0,136.
+  - Tune đợt 2 `results/p3-tune/20261022-000540_seed0`: M2, B2, B4, B3; 0 lỗi fit.
+  - Final `results/p3-final/20261022-003359_seed0`:
+    - điểm dừng (i) ở seed 0 **không kích hoạt**: 42 ô pass, 14 ô không kiểm được (SWE-agent và Terminus2 ở α = 0,05: nửa hiệu chỉnh chỉ có 7–17 task, dưới 19);
+    - parity của 25 model M1: lệch xác suất lớn nhất 1,7e-16;
+    - 105/1.400 ô ngưỡng có h = +∞, đều là SWE-agent ở α = 0,05 do thiếu task (15–23 task hiệu chỉnh); 0 ô h = 0; 0 run lỗi.
+  - Dự đoán và 25 model JSON nằm trên D: `data/processed/codetracebench-aa213b8/p3/final-20261022-001051/`, sha256 ghi trong `params.json` của run final.
+  - Chưa tính metric nào trên fold test. P4 cần plan riêng.
 
 ### P4 — Thực nghiệm chính RQ1–RQ3 (mốc "kết quả chính")
 
