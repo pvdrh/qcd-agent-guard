@@ -3,7 +3,7 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 - **Ngày lập:** 2026-10-21.
-- **Trạng thái:** CHỜ DUYỆT.
+- **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-21. Cách thực thi: native (mình làm tuần tự trong phiên), có code review độc lập ở Task 12.
 - **Spec:** `docs/2026-10-21-p2-design/design.md` và bản nháp Phần B `docs/2026-10-21-p2-design/preregistration-part-b.md`, user duyệt ngày 2026-10-21 (quyết định #13). Người thực thi đọc cả spec lẫn plan.
 - **Plan tổng thể:** `plans/2026-10-20-research-plan-codetracebench.md`, mục P2.
 
