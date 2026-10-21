@@ -338,11 +338,24 @@ def tune_block(method, runs, pair, ks):
 
 
 def _git(*a):
-    return subprocess.run(["git", *a], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    """Lệnh git ở gốc repo; git lỗi → CalledProcessError, không được đọc thành commit rỗng và cây sạch."""
+    return subprocess.run(["git", *a], capture_output=True, text=True, cwd=ROOT, check=True).stdout.strip()
 
 
-def _git_state():
-    return _git("rev-parse", "HEAD"), bool(_git("status", "--porcelain", "qcd"))
+def _git_state(extra=()):
+    """(HEAD, có thay đổi chưa commit ở qcd/ hoặc ở các file trong extra) — CLAUDE.md §12."""
+    return _git("rev-parse", "HEAD"), bool(_git("status", "--porcelain", "qcd", *extra))
+
+
+def _dubey_env():
+    """Phiên bản của venv Dubey, nơi B3 chạy (CLAUDE.md §3); rỗng nếu chưa dựng venv."""
+    from qcd.dubey import DUBEY_COMMIT, DUBEY_PY, THREADS_1
+    if not os.path.exists(DUBEY_PY):
+        return {}
+    py, npv, spv = subprocess.run([DUBEY_PY, "-I", "-c", "import sys, numpy, scipy; print(sys.version.split()[0], numpy.__version__, scipy.__version__)"],
+                                  capture_output=True, text=True, check=True).stdout.split()
+    return {"dubey_python": py, "dubey_numpy": npv, "dubey_scipy": spv, "dubey_commit": DUBEY_COMMIT,
+            "dubey_threads": ",".join(f"{k}={v}" for k, v in THREADS_1.items())}
 
 
 def _same_qcd(commit):
@@ -376,16 +389,23 @@ def _new_dir(parent, fmt):
     return d
 
 
-def write_run(name, rows, params, started, results_root):
-    """results/<name>/<ts>_seed0 gồm table.csv, params.json, env.txt (CLAUDE.md §12)."""
+def write_run(name, rows, params, started, results_root, extra=(), start=None):
+    """results/<name>/<ts>_seed0 gồm table.csv, params.json, env.txt (CLAUDE.md §12).
+
+    extra: file ngoài qcd/ cần kiểm thay đổi chưa commit (script tạo run); start: (commit, dirty) lúc bắt đầu run.
+    """
     import lightgbm
     import pandas as pd
+    import pyarrow
     import sklearn
     res = _new_dir(pathlib.Path(results_root, name), "{}_seed0")
     pd.DataFrame(rows).to_csv(res / "table.csv", index=False)
-    commit, dirty = _git_state()
-    versions = {"lightgbm": lightgbm.__version__, "sklearn": sklearn.__version__, "numpy": np.__version__, "pandas": pd.__version__}
-    params = {**params, "versions": versions, "code_commit": commit, "code_dirty": dirty, "started_at": started, "finished_at": _now()}
+    commit, dirty = _git_state(extra)
+    start = start or (commit, dirty)
+    versions = {"lightgbm": lightgbm.__version__, "sklearn": sklearn.__version__, "numpy": np.__version__, "pandas": pd.__version__,
+                "pyarrow": pyarrow.__version__, **_dubey_env()}
+    params = {**params, "versions": versions, "code_commit": commit, "code_dirty": dirty, "code_commit_start": start[0],
+              "code_dirty_start": start[1], "started_at": started, "finished_at": _now()}
     (res / "params.json").write_text(json.dumps(params, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     (res / "env.txt").write_text(f"{platform.platform()}\n{platform.processor()}\ncpu_count={os.cpu_count()}\npython={sys.version}\n"
                                  + "".join(f"{k}={v}\n" for k, v in versions.items()), encoding="utf-8")
@@ -394,7 +414,7 @@ def write_run(name, rows, params, started, results_root):
 
 def tune(stage, runs, inputs, workdir, results_root=ROOT / "results", workers=4, after=None, methods=None):
     """Bước 1 (stage 1: M1, B0, B1 + điểm dừng (ii)) hoặc bước 2 (stage 2: M2, B2, B4, B3) của §4."""
-    started, (commit, dirty) = _now(), _git_state()
+    started, start = _now(), _git_state()
     if stage == 2:
         prev = _prev(after, inputs)
         if prev.get("stage") != 1 or "stop_ii" not in prev:
@@ -402,7 +422,8 @@ def tune(stage, runs, inputs, workdir, results_root=ROOT / "results", workers=4,
         if prev["stop_ii"]["stop"]:
             raise SystemExit("điểm dừng (ii) đã kích hoạt ở đợt 1: không chạy đợt 2 (Phần B §9)")
     methods = methods or STAGES[stage]
-    cache = None if dirty else pathlib.Path(workdir, "cache-" + _key(commit, inputs))  # D10: chỉ dùng cache khi cây sạch
+    # D10: chỉ dùng cache khi cây sạch; khóa theo cây qcd/ (commit chỉ sửa tài liệu không bắt tính lại) và đầu vào
+    cache = None if start[1] else pathlib.Path(workdir, "cache-" + _key(_git("rev-parse", "HEAD:qcd"), inputs))
 
     def block(b):
         m, pair, ks = b
@@ -435,7 +456,7 @@ def tune(stage, runs, inputs, workdir, results_root=ROOT / "results", workers=4,
               "m2_width": [[list(pair), float(c), w] for (m, pair, _), d in zip(order, done) for c, w in d.get("widths", {}).items()]}
     if set(STAGES[1]) <= set(methods):
         params["stop_ii"] = stop_ii(rows, sel)
-    return write_run("p3-tune", rows, params, started, results_root)
+    return write_run("p3-tune", rows, params, started, results_root, start=start)
 
 
 def max_stat(stats):
@@ -551,7 +572,7 @@ def chosen_config(method, sel_k):
 def final(tune_runs, runs, inputs, workdir, results_root=ROOT / "results", workers=4, methods=METHODS):
     """Bước 3 (§4.4): train lại mỗi outer fold × 5 seed, chấm fold hiệu chỉnh + fold test, ngưỡng, điểm dừng (i), parity, tự kiểm."""
     import pandas as pd
-    started, sha, prev = _now(), {}, {}
+    started, start, sha, prev = _now(), _git_state(), {}, {}
     for t in tune_runs:
         p = _prev(t, inputs)
         prev[p.get("stage")] = (t, p)
@@ -618,7 +639,7 @@ def final(tune_runs, runs, inputs, workdir, results_root=ROOT / "results", worke
               "failed_runs": dict(failed), "h_inf": {w: sum(r["inf_reason"] == w for r in th) for w in ("few", "failed")},
               "h_zero": sum(r["h"] == 0 for r in th),
               "stop_i_trigger": [f"{r['method']} {r['scaffold']} alpha={r['alpha']}" for r in trigger], "workers": workers}
-    return write_run("p3-final", tab + rows, params, started, results_root)
+    return write_run("p3-final", tab + rows, params, started, results_root, start=start)
 
 
 def main(argv=None):

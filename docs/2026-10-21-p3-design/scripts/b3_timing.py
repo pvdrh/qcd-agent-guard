@@ -59,7 +59,7 @@ def main():
     params = {"pair": list(pair), "splits": [list(x) for x in ks], "fit_runs": len(fit), "score_runs": len(score),
               "score_steps": sum(len(v) for v in score.values()), "configs": {"small": SMALL, "default": DEFAULT, "large": LARGE},
               "stop_if": {"cpu_hours_gt": 24, "ram_gb_gt": 12}}
-    print(p3.write_run("p3-b3-timing", rows, params, started, ROOT / "results"))
+    print(p3.write_run("p3-b3-timing", rows, params, started, ROOT / "results", extra=(__file__,)))  # code_dirty kiểm cả script này
 
 
 if __name__ == "__main__":

@@ -159,8 +159,39 @@ def test_same_qcd_refuses_unknown_commit():
         p3._same_qcd("0" * 40)
 
 
+def test_git_failure_is_loud():
+    import subprocess
+    with pytest.raises(subprocess.CalledProcessError):
+        p3._git("rev-parse", "--verify", "no-such-ref-p3")  # git lỗi không được đọc thành commit rỗng và cây sạch
+
+
+def test_cache_survives_docs_only_commits(runs, tmp_path, two_configs, monkeypatch):
+    """D10: khóa cache theo cây qcd/ và đầu vào; commit chỉ sửa tài liệu không bắt tính lại hàng giờ B3."""
+    calls, real = [], p3.method_stats
+    monkeypatch.setattr(p3, "method_stats", lambda *a, **kw: calls.append(a[0]) or real(*a, **kw))
+    monkeypatch.setattr(p3, "_git_state", lambda *a: ("a" * 40, False))
+    p3.tune(1, runs, {"x": "1"}, tmp_path / "w", tmp_path / "r", methods=("B0",))
+    monkeypatch.setattr(p3, "_git_state", lambda *a: ("b" * 40, False))  # HEAD khác, cây qcd/ giữ nguyên
+    p3.tune(1, runs, {"x": "1"}, tmp_path / "w", tmp_path / "r2", methods=("B0",))
+    assert len(calls) == 10
+
+
+def test_run_records_script_dirtiness_start_state_and_full_env(tmp_path):
+    """CLAUDE.md §12: code_dirty kiểm cả chính script tạo run; §3: env có pyarrow và venv Dubey (nơi B3 chạy)."""
+    probe = p3.ROOT / "tests" / "_p3_dirty_probe.py"
+    probe.write_text("# tạm\n", encoding="utf-8")
+    try:
+        res = p3.write_run("x", [{"a": 1}], {}, p3._now(), tmp_path, extra=(str(probe),), start=("s" * 40, False))
+    finally:
+        probe.unlink()
+    prm = json.loads((res / "params.json").read_text(encoding="utf-8"))
+    assert prm["code_dirty"] is True and prm["code_commit_start"] == "s" * 40 and prm["code_dirty_start"] is False
+    env = (res / "env.txt").read_text(encoding="utf-8")
+    assert "pyarrow=" in env and ("dubey_python=" in env or not os.path.exists(DUBEY_PY))
+
+
 def test_cache_reuses_blocks_only_for_same_key(runs, tmp_path, two_configs, monkeypatch):
-    monkeypatch.setattr(p3, "_git_state", lambda: ("c" * 40, False))  # cây sạch → dùng cache
+    monkeypatch.setattr(p3, "_git_state", lambda *a: ("c" * 40, False))  # cây sạch → dùng cache
     calls = []
     real = p3.method_stats
     monkeypatch.setattr(p3, "method_stats", lambda *a, **kw: calls.append(a[0]) or real(*a, **kw))
