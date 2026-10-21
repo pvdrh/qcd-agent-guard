@@ -1,0 +1,63 @@
+import random
+
+from qcd.adapters import Step as S
+from qcd.baselines import b2_fit, b2_stats, b4_stats, b4_symbol, b4_warmup, stat_b0, stuck_asis_alarm, stuck_stats
+
+
+def test_b0_counts_steps():
+    assert stat_b0(4) == [1, 2, 3, 4]
+
+
+def test_stuck_identical_action_and_observation():
+    ls = [S("shell", "b", "ls", obs=f"out{i}", message=f"m{i}") for i in range(4)]  # output và message khác vẫn tính là giống
+    assert stuck_stats(ls) == [0, 0, 0.75, 1.0] and stuck_asis_alarm(ls) == 4
+    assert stuck_stats(ls[:2]) == [0, 0] and stuck_asis_alarm(ls[:2]) is None
+
+
+def test_stuck_repeated_action_with_error():
+    er = [S("edit", "x", args={"command": "str_replace", "path": "a.py", "old_str": "q", "new_str": "w"},
+            obs="No replacement was performed") for _ in range(3)]
+    assert stuck_stats(er)[2] == 1.0 and stuck_asis_alarm(er) == 3
+    py = [S("python", "run_ipython", "x = 'a", obs="  Cell In[1], line 1\nSyntaxError: unterminated string literal (detected at line 1)")] * 3
+    assert stuck_asis_alarm(py) == 3
+
+
+def test_stuck_alternating_pattern():
+    ab = [S("shell", "b", c, obs=o) for c, o in [("a", "x"), ("b", "y")] * 3]
+    s = stuck_stats(ab)
+    assert s[4] == 5 / 6 and s[5] == 1.0 and stuck_asis_alarm(ab) == 6
+
+
+def test_b2_fit_and_stats():
+    assert b2_fit([0] * 9 + [1], [1, 0, 0], "mle") == (0.1, 1 / 3) and b2_fit([0] * 9 + [1], [1], 2) == (0.1, 0.2)
+    assert b2_fit([0, 1], [1], 4)[1] == 0.95  # chặn trên 0,95
+    s = b2_stats([1, None, 0], 0.1, 0.3)
+    assert s[0] > 0 and s[1] == s[0] and s[2] < s[1]
+    assert b2_stats([float("nan")], 0.1, 0.3) == [0.0]  # p_err thiếu đọc từ parquet là NaN, không phải None
+
+
+def test_b4_symbols():
+    sym = {"edit": S("edit", "x", args={"command": "create", "path": "a.py"}), "search": S("shell", "b", "grep -rn foo ."),
+           "navigate": S("shell", "b", "git diff"), "submit": S("finish", "finish"), "assistant": S("rejected", "x"),
+           "execute": S("shell", "b", "python a.py")}
+    assert {k: b4_symbol(st) for k, st in sym.items()} == {k: k for k in sym}
+    assert b4_symbol(S("view", "search_dir", "search_dir foo")) == "search" and b4_symbol(S("view", "open", "open a.py")) == "navigate"
+    assert b4_symbol(S("shell", "b", "cat > a.py <<EOF\nx\nEOF")) == "edit"
+
+
+def test_b4_warmup_and_stats():
+    assert b4_warmup([10, 20, 30]) == 2
+    assert b4_stats(["execute"] * 6, 1, 2)[4] == 0.8  # L = 5 → 1 − 1/5
+    assert b4_stats(["execute", "search", "edit"], 3, 2)[:2] == [0, 0]  # trước warm-up
+
+
+def test_b4_matches_original_monitor_at_0778():
+    """Ở ngưỡng 0,778: s_k > 0,778 ⇔ (cycle_k > 0,778 và u_k ≥ u_min) hoặc L_k ≥ 5 (design.md §4.4)."""
+    rng = random.Random(0)
+    for _ in range(500):
+        syms, u_min = [rng.choice("abcdef") for _ in range(rng.randint(1, 60))], rng.randint(2, 6)
+        s, seen, run = b4_stats(syms, 1, u_min), set(), 0
+        for k, x in enumerate(syms, 1):
+            seen.add(x)
+            run = run + 1 if k > 1 and x == syms[k - 2] else 1
+            assert (s[k - 1] > 0.778) == ((1 - len(seen) / k > 0.778 and len(seen) >= u_min) or run >= 5)
