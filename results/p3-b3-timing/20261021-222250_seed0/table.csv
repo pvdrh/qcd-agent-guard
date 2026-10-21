@@ -1,0 +1,8 @@
+case,jobs,seconds,peak_child_rss_mb,fit_errors
+small,1.0,110.4,1285.0,0.0
+default,1.0,142.8,1411.0,0.0
+large,1.0,175.7,1914.0,0.0
+batch3,3.0,347.2,1614.0,0.0
+estimate_tune2_b3_cpu_hours,300.0,9.64,,
+estimate_wall_hours_4_workers,300.0,2.41,,
+estimate_ram_gb_4_workers,,8.1,,

@@ -1,0 +1,77 @@
+{
+  "pair": [
+    0,
+    1
+  ],
+  "splits": [
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      2
+    ]
+  ],
+  "fit_runs": 560,
+  "score_runs": 838,
+  "score_steps": 35057,
+  "configs": {
+    "small": {
+      "channels": [
+        "e",
+        "m"
+      ],
+      "K": 4,
+      "reservoir_size": 64,
+      "leak_rate": 0.3,
+      "spectral_radius": 0.9,
+      "cusum_k": 0.5
+    },
+    "default": {
+      "channels": [
+        "e",
+        "m"
+      ],
+      "K": 8,
+      "reservoir_size": 128,
+      "leak_rate": 0.3,
+      "spectral_radius": 0.9,
+      "cusum_k": 0.5
+    },
+    "large": {
+      "channels": [
+        "e",
+        "m",
+        "x"
+      ],
+      "K": 8,
+      "reservoir_size": 256,
+      "leak_rate": 0.3,
+      "spectral_radius": 0.9,
+      "cusum_k": 0.5
+    }
+  },
+  "stop_if": {
+    "cpu_hours_gt": 24,
+    "ram_gb_gt": 12
+  },
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "dubey_python": "3.13.10",
+    "dubey_numpy": "2.4.6",
+    "dubey_scipy": "1.17.1",
+    "dubey_commit": "d756e2d509f7e01967aee43b713112ef29eb89ba",
+    "dubey_threads": "OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1"
+  },
+  "code_commit": "769989fcc4b27e5d9f3ad940a297f4ad092d9273",
+  "code_dirty": false,
+  "code_commit_start": "769989fcc4b27e5d9f3ad940a297f4ad092d9273",
+  "code_dirty_start": false,
+  "started_at": "2026-10-21T22:09:07",
+  "finished_at": "2026-10-21T22:22:52"
+}
