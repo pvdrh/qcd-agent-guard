@@ -232,3 +232,178 @@ def method_stats(method, cfgs, train, score, seeds=(0,), channels=False):
                         "channels": {t: None if t in bad else v["channels"] for t, v in runs.items()} if channels else None}
         return out
     raise ValueError(f"phương pháp không có: {method}")
+
+
+def encode(r, stats, seed):
+    """D8: run S lỗi → M = +∞; run F⁺ lỗi → thống kê rỗng (bỏ lỡ). Không mã hóa F⁺ lỗi bằng +∞: run τ = 1 sẽ thành phát hiện."""
+    if stats is None:
+        stats = [INF] if r["pop"] == "S" else []
+    return {"pop": r["pop"], "agent": r["agent"], "tau": r["tau"], "stats": stats, "u": tie_u(seed, r["traj_id"])}
+
+
+def alarmed(stats, u, thr):
+    """Amendment 1 E2: run S lỗi luôn tính là có báo động, kể cả khi h = +∞."""
+    return stats is None or first_alarm(stats, u, thr) is not None
+
+
+def objective(val, stats, outer, agent=None):
+    """Mục tiêu tune (Phần B §4) trên run S ∪ F⁺ của một fold validation; agent: chỉ run của scaffold đó (B4, D5).
+
+    → None khi không có run F⁺. Nhận run của fold test hoặc fold hiệu chỉnh của outer → ValueError (D13).
+    """
+    if any(r["fold"] in (outer, (outer + 1) % 5) for r in val):
+        raise ValueError("hàm mục tiêu tune nhận run của fold test hoặc fold hiệu chỉnh (D13)")
+    val = [r for r in val if agent is None or r["agent"] == agent]
+    if not any(r["pop"] == "F+" for r in val):
+        return None
+    return tune_objective([encode(r, stats[r["traj_id"]], 0) for r in val])
+
+
+def select(scores):
+    """{config_id: [mục tiêu từng split; None = không xác định]} → id có trung bình lớn nhất.
+
+    D1: so sau khi làm tròn 9 chữ số, hòa → id nhỏ hơn; split None bị bỏ; không id nào có giá trị → 0 (B4: u_min = 2).
+    """
+    means = {i: round(sum(v) / len(v), 9) for i, xs in scores.items() if (v := [x for x in xs if x is not None])}
+    if not means:
+        return 0
+    best = max(means.values())
+    return min(i for i, m in means.items() if m == best)
+
+
+def select_all(rows):
+    """Bảng tune → {phương pháp: {outer: config_id}}; B4: {outer: {scaffold: config_id}}."""
+    acc = defaultdict(lambda: defaultdict(list))
+    for r in rows:
+        acc[(r["method"], r["outer"], r["scaffold"])][r["config_id"]].append(r["objective"])
+    out = defaultdict(dict)
+    for (m, k, a), scores in sorted(acc.items()):
+        if a:
+            out[m].setdefault(k, {})[a] = select(scores)
+        else:
+            out[m][k] = select(scores)
+    return dict(out)
+
+
+def stop_ii(rows, sel):
+    """Phần B §9 (ii): M1 (cấu hình đã chọn) so với max(B0, B1), trung bình trên cùng 15 split; so theo D1."""
+    def mean(m, cfg_of):
+        xs = [r["objective"] for r in rows if r["method"] == m and r["config_id"] == cfg_of(r["outer"])]
+        assert len(xs) == 15, (m, len(xs))
+        return sum(xs) / len(xs)
+    m1, b0, b1 = mean("M1", lambda k: sel["M1"][k]), mean("B0", lambda k: 0), mean("B1", lambda k: 0)
+    return {"M1": m1, "B0": b0, "B1": b1, "stop": round(m1, 9) <= round(max(b0, b1), 9)}
+
+
+def tripwire(method, role, stats):
+    """D8: dừng khi một phương pháp × vai trò lỗi trên > 1% số run, hoặc phương pháp tất định lỗi trên bất kỳ run nào."""
+    failed = sum(v is None for v in stats.values())
+    if failed and (method in DETERMINISTIC or failed > 0.01 * len(stats)):
+        raise RuntimeError(f"tripwire: {method} lỗi trên {failed}/{len(stats)} run ({role}); debug trước khi chạy tiếp")
+    return failed
+
+
+def tune_block(method, runs, pair, ks):
+    """Khối (phương pháp, cặp fold train) của tune: fit trên cặp, chấm các fold validation dùng cặp → hàng bảng tune."""
+    t0 = time.perf_counter()
+    cfgs = configs(method)
+    vals = {(k, v): pick(runs, (v,)) for k, v in ks}
+    score = [r for v in sorted({v for _, v in ks}) for r in pick(runs, (v,))]
+    res = method_stats(method, cfgs, pick(runs, pair), score)
+    rows, failed, errors = [], defaultdict(int), 0
+    for i in range(len(cfgs)):
+        out = res[(i, 0)]
+        errors += "error" in out
+        if "error" not in out:
+            for pop in ("S", "F+"):
+                failed[pop] += tripwire(method, f"validation {pop}", {r["traj_id"]: out["stats"][r["traj_id"]] for r in score if r["pop"] == pop})
+        for (k, v), val in vals.items():
+            for a in (AGENTS if method == "B4" else ("",)):
+                sub = [r for r in val if not a or r["agent"] == a]
+                rows.append({"method": method, "outer": k, "val_fold": v, "config_id": i, "scaffold": a,
+                             "objective": 0.0 if "error" in out else objective(val, out["stats"], k, a or None),  # amendment 1 E2.4
+                             "n_S": sum(r["pop"] == "S" for r in sub), "n_F+": sum(r["pop"] == "F+" for r in sub),
+                             "fit_error": out.get("error", "")})
+    not_converged = sorted({cfgs[i]["C"] for i in range(len(cfgs)) if res[(i, 0)].get("fit", {}).get("converged") is False})  # M2, D3
+    return {"rows": rows, "failed_runs": dict(failed), "fit_errors": errors, "not_converged": not_converged,
+            "seconds": round(time.perf_counter() - t0, 1)}
+
+
+def _git(*a):
+    return subprocess.run(["git", *a], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+
+
+def _git_state():
+    return _git("rev-parse", "HEAD"), bool(_git("status", "--porcelain", "qcd"))
+
+
+def _same_qcd(commit):
+    """`qcd/` ở HEAD phải trùng `qcd/` của run trước (§4.3, §4.4)."""
+    if subprocess.run(["git", "diff", "--quiet", commit, "HEAD", "--", "qcd"], cwd=ROOT, capture_output=True).returncode:
+        raise SystemExit(f"qcd/ ở HEAD khác commit {commit[:7]} của run trước: chạy lại từ đầu")
+
+
+def _key(commit, inputs):
+    return hashlib.sha256((commit + json.dumps(inputs, sort_keys=True)).encode()).hexdigest()[:16]
+
+
+def _now():
+    return datetime.datetime.now().isoformat(timespec="seconds")
+
+
+def write_run(name, rows, params, started, results_root):
+    """results/<name>/<ts>_seed0 gồm table.csv, params.json, env.txt (CLAUDE.md §12)."""
+    import lightgbm
+    import pandas as pd
+    import sklearn
+    res = pathlib.Path(results_root, name, datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + "_seed0")
+    res.mkdir(parents=True)
+    pd.DataFrame(rows).to_csv(res / "table.csv", index=False)
+    commit, dirty = _git_state()
+    versions = {"lightgbm": lightgbm.__version__, "sklearn": sklearn.__version__, "numpy": np.__version__, "pandas": pd.__version__}
+    params = {**params, "versions": versions, "code_commit": commit, "code_dirty": dirty, "started_at": started, "finished_at": _now()}
+    (res / "params.json").write_text(json.dumps(params, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+    (res / "env.txt").write_text(f"{platform.platform()}\n{platform.processor()}\ncpu_count={os.cpu_count()}\npython={sys.version}\n"
+                                 + "".join(f"{k}={v}\n" for k, v in versions.items()), encoding="utf-8")
+    return res
+
+
+def tune(stage, runs, inputs, workdir, results_root=ROOT / "results", workers=4, after=None, methods=None):
+    """Bước 1 (stage 1: M1, B0, B1 + điểm dừng (ii)) hoặc bước 2 (stage 2: M2, B2, B4, B3) của §4."""
+    started, (commit, dirty) = _now(), _git_state()
+    if stage == 2:
+        prev = json.loads((pathlib.Path(after) / "params.json").read_text(encoding="utf-8"))
+        _same_qcd(prev["code_commit"])
+        if prev.get("stop_ii", {}).get("stop"):
+            raise SystemExit("điểm dừng (ii) đã kích hoạt ở đợt 1: không chạy đợt 2 (Phần B §9)")
+    methods = methods or STAGES[stage]
+    cache = None if dirty else pathlib.Path(workdir, "cache-" + _key(commit, inputs))  # D10: chỉ dùng cache khi cây sạch
+
+    def block(b):
+        m, pair, ks = b
+        f = cache / f"{m}-{pair[0]}{pair[1]}.json" if cache else None
+        if f is not None and f.exists():
+            return json.loads(f.read_text(encoding="utf-8"))
+        out = tune_block(m, runs, pair, ks)
+        if f is not None:
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps(out), encoding="utf-8")
+        return out
+
+    blocks = [(m, pair, ks) for m in methods for pair, ks in sorted(splits().items())]
+    order = [b for b in blocks if b[0] != "B3"] + [b for b in blocks if b[0] == "B3"]
+    done = [block(b) for b in order if b[0] != "B3"]
+    with ThreadPoolExecutor(workers) as ex:  # B3: mỗi khối là một tiến trình con (D7)
+        done += list(ex.map(block, [b for b in order if b[0] == "B3"]))
+    rows, failed, errors = [r for d in done for r in d["rows"]], defaultdict(int), defaultdict(int)
+    for (m, *_), d in zip(order, done):
+        failed[m] += sum(d["failed_runs"].values())
+        errors[m] += d["fit_errors"]
+    sel = select_all(rows)
+    params = {"stage": stage, "methods": list(methods), "configs": {m: configs(m) for m in methods}, "selected": sel,
+              "failed_runs": dict(failed), "fit_errors": dict(errors), "inputs_sha256": inputs, "workers": workers,
+              "cache": str(cache) if cache else None, "after": str(after) if after else None,
+              "m2_not_converged": [[list(pair), c] for (m, pair, _), d in zip(order, done) for c in d.get("not_converged", [])]}
+    if set(STAGES[1]) <= set(methods):
+        params["stop_ii"] = stop_ii(rows, sel)
+    return write_run("p3-tune", rows, params, started, results_root)

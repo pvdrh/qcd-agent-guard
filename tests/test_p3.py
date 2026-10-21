@@ -71,3 +71,63 @@ def test_b2_fit_error_when_p0_is_zero(runs):
         p3.b2_params(train, 1.5, "pooled")  # p0 = 0 → p1 = 1,5 · p0 = 0
     out = p3.method_stats("B2", [{"rule": 1.5, "scope": "pooled"}], train, p3.pick(runs, (2,)))
     assert "error" in out[(0, 0)]
+
+
+def test_select_rounds_ties_and_prefers_lower_id():
+    assert p3.select({0: [0.1, 0.2, 0.3], 1: [0.3, 0.2, 0.1 + 1e-12]}) == 0  # bằng nhau sau làm tròn 9 chữ số → id nhỏ (D1)
+    assert p3.select({0: [0.1, 0.1, 0.1], 1: [0.2, 0.2, 0.2]}) == 1
+    assert p3.select({0: [None, 0.5, None], 1: [0.4, 0.4, 0.4]}) == 0  # bỏ split không xác định khi lấy trung bình (D5)
+    assert p3.select({0: [None] * 3, 1: [None] * 3}) == 0  # không split nào có F⁺ → id 0 (u_min = 2)
+
+
+def test_failed_runs_are_encoded_per_population():
+    s, f = {"traj_id": "s", "pop": "S", "agent": "A", "tau": None}, {"traj_id": "f", "pop": "F+", "agent": "A", "tau": 1}
+    assert p3.encode(s, None, 0)["stats"] == [INF] and p3.encode(f, None, 0)["stats"] == []
+    enc = [p3.encode(dict(s, traj_id=f"s{i}"), [float(i)], 0) for i in range(10)] + [p3.encode(f, None, 0)]
+    assert tune_objective(enc) == 0.0  # F⁺ lỗi có τ = 1 là bỏ lỡ, không phải phát hiện (D8)
+    assert p3.alarmed(None, 0.5, (INF, 1.0)) and not p3.alarmed([1.0], 0.5, (INF, 1.0))  # S lỗi: báo động kể cả khi h = +∞
+
+
+def test_tripwire_stops_on_failures():
+    ok = {f"r{i}": [0.0] for i in range(200)}
+    assert p3.tripwire("M1", "x", {**ok, "bad": None}) == 1  # 1/201 < 1%
+    with pytest.raises(RuntimeError, match="tripwire"):
+        p3.tripwire("B4", "x", {**ok, "bad": None})  # phương pháp tất định: lỗi nào cũng dừng
+    with pytest.raises(RuntimeError, match="tripwire"):
+        p3.tripwire("M1", "x", {**ok, **{f"b{i}": None for i in range(3)}})  # 3/203 > 1%
+
+
+def test_objective_rejects_test_and_cal_folds(runs):
+    val = p3.pick(runs, (2,))
+    stats = {r["traj_id"]: [0.0] for r in val}
+    assert p3.objective(val, stats, 0) is not None  # outer 0: fold 2 là fold train
+    for outer in (2, 1):  # fold test của outer 2; fold hiệu chỉnh của outer 1
+        with pytest.raises(ValueError, match="D13"):
+            p3.objective(val, stats, outer)
+    assert p3.objective([r for r in val if r["pop"] == "S"], stats, 0) is None  # không có F⁺ → không xác định
+
+
+def test_same_qcd_refuses_unknown_commit():
+    with pytest.raises(SystemExit, match="qcd/"):
+        p3._same_qcd("0" * 40)
+
+
+def test_cache_reuses_blocks_only_for_same_key(runs, tmp_path, two_configs, monkeypatch):
+    monkeypatch.setattr(p3, "_git_state", lambda: ("c" * 40, False))  # cây sạch → dùng cache
+    calls = []
+    real = p3.method_stats
+    monkeypatch.setattr(p3, "method_stats", lambda *a, **kw: calls.append(a[0]) or real(*a, **kw))
+    p3.tune(1, runs, {"x": "1"}, tmp_path / "work", tmp_path / "res", methods=("B0",))
+    n = len(calls)
+    p3.tune(1, runs, {"x": "1"}, tmp_path / "work", tmp_path / "res2", methods=("B0",))
+    assert n == 10 and len(calls) == n  # lần 2: mọi khối đọc từ cache
+    p3.tune(1, runs, {"x": "2"}, tmp_path / "work", tmp_path / "res3", methods=("B0",))
+    assert len(calls) == 2 * n  # đầu vào khác → khóa khác → tính lại
+
+
+@pytest.mark.skipif(not os.path.exists(DUBEY_PY), reason="chưa dựng venv Dubey")
+def test_b3_block_runs_through_runner(runs, two_configs):
+    pair, ks = next(iter(sorted(p3.splits().items())))
+    out = p3.tune_block("B3", runs, pair, ks)
+    assert len(out["rows"]) == 2 * len(ks) and out["fit_errors"] == 0
+    assert all(r["objective"] is not None for r in out["rows"])
