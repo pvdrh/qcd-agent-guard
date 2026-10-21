@@ -1,4 +1,6 @@
+import importlib.util
 import random
+from pathlib import Path
 
 from qcd.adapters import Step as S
 from qcd.baselines import b2_fit, b2_stats, b4_stats, b4_symbol, b4_warmup, stat_b0, stuck_asis_alarm, stuck_stats
@@ -61,3 +63,24 @@ def test_b4_matches_original_monitor_at_0778():
             seen.add(x)
             run = run + 1 if k > 1 and x == syms[k - 2] else 1
             assert (s[k - 1] > 0.778) == ((1 - len(seen) / k > 0.778 and len(seen) >= u_min) or run >= 5)
+
+
+def _fsm_validate():
+    path = Path(__file__).resolve().parents[1] / "docs" / "2026-10-21-fsm-validation" / "fsm_validate.py"
+    spec = importlib.util.spec_from_file_location("fsm_validate", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_nebius_symbols_parses_last_code_block():
+    """Dòng giả theo schema nebius: tin nhắn ai = 1 step, action = khối ``` cuối; system/user bỏ qua."""
+    def ai(text):
+        return {"cutoff_date": None, "mask": True, "role": "ai", "system_prompt": None, "text": text}
+    fence = lambda a: f"```\n{a}\n```"
+    traj = [{"cutoff_date": "01.01.2023", "mask": False, "role": "system", "system_prompt": "SETTING: ...", "text": None},
+            {"cutoff_date": None, "mask": False, "role": "user", "system_prompt": None, "text": "ISSUE:\n" + fence("ls")},
+            ai("Find it.\n\n" + fence("find_file x")), ai("Fix.\n\n" + fence("edit 1:2\n    return 1\nend_of_edit")),
+            ai("Run.\n" + fence("python a.py")), ai("no command here"), ai(fence("ls") + "\nthen\n" + fence("grep -rn x .")),
+            ai("Done.\n\n" + fence("submit"))]
+    assert _fsm_validate().nebius_symbols({"trajectory": traj}) == ["search", "edit", "execute", "assistant", "search", "submit"]
