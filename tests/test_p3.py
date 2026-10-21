@@ -149,6 +149,20 @@ def test_calibrate_reports_why_threshold_is_infinite():
     assert p3.calibrate(cal, bad, 0, 0.05)[0][0] == INF and p3.calibrate(cal, bad, 0, 0.05)[2] == "failed"
 
 
+def test_parity_fails_on_nan_difference(runs):
+    """D9: lệch NaN cũng là lệch; max() của Python bỏ qua NaN nếu NaN không đứng đầu."""
+    from qcd.models import m1_fit
+    train = p3.pick(runs, (1, 2))
+    cfg = {"num_leaves": 7, "learning_rate": 0.1, "n_estimators": 5, "min_child_samples": 5, "feature_fraction": 1.0,
+           "bagging_fraction": 1.0, "lambda_l2": 0}
+    booster = m1_fit(np.concatenate([r["X"] for r in train]), np.concatenate([r["y"] for r in train]), cfg, 0)
+    model = json.loads(json.dumps(booster.dump_model()))
+    assert p3.parity(booster, model, runs, 0, 0)["max_d_margin"] <= 1e-12
+    model["tree_info"][-1]["tree_structure"] = {"leaf_value": math.nan}
+    with pytest.raises(RuntimeError, match="parity"):
+        p3.parity(booster, model, runs, 0, 0)
+
+
 def test_halves_and_pooled(runs):
     cal = p3.pick(runs, (1,), ("S",))
     first, second = p3.halves(cal, 1)

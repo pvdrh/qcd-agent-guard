@@ -1,6 +1,7 @@
 import math
 
 import numpy as np
+import pytest
 
 from qcd.features import FEATURES
 from qcd.models import llr_stats, m1_fit, m1_margin, m2_fit, m2_margin
@@ -20,6 +21,13 @@ def test_llr_stats_clips_then_accumulates():
     assert llr_stats([2.0, -5.0, 1.0], 0.0, 0.0, math.inf) == [2.0, 0.0, 1.0]
     assert llr_stats([5.0, 5.0], 1.0, 0.5, 3.0) == [2.5, 5.0]  # ℓ = clip(4) = 3, trừ δ = 0,5
     assert llr_stats([-9.0], 0.0, 0.0, 3.0) == [0.0]
+
+
+def test_llr_stats_rejects_nan_margin():
+    """D8: NaN phải tới được CUSUM để thành run lỗi; clip không được biến NaN thành +c."""
+    for c in (3.0, math.inf):
+        with pytest.raises(ValueError, match="NaN"):
+            llr_stats([0.0, math.nan, 0.0], 0.0, 0.0, c)
 
 
 def test_m1_is_deterministic_and_seed_drives_bagging():

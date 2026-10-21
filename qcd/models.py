@@ -46,4 +46,4 @@ def m2_margin(model, X):
 
 def llr_stats(margins, logit_pi, delta, c):
     """D4: s_k = CUSUM(ℓ, δ) với ℓ_k = clip(margin_k − logit π, −c, c); c = ∞ là không chặn."""
-    return cusum([max(-c, min(c, float(m) - logit_pi)) for m in margins], delta)
+    return cusum([max(min(float(m) - logit_pi, c), -c) for m in margins], delta)  # giá trị đứng trước: NaN đi tiếp tới CUSUM (D8)

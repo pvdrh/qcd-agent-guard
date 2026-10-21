@@ -504,10 +504,10 @@ def parity(booster, model, runs, k, s):
     chosen = set(random.Random(f"{k}:{s}").sample(pool, min(PARITY_RUNS, len(pool))))
     X = np.concatenate([r["X"] for r in runs if r["traj_id"] in chosen])
     xs = X.tolist()
-    dm = max(abs(a - gbdt.margin(model, x)) for a, x in zip(booster.predict(X, raw_score=True), xs))
-    dp = max(abs(a - gbdt.prob(model, x)) for a, x in zip(booster.predict(X), xs))
-    if max(dm, dp) > PARITY_TOL:
-        raise RuntimeError(f"parity M1 outer {k} seed {s}: lệch {max(dm, dp):.2e} > {PARITY_TOL} (D9)")
+    dm = float(np.max(np.abs(booster.predict(X, raw_score=True) - np.array([gbdt.margin(model, x) for x in xs]))))  # np.max giữ NaN
+    dp = float(np.max(np.abs(booster.predict(X) - np.array([gbdt.prob(model, x) for x in xs]))))
+    if not (dm <= PARITY_TOL and dp <= PARITY_TOL):  # NaN cũng là lệch
+        raise RuntimeError(f"parity M1 outer {k} seed {s}: lệch margin {dm:.2e}, xác suất {dp:.2e} > {PARITY_TOL} (D9)")
     return {"section": "parity", "outer": k, "seed": s, "steps": len(xs), "max_d_margin": dm, "max_d_prob": dp}
 
 
