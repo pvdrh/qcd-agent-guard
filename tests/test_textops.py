@@ -83,3 +83,38 @@ def test_scan_text_caps_and_screen_snapshots():
 
 def test_tokens():
     assert tokens("cat parse_config.py") == {"parse_config"}  # "cat" là stopword, "py" < 3 ký tự
+
+
+def test_ruff_findings_codes_and_lines():
+    from qcd.textops import ruff_findings
+    assert ruff_findings("import os\n") == [("F401", 1)]
+    assert ruff_findings("x = (\n")[0][0] == "invalid-syntax"  # ruff 0.15.12 không còn dùng E999
+
+
+def test_ruff_version_is_pinned():
+    import subprocess
+    from qcd.textops import RUFF, RUFF_VERSION
+    assert subprocess.run([RUFF, "--version"], capture_output=True, text=True).stdout.split()[-1] == RUFF_VERSION
+
+
+def test_ruff_missing_gives_none(monkeypatch):
+    from qcd import textops
+    monkeypatch.setattr(textops, "RUFF", "ruff-khong-ton-tai")
+    assert textops.ruff_findings("x = 1\n") is None and textops.lint_counts("x = 1\n", fragment=False) is None
+
+
+def test_ruff_hanging_gives_none(monkeypatch):
+    import subprocess
+    from qcd import textops
+
+    def boom(*a, **k):
+        raise subprocess.TimeoutExpired("ruff", 10)
+    monkeypatch.setattr(textops.subprocess, "run", boom)
+    assert textops.ruff_findings("x = 1\n") is None  # ruff treo quá 10 s
+
+
+def test_lint_counts_whole_file_and_fragment():
+    from qcd.textops import FRAGMENT_SAFE, lint_counts
+    assert lint_counts("import os\n", fragment=False) == (0, 1, 0)
+    assert lint_counts("x = (\n", fragment=False) == (1, 0, 0)
+    assert lint_counts("    import os\n", fragment=True)[1] == (1 if "F401" in FRAGMENT_SAFE else 0)  # dedent trước khi chạy

@@ -6,6 +6,8 @@ import hashlib
 import json
 import os
 import re
+import subprocess
+import textwrap
 from collections import namedtuple
 
 Op = namedtuple("Op", "path old new mode")  # mode: whole | fragment | unknown | undo | delete
@@ -157,3 +159,27 @@ def scan_text(obs, prev_obs=""):
 
 def tokens(text):
     return {w for w in (t.lower() for t in IDENT.findall(text or "")) if w not in STOPWORDS}
+
+
+RUFF, RUFF_VERSION = "ruff", "0.15.12"
+FRAGMENT_SAFE = frozenset()  # mã ruff tin được trên đoạn code; ghim theo probe không dùng nhãn (design.md §2.4)
+
+
+def ruff_findings(code):
+    """[(mã, dòng)] của ruff E9/F/S; None nếu không có ruff, ruff lỗi hoặc quá 10 s. --isolated: bỏ qua cấu hình của repo."""
+    try:
+        r = subprocess.run([RUFF, "check", "--isolated", "--no-cache", "--select", "E9,F,S", "--output-format", "json",
+                            "--stdin-filename", "x.py", "-"], input=code, capture_output=True, text=True, encoding="utf-8", timeout=10)
+        return [(d.get("code") or "", d["location"]["row"]) for d in json.loads(r.stdout)]
+    except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError):
+        return None
+
+
+def lint_counts(code, fragment):
+    """(lỗi cú pháp, F, S). Đoạn code: dedent trước và chỉ đếm mã trong FRAGMENT_SAFE. None nếu không chạy được ruff."""
+    found = ruff_findings(textwrap.dedent(code) if fragment else code)
+    if found is None:
+        return None
+    codes = [c for c, _ in found if not fragment or c in FRAGMENT_SAFE]
+    return (sum(c == "invalid-syntax" or c.startswith("E9") for c in codes), sum(c.startswith("F") for c in codes),
+            sum(c.startswith("S") for c in codes))
