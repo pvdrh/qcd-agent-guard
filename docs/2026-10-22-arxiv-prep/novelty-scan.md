@@ -91,4 +91,10 @@ Phản biện dễ gặp:
 - tính hợp lệ của τ (2610.17633);
 - vì sao dùng CUSUM thay vì đặt ngưỡng thẳng lên điểm (PrefixGuard, 2607.02510).
 
-Đối chiếu với pre-registration Phần B: B0–B4 và các biến thể của M1 (A1–A4, A1e, A1t, M1k chỉ đổi tập feature, vẫn dùng CUSUM) đều không phải "ngưỡng conformal trên điểm max của run". Vì vậy câu hỏi thứ ba chưa có số trả lời.
+Đối chiếu với pre-registration Phần B: ablation **A4** (Phần B §7) chính là "ngưỡng conformal trên điểm max của run".
+- A4 dùng s_k = logit(p_k) − logit(π), không chặn, cùng bộ chấm điểm của M1, bỏ phần cộng dồn của CUSUM, và hiệu chỉnh theo cùng thủ tục.
+- Vì vậy câu hỏi thứ ba đã có số pre-registered (báo cáo P4, mục 3):
+  - α = 0,05: khác biệt có ý nghĩa (Δ = 0,033 [0,012; 0,054], p Holm = 0,01128).
+  - α = 0,1: không (p Holm = 0,35700).
+- Giới hạn đã ghi ở mục 9 của báo cáo: A4 khác M1 cả ở phần chặn ±c, nên hiệu M1 − A4 không tách riêng được phần cộng dồn.
+- Các biến thể A1–A3, A1e, A1t, M1k chỉ đổi tập feature và vẫn dùng CUSUM. (Bản đầu của file này ghi nhầm rằng mọi biến thể đều dùng CUSUM; đã sửa.)
