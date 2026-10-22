@@ -56,7 +56,7 @@ E1 dùng thêm dự đoán của P3 trong `results/p3-final/20261022-003359_seed
 
 Từ T1 tới hết E2, `qcd/` không đổi.
 
-**Sau E1.** Review vòng 3 của báo cáo phát hiện `render_report.py` không đưa giá trị từng seed của section `rq3a` (Bảng 5) và `oracle` (Bảng 6) vào tài liệu. Đây là chỗ lệch P4-D10, tức một lỗi code theo amendment 2 E9.1.
+**Sau E1.** Review vòng 3 của báo cáo phát hiện `render_report.py` không đưa giá trị từng seed của section `rq3a` (Bảng 5) và `oracle` (Bảng 6) vào tài liệu. Đây là chỗ lệch P4-D10, tức một lỗi code theo amendment 2 E9.1; user xác nhận cách xếp loại này (#19).
 - Bản sửa (commit `3ae69f9`) chỉ thêm hai section này vào phụ lục, có test đi kèm.
 - `table.csv` của E1 đã có các giá trị này, nên không chạy lại E1. Số trong mọi bảng không đổi.
 
@@ -186,7 +186,7 @@ Không xét:
 - các phạm vi SWE, TB, `verified`;
 - các phân tích độ nhạy. Các số này có đủ trong phụ lục.
 
-Tiêu chí của danh sách được chọn sau khi đã thấy kết quả E1. Danh sách sinh bằng `scripts/report_extras.py`. Ngoài các so sánh ở Bảng 2, các chênh lệch này chưa qua kiểm định.
+Tiêu chí của danh sách được chọn sau khi đã thấy kết quả E1. User xác nhận đây là phần trình bày, không phải phân tích mới theo E9.2 (#19). Danh sách sinh bằng `scripts/report_extras.py`. Ngoài các so sánh ở Bảng 2, các chênh lệch này chưa qua kiểm định.
 
 **Phạm vi gộp** (Bảng 1, Bảng 7 và phụ lục `metric`):
 - α = 0,1:
@@ -364,7 +364,7 @@ Script `scripts/check_report.py` đối chiếu báo cáo với dữ liệu ngu�
    - không đổi metric sau khi thấy số;
    - phân tích PFA khớp nhau ghi rõ là chỉ mô tả;
    - RQ3 ghi rõ phép so sạch là (a) với (b).
-   - Bản sửa `render_report.py` sau E1 xử lý như lỗi code theo E9.1 (mục 1.3). Bản sửa không đổi số nào. Nếu user coi đây là thay đổi cần amendment 3, cần viết thêm amendment.
+   - Bản sửa `render_report.py` sau E1 xử lý như lỗi code theo E9.1 (mục 1.3). Bản sửa không đổi số nào. User xác nhận cách xếp loại này và không cần amendment 3 (#19).
 4. **Nhất quán với các quyết định:**
    - #13.4 (CodeTracer);
    - #15 (B4);
@@ -411,5 +411,5 @@ Kết quả: 0 Critical, 5 Important, 8 Minor. Reviewer tự đối chiếu kho�
 ### Giới hạn còn lại
 
 - Các giới hạn ở mục 9.
-- Tiêu chí của mục 7 chọn sau khi thấy kết quả.
-- Bản sửa `render_report.py` sau E1 (mục 1.3).
+- Tiêu chí của mục 7 chọn sau khi thấy kết quả. User xác nhận là phần trình bày (#19).
+- Bản sửa `render_report.py` sau E1 (mục 1.3). User xác nhận là lỗi code theo E9.1 (#19).

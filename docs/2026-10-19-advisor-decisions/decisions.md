@@ -383,6 +383,23 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - Plan thực thi P4 `plans/2026-10-22-p4-implementation.md` viết sau quyết định này; user duyệt trước khi code.
   - Chi phí ước khoảng 3–4 giờ máy.
 
+## #19 — Xếp loại hai thay đổi sau E1 của P4 (2026-10-22)
+
+- **Căn cứ:**
+  - Báo cáo số liệu P4 `docs/2026-10-22-p4-results/report.md`, mục 1.3, 7 và 10.
+  - Review vòng 3 của báo cáo và review toàn nhánh (cả hai do subagent context sạch làm) đều chỉ ra hai thay đổi xảy ra sau khi đã mở fold test.
+- **Quyết định** (user chọn phương án khuyến nghị qua AskUserQuestion, 2026-10-22):
+  1. Bản sửa `render_report.py` (commit `3ae69f9`) là **lỗi code theo amendment 2 E9.1**.
+     - Bản sửa thêm giá trị từng seed của section `rq3a` và `oracle` vào phụ lục. Thiếu các giá trị này là lệch P4-D10.
+     - Không chạy lại E1, vì `table.csv` của E1 đã có các giá trị đó. Không số nào đổi.
+  2. Mục 7 của báo cáo (các ô mà phương pháp khác có số thuận chiều hơn M1) là **phần trình bày**, không phải phân tích mới theo E9.2.
+     - Mục này chỉ đọc lại số đã có, không thêm metric.
+     - Tiêu chí được chọn sau khi thấy E1, và báo cáo ghi rõ điều đó.
+- **Phương án đã cân nhắc:** viết amendment 3 cho một hoặc cả hai thay đổi, ghi rõ "đã thấy kết quả trên fold test".
+- **Hệ quả:**
+  - Không có amendment 3.
+  - Báo cáo P4 vẫn chờ user duyệt (P4-10).
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)
