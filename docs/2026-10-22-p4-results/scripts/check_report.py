@@ -88,3 +88,12 @@ for n in ["86,8%", "88,0%", "86,1%", "84/300", "28%", "2.659", "t_commit ≥ 4"]
     assert n in llm, n
 print("(3) llm-reference: số mới khớp oracle_VARIANTS.md")
 print("(3) thiếu/lệch:", bad if bad else "không")
+# (4) review cuối: tỷ lệ báo sớm của M1 cạnh A3 ở phạm vi gộp (P4-D14, độ nhạy 9)
+pm = t[(t.section == "metric") & (t.scope == "all") & (t.metric == "premature")].set_index(["method", "alpha"])
+for a in (0.1, 0.05):
+    for meth in ("M1", "A3"):
+        r = pm.loc[(meth, a)]
+        need(f"{meth} {v(r['mean'])} [{v(r.lo)}; {v(r.hi)}]", "A3")
+if bad:
+    raise SystemExit(f"báo cáo lệch nguồn: {bad}")
+print("(4) báo sớm M1 cạnh A3: khớp")

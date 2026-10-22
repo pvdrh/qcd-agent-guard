@@ -75,7 +75,7 @@ Từ T1 tới hết E2, `qcd/` không đổi.
   - Không có ô h = 0.
 - **Cờ A20 (P4-D14):**
   - tỷ lệ báo sớm / (báo sớm + phát hiện) của M1 ở α = 0,1 là 0,193, không vượt 0,5, nên `a20_flag: false`;
-  - A3 được đặt cạnh M1 ở Bảng 4.
+  - A3 (bỏ kênh bám yêu cầu) được đặt cạnh M1 theo P4-D14. Tỷ lệ báo sớm trên run F⁺, phạm vi gộp (độ nhạy 9, phụ lục `metric`) là M1 0,066 [0,049; 0,084] và A3 0,062 [0,046; 0,079] ở α = 0,1; M1 0,030 [0,019; 0,043] và A3 0,027 [0,017; 0,040] ở α = 0,05. Tỷ lệ phát hiện và PFA của A3 nằm ở Bảng 4.
 - **Cờ PFA (P4-D18).** Danh sách cờ xét mọi phương pháp và biến thể trong section `metric`, ở 4 scaffold và hai mức α. Không ô nào có cận dưới CI của PFA theo trọng số task > α.
   - CI này có điều kiện theo 5 tập hiệu chỉnh cố định. Vì vậy việc không có cờ không phải là kiểm định đảm bảo biên, cũng không phải kiểm định A6.
   - Ở Bảng 3, 9/56 ô (M1, M2, B0–B4 × 4 scaffold × 2 mức α) có PFA điểm > α, nhưng cận dưới CI ≤ α (bảng dưới).
@@ -393,6 +393,20 @@ Kết quả: 0 Critical, 5 Important, 8 Minor. Reviewer tự đối chiếu kho�
 - **Câu hỏi khó nhất** của reviewer: "đây có phải phát hiện *nhanh nhất* không?". Endpoint chính không phạt độ trễ, và ở α = 0,1 tỷ lệ phát hiện trong 0–3 step sau τ của M1 thấp hơn hầu hết baseline.
   - Đã nêu ở mục 9, kèm số.
   - Cách diễn giải điểm này trong bài thuộc người viết (CLAUDE.md §4).
+
+### Review toàn nhánh (sau Task 16; subagent, context sạch)
+
+- Kết quả: 0 Critical, 0 Important, 6 Minor.
+- Theo reviewer:
+  - các số chính của E1 tính lại độc lập từ file dự đoán đều khớp;
+  - không thấy lỗi nào làm số trong `table.csv` lệch định nghĩa đã đăng ký, nên không cần chạy lại E1;
+  - bản sửa `3ae69f9` đúng là sửa lỗi code và không đổi số nào.
+- Một điểm của báo cáo đã sửa: câu "A3 được đặt cạnh M1 ở Bảng 4" không đúng, vì Bảng 4 không có tỷ lệ báo sớm. Mục 1.4 nay nêu thẳng các số đó.
+- Các điểm còn lại được ghi để quyết sau, không sửa trong P4:
+  - E1 chưa chặn khi sha256 của `runs.parquet` hoặc `code_dirty` của run đầu vào lệch; ở run này đã kiểm tay và khớp;
+  - một test cho run S lỗi khi h = +∞;
+  - RAM của máy không được ghi trong `env.txt`;
+  - một số điểm nhỏ về hiệu năng và tên hàm.
 
 ### Giới hạn còn lại
 
