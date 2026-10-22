@@ -1,6 +1,6 @@
 # Pre-registration — Phần B, bổ sung 2 (amendment 2)
 
-- **Trạng thái:** BẢN NHÁP, chờ user duyệt cùng thiết kế P4 (`design.md`, cùng thư mục).
+- **Trạng thái:** ĐÃ CHỐT ngày 2026-10-22. User duyệt cùng thiết kế P4 (`design.md`, cùng thư mục; quyết định #18).
 - **Bổ sung cho:**
   - Phần B, bản chốt `docs/2026-10-21-p2-design/preregistration-part-b.md` (commit `36dbd4c`);
   - amendment 1 `docs/2026-10-21-p3-design/preregistration-part-b-amendment-1.md`.

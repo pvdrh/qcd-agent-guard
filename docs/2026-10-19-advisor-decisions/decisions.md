@@ -349,6 +349,40 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - Bài nêu các ô này ở phần giới hạn, cùng giới hạn E1.8: CI không phản ánh độ biến thiên của nửa hiệu chỉnh, và hai nửa cố định qua các seed.
   - Plan P4 báo PFA trên fold test cho mọi phương pháp.
 
+## #18 — Thiết kế P4 và amendment 2 của Phần B (2026-10-22)
+
+- **Căn cứ:**
+  - Thiết kế `docs/2026-10-22-p4-design/design.md`, sau review 3 vòng (§10). Vòng 3 do một subagent context sạch làm: 0 lỗi Critical, 6 Important, 17 Minor, đều đã xử lý trong thiết kế.
+  - Amendment `docs/2026-10-22-p4-design/preregistration-part-b-amendment-2.md`, làm trước mọi bước của P4.
+    - Lúc đó chưa có metric nào tính trên run trong vai trò fold test.
+    - Những gì đã thấy (mục tiêu inner CV, PFA trên nửa đo của fold hiệu chỉnh, số task theo fold) được ghi trong amendment.
+- **Quyết định** (user chọn phương án khuyến nghị qua AskUserQuestion, 2026-10-22):
+  1. **Mốc đóng băng:**
+     - train xong mọi thứ cần train (ablation A1–A3, hai ablation mô tả, biến thể thêm chỉ số bước k, RQ3);
+     - commit amendment 2 và code đánh giá;
+     - rồi mới mở fold test, trong một run đánh giá.
+  2. **CI** tính cho trung bình 5 seed: bootstrap theo cụm task, mỗi lần rút lại thì tính metric từng seed rồi lấy trung bình. Clopper–Pearson tính theo từng seed.
+  3. **Kiến trúc:**
+     - `qcd/p4.py` (train) dùng lại các khối của `qcd/p3.py`;
+     - `qcd/metrics.py` (hàm thuần) và `qcd/p4_eval.py` (đánh giá, độ trễ) tách riêng;
+     - `qcd/models.py` sửa 1 dòng để biến thể có số cột khác 49 fit được.
+  4. **Tune lại** hai ablation mô tả (bỏ A-edit, bỏ A-test) và biến thể thêm k, như A1–A3.
+  5. **RQ3 (b)** chỉ dùng n đủ task ở cả 5 fold: OpenHands 20, 50, 100; mini-SWE-agent 20, 50; Terminus2 và SWE-agent 20.
+  6. **Thêm phân tích mô tả** "phát hiện ở PFA khớp nhau": ngưỡng oracle đặt trên run S của fold test, không kiểm định (amendment 2 E10). Lý do: trả lời câu hỏi khó nhất của phản biện vòng 3 (chênh lệch PFA lẫn vào chênh lệch tỷ lệ phát hiện).
+  7. **Các chi tiết còn lại:** P4-D1 đến P4-D19 của thiết kế; amendment 2 E1–E9.
+- **Phương án đã cân nhắc:**
+  - Đánh giá RQ2 trước, train ablation và RQ3 sau.
+  - CI theo từng seed, bảng chính dùng seed 0.
+  - Dùng cấu hình của M1 cho biến thể mô tả.
+  - Với n chỉ đủ ở một số fold: vẫn gộp các fold đủ task.
+  - Không thêm phân tích ở PFA khớp nhau, chỉ ghi giới hạn.
+  - Viết P4 độc lập; train và đánh giá chung một run.
+- **Thay thế một phần:** dòng A20 của plan tổng thể. Bản cũ ghi "cân nhắc bỏ feature mô tả task"; nay không sửa M1 vì cờ A20, mà báo A3 cạnh M1 (amendment 2 E5.8, E9.3).
+- **Hệ quả:**
+  - Amendment 2 commit cùng quyết định này, trước mọi run `p4-*`.
+  - Plan thực thi P4 `plans/2026-10-22-p4-implementation.md` viết sau quyết định này; user duyệt trước khi code.
+  - Chi phí ước khoảng 3–4 giờ máy.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)

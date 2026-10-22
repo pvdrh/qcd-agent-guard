@@ -6,6 +6,7 @@
   - Thiết kế P2 duyệt ngày 2026-10-21: quyết định #13, `docs/2026-10-21-p2-design/`.
   - Thiết kế P3 duyệt ngày 2026-10-21: quyết định #16, `docs/2026-10-21-p3-design/`, kèm amendment 1 của Phần B.
   - P3 chạy xong ngày 2026-10-22. Không điểm dừng nào kích hoạt theo thủ tục (điểm dừng (i) xét seed 0); seed 1 và 2 có kích hoạt ở một ô, xem mục P3.
+  - Thiết kế P4 duyệt ngày 2026-10-22: quyết định #18, `docs/2026-10-22-p4-design/`, kèm amendment 2 của Phần B. Sửa dòng A20 theo #18.
   - Sửa sau P0: dòng FaaP của RQ2 (P4).
   - Sửa sau thiết kế P2 (#13): A14; mục P2, P3; RQ2 (dòng CodeTracer, B0); RQ3; kiểm định.
 - **Thay thế:** `plans/2026-10-20-research-plan.md` (v1, dùng SWE-chat) — theo decisions #10.
@@ -74,7 +75,7 @@ Câu hỏi đặt ra là câu bài gốc CodeTracer **chưa trả lời**. CodeT
 | A17 | Ghim được revision HF của CodeTraceBench. | Không reproduce được. | P0. | Lưu checksum và ngày tải. |
 | A18 | Tool call của subagent và tool call song song (chỉ liên quan plugin). | Feature lệch giữa offline và plugin. | P5. | Bỏ step của subagent; sắp xếp step theo thời gian. |
 | A19 | Harness Claude Code không có trong CodeTraceBench → cần ngưỡng mặc định riêng cho plugin. | Plugin dùng ngưỡng hiệu chỉnh trên harness khác. | P5: quyết nguồn tập hiệu chỉnh → **hỏi user**. Hai lựa chọn: (i) run Claude Code trong `harborframework/terminal-bench-2-leaderboard` — Apache-2.0, có run Claude Code, đây là theo sub agent và **chưa kiểm**; (ii) SWE-chat. | Dùng ngưỡng hiệu chỉnh trên CodeTraceBench kèm cảnh báo lệch harness. |
-| A20 | Detector có thể học **độ khó của task** (từ mô tả task qua kênh bám-yêu-cầu) thay vì phát hiện thay đổi trong run → báo động sớm vì "task khó", không phải vì đã có lỗi. | Diễn giải QCD bị sai. | P4: ablation bỏ kênh bám-yêu-cầu; báo cáo tỷ lệ báo trước τ và phân bố vị trí báo động. | Nếu báo trước τ chiếm phần lớn: báo user, cân nhắc bỏ feature mô tả task. |
+| A20 | Detector có thể học **độ khó của task** (từ mô tả task qua kênh bám-yêu-cầu) thay vì phát hiện thay đổi trong run → báo động sớm vì "task khó", không phải vì đã có lỗi. | Diễn giải QCD bị sai. | P4: ablation bỏ kênh bám-yêu-cầu; báo cáo tỷ lệ báo trước τ và phân bố vị trí báo động. | Nếu báo trước τ chiếm phần lớn: báo user, đặt A3 (bỏ kênh bám-yêu-cầu) cạnh M1. Không sửa M1 sau khi thấy kết quả trên fold test (#18, thay bản cũ "cân nhắc bỏ feature mô tả task"). |
 | U1 | Tạp chí cụ thể (Q5). | Định dạng, độ dài bài. | Sau P4. | — |
 
 ---
@@ -191,6 +192,7 @@ Bước rẻ đặt trước, có quyền phủ quyết bước đắt: P0 phủ
 
 ### P4 — Thực nghiệm chính RQ1–RQ3 (mốc "kết quả chính")
 
+- **Thiết kế:** `docs/2026-10-22-p4-design/design.md`, user duyệt ngày 2026-10-22 (#18). Amendment 2 của Phần B (`docs/2026-10-22-p4-design/preregistration-part-b-amendment-2.md`) làm rõ chỗ Phần B ghi chưa đủ và thêm một phân tích mô tả (phát hiện ở PFA khớp nhau). Plan thực thi: `plans/2026-10-22-p4-implementation.md`.
 - **RQ1:** ablation từng kênh. Đóng góp của kênh artifact chỉ đo trên các scaffold đạt G3. Có thêm ablation **bỏ phần cộng dồn của CUSUM** (đặt ngưỡng trực tiếp trên điểm từng step), để tách riêng phần đóng góp của QCD so với một bộ phân loại prefix thông thường.
 - **RQ2:** so với baseline không dùng LLM (B0–B4, #13), cùng dữ liệu và cùng điều kiện. Thêm bảng tham chiếu số LLM đã công bố, ghi "theo tác giả" và có cột "thiết lập" (offline/online, tập dữ liệu, dự đoán một tập bước hay một bước):
   - macro F1 định vị step của CodeTracer: chỉ trích số, kèm lý do không so trực tiếp (#13). Định vị của detector đo bằng τ̂; F1 theo công thức README đặt ở phụ lục;

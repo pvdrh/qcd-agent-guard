@@ -1,7 +1,7 @@
 # Thiết kế P4 — thực nghiệm chính RQ1–RQ3 trên fold test
 
 - **Ngày:** 2026-10-22.
-- **Trạng thái:** BẢN NHÁP, chờ user duyệt.
+- **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-22, quyết định #18. Plan thực thi: `plans/2026-10-22-p4-implementation.md`.
 - **Căn cứ:**
   - Pre-registration Phần A và amendment 1: `docs/2026-10-20-p0-probe/preregistration-part-a.md`, `docs/2026-10-20-p1-data-pipeline/preregistration-part-a-amendment-1.md`.
   - Pre-registration Phần B, bản chốt (commit `36dbd4c`): `docs/2026-10-21-p2-design/preregistration-part-b.md`; amendment 1: `docs/2026-10-21-p3-design/preregistration-part-b-amendment-1.md`.
