@@ -30,7 +30,7 @@
 **Làm rõ** (user chọn):
 1. **CI 95% của các metric ở §5 bản chốt** là CI của **trung bình 5 seed**, tính bằng bootstrap percentile theo cụm task, 10.000 lần. Mỗi lần rút lại task, metric được tính ở từng seed rồi lấy trung bình.
    - Ngoại lệ: RQ3 cách (b) báo trung bình ± độ lệch chuẩn qua các lần rút, theo §7 bản chốt (E6.3).
-2. **Danh sách task được rút** là các task trong phạm vi có ≥ 1 run thuộc quần thể ở mẫu số của metric: S, F⁺, F⁰, hoặc mọi quần thể với F1. Danh sách không phụ thuộc phương pháp hay seed.
+2. **Danh sách task được rút** là các task trong phạm vi có ≥ 1 run thuộc quần thể ở mẫu số của metric: S, F⁺, F⁰, mọi quần thể với F1, hoặc run thất bại ghép được có t_err (hay có t_commit) với độ nhạy 7. Danh sách không phụ thuộc phương pháp hay seed.
 3. **Không xác định.** Metric tính trên run phát hiện không xác định ở một seed khi seed đó không có run phát hiện nào. EDD ghép cặp không xác định khi không có run chung.
    - Ước lượng điểm chỉ báo khi metric xác định ở cả 5 seed. Ngược lại, ghi "không xác định" kèm số seed xác định và giá trị từng seed.
    - Một lần rút bootstrap bị bỏ khi có ≥ 1 seed không xác định. Bỏ hơn 5% số lần rút thì không báo CI.

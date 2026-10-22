@@ -80,8 +80,8 @@
 | File | Việc | Ghi chú |
 |---|---|---|
 | `qcd/p4.py` (mới) | Phần train: CLI `ablate tune`, `ablate final`, `rq3`. Biến thể M1; vai trò fold và các hàm chặn của RQ3. | Dùng lại của `p3.py`: `configs`, `tune_block`, `method_stats`, `select`, `select_all`, `tables`, `tripwire`, `write_run`, `_prev`, `_same_qcd`, `_key`, `_new_dir`. |
-| `qcd/metrics.py` (mới) | Hàm thuần: báo động theo ngưỡng; kết cục; PFA; phát hiện-trong-d; EDD; định vị; F1 theo README; bootstrap trung bình 5 seed; Clopper–Pearson; kiểm định hoán vị đổi dấu; Holm; ngưỡng oracle (P4-D19). | Không đọc file; test trên dữ liệu tổng hợp. |
-| `qcd/p4_eval.py` (mới) | Phần đánh giá: CLI `evaluate` (E1) và `latency` (E2); ghép FaaP. | Tách khỏi `p4.py`, để `git diff` chứng minh được code train không đổi khi sửa code đánh giá (P4-D15). |
+| `qcd/metrics.py` (mới) | Hàm thuần: tỷ số và trung bình theo task có bootstrap; phân vị có trọng số; gộp seed và CI; Clopper–Pearson; kiểm định hoán vị đổi dấu; Holm; kỳ vọng PFA (P4-D18); ngưỡng oracle (P4-D19). | Không đọc file; test trên dữ liệu tổng hợp. |
+| `qcd/p4_eval.py` (mới) | Phần đánh giá: CLI `evaluate` (E1) và `latency` (E2); báo động trên fold test; metric theo section; ghép FaaP. | Tách khỏi `p4.py`, để `git diff` chứng minh được code train không đổi khi sửa code đánh giá (P4-D15). |
 | `qcd/models.py` (sửa 1 dòng) | `m1_fit` chỉ gắn 49 tên của `FEATURES` khi X có đúng 49 cột. Ma trận có số cột khác dùng tên tự động của LightGBM. | Bản hiện tại gắn cứng 49 tên, nên LightGBM báo lỗi với biến thể. Đường của M1 không đổi; có test hồi quy (P4-D1). |
 
 - **Không sửa:** `p3.py`, `detect.py`, `gbdt.py`, `features.py`, `baselines.py`, `dubey*.py`.
@@ -181,7 +181,7 @@ Ghi `results/p4-eval/<ts>_seed0`.
 ### 4.7 Báo cáo và bảng chính (chốt trước E1)
 
 - **Thư mục** `docs/<ngày>-p4-results/`:
-  - `report.md`: bảng sinh bằng một script đọc `table.csv` của E1 và E2, có đường dẫn run ở chú thích mỗi bảng;
+  - `report.md`: bảng sinh bằng script `docs/2026-10-22-p4-design/scripts/render_report.py` (commit cùng code, trước E1) từ `table.csv` của E1 và E2, có đường dẫn run ở chú thích mỗi bảng;
   - `llm-reference.md`: bảng tham chiếu LLM (P4-10).
 - **Bảng chính:**
   1. **RQ2, phạm vi gộp**, α = 0,1 và 0,05. Phương pháp M1, M2, B0–B4, B1′. Metric: PFA theo run, PFA theo trọng số task, phát hiện, báo sớm, bỏ lỡ, trung vị EDD.
@@ -311,7 +311,8 @@ Ghi `results/p4-eval/<ts>_seed0`.
   - S (các loại PFA);
   - F⁺ (phát hiện và mọi metric tính trên run phát hiện: EDD, a = T, T − a, định vị, EDD ghép cặp);
   - F⁰;
-  - mọi quần thể (F1).
+  - mọi quần thể (F1);
+  - với độ nhạy 7: run thất bại ghép được có t_err, hoặc có t_commit (P4-D13).
   - Danh sách không phụ thuộc phương pháp hay seed. Vì vậy mọi phương pháp trong cùng (phạm vi, quần thể) dùng chung các lần rút.
 - **CI 95% của trung bình 5 seed:**
   - bootstrap percentile theo cụm task, 10.000 lần, `numpy.random.default_rng(0)` cho mỗi (phạm vi, quần thể);
@@ -355,7 +356,7 @@ Ghi `results/p4-eval/<ts>_seed0`.
 - **7.** Phần ghép được với FaaP: P4-D13.
 - **8.** Biến thể M1k: P4-D1, chỉ mô tả.
 - **9. Vị trí báo động:**
-  - phân bố a/T trên run có báo động, riêng S và F⁺: tỷ lệ rơi vào 10 khoảng (0; 0,1], …, (0,9; 1];
+  - phân bố a/T trên run có báo động, riêng S và F⁺: tỷ lệ rơi vào 10 khoảng (0; 0,1], …, (0,9; 1]. Run lỗi không có vị trí báo động nên không tính;
   - metric của F⁺ tính riêng cho nhóm τ = 1 và nhóm τ > 1;
   - tỷ lệ báo sớm của M1 so với A3 (A20), chỉ mô tả.
 - **10.** B1 và B1′ trên OpenHands: phạm vi scaffold của P4-D9, kèm caveat ở design P2 §7 (run OpenHands có thể đã bị chính StuckDetector dừng).
@@ -411,7 +412,7 @@ Ghi `results/p4-eval/<ts>_seed0`.
 
 **P4-D17. Đầu ra của E1**
 - `table.csv` dạng dài, mỗi dòng một ô, phân biệt bằng cột `section`:
-  - metric: `metric`, `cp`, `test`, `pfa_expected`;
+  - metric: `metric`, `cp`, `edd_paired`, `test`, `pfa_expected`;
   - độ nhạy: `sens1`, `sens2`, `sens5a`, `sens5b`, `sens6`, `faap`, `position`;
   - phụ lục và RQ3: `f1`, `rq3a`, `rq3b`, `rq3_n`;
   - ngưỡng: `oracle`, `threshold_a4`, `threshold_rq3`, `threshold_oracle`;
