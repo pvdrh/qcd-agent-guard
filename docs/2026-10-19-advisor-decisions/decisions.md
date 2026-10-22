@@ -411,8 +411,42 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - Citation trong `llm-reference.md` vẫn ghi "chưa xác minh" cho tới khi user tự tra (CLAUDE.md §1).
   - Các điểm hoãn của review toàn nhánh chưa làm. Trong đó, guard kiểm toàn vẹn đầu vào của E1 phải thêm trước mọi lần chạy lại E1.
 
+## #21 — Phạm vi và cách làm bản arXiv v1 (2026-10-23)
+
+- **Căn cứ:**
+  - #6, #20.
+  - Khảo sát ngày 2026-10-22:
+    - `docs/2026-10-22-arxiv-prep/novelty-scan.md`: công trình mới trùng hướng.
+    - `docs/2026-10-22-arxiv-prep/venue-check.md`: chính sách tạp chí và arXiv.
+  - Thiết kế `docs/2026-10-22-arxiv-prep/design.md`.
+- **Quyết định** (user chọn qua AskUserQuestion, ngày 2026-10-22 và 2026-10-23):
+  1. Bản v1 viết tiếng Việt trước (giữ #4), gồm RQ1–RQ3 và độ trễ đo offline (E2). Plugin và RQ4 (P5) để dành cho bản tạp chí và arXiv v2.
+  2. Tạp chí đích (Q5) chốt sau khi hỏi GVHD. Trong lúc chờ, bản Anh dùng template Springer `sn-jnl`, dùng chung cho EMSE, ASE và SQJ.
+  3. Định vị lại đóng góp, bỏ mọi claim "đầu tiên". Câu hỏi "vì sao cần CUSUM" trả lời bằng A4 (Phần B §7, đã pre-register). Không có amendment 3, không chạy thêm thực nghiệm.
+  4. Bản Việt viết bằng Markdown trước. Cách làm bản Anh (mặc định viết thẳng LaTeX) được xác nhận lại khi tới bước đó.
+  5. Mỗi chương có plan riêng, user duyệt trước khi viết.
+- **Phương án đã cân nhắc:**
+  - (1) Viết thẳng tiếng Anh; hoặc chờ xong P5 rồi mới viết.
+  - (2) EMSE (Claude khuyến nghị); ASE; TSE (phần vượt 12 trang sau dàn trang tính 220 USD/trang).
+  - (3) Thêm một so sánh khám phá qua amendment 3.
+    - Lúc đầu user chọn phương án này, khi Claude báo sai rằng mọi biến thể của M1 đều dùng CUSUM.
+    - Claude đính chính rằng A4 chính là so sánh đó (commit `13140d6`). Sau đó user chọn lại: dùng A4.
+    - So sánh huấn luyện bằng nhãn kết cục run thay cho τ để dành cho bản tạp chí nếu cần.
+  - (4) Cả hai bản bằng LaTeX; hoặc cả hai bằng Markdown rồi chuyển sang LaTeX bằng pandoc.
+  - (5) Duyệt outline một lần thay cho plan từng chương.
+- **Hệ quả:**
+  - Thêm thư mục `manuscript/` (design §5.1).
+  - Plan thực thi `plans/2026-10-23-arxiv-v1.md` được viết sau khi user đọc design doc. User duyệt plan trước khi viết bản thảo.
+  - Plan tổng thể thay đổi:
+    - bản arXiv v1 đi trước P5 và trước bản tiếng Anh đầy đủ của P7;
+    - P6 (bản thảo tiếng Việt) bắt đầu với phạm vi RQ1–RQ3.
+  - Repo `pvdrh/paper_ai` đang private. Cách công bố code phải quyết trước khi đăng (design §8).
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)
 
 - **Q5 — Tạp chí cụ thể:** quyết sau, khi có kết quả sơ bộ (user, 2026-10-20). Tạm thời viết plan theo chuẩn tạp chí SE chung.
+  - Cập nhật 2026-10-23 (#21): chờ ý kiến GVHD.
+  - Ứng viên và chính sách của từng tạp chí: `docs/2026-10-22-arxiv-prep/venue-check.md`.
+  - Trong lúc chờ, dùng template Springer.
