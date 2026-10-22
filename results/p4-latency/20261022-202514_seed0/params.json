@@ -1,0 +1,44 @@
+{
+  "p3_final": "results/p3-final/20261022-003359_seed0",
+  "inputs_sha256": {
+    "predictions.parquet": "69346217d53d5c1990082dc2fd6090f87f945a3774fdbc589d71a3f22bcbcfa4",
+    "m1_outer0_seed0.json": "aebdd19e3cdb8cdf90ad2cc02ce69368e0038189932e3d61d105cd2b067025e9",
+    "m1_outer1_seed0.json": "a97dab0bcb1b38b088baf1017c8608e7ea9fed1158b57f0722c4a29ac9d66091",
+    "m1_outer2_seed0.json": "5bc58f8ac9f85400123261d28a9d485fddc33bb35e13ceb73287d873ca388ff8",
+    "m1_outer3_seed0.json": "3ab5fa493c02421f002bbf49a7024aac38e4434f602c4e270a3480aad14075da",
+    "m1_outer4_seed0.json": "1d971ad0fb04fa501cd611b41557d041b2708a661ae46f307a78625078a41b94",
+    "runs.parquet": "05b8d175975465be25766b87cc8c1d99b91a12acfca9373977e9463cad52b7de",
+    "steps.parquet": "03c5d3697bf58d4a9a016fd355590893acd9435445639e1bba6f8c67168bd5e5",
+    "features.parquet": "0bb92e6cd57a671a9845f56ef4a36cf5a8f865db26fa4714af5121345152d3c9"
+  },
+  "max_abs_diff": 0.0,
+  "ruff_none": 0,
+  "cpu_percent_start": 23.6,
+  "cpu_percent_end": 5.4,
+  "note": "User xác nhận 2026-10-22 ~20:14: chạy E2 ngay sau E1, không chạy việc nặng khác trong lúc đo. Lúc bắt đầu E2: Docker Desktop/vmmem đã tắt, VS Code mở, RAM trống 5,74 GB, CPU tải 3%.",
+  "runs": 2765,
+  "steps": 119225,
+  "versions_extra": {
+    "scipy": "1.15.3",
+    "psutil": "7.2.2",
+    "ruff": "ruff 0.15.12"
+  },
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "dubey_python": "3.13.10",
+    "dubey_numpy": "2.4.6",
+    "dubey_scipy": "1.17.1",
+    "dubey_commit": "d756e2d509f7e01967aee43b713112ef29eb89ba",
+    "dubey_threads": "OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1"
+  },
+  "code_commit": "017f62b9d19e0cf556bf9a17a1c8ba1f05708c27",
+  "code_dirty": false,
+  "code_commit_start": "017f62b9d19e0cf556bf9a17a1c8ba1f05708c27",
+  "code_dirty_start": false,
+  "started_at": "2026-10-22T20:19:20",
+  "finished_at": "2026-10-22T20:25:14"
+}
