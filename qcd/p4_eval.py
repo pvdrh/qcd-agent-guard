@@ -287,3 +287,283 @@ def perm_section(R, OUT):
                 r_["p_holm"] = ph
             rows += fam_rows
     return rows
+
+
+def calib_section(preds, runs, R):
+    """Độ nhạy 1 (hiệu chỉnh trên mọi run S) và 2 (gộp scaffold, mỗi task 1 run), cho M1, M2, B0–B4 (P4-D12)."""
+    rows = []
+    for sens in ("sens1", "sens2"):
+        for m in RQ2:
+            for alpha in p3.ALPHAS:
+                O = []
+                for s in p3.SEEDS:
+                    thr = {}
+                    for k in range(5):
+                        cal, st = [r for r in runs if r["fold"] == (k + 1) % 5 and r["pop"] == "S"], preds[(m, s, k)]
+                        pooled = p3.calibrate(cal, st, s, alpha, k)[0] if sens == "sens2" else None  # mục 2: một ngưỡng chung
+                        for a in p3.AGENTS:
+                            thr[(k, a)] = pooled or conformal_threshold([(p3.max_stat(st[r["traj_id"]]), tie_u(s, r["traj_id"])) for r in cal
+                                                                         if r["agent"] == a], alpha)  # mục 1: mọi run S của scaffold
+                    O.append(outcomes(R, runs, lambda r, s=s: preds[(m, s, r["fold"])][r["traj_id"]], lambda r, thr=thr: thr[(r["fold"], r["agent"])], s))
+                for scope in ("all", *p3.AGENTS):
+                    sm = R.scope(scope)
+                    rows += s_rows(sens, m, scope, alpha, O, R, cell(R, sm & (R.pop == "S")), names=("pfa_run", "pfa_task"))
+                    rows += f_rows(sens, m, scope, alpha, O, R, cell(R, sm & (R.pop == "F+")), names=("detect",))
+    return rows
+
+
+def length_position_section(R, OUT):
+    """Độ nhạy 5a (run F⁺ mà B0 không báo), 5b (tam phân vị của T) và 9 (vị trí báo động; τ = 1 riêng), cho M1, M2, B0–B4."""
+    rows, fp = [], R.pop == "F+"
+    q1, q2 = np.quantile(R.T[fp], [1 / 3, 2 / 3])
+    groups = {"T_low": R.T <= q1, "T_mid": (R.T > q1) & (R.T <= q2), "T_high": R.T > q2}
+    for scope in ("all", *p3.AGENTS):
+        sm = R.scope(scope)
+        cs, cf = cell(R, sm & (R.pop == "S")), cell(R, sm & fp)
+        for m in RQ2:
+            for alpha in p3.ALPHAS:
+                O = OUT[(m, alpha)]
+                a = np.stack([o[0][cf["ix"]] for o in O])
+                det = (a > 0) & (a >= R.tau[cf["ix"]])
+                silent = np.stack([(o[0] == 0)[cf["ix"]] for o in OUT[("B0", alpha)]])  # P4-D12 mục 5a: (T, U) ≤ (h, u_h) của B0
+                rows.append(row("sens5a", m, scope, alpha, "detect_b0_silent", *metrics.ratio(det & silent, silent, cf["idx"], cf["n"], cf["W"]), c=cf))
+                for name, g in groups.items():
+                    g = np.broadcast_to(g[cf["ix"]], det.shape)
+                    rows.append(row("sens5b", m, scope, alpha, f"detect_{name}", *metrics.ratio(det & g, g, cf["idx"], cf["n"], cf["W"]), c=cf,
+                                    q1=float(q1), q2=float(q2)))
+                for pop, c in (("S", cs), ("F+", cf)):  # mục 9: a/T của run có báo động (không tính run lỗi: không có vị trí)
+                    a_ = np.stack([o[0][c["ix"]] for o in O])
+                    b = (10 * a_ + R.T[c["ix"]] - 1) // R.T[c["ix"]]  # ⌈10·a/T⌉: khoảng (0; 0,1], …, (0,9; 1]
+                    rows += [row("position", m, scope, alpha, f"{pop}_bin{i}", *metrics.ratio((a_ > 0) & (b == i), a_ > 0, c["idx"], c["n"], c["W"]), c=c)
+                             for i in range(1, 11)]
+                for name, g in (("_tau1", R.tau == 1), ("_tau_gt1", R.tau > 1)):
+                    rows += f_rows("position", m, scope, alpha, O, R, cf, names=("detect", "premature", "missed", "edd_median"), subset=g & fp, suffix=name)
+    return rows
+
+
+def contrast_section(P, p3_final, margins, R):
+    """Độ nhạy 6 (M1, M2): trung bình ℓ trên [τ, τ+4] trừ trên [τ−5, τ−1], run F⁺ có τ ≥ 6 và T ≥ τ + 4; không phụ thuộc α."""
+    rows, pis = [], fit_params(p3_final)
+    keep = (R.pop == "F+") & (R.tau >= 6) & (R.T >= R.tau + 4)
+    for m in ("M1", "M2"):
+        vals = []
+        for s in p3.SEEDS:
+            v = np.zeros(len(R.runs))
+            for i in np.flatnonzero(keep):
+                r = R.runs[i]
+                k, tau = r["fold"], r["tau"]
+                lp, c = math.log(pis[(m, k, s)] / (1 - pis[(m, k, s)])), P["selected"][m][str(k)]["c"]
+                ell = [max(min(x - lp, c), -c) for x in margins[(m, s, k)][r["traj_id"]]]
+                v[i] = np.mean(ell[tau - 1:tau + 4]) - np.mean(ell[tau - 6:tau - 1])
+            vals.append(v)
+        for scope in ("all", *p3.AGENTS):
+            c = cell(R, R.scope(scope) & (R.pop == "F+"))
+            k_ = np.broadcast_to(keep[c["ix"]], (len(vals), len(c["ix"]))).astype(float)
+            rows.append(row("sens6", m, scope, None, "contrast", *metrics.ratio(np.stack([v[c["ix"]] for v in vals]) * k_, k_, c["idx"], c["n"], c["W"]), c=c))
+    return rows
+
+
+def _num(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return math.nan  # như pandas.to_numeric(errors="coerce") của P0
+
+
+def faap_join(df, recs):
+    """P4-D13: quy tắc của P0 — phần TB, khóa (task, scaffold, model), đúng 1 ứng viên có step_count = m trên MỌI dòng của bảng run.
+
+    → {traj_id: (t_err, t_commit, t_surface)} (NaN = thiếu).
+    """
+    by = defaultdict(list)
+    for r in df[df["bench"] == "TB"].itertuples(index=False):
+        by[(r.task_name, r.agent, r.model)].append(r)
+    out = {}
+    for a in recs:
+        task, sc, mo = a["case_id"].split("__")
+        same = [r for x in FAAP_MO[mo] for r in by[(task, FAAP_AG[sc], x)] if int(r.step_count) == a["m"]]
+        if len(same) == 1:
+            out[same[0].traj_id] = tuple(_num(a.get(k)) for k in ("t_err", "t_commit", "t_surface"))
+    return out
+
+
+def faap_section(df, R, OUT, faap):
+    """Độ nhạy 7 (P4-D13): τ′ = t_err; báo trước t_commit; sàn t_surface − t_err. Chỉ ghi số tổng hợp."""
+    recs = json.loads(pathlib.Path(faap).read_text(encoding="utf-8"))
+    j = faap_join(df, recs)
+    te, tc, ts = (np.array([j.get(r["traj_id"], (math.nan,) * 3)[i] for r in R.runs]) for i in range(3))
+    failed = np.isin(R.pop, ("F+", "F0"))
+    pe = failed & np.isfinite(te) & (te >= 1) & (te <= R.T)
+    pc = failed & np.isfinite(tc)
+    te_i, tc_i = np.nan_to_num(te).astype(np.int64), np.nan_to_num(tc).astype(np.int64)
+    rows = []
+    for scope in ("all", "OpenHands", "Terminus2", "mini-SWE-agent"):
+        sm = R.scope(scope)
+        ce, cc = cell(R, sm & pe), cell(R, sm & pc)
+        both = sm & failed & np.isfinite(te) & np.isfinite(ts)
+        fl = (ts - te)[both]
+        for name, v in (("floor_median", np.median(fl) if len(fl) else math.nan), ("floor_mean", fl.mean() if len(fl) else math.nan),
+                        ("floor_iqr", np.subtract(*np.percentile(fl, [75, 25])) if len(fl) else math.nan)):
+            rows.append(row("faap", "", scope, None, name, [float(v)], n_runs=int(both.sum())))
+        for m in RQ2:
+            for alpha in p3.ALPHAS:
+                O = OUT[(m, alpha)]
+                if ce["n"]:
+                    ix, idx, n, W = ce["ix"], ce["idx"], ce["n"], ce["W"]
+                    a, t_ = np.stack([o[0][ix] for o in O]), te_i[ix]
+                    det, one, f0 = (a > 0) & (a >= t_), np.ones(a.shape), np.broadcast_to(R.pop[ix] == "F0", a.shape)
+                    for name, pb in (("detect_terr", metrics.ratio(det, one, idx, n, W)), ("premature_terr", metrics.ratio((a > 0) & (a < t_), one, idx, n, W)),
+                                     ("missed_terr", metrics.ratio(a == 0, one, idx, n, W)), ("edd_terr_median", metrics.quantile(a - t_, det, idx, W, 50)),
+                                     ("edd_terr_mean", metrics.ratio((a - t_) * det, det, idx, n, W)), ("edd_terr_iqr", metrics.iqr(a - t_, det, idx, W)),
+                                     ("detect_terr_f0", metrics.ratio(det & f0, f0, idx, n, W))):
+                        rows.append(row("faap", m, scope, alpha, name, *pb, c=ce))
+                if cc["n"]:
+                    ix, idx, n, W = cc["ix"], cc["idx"], cc["n"], cc["W"]
+                    a, t_ = np.stack([o[0][ix] for o in O]), tc_i[ix]
+                    before = (a > 0) & (a < t_)
+                    for name, pb in (("before_tcommit", metrics.ratio(before, np.ones(a.shape), idx, n, W)),
+                                     ("lead_median", metrics.quantile(t_ - a, before, idx, W, 50)),
+                                     ("lead_mean", metrics.ratio((t_ - a) * before, before, idx, n, W)), ("lead_iqr", metrics.iqr(t_ - a, before, idx, W))):
+                        rows.append(row("faap", m, scope, alpha, name, *pb, c=cc))
+    info = {"records": len(recs), "joined": len(j), "joined_include": int(sum(r["traj_id"] in j for r in R.runs)),
+            "terr_population": int(pe.sum()), "tcommit_population": int(pc.sum())}
+    return rows, info
+
+
+def rq3_section(pr, runs, R):
+    """P4-D7: ngưỡng (a) từ hiệu chỉnh nguồn, (b) từ n task đích (20 lần rút mỗi seed); metric trên run đích của fold test, gộp 5 fold."""
+    rows, feasible = [], {}
+    for t in p3.AGENTS:
+        ro = {k: p4.rq3_roles(k, t) for k in range(5)}
+        test = [r for r in runs if r["agent"] == t]
+        src = {k: p4.allowed([r for r in runs if r["agent"] != t and r["fold"] in ro[k]["cal"] and r["pop"] == "S"], ro[k]["cal"], ro[k]["src"],
+                             ("S",), "src_cal") for k in range(5)}
+        tgt = {k: p4.allowed([r for r in runs if r["agent"] == t and r["fold"] in ro[k]["cal"] and r["pop"] == "S"], ro[k]["cal"], (t,), ("S",),
+                             "tgt_cal") for k in range(5)}
+        tasks = {k: sorted({r["task_name"] for r in tgt[k]}) for k in range(5)}
+        low = min(len(x) for x in tasks.values())
+        feasible[t] = {"used": [n for n in RQ3_N if n <= low], "skipped": [n for n in RQ3_N if n > low], "min_tasks": low}
+        rows += [{"section": "rq3_n", "scope": t, "metric": "used" if n <= low else "skipped", "mean": n, "n_tasks": low} for n in RQ3_N]
+        cs, cf = cell(R, (R.agent == t) & (R.pop == "S")), cell(R, (R.agent == t) & (R.pop == "F+"))
+        stats_of = lambda s: (lambda r: pr[(t, s, r["fold"], "test")][r["traj_id"]])
+        for alpha in p3.ALPHAS:
+            O = []
+            for s in p3.SEEDS:
+                thr = {k: p3.calibrate(src[k], pr[(t, s, k, "src_cal")], s, alpha, k)[0] for k in range(5)}
+                rows += [{"section": "threshold_rq3", "method": "a", "scope": t, "alpha": alpha, "seed": s, "outer": k, "h": h, "u_h": u}
+                         for k, (h, u) in thr.items()]
+                O.append(outcomes(R, test, stats_of(s), lambda r, thr=thr: thr[r["fold"]], s))
+            rows += s_rows("rq3a", "M1", t, alpha, O, R, cs, names=("pfa_task",)) + f_rows("rq3a", "M1", t, alpha, O, R, cf, names=("detect",))
+            for n in feasible[t]["used"]:
+                vals = defaultdict(list)
+                for s in p3.SEEDS:
+                    for j in range(RQ3_DRAWS):
+                        thr = {}
+                        for k in range(5):
+                            pick = set(random.Random(f"rq3:{t}:{k}:{n}:{s}:{j}").sample(tasks[k], n))
+                            thr[k] = p3.calibrate([r for r in tgt[k] if r["task_name"] in pick], pr[(t, s, k, "tgt_cal")], s, alpha, k)[0]
+                            rows.append({"section": "threshold_rq3", "method": f"b n={n} draw={j}", "scope": t, "alpha": alpha, "seed": s, "outer": k,
+                                         "h": thr[k][0], "u_h": thr[k][1]})
+                        o = [outcomes(R, test, stats_of(s), lambda r, thr=thr: thr[r["fold"]], s)]
+                        vals["pfa_task"].append(s_rows("x", "", t, alpha, o, R, cs, names=("pfa_task",))[0]["s0"])
+                        vals["detect"].append(f_rows("x", "", t, alpha, o, R, cf, names=("detect",))[0]["s0"])
+                rows += [{"section": "rq3b", "method": "M1", "scope": t, "alpha": alpha, "metric": name, "n": n, "mean": float(np.mean(v)),
+                          "sd": float(np.std(v, ddof=1)), "n_draws": len(v), "n_runs": len(cs["ix"]) if name == "pfa_task" else len(cf["ix"])}
+                         for name, v in vals.items()]
+    if RQ3_USED is not None and {t: v["used"] for t, v in feasible.items()} != RQ3_USED:
+        raise RuntimeError(f"n khả thi của RQ3 lệch thiết kế (P4-D7): {feasible}")
+    return rows, feasible
+
+
+def oracle_section(preds, runs, R):
+    """P4-D19 (chỉ mô tả): ngưỡng oracle trên run S của chính fold test để PFA theo trọng số task ≤ β; tỷ lệ phát hiện ở ngưỡng đó."""
+    rows = []
+    for m in RQ2:
+        for beta in p3.ALPHAS:
+            O = []
+            for s in p3.SEEDS:
+                thr = {}
+                for k in range(5):
+                    st = preds[(m, s, k)]
+                    for a in p3.AGENTS:
+                        S = [r for r in runs if r["fold"] == k and r["agent"] == a and r["pop"] == "S"]
+                        thr[(k, a)], pfa = metrics.oracle_threshold([(p3.max_stat(st[r["traj_id"]]), tie_u(s, r["traj_id"])) for r in S],
+                                                                    [r["task_name"] for r in S], [st[r["traj_id"]] is None for r in S], beta)
+                        rows.append({"section": "threshold_oracle", "method": m, "scope": a, "alpha": beta, "seed": s, "outer": k,
+                                     "h": thr[(k, a)][0], "u_h": thr[(k, a)][1], "mean": pfa, "n_runs": len(S)})
+                O.append(outcomes(R, [r for r in runs if r["pop"] in ("S", "F+")], lambda r, s=s: preds[(m, s, r["fold"])][r["traj_id"]],
+                                  lambda r, thr=thr: thr[(r["fold"], r["agent"])], s))
+            for scope in ("all", *p3.AGENTS):
+                sm = R.scope(scope)
+                for r_ in (s_rows("oracle", m, scope, beta, O, R, cell(R, sm & (R.pop == "S")), names=("pfa_task",)) +
+                           f_rows("oracle", m, scope, beta, O, R, cell(R, sm & (R.pop == "F+")), names=("detect",))):
+                    r_.update(lo=None, hi=None, boot_dropped=None)  # không CI: ngưỡng phải đặt lại ở mỗi lần rút
+                    rows.append(r_)
+    return rows
+
+
+def evaluate(p3_final, ablate_final, rq3_run, processed=p3.PROCESSED, faap=FAAP, results_root=p3.ROOT / "results"):
+    """E1 (§4.5): một run ghi mọi section của P4-D17; không in metric nào."""
+    started, start = p3._now(), p3._git_state()
+    df, runs = load_runs(processed)
+    R = Runs(runs)
+    P, A, Q = _params(p3_final), _params(ablate_final), _params(rq3_run)
+    if set(P["methods"]) != set(P3_METHODS) or set(A["variants"]) != set(p4.VARIANTS):
+        raise SystemExit("run đầu vào thiếu phương pháp hoặc biến thể (P4-D15)")
+    paths = {"p3": pred_path(p3_final, P), "ablate": pred_path(ablate_final, A), "rq3": pred_path(rq3_run, Q)}
+    preds = {**p3.read_preds(paths["p3"]), **p3.read_preds(paths["ablate"])}
+
+    rows, check, TH = [], {}, {}  # 1–2. tự kiểm ngưỡng của P3 và T2 (P4-D15)
+    for run, methods in ((p3_final, P["methods"]), (ablate_final, A["variants"])):
+        got, want = thresholds(preds, runs, methods), recorded_thresholds(run)
+        bad = sum(got.get(key) != v for key, v in want.items()) + len(set(got) ^ set(want))
+        check[str(run)] = {"cells": len(want), "mismatch": bad}
+        rows.append({"section": "selfcheck", "method": ",".join(methods), "metric": "threshold_mismatch", "mean": bad, "n_runs": len(want)})
+        if bad:
+            raise RuntimeError(f"tự kiểm P4-D15: {bad}/{len(want)} ô ngưỡng của {run} không tái lập được")
+        TH.update(got)
+
+    pis, margins = fit_params(p3_final), read_lists(paths["p3"], "margins", ("M1", "M2"))  # 3. A4 (P4-D3)
+    for (m, s, k), d in margins.items():
+        if m == "M1":
+            lp = math.log(pis[("M1", k, s)] / (1 - pis[("M1", k, s)]))
+            preds[("A4", s, k)] = {t: None if preds[("M1", s, k)][t] is None else [x - lp for x in v] for t, v in d.items()}
+    a4 = thresholds(preds, runs, ("A4",))
+    TH.update(a4)
+    rows += [{"section": "threshold_a4", "method": "A4", "seed": s, "outer": k, "scope": a, "alpha": al, "h": h, "u_h": u, "n_runs": nn, "metric": why}
+             for (_, s, k, a, al), ((h, u), nn, why) in sorted(a4.items())]
+
+    channels = read_lists(paths["p3"], "channels", ("B3",), role="test")  # 4. báo động trên fold test (P4-D8)
+    OUT = {}
+    for m in (*P3_METHODS, *p4.VARIANTS, "A4"):
+        for alpha in p3.ALPHAS:
+            OUT[(m, alpha)] = []
+            for s in p3.SEEDS:
+                hat = (b3_hat({t: v for k in range(5) for t, v in channels[("B3", s, k)].items()}) if m == "B3" else
+                       (lambda r, st, x: tau_hat(st, x)) if m in CUSUM else None)
+                OUT[(m, alpha)].append(outcomes(R, runs, lambda r, s=s: preds[(m, s, r["fold"])][r["traj_id"]],
+                                                lambda r, s=s, alpha=alpha: TH[(m, s, r["fold"], r["agent"], alpha)][0], s, hat))
+    b1p = outcomes(R, runs, lambda r: preds[("B1", 0, r["fold"])][r["traj_id"]], lambda r: None, 0)  # P4-D4: không ngưỡng, không U
+    OUT.update({(B1P, alpha): [b1p] * len(p3.SEEDS) for alpha in p3.ALPHAS})
+    failed = {f"{m} {pop}": int(sum(o[1][R.pop == pop].sum() for o in OUT[(m, 0.1)])) for m in (*P3_METHODS, *p4.VARIANTS, "A4") for pop in ("S", "F+", "F0")}
+
+    rows += main_section(R, OUT) + f1_section(R, OUT) + expected_section(runs, TH) + perm_section(R, OUT)  # 5–6.
+    rows += calib_section(preds, runs, R) + length_position_section(R, OUT) + contrast_section(P, p3_final, margins, R)  # 7.
+    faap_rows, faap_info = faap_section(df, R, OUT, faap)
+    rq3_rows, feasible = rq3_section(p4.read_rq3(paths["rq3"]), runs, R)  # 8.
+    rows += faap_rows + rq3_rows + oracle_section(preds, runs, R)
+
+    fp = R.pop == "F+"  # 9. cờ A20 (P4-D14)
+    a20 = float(np.mean([((a > 0) & (a < R.tau) & fp).sum() / max(1, ((a > 0) & fp).sum()) for a, _, _ in OUT[("M1", 0.1)]]))
+    flags = [f"{r['method']} {r['scope']} alpha={r['alpha']}" for r in rows if r["section"] == "metric" and r["metric"] == "pfa_task"
+             and r["scope"] in p3.AGENTS and r["lo"] is not None and r["lo"] > r["alpha"]]
+    params = {"inputs": {"p3_final": str(p3_final), "ablate_final": str(ablate_final), "rq3": str(rq3_run)},
+              "inputs_sha256": {"runs.parquet": p3.sha256(os.path.join(processed, "runs.parquet")), "faap": p3.sha256(faap),
+                                **{k: p3.sha256(v) for k, v in paths.items()}},
+              "input_commits": {k: {"commit": prm["code_commit"], "code_dirty": prm["code_dirty"],
+                                    "diff_stat_to_head": p3._git("diff", "--stat", prm["code_commit"], "HEAD", "--", "qcd")}
+                                for k, prm in (("p3_final", P), ("ablate_final", A), ("rq3", Q))},
+              "selfcheck": check, "failed_runs": failed, "rq3_feasible_n": feasible, "pfa_flags": flags, "a20_ratio": a20, "a20_flag": a20 > 0.5,
+              "faap": faap_info, "h_inf": {m: sum(1 for key, v in TH.items() if key[0] == m and v[0][0] == math.inf) for m in (*P3_METHODS, *p4.VARIANTS, "A4")},
+              "reps": metrics.REPS, "perms": metrics.PERMS}
+    return p3.write_run("p4-eval", rows, params, started, results_root, start=start)
