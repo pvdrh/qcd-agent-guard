@@ -1,0 +1,416 @@
+{
+  "tune_run": "results/p4-ablate-tune/20261022-134500_seed0",
+  "variants": [
+    "A1",
+    "A2",
+    "A3",
+    "A1e",
+    "A1t",
+    "M1k"
+  ],
+  "selected": {
+    "A1": {
+      "0": {
+        "num_leaves": 7,
+        "learning_rate": 0.03,
+        "n_estimators": 300,
+        "min_child_samples": 50,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": Infinity
+      },
+      "1": {
+        "num_leaves": 63,
+        "learning_rate": 0.03,
+        "n_estimators": 600,
+        "min_child_samples": 20,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": Infinity
+      },
+      "2": {
+        "num_leaves": 15,
+        "learning_rate": 0.1,
+        "n_estimators": 600,
+        "min_child_samples": 50,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 0,
+        "delta": 0,
+        "c": 3
+      },
+      "3": {
+        "num_leaves": 63,
+        "learning_rate": 0.03,
+        "n_estimators": 300,
+        "min_child_samples": 50,
+        "feature_fraction": 0.7,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 10,
+        "delta": 0,
+        "c": Infinity
+      },
+      "4": {
+        "num_leaves": 7,
+        "learning_rate": 0.03,
+        "n_estimators": 300,
+        "min_child_samples": 50,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": Infinity
+      }
+    },
+    "A2": {
+      "0": {
+        "num_leaves": 7,
+        "learning_rate": 0.1,
+        "n_estimators": 600,
+        "min_child_samples": 20,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 1.0,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": 3
+      },
+      "1": {
+        "num_leaves": 31,
+        "learning_rate": 0.1,
+        "n_estimators": 100,
+        "min_child_samples": 20,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 1.0,
+        "lambda_l2": 0,
+        "delta": 0,
+        "c": Infinity
+      },
+      "2": {
+        "num_leaves": 63,
+        "learning_rate": 0.03,
+        "n_estimators": 300,
+        "min_child_samples": 50,
+        "feature_fraction": 0.7,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 10,
+        "delta": 0,
+        "c": Infinity
+      },
+      "3": {
+        "num_leaves": 7,
+        "learning_rate": 0.1,
+        "n_estimators": 600,
+        "min_child_samples": 20,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 1.0,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": 3
+      },
+      "4": {
+        "num_leaves": 7,
+        "learning_rate": 0.1,
+        "n_estimators": 600,
+        "min_child_samples": 20,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 1.0,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": 3
+      }
+    },
+    "A3": {
+      "0": {
+        "num_leaves": 63,
+        "learning_rate": 0.03,
+        "n_estimators": 300,
+        "min_child_samples": 50,
+        "feature_fraction": 0.7,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 10,
+        "delta": 0,
+        "c": Infinity
+      },
+      "1": {
+        "num_leaves": 63,
+        "learning_rate": 0.1,
+        "n_estimators": 100,
+        "min_child_samples": 20,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 10,
+        "delta": 0.5,
+        "c": 3
+      },
+      "2": {
+        "num_leaves": 7,
+        "learning_rate": 0.03,
+        "n_estimators": 300,
+        "min_child_samples": 50,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": Infinity
+      },
+      "3": {
+        "num_leaves": 15,
+        "learning_rate": 0.1,
+        "n_estimators": 600,
+        "min_child_samples": 50,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 0,
+        "delta": 0,
+        "c": 3
+      },
+      "4": {
+        "num_leaves": 31,
+        "learning_rate": 0.1,
+        "n_estimators": 100,
+        "min_child_samples": 50,
+        "feature_fraction": 0.7,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": 3
+      }
+    },
+    "A1e": {
+      "0": {
+        "num_leaves": 7,
+        "learning_rate": 0.03,
+        "n_estimators": 300,
+        "min_child_samples": 50,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": Infinity
+      },
+      "1": {
+        "num_leaves": 31,
+        "learning_rate": 0.1,
+        "n_estimators": 100,
+        "min_child_samples": 50,
+        "feature_fraction": 0.7,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": 3
+      },
+      "2": {
+        "num_leaves": 63,
+        "learning_rate": 0.03,
+        "n_estimators": 600,
+        "min_child_samples": 20,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": Infinity
+      },
+      "3": {
+        "num_leaves": 15,
+        "learning_rate": 0.1,
+        "n_estimators": 100,
+        "min_child_samples": 50,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 0,
+        "delta": 0,
+        "c": 3
+      },
+      "4": {
+        "num_leaves": 15,
+        "learning_rate": 0.1,
+        "n_estimators": 600,
+        "min_child_samples": 50,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 0,
+        "delta": 0,
+        "c": 3
+      }
+    },
+    "A1t": {
+      "0": {
+        "num_leaves": 31,
+        "learning_rate": 0.1,
+        "n_estimators": 100,
+        "min_child_samples": 50,
+        "feature_fraction": 0.7,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": 3
+      },
+      "1": {
+        "num_leaves": 63,
+        "learning_rate": 0.03,
+        "n_estimators": 600,
+        "min_child_samples": 20,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": Infinity
+      },
+      "2": {
+        "num_leaves": 63,
+        "learning_rate": 0.03,
+        "n_estimators": 600,
+        "min_child_samples": 20,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": Infinity
+      },
+      "3": {
+        "num_leaves": 15,
+        "learning_rate": 0.1,
+        "n_estimators": 600,
+        "min_child_samples": 50,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 0,
+        "delta": 0,
+        "c": 3
+      },
+      "4": {
+        "num_leaves": 7,
+        "learning_rate": 0.03,
+        "n_estimators": 300,
+        "min_child_samples": 50,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": Infinity
+      }
+    },
+    "M1k": {
+      "0": {
+        "num_leaves": 31,
+        "learning_rate": 0.1,
+        "n_estimators": 600,
+        "min_child_samples": 100,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 10,
+        "delta": 1,
+        "c": 3
+      },
+      "1": {
+        "num_leaves": 63,
+        "learning_rate": 0.03,
+        "n_estimators": 300,
+        "min_child_samples": 50,
+        "feature_fraction": 0.7,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 10,
+        "delta": 0,
+        "c": Infinity
+      },
+      "2": {
+        "num_leaves": 15,
+        "learning_rate": 0.1,
+        "n_estimators": 600,
+        "min_child_samples": 50,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 0,
+        "delta": 0,
+        "c": 3
+      },
+      "3": {
+        "num_leaves": 15,
+        "learning_rate": 0.1,
+        "n_estimators": 300,
+        "min_child_samples": 100,
+        "feature_fraction": 0.7,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 0,
+        "delta": 1,
+        "c": 3
+      },
+      "4": {
+        "num_leaves": 63,
+        "learning_rate": 0.1,
+        "n_estimators": 300,
+        "min_child_samples": 20,
+        "feature_fraction": 0.7,
+        "bagging_fraction": 1.0,
+        "lambda_l2": 1,
+        "delta": 1,
+        "c": 3
+      }
+    }
+  },
+  "inputs_sha256": {
+    "runs.parquet": "05b8d175975465be25766b87cc8c1d99b91a12acfca9373977e9463cad52b7de",
+    "steps.parquet": "03c5d3697bf58d4a9a016fd355590893acd9435445639e1bba6f8c67168bd5e5",
+    "features.parquet": "0bb92e6cd57a671a9845f56ef4a36cf5a8f865db26fa4714af5121345152d3c9",
+    "results/p4-ablate-tune/20261022-134500_seed0/params.json": "6de71fae8fc4a1bc832d4f6cbda8bceed4826bf66a89c4a84da4d26ff3958542",
+    "results/p4-ablate-tune/20261022-134500_seed0/table.csv": "f0b349493315bf09dba1975469bdc5e439b5716b124d811b21d13e36d08b11b4"
+  },
+  "outputs": "E:\\paper_ai\\data\\processed\\codetracebench-aa213b8\\p4\\ablate-final-20261022-134552",
+  "outputs_sha256": {
+    "predictions.parquet": "670d361efa215fe66c1635887c9df751b2afa68ea7628b7586e163bd0a734685"
+  },
+  "failed_runs": {
+    "A1 cal S": 0,
+    "A1 test S": 0,
+    "A1 test F+": 0,
+    "A1 test F0": 0,
+    "A2 cal S": 0,
+    "A2 test S": 0,
+    "A2 test F+": 0,
+    "A2 test F0": 0,
+    "A3 cal S": 0,
+    "A3 test S": 0,
+    "A3 test F+": 0,
+    "A3 test F0": 0,
+    "A1e cal S": 0,
+    "A1e test S": 0,
+    "A1e test F+": 0,
+    "A1e test F0": 0,
+    "A1t cal S": 0,
+    "A1t test S": 0,
+    "A1t test F+": 0,
+    "A1t test F0": 0,
+    "M1k cal S": 0,
+    "M1k test S": 0,
+    "M1k test F+": 0,
+    "M1k test F0": 0
+  },
+  "h_inf": {
+    "few": 90,
+    "failed": 0
+  },
+  "h_zero": 0,
+  "stop_i_trigger": [],
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "dubey_python": "3.13.10",
+    "dubey_numpy": "2.4.6",
+    "dubey_scipy": "1.17.1",
+    "dubey_commit": "d756e2d509f7e01967aee43b713112ef29eb89ba",
+    "dubey_threads": "OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1"
+  },
+  "code_commit": "c359d682fb606dd08027be4388c6c6c7b390bd6a",
+  "code_dirty": false,
+  "code_commit_start": "c359d682fb606dd08027be4388c6c6c7b390bd6a",
+  "code_dirty_start": false,
+  "started_at": "2026-10-22T13:45:52",
+  "finished_at": "2026-10-22T13:50:07"
+}
