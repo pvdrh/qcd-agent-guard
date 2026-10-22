@@ -1,0 +1,202 @@
+{
+  "inputs": {
+    "p3_final": "results/p3-final/20261022-003359_seed0",
+    "ablate_final": "results/p4-ablate-final/20261022-135006_seed0",
+    "rq3": "results/p4-rq3/20261022-140716_seed0"
+  },
+  "inputs_sha256": {
+    "runs.parquet": "05b8d175975465be25766b87cc8c1d99b91a12acfca9373977e9463cad52b7de",
+    "faap": "eeb1802358c1d335a3adee6e10fbc4f4914571a1520b2992b8686e06dc0751ef",
+    "p3": "69346217d53d5c1990082dc2fd6090f87f945a3774fdbc589d71a3f22bcbcfa4",
+    "ablate": "670d361efa215fe66c1635887c9df751b2afa68ea7628b7586e163bd0a734685",
+    "rq3": "2a35dc66f8f3a498d59be92d6bae5ea355e81b01a576fc6a73e341ea31c69615"
+  },
+  "input_commits": {
+    "p3_final": {
+      "commit": "094095768d0991665ac621e72718980457b080de",
+      "code_dirty": false,
+      "diff_stat_to_head": "qcd/metrics.py | 143 ++++++++++++\n qcd/models.py  |   3 +-\n qcd/p4.py      | 224 +++++++++++++++++++\n qcd/p4_eval.py | 682 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 4 files changed, 1051 insertions(+), 1 deletion(-)"
+    },
+    "ablate_final": {
+      "commit": "c359d682fb606dd08027be4388c6c6c7b390bd6a",
+      "code_dirty": false,
+      "diff_stat_to_head": ""
+    },
+    "rq3": {
+      "commit": "f838dfa2326c7d2b5972b9a60235eaa10f78c03c",
+      "code_dirty": false,
+      "diff_stat_to_head": ""
+    }
+  },
+  "selfcheck": {
+    "results/p3-final/20261022-003359_seed0": {
+      "cells": 1400,
+      "mismatch": 0
+    },
+    "results/p4-ablate-final/20261022-135006_seed0": {
+      "cells": 1200,
+      "mismatch": 0
+    }
+  },
+  "failed_runs": {
+    "M1 S": 0,
+    "M1 F+": 0,
+    "M1 F0": 0,
+    "B0 S": 0,
+    "B0 F+": 0,
+    "B0 F0": 0,
+    "B1 S": 0,
+    "B1 F+": 0,
+    "B1 F0": 0,
+    "M2 S": 0,
+    "M2 F+": 0,
+    "M2 F0": 0,
+    "B2 S": 0,
+    "B2 F+": 0,
+    "B2 F0": 0,
+    "B4 S": 0,
+    "B4 F+": 0,
+    "B4 F0": 0,
+    "B3 S": 0,
+    "B3 F+": 0,
+    "B3 F0": 0,
+    "A1 S": 0,
+    "A1 F+": 0,
+    "A1 F0": 0,
+    "A2 S": 0,
+    "A2 F+": 0,
+    "A2 F0": 0,
+    "A3 S": 0,
+    "A3 F+": 0,
+    "A3 F0": 0,
+    "A1e S": 0,
+    "A1e F+": 0,
+    "A1e F0": 0,
+    "A1t S": 0,
+    "A1t F+": 0,
+    "A1t F0": 0,
+    "M1k S": 0,
+    "M1k F+": 0,
+    "M1k F0": 0,
+    "A4 S": 0,
+    "A4 F+": 0,
+    "A4 F0": 0
+  },
+  "rq3_feasible_n": {
+    "OpenHands": {
+      "used": [
+        20,
+        50,
+        100
+      ],
+      "skipped": [
+        200,
+        500
+      ],
+      "min_tasks": 132
+    },
+    "SWE-agent": {
+      "used": [
+        20
+      ],
+      "skipped": [
+        50,
+        100,
+        200,
+        500
+      ],
+      "min_tasks": 32
+    },
+    "Terminus2": {
+      "used": [
+        20
+      ],
+      "skipped": [
+        50,
+        100,
+        200,
+        500
+      ],
+      "min_tasks": 44
+    },
+    "mini-SWE-agent": {
+      "used": [
+        20,
+        50
+      ],
+      "skipped": [
+        100,
+        200,
+        500
+      ],
+      "min_tasks": 77
+    }
+  },
+  "pfa_flags": [],
+  "a20_ratio": 0.19319303535264631,
+  "a20_flag": false,
+  "faap": {
+    "records": 1794,
+    "joined": 1027,
+    "joined_include": 926,
+    "terr_population": 632,
+    "tcommit_population": 632
+  },
+  "h_inf": {
+    "M1": 15,
+    "B0": 15,
+    "B1": 15,
+    "M2": 15,
+    "B2": 15,
+    "B4": 15,
+    "B3": 15,
+    "A1": 15,
+    "A2": 15,
+    "A3": 15,
+    "A1e": 15,
+    "A1t": 15,
+    "M1k": 15,
+    "A4": 15
+  },
+  "h_zero": {
+    "M1": 0,
+    "B0": 0,
+    "B1": 0,
+    "M2": 0,
+    "B2": 0,
+    "B4": 0,
+    "B3": 0,
+    "A1": 0,
+    "A2": 0,
+    "A3": 0,
+    "A1e": 0,
+    "A1t": 0,
+    "M1k": 0,
+    "A4": 0
+  },
+  "reps": 10000,
+  "perms": 100000,
+  "versions_extra": {
+    "scipy": "1.15.3",
+    "psutil": "7.2.2",
+    "ruff": "ruff 0.15.12"
+  },
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "dubey_python": "3.13.10",
+    "dubey_numpy": "2.4.6",
+    "dubey_scipy": "1.17.1",
+    "dubey_commit": "d756e2d509f7e01967aee43b713112ef29eb89ba",
+    "dubey_threads": "OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1"
+  },
+  "code_commit": "640e55b7916429435b134f2223619584015c2ee0",
+  "code_dirty": false,
+  "code_commit_start": "640e55b7916429435b134f2223619584015c2ee0",
+  "code_dirty_start": false,
+  "started_at": "2026-10-22T20:13:27",
+  "finished_at": "2026-10-22T20:18:01"
+}
