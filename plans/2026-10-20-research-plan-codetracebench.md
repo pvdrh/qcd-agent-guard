@@ -218,6 +218,20 @@ Bước rẻ đặt trước, có quyền phủ quyết bước đắt: P0 phủ
   - Thống kê: 5 seed; kiểm định hoán vị đổi dấu ở mức task, Holm riêng cho từng mức α; bootstrap theo cụm task (#13, thay McNemar).
 - **Phân tích độ nhạy:** `full` so với `verified`; có/không TerminalBench; có/không chỉ số bước; phân bố vị trí báo động (τ = 1).
 - **Checkpoint:** mọi số trong bảng truy được về run gốc (`superpowers:verification-before-completion`). Đạt mốc này thì bắt đầu chuẩn bị arXiv (#6).
+- **Trạng thái (2026-10-22):** đã chạy theo plan thực thi `plans/2026-10-22-p4-implementation.md`. Mọi run có `code_dirty: false`, và không có commit nào trong lúc run chạy.
+  - Dự đoán, đóng băng trước khi mở fold test:
+    - T1 `results/p4-ablate-tune/20261022-134500_seed0`;
+    - T2 `results/p4-ablate-final/20261022-135006_seed0`, điểm dừng (i) ở seed 0 không kích hoạt;
+    - T3 `results/p4-rq3/20261022-140716_seed0`.
+  - Mốc đóng băng đạt trước E1: amendment 2 commit trước T1; code train không đổi từ T1.
+  - E1 `results/p4-eval/20261022-201757_seed0`:
+    - tự kiểm 1.400 ô ngưỡng của P3 và 1.200 ô của T2: trùng tuyệt đối;
+    - 0 run lỗi;
+    - h = +∞ ở 15/200 ô mỗi phương pháp (SWE-agent, α = 0,05, outer 0–2);
+    - không ô nào bị gắn cờ PFA (P4-D18);
+    - cờ A20 không bật (tỷ lệ báo sớm của M1 là 0,193).
+  - E2 `results/p4-latency/20261022-202514_seed0`: thống kê phát lại khớp P3 (sai số lớn nhất 0,0); ruff không trả None lần nào.
+  - Báo cáo số liệu: `docs/2026-10-22-p4-results/report.md`, kèm `bang-chinh.md`, `phu-luc.md` và `llm-reference.md`. Đang chờ user duyệt.
 
 ### P5 — Plugin và RQ4
 

@@ -7,14 +7,15 @@ Mã nguồn và tài liệu của một nghiên cứu về phát hiện sớm l�
 - Sản phẩm đích là một plugin Claude Code (hook + skill).
 - Dữ liệu chính: CodeTraceBench.
 
-Trạng thái và mọi quyết định thiết kế: `docs/2026-10-19-advisor-decisions/decisions.md`. Plan tổng thể: `plans/2026-10-20-research-plan-codetracebench.md`. Pre-registration: Phần A `docs/2026-10-20-p0-probe/preregistration-part-a.md` (kèm amendment 1), Phần B `docs/2026-10-21-p2-design/preregistration-part-b.md` (chốt 2026-10-21; kèm amendment 1 `docs/2026-10-21-p3-design/preregistration-part-b-amendment-1.md`).
+Trạng thái và mọi quyết định thiết kế: `docs/2026-10-19-advisor-decisions/decisions.md`. Plan tổng thể: `plans/2026-10-20-research-plan-codetracebench.md`. Pre-registration: Phần A `docs/2026-10-20-p0-probe/preregistration-part-a.md` (kèm amendment 1), Phần B `docs/2026-10-21-p2-design/preregistration-part-b.md` (chốt 2026-10-21; kèm amendment 1 `docs/2026-10-21-p3-design/preregistration-part-b-amendment-1.md` và amendment 2 `docs/2026-10-22-p4-design/preregistration-part-b-amendment-2.md`).
 
 ## Cấu trúc
 
 - `qcd/` — package Python:
   - tải và dựng dữ liệu CodeTraceBench (P1);
   - bộ tính feature, lõi detector (CUSUM, ngưỡng conformal), các baseline (P2);
-  - mô hình M1 (LightGBM) và M2 (LR), suy luận GBDT bằng Python thuần, tune và hiệu chỉnh ngưỡng (P3).
+  - mô hình M1 (LightGBM) và M2 (LR), suy luận GBDT bằng Python thuần, tune và hiệu chỉnh ngưỡng (P3);
+  - biến thể M1, RQ3, hàm metric và đánh giá trên fold test (P4).
 - `tests/` — test pytest.
 - `results/<thí nghiệm>/<YYYYMMDD-HHMMSS>_seed<N>/` — mỗi run gồm:
   - `params.json`: commit code, tham số, sha256 đầu vào và đầu ra;
@@ -27,7 +28,7 @@ Trạng thái và mọi quyết định thiết kế: `docs/2026-10-19-advisor-d
 
 ## Môi trường
 
-- Python 3.10 với numpy, pandas, pyarrow, huggingface_hub, pytest; P3 cần thêm lightgbm 4.6.0 và scikit-learn.
+- Python 3.10 với numpy, pandas, pyarrow, huggingface_hub, pytest; P3 cần thêm lightgbm 4.6.0 và scikit-learn; P4 cần thêm scipy và psutil.
 - ruff 0.15.12 (CLI). Phiên bản được ghim, vì feature lint phụ thuộc vào nó.
 - Phiên bản thật của từng run nằm trong `env.txt` của run đó.
 - Baseline B3 (Dubey) chạy code gốc của tác giả trong một venv Python 3.13 riêng: xem `docs/2026-10-21-dubey-b3/notes.md`.
@@ -62,6 +63,25 @@ python -I -X utf8 qcd/p3.py final --tune results/p3-tune/<run đợt 1> results/
 - `final`: fit theo outer fold, ngưỡng conformal, điểm dừng (i) (thoát mã 11 nếu kích hoạt), parity M1. Dự đoán ghi vào `data/processed/codetracebench-aa213b8/p3/`.
 - Thiếu RAM thì giảm `--workers`; số worker không đổi kết quả.
 - Đo thời gian và RAM của B3 trước `tune 2`: `docs/2026-10-21-p3-design/scripts/b3_timing.py`.
+
+P4 (dự đoán của biến thể M1 và RQ3, rồi mới đánh giá trên fold test; `<run>` là thư mục run do lệnh trước in ra):
+
+```
+python -I -X utf8 qcd/p4.py ablate tune
+python -I -X utf8 qcd/p4.py ablate final --tune results/p4-ablate-tune/<run>
+python -I -X utf8 qcd/p4.py rq3
+python -I -X utf8 qcd/p4_eval.py evaluate --p3-final results/p3-final/<run> --ablate-final results/p4-ablate-final/<run> --rq3 results/p4-rq3/<run>
+python -I -X utf8 qcd/p4_eval.py latency --p3-final results/p3-final/<run> --note "<ghi chú về tình trạng máy>"
+python -I -X utf8 docs/2026-10-22-p4-design/scripts/render_report.py docs/<ngày>-p4-results results/p4-eval/<run> results/p4-latency/<run>
+```
+
+- `ablate tune`, `ablate final`: 6 biến thể M1 (A1–A3, A1e, A1t, M1k). `final` thoát mã 11 nếu điểm dừng (i) kích hoạt ở seed 0.
+- `rq3`: leave-one-scaffold-out.
+- `ablate tune` và `rq3` bị ngắt thì chạy lại đúng lệnh; các khối tune đã xong đọc từ cache.
+- `ablate final` và `rq3` ghi dự đoán vào `data/processed/codetracebench-aa213b8/p4/`.
+- `evaluate` (E1) mở fold test, nên chỉ chạy sau khi mọi dự đoán đã đóng băng (design P4 §4.1). Run tự tính lại ngưỡng của P3 và của `ablate final`, và dừng nếu lệch.
+- `latency` (E2) phát lại M1 để đo ms mỗi step; chạy khi máy rảnh.
+- `render_report.py` sinh `bang-chinh.md` và `phu-luc.md`.
 
 ## Dữ liệu bên ngoài
 
