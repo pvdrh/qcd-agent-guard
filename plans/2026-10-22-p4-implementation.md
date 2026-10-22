@@ -2018,7 +2018,7 @@ if __name__ == "__main__":
   - chưa có thư mục `results/p4-eval/`;
   - `git log` cho thấy commit của amendment 2 (`b54617c`, chốt ở `a53163a`) có trước `started_at` của 3 run T1–T3;
   - 3 run có `code_dirty: false`;
-  - `git diff --stat <commit của run T1> HEAD -- qcd` rỗng.
+  - `git diff --stat <commit của run T1> HEAD -- qcd ':(exclude)qcd/p4_eval.py' ':(exclude)qcd/metrics.py'` rỗng: code train không đổi. Code đánh giá được sửa nếu có lý do ghi trong commit (sửa sau code review Task 9, ruling trong ledger).
 
 ### Task 13: Chạy E1 — `evaluate`
 
@@ -2029,7 +2029,7 @@ if __name__ == "__main__":
   - `rq3_feasible_n` khớp `RQ3_USED`;
   - `failed_runs`, `h_inf`, `pfa_flags`;
   - `a20_flag`;
-  - `input_commits`: với run T2 và T3, diff của `qcd/` tới HEAD rỗng (code không đổi từ lúc train); với run P3, diff chỉ gồm 1 dòng của `models.py` và các file mới `metrics.py`, `p4.py`, `p4_eval.py`;
+  - `input_commits`: với run T2 và T3, diff của `qcd/` tới HEAD chỉ có thể chạm `p4_eval.py`, `metrics.py` (code đánh giá), không chạm code train; với run P3, diff chỉ gồm 1 dòng của `models.py` và các file `metrics.py`, `p4.py`, `p4_eval.py`;
   - `code_dirty: false`.
   - Tự kiểm lệch → run đã dừng; debug bằng `superpowers:systematic-debugging`.
   - `a20_flag: true` → báo user trước khi viết báo cáo (P4-D14).

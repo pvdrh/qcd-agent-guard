@@ -387,7 +387,7 @@ Ghi `results/p4-eval/<ts>_seed0`.
 **P4-D15. Tự kiểm và nguồn gốc của E1**
 - **sha256** của mọi file dự đoán phải khớp `outputs_sha256` của run tạo ra nó; lệch → dừng.
 - **Ngưỡng tính lại:** chỉ so các hàng `section = threshold`.
-  - `table.csv` của P3 và T2 được đọc bằng `pandas.read_csv(..., float_precision="round_trip", keep_default_na=False)`, để lý do "" của h hữu hạn không thành NaN.
+  - `table.csv` của P3 và T2 được đọc dạng chuỗi (`pandas.read_csv(..., dtype=str, keep_default_na=False)`), rồi `float()` từng ô: lý do "" của h hữu hạn không thành NaN, và số thực đọc lại chính xác như khi ghi.
   - So bằng nhau tuyệt đối trên n, h, u_h và lý do h = +∞, cho 1.400 ô của P3 và 1.200 ô của T2. Lệch → dừng.
 - Mọi ngưỡng đều tính bằng hàm chỉ nhận run S của fold hiệu chỉnh (D13 của P3; P4-D5).
 - **`params.json` ghi:**

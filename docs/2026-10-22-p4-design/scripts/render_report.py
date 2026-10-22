@@ -15,13 +15,17 @@ AGENTS = ["OpenHands", "SWE-agent", "Terminus2", "mini-SWE-agent"]
 APPENDIX = ["metric", "cp", "edd_paired", "pfa_expected", "sens1", "sens2", "sens5a", "sens5b", "sens6", "faap", "position", "f1", "rq3_n"]
 
 
+def seed(r, i):
+    return "" if pd.isna(r.get(f"s{i}")) else f"{r[f's{i}']:.3f}"
+
+
 def fmt(r):
-    """mean ± sd [lo; hi]; ô không xác định ghi số seed xác định (P4-D10)."""
+    """mean ± sd [lo; hi]; ô không xác định ghi số seed xác định và giá trị từng seed (P4-D10)."""
     if r is None:
         return "—"
     if pd.isna(r.get("mean")):
         k = r.get("n_seeds_defined")
-        return f"không xác định ({int(k)}/5 seed)" if not pd.isna(k) else "—"
+        return "—" if pd.isna(k) else f"không xác định ({int(k)}/5 seed: {'; '.join(seed(r, i) or '—' for i in range(5))})"
     s = f"{r['mean']:.3f}" + (f" ± {r['sd']:.3f}" if not pd.isna(r.get("sd")) else "")
     return s + (f" [{r['lo']:.3f}; {r['hi']:.3f}]" if not pd.isna(r.get("lo")) else "")
 
@@ -89,8 +93,9 @@ def appendix(t, ev):
     for sec in APPENDIX:
         g = t[t.section == sec]
         cols = [c for c in ("method", "ref", "scope", "alpha", "metric", "seed", "n") if c in g and g[c].notna().any()]
-        out.append(f"## {sec}\n\n" + table([*cols, "giá trị", "n_runs", "n_tasks"],
-                                           [[*("" if pd.isna(r[c]) else r[c] for c in cols), fmt(r), *("" if pd.isna(r[c]) else int(r[c]) for c in ("n_runs", "n_tasks"))]
+        out.append(f"## {sec}\n\n" + table([*cols, "giá trị", *(f"s{i}" for i in range(5)), "n_runs", "n_tasks"],
+                                           [[*("" if pd.isna(r[c]) else r[c] for c in cols), fmt(r), *(seed(r, i) for i in range(5)),
+                                             *("" if pd.isna(r[c]) else int(r[c]) for c in ("n_runs", "n_tasks"))]
                                             for r in (x._asdict() for x in g.itertuples(index=False))]))
     return "\n".join(out)
 

@@ -172,3 +172,198 @@ def test_render_report_writes_main_tables_and_appendix(e2e, tmp_path):
     main = (tmp_path / "bang-chinh.md").read_text(encoding="utf-8")
     assert all(f"## Bảng {i}" in main for i in (1, 2, 3, 4, 5, 6, 7)) and "## Bảng 8" not in main
     assert all(f"## {s}" in (tmp_path / "phu-luc.md").read_text(encoding="utf-8") for s in ("metric", "sens6", "faap", "f1"))
+
+
+def test_e1_records_h_zero_extra_versions_and_last_step_counts(e2e):
+    """Code review Task 9: P4-D15 (số ô h = 0 theo phương pháp), CLAUDE.md §3 (phiên bản scipy, psutil, ruff), P4-D9 (a = T kèm số đếm)."""
+    prm = json.loads((e2e["ev"] / "params.json").read_text(encoding="utf-8"))
+    assert set(prm["h_zero"]) == set(prm["h_inf"]) and "A4" in prm["h_zero"] and {"scipy", "psutil", "ruff"} <= set(prm["versions_extra"])
+    tab = pd.read_csv(e2e["ev"] / "table.csv")
+    r = lambda metric: tab[(tab.section == "metric") & (tab.method == "M1") & (tab.scope == "all") & (tab.alpha == 0.1) & (tab.metric == metric)].iloc[0]
+    cnt, last, det = r("last_step_count"), r("last_step"), r("detect")
+    for s in range(5):
+        if not pd.isna(last[f"s{s}"]):
+            assert cnt[f"s{s}"] == pytest.approx(last[f"s{s}"] * det[f"s{s}"] * det["n_runs"])
+
+
+def test_warnings_only_for_a20(tmp_path):
+    """P4-D14: cảnh báo A20 in ra sau khi E1 đã ghi xong run; không in giá trị metric (§4.1)."""
+    for flag in (True, False):
+        (tmp_path / "params.json").write_text(json.dumps({"a20_flag": flag, "a20_ratio": 0.6123}), encoding="utf-8")
+        w = p4_eval.warnings(tmp_path)
+        assert (len(w) == 1 and "A20" in w[0] and "612" not in w[0]) if flag else w == []
+
+
+def test_extra_versions_lists_scipy_psutil_ruff():
+    v = p4_eval.extra_versions()
+    assert set(v) == {"scipy", "psutil", "ruff"} and all(v.values())
+
+
+def test_render_report_shows_per_seed_values(e2e, tmp_path):
+    """P4-D10, design §4.7: ô không xác định kèm giá trị từng seed; phụ lục có cột s0–s4."""
+    import re
+    import subprocess
+    import sys
+    script = p3.ROOT / "docs" / "2026-10-22-p4-design" / "scripts" / "render_report.py"
+    subprocess.run([sys.executable, "-I", "-X", "utf8", str(script), str(tmp_path), str(e2e["ev"])], check=True, cwd=p3.ROOT, capture_output=True)
+    main, app = ((tmp_path / f).read_text(encoding="utf-8") for f in ("bang-chinh.md", "phu-luc.md"))
+    undefined = re.findall(r"không xác định \([^)]*\)", main + app)
+    assert undefined and all(re.fullmatch(r"không xác định \(\d/5 seed: [^;]+(; [^;]+){4}\)", u) for u in undefined)
+    assert "| s0 | s1 | s2 | s3 | s4 |" in app
+
+
+def _fake(seed):
+    """Run tổng hợp cho phép đối chiếu thô (code review Task 9): mọi quần thể, G có thể rỗng, có run lỗi; báo động ngẫu nhiên."""
+    rng, runs = np.random.default_rng(seed), []
+    for t in range(40):
+        for a in p3.AGENTS:
+            for j in range(int(rng.integers(0, 3))):
+                T, pop = int(rng.integers(5, 25)), str(rng.choice(["S", "S", "F+", "F0"]))
+                tau = int(rng.integers(1, T + 1)) if pop == "F+" else None
+                G = frozenset(int(x) for x in rng.integers(1, T + 1, size=int(rng.integers(0, 3)))) if pop != "F0" else frozenset()
+                runs.append({"traj_id": f"t{t:03d}-{a}-{j}", "agent": a, "bench": "SWE" if a == "SWE-agent" else "TB", "task_name": f"task{t:02d}",
+                             "fold": t % 5, "pop": pop, "tau": tau, "T": T, "verified": bool(rng.random() < 0.5), "G": G | ({tau} if tau else set())})
+    runs.sort(key=lambda r: r["traj_id"])
+
+    def out():
+        O = []
+        for _ in range(5):
+            fail = rng.random(len(runs)) < 0.05
+            a = np.array([int(rng.integers(1, r["T"] + 1)) if rng.random() < 0.6 else 0 for r in runs]) * ~fail
+            O.append((a.astype(np.int64), fail, np.array([int(rng.integers(1, x + 1)) if x else 0 for x in a], dtype=np.int64)))
+        return O
+    return runs, p4_eval.Runs(runs), out
+
+
+def _naive_f(runs, ix, a, th, metric):
+    det = {i for i in ix if a[i] > 0 and a[i] >= runs[i]["tau"]}
+    if metric in ("detect", "premature", "missed") or metric.startswith("detect_within_"):
+        hit = {"detect": lambda i: i in det, "premature": lambda i: 0 < a[i] < runs[i]["tau"], "missed": lambda i: a[i] == 0}.get(
+            metric, lambda i: i in det and a[i] - runs[i]["tau"] <= int(metric.rsplit("_", 1)[1]))
+        return sum(map(hit, ix)) / len(ix)
+    if metric == "last_step_count":
+        return float(sum(a[i] == runs[i]["T"] for i in det))
+    if not det:
+        return math.nan
+    if metric == "last_step":
+        return sum(a[i] == runs[i]["T"] for i in det) / len(det)
+    if metric == "loc_in_G":
+        return sum(th[i] in runs[i]["G"] for i in det) / len(det)
+    if metric.startswith("loc_within_"):
+        return sum(abs(th[i] - runs[i]["tau"]) <= int(metric[-1]) for i in det) / len(det)
+    v = [a[i] - runs[i]["tau"] if metric.startswith("edd") else runs[i]["T"] - a[i] for i in sorted(det)]
+    return {"median": np.percentile(v, 50), "mean": np.mean(v), "iqr": np.percentile(v, 75) - np.percentile(v, 25)}[metric.rsplit("_", 1)[1]]
+
+
+def _close(x, y):
+    return (x is None and math.isnan(y)) or (x is not None and not math.isnan(y) and abs(x - y) < 1e-12)
+
+
+def test_metric_rows_match_naive_computation(monkeypatch):
+    """Đối chiếu thô (code review Task 9): mọi metric của s_rows, f_rows theo từng seed; lần rút bootstrap = lặp run theo W."""
+    monkeypatch.setattr(metrics, "REPS", 50)
+    runs, R, out = _fake(7)
+    O = out()
+    for scope in ("all", "SWE-agent", "verified", "G3"):
+        sm = R.scope(scope)
+        cs, cf = (p4_eval.cell(R, sm & (R.pop == p)) for p in ("S", "F+"))
+        S, F = list(cs["ix"]), list(cf["ix"])
+        rows = p4_eval.s_rows("m", "X", scope, 0.1, O, R, cs) + p4_eval.f_rows("m", "X", scope, 0.1, O, R, cf, loc=True)
+        assert {"last_step_count", "loc_in_G", "pfa_s0"} <= {r["metric"] for r in rows}
+        for row in rows:
+            for s, (a, f, th) in enumerate(O):
+                al = {i: a[i] > 0 or f[i] for i in S}
+                s0, tasks = [i for i in S if not runs[i]["G"]], sorted({runs[i]["task_name"] for i in S})
+                want = {"pfa_run": lambda: np.mean([al[i] for i in S]), "pfa_s0": lambda: np.mean([al[i] for i in s0]) if s0 else math.nan,
+                        "pfa_task": lambda: np.mean([np.mean([al[i] for i in S if runs[i]["task_name"] == t]) for t in tasks])}.get(
+                    row["metric"], lambda: _naive_f(runs, F, a, th, row["metric"]))()
+                assert _close(row[f"s{s}"], float(want)), (scope, row["metric"], s)
+    cf = p4_eval.cell(R, R.pop == "F+")
+    a, tau = O[0][0][cf["ix"]], R.tau[cf["ix"]]
+    det = (a > 0) & (a >= tau)
+    b_det = metrics.ratio(det[None], np.ones((1, len(a))), cf["idx"], cf["n"], cf["W"])[1]
+    b_med = metrics.quantile((a - tau)[None], det[None], cf["idx"], cf["W"], 50)[1]
+    for b in (0, 17, 33):
+        rep = [j for j in range(len(a)) for _ in range(int(cf["W"][b, cf["idx"][j]]))]
+        e = [a[j] - tau[j] for j in rep if det[j]]
+        assert _close(b_det[b, 0], np.mean([det[j] for j in rep])) and _close(b_med[b, 0], float(np.percentile(e, 50)) if e else math.nan)
+
+
+def test_sections_match_naive_computation(monkeypatch):
+    """Đối chiếu thô (code review Task 9): F⁰, EDD ghép cặp, F1 và hai trần, độ nhạy 5a/5b/9, kiểm định, độ tương phản 6."""
+    for name, value in (("RQ2", ("M1", "B0")), ("RQ1", ()), ("BASE", ("B0",)), ("CUSUM", ("M1",))):
+        monkeypatch.setattr(p4_eval, name, value)
+    monkeypatch.setattr(p4, "VARIANTS", ())
+    monkeypatch.setattr(metrics, "REPS", 50)
+    monkeypatch.setattr(metrics, "PERMS", 500)
+    runs, R, out = _fake(8)
+    N, OUT = len(runs), {(m, al): out() for m in ("M1", "B0", p4_eval.B1P) for al in p3.ALPHAS}
+    seeds = lambda r: enumerate(OUT[(r["method"], r["alpha"])])
+    for r in p4_eval.main_section(R, OUT):
+        ix = [i for i in range(N) if R.scope(r["scope"])[i]]
+        if r["metric"] == "f0_alarm":
+            for s, (a, f, _) in seeds(r):
+                ok = [i for i in ix if runs[i]["pop"] == "F0" and not f[i]]
+                assert _close(r[f"s{s}"], np.mean([a[i] > 0 for i in ok]) if ok else math.nan)
+        elif r["section"] == "edd_paired":
+            for s, ((am, _, _), (ab, _, _)) in enumerate(zip(OUT[("M1", r["alpha"])], OUT[(r["ref"], r["alpha"])])):
+                both = [i for i in ix if runs[i]["pop"] == "F+" and min(am[i], ab[i]) > 0 and min(am[i], ab[i]) >= runs[i]["tau"]]
+                assert _close(r[f"s{s}"], float(np.percentile([am[i] - ab[i] for i in both], 50)) if both else math.nan)
+    V = [i for i in range(N) if runs[i]["verified"]]
+    for r in p4_eval.f1_section(R, OUT):
+        if r["metric"] != "f1":
+            G = [runs[i]["G"] for i in V]
+            want = np.mean([bool(g) for g in G]) if r["metric"] == "ceiling_nonempty" else np.mean([2 / (len(g) + 1) if g else 0.0 for g in G])
+            assert _close(r["mean"], float(want))
+            continue
+        for s, (a, f, th) in seeds(r):
+            vals = []
+            for i in V:  # công thức README: F1 = 0 khi P hoặc G rỗng
+                P, G = (set() if f[i] or a[i] == 0 else {int(th[i])}), runs[i]["G"]
+                k = len(P & G)
+                vals.append(0.0 if not (P and G and k) else 2 * (k / len(P)) * (k / len(G)) / (k / len(P) + k / len(G)))
+            assert _close(r[f"s{s}"], float(np.mean(vals)))
+    q1, q2 = np.quantile([x["T"] for x in runs if x["pop"] == "F+"], [1 / 3, 2 / 3])
+    for r in p4_eval.length_position_section(R, OUT):
+        sm, m = R.scope(r["scope"]), r["metric"]
+        F, S = ([i for i in range(N) if sm[i] and runs[i]["pop"] == p] for p in ("F+", "S"))
+        for s, (a, _, _) in seeds(r):
+            dt = lambda i: 0 < a[i] and a[i] >= runs[i]["tau"]
+            if r["section"] in ("sens5a", "sens5b"):
+                lo, hi = {"detect_T_low": (-1, q1), "detect_T_mid": (q1, q2), "detect_T_high": (q2, math.inf)}.get(m, (-1, math.inf))
+                b0 = OUT[("B0", r["alpha"])][s][0]
+                sub = [i for i in F if lo < runs[i]["T"] <= hi and (r["section"] == "sens5b" or b0[i] == 0)]
+                want = np.mean([dt(i) for i in sub]) if sub else math.nan
+            elif "_bin" in m:
+                pop, k = m.split("_bin")
+                al = [i for i in (S if pop == "S" else F) if a[i] > 0]
+                want = np.mean([(int(k) - 1) / 10 < a[i] / runs[i]["T"] <= int(k) / 10 for i in al]) if al else math.nan
+            else:
+                grp = [i for i in F if (runs[i]["tau"] == 1) == m.endswith("_tau1")]
+                want = _naive_f(runs, grp, a, None, m[:m.rindex("_tau")]) if grp else math.nan
+            assert _close(r[f"s{s}"], float(want)), (r["section"], m, s)
+    tasks = sorted({x["task_name"] for x in runs if x["pop"] == "F+"})
+    E, F = metrics.sign_matrix(len(tasks)), [i for i in range(N) if runs[i]["pop"] == "F+"]
+    for r in p4_eval.perm_section(R, OUT):
+        f = lambda m, i: np.mean([o[0][i] > 0 and o[0][i] >= runs[i]["tau"] for o in OUT[(m, r["alpha"])]])
+        d = {i: f("M1", i) - f(r["ref"], i) for i in F}
+        D = np.array([sum(d[i] for i in F if runs[i]["task_name"] == t) for t in tasks])
+        hits = (np.round(np.abs(E.astype(float) @ D), 9) >= round(abs(D.sum()), 9)).sum()
+        assert r["p"] == (1 + hits) / (len(E) + 1) and _close(r["mean"], float(np.mean(list(d.values())))) and r["p_holm"] == r["p"]
+    pis = {(m, k, s): 0.1 + 0.05 * k + 0.01 * s for m in ("M1", "M2") for k in range(5) for s in range(5)}
+    monkeypatch.setattr(p4_eval, "fit_params", lambda run, param="pi": pis)
+    P = {"selected": {m: {str(k): {"c": [3, math.inf][k % 2]} for k in range(5)} for m in ("M1", "M2")}}
+    rng = np.random.default_rng(9)
+    margins = {(m, s, k): {x["traj_id"]: list(rng.normal(size=x["T"])) for x in runs if x["fold"] == k} for m in ("M1", "M2") for s in range(5)
+               for k in range(5)}
+    for r in p4_eval.contrast_section(P, None, margins, R):
+        sm = R.scope(r["scope"])
+        keep = [i for i in range(N) if sm[i] and runs[i]["pop"] == "F+" and runs[i]["tau"] >= 6 and runs[i]["T"] >= runs[i]["tau"] + 4]
+        for s in range(5):
+            vals = []
+            for i in keep:  # ℓ_k đánh số từ 1: cửa sổ [τ, τ+4] trừ [τ−5, τ−1]
+                x, k = runs[i], runs[i]["fold"]
+                pi, c = pis[(r["method"], k, s)], P["selected"][r["method"]][str(k)]["c"]
+                ell = {kk: max(min(mg - math.log(pi / (1 - pi)), c), -c) for kk, mg in enumerate(margins[(r["method"], s, k)][x["traj_id"]], 1)}
+                vals.append(np.mean([ell[kk] for kk in range(x["tau"], x["tau"] + 5)]) - np.mean([ell[kk] for kk in range(x["tau"] - 5, x["tau"])]))
+            assert _close(r[f"s{s}"], float(np.mean(vals)) if vals else math.nan)

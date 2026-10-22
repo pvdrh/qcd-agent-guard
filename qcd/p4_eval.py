@@ -33,7 +33,7 @@ G3 = ("OpenHands", "SWE-agent", "Terminus2")
 SCOPES = ("all", *p3.AGENTS, "SWE", "TB", "verified")
 DS, RQ3_N, RQ3_DRAWS, LATENCY_TOL = (0, 1, 3, 5, 10), (20, 50, 100, 200, 500), 20, 1e-6
 RQ3_USED = {"OpenHands": [20, 50, 100], "SWE-agent": [20], "Terminus2": [20], "mini-SWE-agent": [20, 50]}  # P4-D7, theo p2-design-stats
-F_ALL = ("detect", "premature", "missed", *(f"detect_within_{d}" for d in DS), "last_step", "edd_median", "edd_mean", "edd_iqr",
+F_ALL = ("detect", "premature", "missed", *(f"detect_within_{d}" for d in DS), "last_step", "last_step_count", "edd_median", "edd_mean", "edd_iqr",
          "remain_median", "remain_mean", "remain_iqr")
 FAAP = p3.ROOT / "data" / "raw" / "faap" / "ea0a3af" / "data" / "traj_data_v2_all89tasks.json"
 FAAP_AG = {"miniswe": "mini-SWE-agent", "openhands": "OpenHands", "terminus2": "Terminus2"}
@@ -54,6 +54,18 @@ def load_runs(processed=p3.PROCESSED):
              "G": frozenset(int(x) for x in (r.incorrect_steps if r.incorrect_steps is not None else ()))}
             for r in df[df["include"]].sort_values("traj_id").itertuples(index=False)]
     return df, runs
+
+
+def extra_versions():
+    """CLAUDE.md §3: phiên bản mà p3.write_run không ghi (scipy cho Clopper–Pearson; psutil và ruff cho E2)."""
+    import subprocess
+
+    import psutil
+    import scipy
+
+    from qcd.textops import RUFF
+    return {"scipy": scipy.__version__, "psutil": psutil.__version__,
+            "ruff": subprocess.run([RUFF, "--version"], capture_output=True, text=True).stdout.strip()}
 
 
 def _params(run):
@@ -202,6 +214,7 @@ def f_rows(section, m, scope, alpha, O, R, c, names=F_ALL, loc=False, subset=Non
     one = np.broadcast_to(g, a.shape).astype(float)
     calc = {"detect": lambda: metrics.ratio(det, one, idx, n, W), "premature": lambda: metrics.ratio(pre, one, idx, n, W),
             "missed": lambda: metrics.ratio(mis, one, idx, n, W), "last_step": lambda: metrics.ratio(det & (a == T), det, idx, n, W),
+            "last_step_count": lambda: (np.asarray((det & (a == T)).sum(1), dtype=float), None),  # amendment 2 E3.1: kèm số đếm
             **{f"detect_within_{d}": (lambda d=d: metrics.ratio(det & (a - tau <= d), one, idx, n, W)) for d in DS}}
     for name, v in (("edd", a - tau), ("remain", T - a)):
         calc.update({f"{name}_median": lambda v=v: metrics.quantile(v, det, idx, W, 50),
@@ -565,8 +578,14 @@ def evaluate(p3_final, ablate_final, rq3_run, processed=p3.PROCESSED, faap=FAAP,
                                 for k, prm in (("p3_final", P), ("ablate_final", A), ("rq3", Q))},
               "selfcheck": check, "failed_runs": failed, "rq3_feasible_n": feasible, "pfa_flags": flags, "a20_ratio": a20, "a20_flag": a20 > 0.5,
               "faap": faap_info, "h_inf": {m: sum(1 for key, v in TH.items() if key[0] == m and v[0][0] == math.inf) for m in (*P3_METHODS, *p4.VARIANTS, "A4")},
-              "reps": metrics.REPS, "perms": metrics.PERMS}
+              "h_zero": {m: sum(1 for key, v in TH.items() if key[0] == m and v[0][0] == 0) for m in (*P3_METHODS, *p4.VARIANTS, "A4")},
+              "reps": metrics.REPS, "perms": metrics.PERMS, "versions_extra": extra_versions()}
     return p3.write_run("p4-eval", rows, params, started, results_root, start=start)
+
+
+def warnings(run):
+    """P4-D14: cảnh báo in ra sau khi E1 đã ghi xong run; không kèm số (§4.1)."""
+    return ["CẢNH BÁO A20: báo trước τ chiếm quá nửa số báo động của M1 trên run F⁺; xem a20_flag trong params.json"] if _params(run)["a20_flag"] else []
 
 
 # ---------- E2: độ trễ (P4-D16) ----------
@@ -633,7 +652,7 @@ def latency(p3_final, processed=p3.PROCESSED, results_root=p3.ROOT / "results", 
     params = {"p3_final": str(p3_final), "inputs_sha256": {"predictions.parquet": P["outputs_sha256"]["predictions.parquet"],
               **{n: P["outputs_sha256"][n] for n in (f"m1_outer{k}_seed0.json" for k in range(5))}, **p3.input_hashes(processed)},
               "max_abs_diff": worst, "ruff_none": none[0], "cpu_percent_start": cpu0, "cpu_percent_end": cpu1, "note": note,
-              "runs": len(info), "steps": len(tm)}
+              "runs": len(info), "steps": len(tm), "versions_extra": extra_versions()}
     return p3.write_run("p4-latency", rows, params, started, results_root, start=start)
 
 
@@ -651,7 +670,10 @@ def main(argv=None):
     if p3._git_state()[1]:
         raise SystemExit("qcd/ có thay đổi chưa commit: commit trước rồi mới chạy (CLAUDE.md §12)")
     if a.cmd == "evaluate":
-        print(evaluate(a.p3_final, a.ablate_final, a.rq3, a.processed))
+        res = evaluate(a.p3_final, a.ablate_final, a.rq3, a.processed)
+        print(res)
+        for w in warnings(res):
+            print(w)
     else:
         print(latency(a.p3_final, a.processed, note=a.note))
 
