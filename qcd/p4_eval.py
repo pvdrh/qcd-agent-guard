@@ -567,3 +567,94 @@ def evaluate(p3_final, ablate_final, rq3_run, processed=p3.PROCESSED, faap=FAAP,
               "faap": faap_info, "h_inf": {m: sum(1 for key, v in TH.items() if key[0] == m and v[0][0] == math.inf) for m in (*P3_METHODS, *p4.VARIANTS, "A4")},
               "reps": metrics.REPS, "perms": metrics.PERMS}
     return p3.write_run("p4-eval", rows, params, started, results_root, start=start)
+
+
+# ---------- E2: độ trễ (P4-D16) ----------
+
+def replay(task, agent, steps, model, logit_pi, delta, c):
+    """Phát lại một run qua đường suy luận của plugin → [(W_k, giây tính feature, giây chấm điểm)] theo step."""
+    from qcd import gbdt
+    from qcd.features import CONTENT_DERIVED, FEATURES, Tracker
+    tr, w, out = Tracker(task), 0.0, []
+    for step in steps:
+        t0 = time.perf_counter()
+        f = tr.update(step)
+        if agent == "mini-SWE-agent":  # như features.main: để trống feature suy từ nội dung sửa SAU update (#11, #13)
+            f.update(dict.fromkeys(CONTENT_DERIVED))
+        t1 = time.perf_counter()
+        w = max(0.0, w + max(min(gbdt.margin(model, [f[k] for k in FEATURES]) - logit_pi, c), -c) - delta)  # như llr_stats + detect.cusum
+        out.append((w, t1 - t0, time.perf_counter() - t1))
+    return out
+
+
+def latency(p3_final, processed=p3.PROCESSED, results_root=p3.ROOT / "results", note=""):
+    """E2 (§4.6): mọi run `include` một lần, M1 seed 0 của outer fold chứa run; tự kiểm W_k với predictions.parquet ≤ 1e-6."""
+    import pandas as pd
+    import psutil
+    from qcd import gbdt, textops
+    from qcd.features import steps_from_frame
+    started, start = p3._now(), p3._git_state()
+    P = _params(p3_final)
+    path, out_dir, pis, models = pred_path(p3_final, P), pathlib.Path(P["outputs"]), fit_params(p3_final), {}
+    for k in range(5):
+        f = out_dir / f"m1_outer{k}_seed0.json"
+        if p3.sha256(f) != P["outputs_sha256"][f.name]:
+            raise RuntimeError(f"{f}: sha256 không khớp params.json")
+        cfg = P["selected"]["M1"][str(k)]
+        models[k] = (gbdt.load(f), math.log(pis[("M1", k, 0)] / (1 - pis[("M1", k, 0)])), cfg["delta"], cfg["c"])
+    ref = {r.traj_id: r.stats for r in pd.read_parquet(path, columns=["traj_id", "stats"], filters=[("method", "==", "M1"), ("seed", "==", 0),
+                                                                                                    ("role", "==", "test")]).itertuples(index=False)}
+    info = pd.read_parquet(os.path.join(processed, "runs.parquet"), columns=["traj_id", "agent", "task", "fold", "include"])
+    info = info[info["include"]].set_index("traj_id")
+    steps = pd.read_parquet(os.path.join(processed, "steps.parquet"), filters=[("traj_id", "in", list(info.index))]).sort_values(["traj_id", "k"])
+    none, orig = [0], textops.ruff_findings
+
+    def counted(code):  # đếm số lần ruff trả None (timeout hoặc lỗi): nguyên nhân cần kiểm đầu tiên nếu tự kiểm lệch
+        res = orig(code)
+        none[0] += res is None
+        return res
+
+    textops.ruff_findings, times, worst = counted, [], 0.0
+    try:
+        cpu0 = psutil.cpu_percent(interval=1)
+        for tid, g in steps.groupby("traj_id", sort=False):
+            r = info.loc[tid]
+            res = replay(r.task or "", r.agent, steps_from_frame(g), *models[int(r.fold)])
+            worst = max(worst, abs(len(res) - len(ref[tid])), *(abs(w - x) for (w, _, _), x in zip(res, ref[tid])))
+            times += [(r.agent, tf, ts) for _, tf, ts in res]
+        cpu1 = psutil.cpu_percent(interval=1)
+    finally:
+        textops.ruff_findings = orig
+    if not worst <= LATENCY_TOL:
+        raise RuntimeError(f"tự kiểm P4-D16: thống kê phát lại lệch {worst:.2e} > {LATENCY_TOL}; ruff trả None {none[0]} lần")
+    tm = pd.DataFrame(times, columns=["agent", "feature", "score"]).assign(total=lambda d: d.feature + d.score)
+    rows = [{"section": "time_ms", "scope": scope, "metric": f"{part}_p{q}", "value": float(x[part].quantile(q / 100)) * 1000, "n_steps": len(x)}
+            for scope, x in [("all", tm)] + list(tm.groupby("agent")) for part in ("total", "feature", "score") for q in (50, 95, 99)]
+    params = {"p3_final": str(p3_final), "inputs_sha256": {"predictions.parquet": P["outputs_sha256"]["predictions.parquet"],
+              **{n: P["outputs_sha256"][n] for n in (f"m1_outer{k}_seed0.json" for k in range(5))}, **p3.input_hashes(processed)},
+              "max_abs_diff": worst, "ruff_none": none[0], "cpu_percent_start": cpu0, "cpu_percent_end": cpu1, "note": note,
+              "runs": len(info), "steps": len(tm)}
+    return p3.write_run("p4-latency", rows, params, started, results_root, start=start)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="P4 phần đánh giá (design P4 §4.5–§4.6).")
+    ap.add_argument("cmd", choices=("evaluate", "latency"))
+    ap.add_argument("--p3-final", required=True)
+    ap.add_argument("--ablate-final")
+    ap.add_argument("--rq3")
+    ap.add_argument("--note", default="")
+    ap.add_argument("--processed", default=str(p3.PROCESSED))
+    a = ap.parse_args(argv)
+    if a.cmd == "evaluate" and not (a.ablate_final and a.rq3):
+        ap.error("evaluate cần --ablate-final và --rq3")
+    if p3._git_state()[1]:
+        raise SystemExit("qcd/ có thay đổi chưa commit: commit trước rồi mới chạy (CLAUDE.md §12)")
+    if a.cmd == "evaluate":
+        print(evaluate(a.p3_final, a.ablate_final, a.rq3, a.processed))
+    else:
+        print(latency(a.p3_final, a.processed, note=a.note))
+
+
+if __name__ == "__main__":
+    main()

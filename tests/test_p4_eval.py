@@ -156,3 +156,8 @@ def test_rq3_stops_when_feasible_n_differs_from_design(e2e, monkeypatch):
     monkeypatch.setattr(p4_eval, "RQ3_USED", {t: [20] for t in p3.AGENTS})
     with pytest.raises(RuntimeError, match="n khả thi"):
         p4_eval.rq3_section(pr, runs, p4_eval.Runs(runs))
+
+
+def test_main_requires_inputs_for_evaluate():
+    with pytest.raises(SystemExit):
+        p4_eval.main(["evaluate", "--p3-final", "x"])
