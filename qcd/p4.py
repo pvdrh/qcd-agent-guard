@@ -118,3 +118,107 @@ def ablate_final(tune_run, runs, inputs, workdir, results_root=p3.ROOT / "result
               "h_zero": sum(r["h"] == 0 for r in th),
               "stop_i_trigger": [f"{r['method']} {r['scaffold']} alpha={r['alpha']}" for r in trigger]}
     return p3.write_run("p4-ablate-final", tab + rows, params, started, results_root, start=start)
+
+
+def rq3_roles(k, t):
+    """P4-D5: fold tune, fold hiệu chỉnh, fold test và 3 scaffold nguồn của (fold test k, scaffold đích t)."""
+    return {"tune": ((k + 3) % 5, (k + 4) % 5), "cal": ((k + 1) % 5, (k + 2) % 5), "test": k, "src": tuple(a for a in p3.AGENTS if a != t)}
+
+
+def allowed(rs, folds, agents, pops, what):
+    """P4-D5: danh sách trắng theo fold, scaffold và quần thể; vi phạm → ValueError (guard của p3 chỉ là danh sách đen)."""
+    bad = [r["traj_id"] for r in rs if r["fold"] not in folds or r["agent"] not in agents or r["pop"] not in pops]
+    if bad:
+        raise ValueError(f"RQ3 {what}: {len(bad)} run ngoài danh sách trắng (P4-D5), ví dụ {bad[0]}")
+    return rs
+
+
+def rq3_tune(runs, k, t):
+    """P4-D6: inner CV 2 fold trên fold tune, chỉ run S ∪ F⁺ của scaffold nguồn → (hàng tune, config_id)."""
+    ro = rq3_roles(k, t)
+    src = allowed([r for r in runs if r["agent"] in ro["src"] and r["fold"] in ro["tune"] and r["pop"] in ("S", "F+")],
+                  ro["tune"], ro["src"], ("S", "F+"), "tune")
+    a, b = ro["tune"]
+    rows = []
+    for fit_fold, val_fold in ((a, b), (b, a)):
+        rows += [{**r, "method": "M1", "target": t} for r in p3.tune_block("M1", src, (fit_fold,), [(k, val_fold)])["rows"]]
+    by = defaultdict(list)
+    for r in rows:
+        by[r["config_id"]].append(r["objective"])
+    return rows, p3.select(by)
+
+
+def rq3(runs, inputs, workdir, results_root=p3.ROOT / "results", targets=p3.AGENTS):
+    """T3 (§4.4): mỗi (k, t) tune, fit 5 seed trên fold tune của scaffold nguồn, chấm 3 vai trò; ngưỡng tính ở E1 (P4-D7)."""
+    import pandas as pd
+    started, start = p3._now(), p3._git_state()
+    cache, cfgs, out_dir = _cache(workdir, inputs, start), p3.configs("M1"), p3._new_dir(workdir, "rq3-{}")
+    rows, prows, selected, failed, seconds = [], [], {}, defaultdict(int), {}
+    for k in range(5):
+        for t in targets:
+            t0, ro = time.perf_counter(), rq3_roles(k, t)
+            f = cache / f"rq3-{k}-{t}.json" if cache else None
+            tune_rows, cid = _cached(f, lambda: rq3_tune(runs, k, t))
+            rows += [{"section": "tune", **r} for r in tune_rows]
+            selected[f"{k}:{t}"] = cid
+            fit = allowed([r for r in runs if r["agent"] in ro["src"] and r["fold"] in ro["tune"] and r["pop"] in ("S", "F+")],
+                          ro["tune"], ro["src"], ("S", "F+"), "fit")
+            parts = {"src_cal": allowed([r for r in runs if r["agent"] in ro["src"] and r["fold"] in ro["cal"] and r["pop"] == "S"],
+                                        ro["cal"], ro["src"], ("S",), "src_cal"),
+                     "tgt_cal": allowed([r for r in runs if r["agent"] == t and r["fold"] in ro["cal"] and r["pop"] == "S"],
+                                        ro["cal"], (t,), ("S",), "tgt_cal"),
+                     "test": [r for r in runs if r["agent"] == t and r["fold"] == k]}
+            res = p3.method_stats("M1", [cfgs[cid]], fit, [r for rs in parts.values() for r in rs], p3.SEEDS)
+            for s in p3.SEEDS:
+                out = res[(0, s)]
+                for role, rs in parts.items():
+                    failed[f"{t} {role}"] += p3.tripwire("M1", f"rq3 {k} {t} {role}", {r["traj_id"]: out["stats"][r["traj_id"]] for r in rs})
+                    for r in rs:
+                        st = out["stats"][r["traj_id"]]
+                        prows.append({"target": t, "seed": s, "outer": k, "role": role, "traj_id": r["traj_id"], "failed": st is None,
+                                      "stats": None if st is None else [float(x) for x in st]})
+                rows += [{"section": "fit", "target": t, "outer": k, "seed": s, "param": p, "value": json.dumps(x, default=str)}
+                         for p, x in out["fit"].items()]
+            seconds[f"{k}:{t}"] = round(time.perf_counter() - t0, 1)
+    pred_path = out_dir / "predictions.parquet"
+    pd.DataFrame(prows).to_parquet(pred_path, index=False)
+    params = {"targets": list(targets), "configs": cfgs, "selected": selected, "selected_config": {key: cfgs[i] for key, i in selected.items()},
+              "inputs_sha256": inputs, "outputs": str(out_dir), "outputs_sha256": {"predictions.parquet": p3.sha256(pred_path)},
+              "failed_runs": dict(failed), "seconds": seconds, "cache": str(cache) if cache else None}
+    return p3.write_run("p4-rq3", rows, params, started, results_root, start=start)
+
+
+def read_rq3(path):
+    """Dự đoán RQ3 → {(đích, seed, outer, vai trò): {traj_id: list | None}}. Không dùng p3.read_preds: một run S nguồn có ở 3 đích (§4.4)."""
+    import pandas as pd
+    out = defaultdict(dict)
+    for r in pd.read_parquet(path, columns=["target", "seed", "outer", "role", "traj_id", "stats"]).itertuples(index=False):
+        out[(r.target, int(r.seed), int(r.outer), r.role)][r.traj_id] = None if r.stats is None else [float(x) for x in r.stats]
+    return dict(out)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="P4 phần train (design P4 §4.2–§4.4).")
+    ap.add_argument("cmd", choices=("ablate", "rq3"))
+    ap.add_argument("step", nargs="?", choices=("tune", "final"))
+    ap.add_argument("--tune", help="run ablate tune (bắt buộc với ablate final)")
+    ap.add_argument("--processed", default=str(p3.PROCESSED))
+    a = ap.parse_args(argv)
+    if (a.cmd == "ablate") != bool(a.step) or (a.step == "final") != bool(a.tune):
+        ap.error("ablate tune | ablate final --tune <run> | rq3")
+    if p3._git_state()[1]:
+        raise SystemExit("qcd/ có thay đổi chưa commit: commit trước rồi mới chạy (CLAUDE.md §12)")
+    runs, inputs, work = p3.load(a.processed), p3.input_hashes(a.processed), pathlib.Path(a.processed, "p4")
+    if a.cmd == "rq3":
+        print(rq3(runs, inputs, work))
+    elif a.step == "tune":
+        print(ablate_tune(runs, inputs, work))
+    else:
+        res = ablate_final(a.tune, runs, inputs, work)
+        print(res)
+        if json.loads((res / "params.json").read_text(encoding="utf-8"))["stop_i_trigger"]:
+            raise SystemExit(p3.EXIT_STOP_I)  # P4-D2: debug lỗi code như amendment 1 E1.7
+
+
+if __name__ == "__main__":
+    main()

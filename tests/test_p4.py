@@ -60,3 +60,47 @@ def test_ablate_tune_and_final_end_to_end(runs, tmp_path, two_configs, monkeypat
     pred = pd.read_parquet(path)
     assert not p3.LABELS & set(pred.columns) and set(pred.method) == {"A1", "M1k"} and pred.margins.notna().all()
     assert p3.sha256(path) == prm["outputs_sha256"]["predictions.parquet"] and isinstance(prm["stop_i_trigger"], list)
+
+
+def test_rq3_roles_partition_folds_and_exclude_target():
+    for k in range(5):
+        for t in p3.AGENTS:
+            ro = p4.rq3_roles(k, t)
+            assert sorted([*ro["tune"], *ro["cal"], ro["test"]]) == list(range(5)) and t not in ro["src"] and len(ro["src"]) == 3
+    assert p4.rq3_roles(0, "OpenHands")["tune"] == (3, 4) and p4.rq3_roles(0, "OpenHands")["cal"] == (1, 2)
+
+
+def test_allowed_rejects_runs_outside_whitelist(runs):
+    ok = [r for r in runs if r["fold"] == 1 and r["agent"] == "OpenHands" and r["pop"] == "S"]
+    assert p4.allowed(ok, (1,), ("OpenHands",), ("S",), "x") == ok
+    for bad in ([r for r in runs if r["fold"] == 0], [r for r in runs if r["agent"] == "Terminus2"], [r for r in runs if r["pop"] == "F+"]):
+        with pytest.raises(ValueError, match="danh sách trắng"):
+            p4.allowed(ok + bad[:1], (1,), ("OpenHands",), ("S",), "x")
+
+
+def test_rq3_keeps_target_and_test_folds_out_of_fitting(runs, tmp_path, two_configs, monkeypatch):
+    seen = _spy(monkeypatch)
+    res = p4.rq3(runs, {"x": "1"}, tmp_path / "work", tmp_path / "results", targets=("OpenHands", "Terminus2"))
+    for train, score in seen:  # tune: fit 1 fold, chấm fold kia; final: fit 2 fold tune, chấm 2 fold hiệu chỉnh + fold test
+        tf, sf = {r["fold"] for r in train}, {r["fold"] for r in score}
+        assert not tf & sf and len(tf | sf) in (2, 5) and {r["pop"] for r in train} <= {"S", "F+"}
+        assert len({r["agent"] for r in train}) == 3  # chỉ 3 scaffold nguồn
+    prm = json.loads((res / "params.json").read_text(encoding="utf-8"))
+    assert set(prm["selected"]) == {f"{k}:{t}" for k in range(5) for t in ("OpenHands", "Terminus2")}
+    pr = p4.read_rq3(prm["outputs"] + "/predictions.parquet")
+    assert len(pr) == 2 * 5 * 5 * 3  # (đích, seed, outer, vai trò): không ghi đè dù run S nguồn có ở 2 đích
+    for (t, s, k, role), d in pr.items():
+        rs = [r for r in runs if r["traj_id"] in d]
+        if role == "test":
+            assert {r["agent"] for r in rs} == {t} and {r["fold"] for r in rs} == {k}
+        else:
+            assert {r["pop"] for r in rs} == {"S"} and {r["fold"] for r in rs} <= set(p4.rq3_roles(k, t)["cal"])
+            assert ({r["agent"] for r in rs} == {t}) == (role == "tgt_cal")
+    src = {t: set(pr[(t, 0, 0, "src_cal")]) for t in ("OpenHands", "Terminus2")}
+    assert src["OpenHands"] & src["Terminus2"]
+
+
+def test_main_rejects_incomplete_commands():
+    for argv in (["ablate"], ["ablate", "final"], ["rq3", "tune"]):
+        with pytest.raises(SystemExit):
+            p4.main(argv)
