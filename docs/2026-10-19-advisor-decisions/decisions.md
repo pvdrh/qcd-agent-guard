@@ -400,6 +400,17 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - Không có amendment 3.
   - Báo cáo P4 vẫn chờ user duyệt (P4-10).
 
+## #20 — Duyệt báo cáo số liệu P4 (2026-10-22)
+
+- **Căn cứ:**
+  - Báo cáo `docs/2026-10-22-p4-results/report.md`, kèm `bang-chinh.md`, `phu-luc.md` và `llm-reference.md`.
+  - Báo cáo đã qua review 3 vòng và review toàn nhánh (mục 10 của báo cáo), và theo #19.
+- **Quyết định:** user duyệt báo cáo số liệu P4 (P4-10).
+- **Hệ quả:**
+  - Đạt mốc P4 ("kết quả chính") của plan tổng thể. Theo #6, bắt đầu chuẩn bị bản arXiv; trước khi đăng phải kiểm chính sách preprint của tạp chí đích (Q5).
+  - Citation trong `llm-reference.md` vẫn ghi "chưa xác minh" cho tới khi user tự tra (CLAUDE.md §1).
+  - Các điểm hoãn của review toàn nhánh chưa làm. Trong đó, guard kiểm toàn vẹn đầu vào của E1 phải thêm trước mọi lần chạy lại E1.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)

@@ -231,7 +231,9 @@ Bước rẻ đặt trước, có quyền phủ quyết bước đắt: P0 phủ
     - không ô nào bị gắn cờ PFA (P4-D18);
     - cờ A20 không bật (tỷ lệ báo sớm của M1 là 0,193).
   - E2 `results/p4-latency/20261022-202514_seed0`: thống kê phát lại khớp P3 (sai số lớn nhất 0,0); ruff không trả None lần nào.
-  - Báo cáo số liệu: `docs/2026-10-22-p4-results/report.md`, kèm `bang-chinh.md`, `phu-luc.md` và `llm-reference.md`. Đang chờ user duyệt.
+  - Báo cáo số liệu: `docs/2026-10-22-p4-results/report.md`, kèm `bang-chinh.md`, `phu-luc.md` và `llm-reference.md`.
+    - User duyệt ngày 2026-10-22 (#20), tức là đã đạt mốc P4.
+    - Bước tiếp theo là chuẩn bị arXiv (#6).
 
 ### P5 — Plugin và RQ4
 

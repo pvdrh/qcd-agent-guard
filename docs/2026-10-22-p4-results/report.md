@@ -1,7 +1,7 @@
 # Báo cáo số liệu P4 — thực nghiệm chính RQ1–RQ3 trên fold test
 
 - **Ngày:** 2026-10-22.
-- **Trạng thái:** bản nháp, chờ user duyệt (P4-10).
+- **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-22 (P4-10, quyết định #20). Citation trong `llm-reference.md` vẫn ghi "chưa xác minh" cho tới khi user tự tra.
 - **Căn cứ:**
   - thiết kế `docs/2026-10-22-p4-design/design.md` (quyết định #18);
   - amendment 2 của Phần B, cùng thư mục;
@@ -359,7 +359,7 @@ Script `scripts/check_report.py` đối chiếu báo cáo với dữ liệu ngu�
    - bảng LLM có cột thiết lập và lý do không so trực tiếp ✓;
    - thay đổi `qcd/` sau code review được liệt kê ✓;
    - review 3 vòng ✓;
-   - user duyệt: đang chờ.
+   - user duyệt ngày 2026-10-22 (#20) ✓.
 3. **Phương pháp luận:**
    - không đổi metric sau khi thấy số;
    - phân tích PFA khớp nhau ghi rõ là chỉ mô tả;
