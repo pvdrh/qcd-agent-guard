@@ -44,3 +44,11 @@ def test_m2_statistics_come_from_training_data():
     assert converged and np.allclose(model[0].statistics_, np.nanmedian(X, axis=0))
     assert model[-1].coef_.shape[1] == 2 * len(FEATURES)  # cột nào cũng có thiếu → mỗi cột thêm 1 cờ thiếu
     assert m2_margin(model, X[:3]).shape == (3,)
+
+
+def test_m1_fit_accepts_other_widths_and_keeps_feature_names_at_49():
+    """Design P4 P4-D1: biến thể có 22–50 cột; ma trận 49 cột giữ tên FEATURES như P3."""
+    X, y = _xy()
+    for width in (22, 49, 50):
+        b = m1_fit(np.resize(X, (len(X), width)), y, CFG, 0)
+        assert b.num_feature() == width and (b.feature_name() == list(FEATURES)) == (width == 49)

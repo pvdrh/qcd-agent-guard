@@ -18,7 +18,8 @@ def m1_fit(X, y, cfg, seed, threads=4):
               "bagging_fraction": cfg["bagging_fraction"], "bagging_freq": 1 if cfg["bagging_fraction"] < 1 else 0,
               "lambda_l2": cfg["lambda_l2"], "seed": seed, "deterministic": True, "force_row_wise": True,
               "num_threads": threads, "verbose": -1}
-    return lgb.train(params, lgb.Dataset(X, y, feature_name=list(FEATURES)), num_boost_round=cfg["n_estimators"])
+    names = list(FEATURES) if X.shape[1] == len(FEATURES) else "auto"  # biến thể P4 có số cột khác 49 (design P4 P4-D1)
+    return lgb.train(params, lgb.Dataset(X, y, feature_name=names), num_boost_round=cfg["n_estimators"])
 
 
 def m1_margin(booster, X):
