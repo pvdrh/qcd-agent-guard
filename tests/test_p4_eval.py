@@ -212,6 +212,18 @@ def test_render_report_shows_per_seed_values(e2e, tmp_path):
     assert "| s0 | s1 | s2 | s3 | s4 |" in app
 
 
+def test_render_report_appendix_has_per_seed_rq3a_and_oracle(e2e, tmp_path):
+    """Review vòng 3 báo cáo P4: P4-D10 cần giá trị từng seed; RQ3 (a) và PFA khớp nhau trước đây chỉ có ở bảng chính."""
+    import subprocess
+    import sys
+    script = p3.ROOT / "docs" / "2026-10-22-p4-design" / "scripts" / "render_report.py"
+    subprocess.run([sys.executable, "-I", "-X", "utf8", str(script), str(tmp_path), str(e2e["ev"])], check=True, cwd=p3.ROOT, capture_output=True)
+    app = (tmp_path / "phu-luc.md").read_text(encoding="utf-8")
+    for sec in ("rq3a", "oracle"):
+        assert f"## {sec}\n" in app
+        assert "| s0 | s1 | s2 | s3 | s4 |" in app.split(f"## {sec}\n", 1)[1].split("\n## ", 1)[0]
+
+
 def _fake(seed):
     """Run tổng hợp cho phép đối chiếu thô (code review Task 9): mọi quần thể, G có thể rỗng, có run lỗi; báo động ngẫu nhiên."""
     rng, runs = np.random.default_rng(seed), []

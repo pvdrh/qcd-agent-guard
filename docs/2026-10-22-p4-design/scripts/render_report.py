@@ -12,7 +12,7 @@ import pandas as pd
 RQ2 = ["M1", "M2", "B0", "B1", "B2", "B3", "B4", "B1'"]
 RQ1 = ["M1", "A1", "A2", "A3", "A4", "A1e", "A1t", "M1k"]
 AGENTS = ["OpenHands", "SWE-agent", "Terminus2", "mini-SWE-agent"]
-APPENDIX = ["metric", "cp", "edd_paired", "pfa_expected", "sens1", "sens2", "sens5a", "sens5b", "sens6", "faap", "position", "f1", "rq3_n"]
+APPENDIX = ["metric", "cp", "edd_paired", "pfa_expected", "sens1", "sens2", "sens5a", "sens5b", "sens6", "faap", "position", "f1", "rq3_n", "rq3a", "oracle"]
 
 
 def seed(r, i):
@@ -89,7 +89,8 @@ def main_tables(t, ev, lat):
 
 
 def appendix(t, ev):
-    out = [f"# P4 — Phụ lục\n\nNguồn: `{ev}/table.csv`. Mỗi section một bảng, đủ mọi hàng (trừ các section ngưỡng).\n"]
+    out = [f"# P4 — Phụ lục\n\nNguồn: `{ev}/table.csv`. Mỗi section một bảng, đủ mọi hàng. Không lặp lại các section ngưỡng; "
+           "`test` và `rq3b` đã đủ ở Bảng 2 và Bảng 5b; `selfcheck` ở `params.json`.\n"]
     for sec in APPENDIX:
         g = t[t.section == sec]
         cols = [c for c in ("method", "ref", "scope", "alpha", "metric", "seed", "n") if c in g and g[c].notna().any()]
