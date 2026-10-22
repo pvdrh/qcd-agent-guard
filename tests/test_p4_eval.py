@@ -161,3 +161,14 @@ def test_rq3_stops_when_feasible_n_differs_from_design(e2e, monkeypatch):
 def test_main_requires_inputs_for_evaluate():
     with pytest.raises(SystemExit):
         p4_eval.main(["evaluate", "--p3-final", "x"])
+
+
+def test_render_report_writes_main_tables_and_appendix(e2e, tmp_path):
+    """Script sinh bảng (design P4 §4.7) chạy được trên output của E1; danh sách bảng cố định trong script."""
+    import subprocess
+    import sys
+    script = p3.ROOT / "docs" / "2026-10-22-p4-design" / "scripts" / "render_report.py"
+    subprocess.run([sys.executable, "-I", "-X", "utf8", str(script), str(tmp_path), str(e2e["ev"])], check=True, cwd=p3.ROOT, capture_output=True)
+    main = (tmp_path / "bang-chinh.md").read_text(encoding="utf-8")
+    assert all(f"## Bảng {i}" in main for i in (1, 2, 3, 4, 5, 6, 7)) and "## Bảng 8" not in main
+    assert all(f"## {s}" in (tmp_path / "phu-luc.md").read_text(encoding="utf-8") for s in ("metric", "sens6", "faap", "f1"))
