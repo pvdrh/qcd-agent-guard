@@ -338,6 +338,17 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - Plan thực thi P3: `plans/2026-10-21-p3-implementation.md`, viết sau quyết định này, user duyệt trước khi chạy.
   - Chi phí ước 4–6 giờ thực, chạy qua đêm. Bước đầu của plan đo lại; vượt 24 giờ CPU thì hỏi user.
 
+## #17 — Kết quả P3: ghi nhận PFA điểm > α của baseline, sang P4 (2026-10-22)
+
+- **Bối cảnh:** P3 chạy xong (`results/p3-final/20261022-003359_seed0`). Điểm dừng (i) ở seed 0 không kích hoạt. Theo amendment 1 E1.2, seed 1–4 chỉ báo kèm. Ở các seed này, ô B1 / mini-SWE-agent / α = 0,1 kích hoạt ở seed 1 và 2. Ở seed 0, 10 ô baseline có PFA điểm > α nhưng cận dưới CI ≤ α; M1 và M2 không có ô nào như vậy. Số chi tiết ở mục P3 của plan tổng thể.
+- **Quyết định** (user chọn phương án khuyến nghị qua AskUserQuestion, 2026-10-22): ghi nhận, không debug, lập plan P4.
+- **Phương án đã cân nhắc:** debug chỉ đọc trên fold hiệu chỉnh trước P4 (chấm điểm và hiệu chỉnh của B1/B2 ở mini-SWE-agent). Không chọn, vì:
+  - thủ tục đã đăng ký cho seed 0 quyết định (E1.2), và E1.7 chỉ yêu cầu debug khi điểm dừng kích hoạt;
+  - nếu PFA thật cao hơn α thì baseline được lợi, không phải M1.
+- **Hệ quả:**
+  - Bài nêu các ô này ở phần giới hạn, cùng giới hạn E1.8: CI không phản ánh độ biến thiên của nửa hiệu chỉnh, và hai nửa cố định qua các seed.
+  - Plan P4 báo PFA trên fold test cho mọi phương pháp.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)
