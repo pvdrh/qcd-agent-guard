@@ -45,4 +45,12 @@ Mỗi chương một mục, theo khuôn ở `plans/2026-10-23-arxiv-v1.md` §5 (
 
 ### Đã sửa; giới hạn còn lại
 - Đã sửa: độ trễ tách khỏi câu "trung bình 5 seed"; thêm định nghĩa S, F⁺, tỷ lệ phát hiện; EarlyEval ghi "không có bảo đảm về dừng nhầm" đúng như `novelty-scan.md`; câu về A4 và RQ3 viết lại trung tính; thêm tùy chọn open access của Springer và mức giảm phí của TOSEM.
-- Còn lại: mô tả ba công trình chưa đối chiếu với ghi chú toàn văn của Task 2; làm trước khi trình user. Cách xưng hô "Thầy/Cô" để user chỉnh.
+- Đối chiếu với ghi chú toàn văn của Task 2 (`docs/2026-10-23-related-work-v2/`, commit `61a8e00`):
+  - CURA dùng CUSUM, ngưỡng Learn-then-Test, không có τ: khớp (`2608.27808-cura.md`).
+  - PrefixGuard: ngưỡng split conformal chỉ có từ v2 (`2605.06455-prefixguard.md`). Đã thêm "có từ phiên bản v2" và ghi rằng A4 cùng dạng quy tắc.
+  - EarlyEval: không có bảo đảm, có nhiều scaffold: khớp (`2609.02783-earlyeval.md`).
+  - Thay câu "đang được đọc lại" bằng kết quả đọc toàn văn; nêu Failure as a Process là công trình gần điểm thứ nhất nhất (README của thư mục ghi chú, §6).
+- Thêm giới hạn của A4 (báo cáo P4 §9): A4 khác M1 ở cả phần cộng dồn lẫn phần chặn ±c.
+- Licence CodeTraceBench: card khai báo MIT; repo dataset không có tệp LICENSE (HF API ở revision ghim trả 404 ngày 2026-10-23). Đã sửa câu "licence chưa rõ" cho đúng fact.
+- `check_numbers.py` sau khi sửa: lỗi 0, kiểm tay 0, 17 claim.
+- Còn lại: cách xưng hô "Thầy/Cô" để user chỉnh.

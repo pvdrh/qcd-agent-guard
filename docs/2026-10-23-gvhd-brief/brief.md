@@ -29,15 +29,18 @@ Ngưỡng báo động đặt bằng split conformal theo từng scaffold, để
 
 - Lượt quét tài liệu ngày 2026-10-22 thấy ba công trình gần nhất, đều đăng năm nay:
   - CURA (arXiv 2608.27808): CUSUM trên telemetry, ngưỡng Learn-then-Test, miền computer-use, không có τ.
-  - PrefixGuard (arXiv 2605.06455): ngưỡng split-conformal trên điểm max của run thành công, đích là kết cục run, không có τ, không dùng CUSUM.
+  - PrefixGuard (arXiv 2605.06455): ngưỡng split-conformal trên điểm max của run thành công (có từ phiên bản v2), đích suy từ kết cục run, không có τ, không dùng CUSUM.
   - EarlyEval (arXiv 2609.02783): LightGBM trên feature rẻ, không gọi LLM, nhiều scaffold, đích là kết cục run, không có bảo đảm về dừng nhầm.
 - Vì vậy bản thảo không dùng claim "đầu tiên". Các điểm phân biệt còn đứng được trong phạm vi quét:
   - đích là τ do người gán, và độ trễ đo so với τ;
   - kênh artifact code;
   - ngưỡng conformal theo từng scaffold, chuyển scaffold chỉ bằng hiệu chỉnh lại ngưỡng, trên 4 scaffold.
 - Câu hỏi "vì sao cần CUSUM thay vì đặt ngưỡng thẳng lên điểm" được xét bằng ablation A4 đã đăng ký trước; kết quả ở mục 2 khác nhau giữa hai mức α.
+  A4 đặt ngưỡng conformal trên điểm max của run thành công, cùng dạng quy tắc với PrefixGuard v2.
+  A4 khác M1 ở cả phần cộng dồn lẫn phần chặn ±c, nên hiệu M1 − A4 không tách riêng được tác dụng của phần cộng dồn.
 - Bản thảo sẽ nêu rõ hai giới hạn: chưa so trực tiếp với CURA, PrefixGuard, EarlyEval; chưa đo giá trị của nhãn τ so với nhãn kết cục run.
-- Toàn văn của các công trình này đang được đọc lại; nếu có điểm chạm vào các điểm phân biệt ở trên, bản định vị sẽ được sửa trước khi viết tiếp.
+- Lượt đọc toàn văn các công trình liên quan ngày 2026-10-23 không thấy công trình nào có đủ một trong ba điểm phân biệt trên.
+  Gần nhất với điểm thứ nhất là Failure as a Process: prefix monitor dùng LLM, đối chiếu với nhãn t_lock do người chốt, trên coding agent; t_lock khác τ và bài không đặt ngưỡng.
 
 ## 4. Bốn điểm xin ý kiến
 
@@ -64,7 +67,7 @@ Ngưỡng báo động đặt bằng split conformal theo từng scaffold, để
 **(d) Cách công bố code và dữ liệu.**
 - Kiểm sơ bộ lịch sử git ngày 2026-10-23 không thấy nhãn Failure-as-a-Process theo run hay tệp bí mật nào từng được commit.
 - Nhãn Failure-as-a-Process chỉ dùng để đánh giá và sẽ không được công bố theo run.
-- Repo có τ theo run lấy từ CodeTraceBench; licence của dataset chưa rõ (card ghi MIT, nhưng tệp LICENSE không truy cập được).
+- Repo có τ theo run lấy từ CodeTraceBench. Card của dataset khai báo giấy phép MIT, nhưng repo dataset không có tệp LICENSE riêng (kiểm ngày 2026-10-23).
 - Ba phương án:
   - mở repo hiện tại, sau khi kiểm lại toàn bộ lịch sử git;
   - tách một repo công khai chỉ gồm code và kết quả tổng hợp;
