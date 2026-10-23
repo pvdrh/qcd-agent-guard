@@ -1,6 +1,6 @@
 # arXiv v1 — Plan chương 09: Tính hợp lệ
 
-- **Ngày lập:** 2026-10-23. **Trạng thái:** CHỜ DUYỆT.
+- **Ngày lập:** 2026-10-23. **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-23. User trả lời "duyệt" ở lượt trình C3 của Task 12; lượt trình đã nói trước rằng chỉ "duyệt" thì dùng phương án (a) cho cả V1–V4 (mục 2): V1 chỉ nêu đe dọa; V2 có một câu ở 9.4; V3 và V4 nêu thành đe dọa ở 9.2.
 - **Plan tổng:** `plans/2026-10-23-arxiv-v1.md`, Task 12. **Outline:** `manuscript/outline.md`, mục 09 (duyệt 2026-10-23).
 - **Tệp sẽ tạo:** `manuscript/vi/09-tinh-hop-le.md`.
 - **Tệp sẽ sửa:** glossary, `claims.md`, `citations.md` (thêm chương 09 vào các dòng đã có), `review-log.md`.

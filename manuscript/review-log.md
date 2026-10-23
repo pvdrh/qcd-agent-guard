@@ -733,3 +733,5 @@ Mọi số có claim (41 dòng); bảng dưới đối chiếu phần chữ.
 ### Ý kiến user (checkpoint sau C7 của Task 11; điền tiếp ở C3 của chương sau hoặc ở Task 16)
 - 2026-10-23 (checkpoint sau C7 của chương 08), nguyên văn: "duyệt".
 - Ghi nhận: giữ nguyên chương như bản trình (lượt trình đã nói trước cách hiểu này): K4 dùng bản thu hẹp phạm vi; Bảng 12 dùng số theo bài báo; không thêm câu về cách giải thích khác ở dòng 29 (K6) và dòng 35 (vị trí báo động); không thêm hàng V1–V3; không thêm Traverse.
+- 2026-10-23 (C3 của chương 09), nguyên văn: "duyệt".
+- Ghi nhận: user duyệt plan chương 09 với phương án (a) cho cả V1–V4, không nhận xét thêm về chương 08. Chương 08 giữ nguyên bản commit `297a8a2`.
