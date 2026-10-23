@@ -32,10 +32,11 @@ TEXT = [  # design §5.2; các tài liệu pre-registration thêm khi lập plan
     "docs/2026-10-22-p4-design/preregistration-part-b-amendment-2.md",
 ]
 NOTES = "docs/*-related-work-v2/*.md"  # ghi chú đọc full text: số "theo tác giả"
-RUNS = "results/p[34]-*/*/"  # chỉ lấy run có code_dirty: false (CLAUDE.md §12)
+RUNS = ("results/p[34]-*/*/", "results/p1-describe-arxiv/*/")  # chỉ lấy run có code_dirty: false (CLAUDE.md §12); p1-describe-arxiv: run mô tả của #22
 TABLES = {"e1": "results/p4-eval/20261022-201757_seed0/table.csv",
           "e2": "results/p4-latency/20261022-202514_seed0/table.csv",
-          "p3": "results/p3-final/20261022-003359_seed0/table.csv"}
+          "p3": "results/p3-final/20261022-003359_seed0/table.csv",
+          "d6": "results/p1-describe-arxiv/20261023-134848_seed0/table.csv"}
 STRICT = {"00-tom-tat.md", "01-mo-dau.md", "10-ket-luan.md"}  # mọi số phải có claim
 ALLOW = {}  # số không có trong nguồn → lý do; thêm khi viết chương
 
@@ -199,7 +200,7 @@ def cite_problems(md_paths, bib, cits):
 
 def main(argv):
     md = argv or sorted(glob.glob("manuscript/vi/*.md") + glob.glob("manuscript/tables/*.md"))
-    runs = [r for r in sorted(glob.glob(RUNS)) if json.load(open(r + "params.json", encoding="utf-8")).get("code_dirty") is False]
+    runs = [r for g in RUNS for r in sorted(glob.glob(g)) if json.load(open(r + "params.json", encoding="utf-8")).get("code_dirty") is False]
     forms, triples = sources(TEXT + sorted(glob.glob(NOTES)), [r + "table.csv" for r in runs], [r + "params.json" for r in runs])
     pinned, probs = render_claims("manuscript/claims.md", TABLES)
     p2, weak = check(md, forms, triples, ALLOW, pinned)
