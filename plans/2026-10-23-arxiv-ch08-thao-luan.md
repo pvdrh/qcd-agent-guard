@@ -1,6 +1,6 @@
 # arXiv v1 — Plan chương 08: Thảo luận
 
-- **Ngày lập:** 2026-10-23. **Trạng thái:** CHỜ DUYỆT.
+- **Ngày lập:** 2026-10-23. **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-23. User trả lời "duyệt" ở lượt trình C3 của Task 11; lượt trình đã nói trước rằng chỉ "duyệt" thì dùng phương án (a) cho cả K1–K11 (mục 2), nên K9 là Bảng 12 kèm 2 câu và không thêm `gong2024neuralcusum`.
 - **Plan tổng:** `plans/2026-10-23-arxiv-v1.md`, Task 11. **Outline:** `manuscript/outline.md`, mục 08 (duyệt 2026-10-23).
 - **Tệp sẽ tạo:** `manuscript/vi/08-thao-luan.md`.
 - **Tệp sẽ sửa:** glossary, `claims.md`, `citations.md` (thêm chương 08 vào các dòng đã có), `review-log.md`.

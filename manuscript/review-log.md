@@ -620,3 +620,5 @@ Mọi phát biểu lý thuyết và mọi câu về CodeTraceBench được đ�
 - 03 (Task 16): cân nhắc trỏ từ đoạn "Dạng ngưỡng và CUSUM đều có tiền lệ" ở 3.2 sang 2.1 và 2.2 (Neural CUSUM, Volkhonskiy et al.).
 
 ### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
+- 2026-10-23 (C3 của chương 08), nguyên văn: "duyệt".
+- Ghi nhận: user duyệt plan chương 08 với phương án (a) cho cả K1–K11, không nhận xét gì về chương 02. Chương 02 giữ nguyên bản commit `598e3ce`. Việc "08: lập luận CUSUM so với kiểu Shewhart của Neural CUSUM" ở trên không làm, vì K3 chọn (a).
