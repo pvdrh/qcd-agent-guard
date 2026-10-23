@@ -269,3 +269,84 @@ Mỗi chương một mục, theo khuôn ở `plans/2026-10-23-arxiv-v1.md` §5 (
 ### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
 - 2026-10-23 (C3 của chương 06), nguyên văn: "duyệt".
 - Ghi nhận: user duyệt plan chương 06 (phương án A, #22), không nhận xét gì về chương 05. Chương 05 giữ nguyên bản commit `f91b4b6`.
+
+## Chương 06 — Thiết kế thực nghiệm (2026-10-23)
+
+- Plan: `plans/2026-10-23-arxiv-ch06-thiet-ke-thuc-nghiem.md`, duyệt 2026-10-23 (user trả lời "duyệt"; phương án A, quyết định #22). Commit: xem `git log` của commit "docs(manuscript): chương 06 — Thiết kế thực nghiệm".
+- C4: `make_tables.py` sinh Bảng 2 (`manuscript/tables/bang-du-lieu.md`); run mô tả `results/p1-describe-arxiv/20261023-134848_seed0` (#22; code `a448a55`, `code_dirty: false`). Test viết trước, đã thấy fail: 4 test mới trong `tests/test_manuscript.py`.
+- `check_numbers.py`: lỗi 0; cần kiểm tay 9 số của chương 06; 27 claim mới. Script đọc thêm đúng run mô tả này (khóa claim `d6`).
+- Độ dài (`wc -w`): bản đầu 3.379 từ; sau 3 bước cắt của plan còn 3.214, vẫn trên ngưỡng dừng 3.080 (đích 2.200). User chọn "Cắt còn ~3.000 (Recommended)" (2026-10-23). Bản cuối 3.063 từ; khoảng 700 từ là hai bảng viết tay, trong đó 116 là ký tự `|` và `---`.
+
+### Vòng 1 — Đúng/sai, có bằng chứng
+
+| Số hoặc mục kiểm | Nguồn đối chiếu | Kết quả |
+|---|---|---|
+| Dòng 21: 90 (tên đại lượng "phân vị 90") | Run `d6`, metric `S_q90`, `F+_q90` | Khớp |
+| Dòng 22: 20 và 0,3 (tiêu chí `verified`) | Phần A §7 ("≥ 20 step và tỷ lệ stage lỗi ≤ 0,3") | Khớp |
+| Dòng 109, 129: 95 (CI 95%) | Phần B §5, §6; amendment 2 E1.1 | Khớp |
+| Dòng 130: 0,05 (ngưỡng p Holm) | Phần B §6 ("p đã hiệu chỉnh Holm trong họ của nó < 0,05") | Khớp |
+| Dòng 171, 172: 10, 11 | Số thứ tự dòng của Bảng 4, không phải số liệu | — |
+| Dòng 176: 10 | "Windows 10"; `env.txt` của P3 final, E1, E2 ghi `Windows-10-10.0.19045` | Khớp |
+| Claim của run `d6` | `results/p1-describe-arxiv/20261023-134848_seed0/table.csv`: `tau_gt_step_count` 0; trung vị S 25, F⁺ 34; phân vị 90 là 52 và 113,9 (trùng `p2-design-stats`, section `length`). `input_sha256` trùng sha256 của `runs.parquet` ghi trong `params.json` của E1 | Khớp |
+| Claim theo văn bản | 2.765 run (Phần B); S 488, F⁺ 205, F⁰ 220, 13/33 nhóm, 3.316 dòng, 3.302 file, 197 run (data card §1, §4, §7); 106 run (amendment 1 của Phần A, D1); 3.326 (ghi chú CodeTracer, §2.2, tr. 2–3); 0,825 (báo cáo P0); ngưỡng 0,90 (Phần A §9); tối đa 30 cấu hình, 5 seed (0–4), ⌈0,9·n⌉, lưới n, rút 20 lần, 100.000 lần, 100.001 (Phần B §4, §6, §7); 12 cấu hình (design P2 §4.2); 10.000 lần, 100 cặp (amendment 2 E1, E6); 5,9–22,8 điểm % (#15); i5-8300H, 16 GB RAM (báo cáo P4 §1.1) | Script khớp nguyên văn |
+| Bảng 2 | Sinh bằng `make_tables.py`; test `test_committed_data_table_matches_e1` so với bảng sinh lại từ E1. Theo scaffold khớp data card §4 (ví dụ OpenHands S 226 + 311 = 537; F⁺ 33 + 340 = 373; F⁰ 58 + 167 = 225) | Khớp |
+| Bảng 3 | design P2 §4.0–§4.5; Phần B, phụ lục (12 cấu hình của B2; u_min của B4; B0, B1 không có tham số) | Khớp |
+| Mô tả B1, B3, B4 | B1: design P2 §4.1 (port @`18365e0`, luật 1, 2, 4). B3: design P2 §4.3; ngưỡng gốc θ = Q₁₋β trên episode khỏe (ghi chú Dubey, tr. 4). B4: `research-notes.md` §2 ("Code: không công bố"); ghi chú Cho (không có công thức cycle rate, tr. 9); #15 (số đối chiếu); `fsm-validation/notes.md` §1 | Khớp |
+| Tune, lần train cuối, điểm dừng | Phần B §4, §9; amendment 1 E1.2 (seed 0 quyết định); #17 | Khớp sau khi sửa câu điểm dừng (ii) |
+| 6.4–6.8 | Phần B §3, §5–§8; amendment 2 E1–E7, E10; P4-D11, P4-D16; E2 `params.json` (`max_abs_diff` 0,0; `ruff_none` 0) | Khớp |
+| Mốc commit (6.9) | `git log` của 5 tài liệu pre-registration; báo cáo P4 §1.1–§1.2 | Khớp |
+| Bảng 4 | Từng dòng đối chiếu với nguồn ghi trong dòng, xem vòng 2 | Khớp |
+| Trích dẫn | 6 khóa mới (wang2025openhands, dubey2026, cho2026, zhao2026faap, holm1979, nebius2024swetraj), đều "chưa xác minh". `holm1979` theo OpenAlex; DOI OpenAlex ghi không phân giải được, chưa đối chiếu được với bản gốc. `li2026codetracer` thêm chương 06 và điểm (5) | Đúng |
+| Số tự chạy hay minh họa | Mọi số là số đếm của dữ liệu, hằng số của thủ tục, hoặc số tự kiểm của run; không có kết quả nào của fold test | Đúng |
+
+### Vòng 2 — Thẩm định
+
+- **Đủ mười mục 6.1–6.10 của outline.** Ngoài outline, 6.6 nêu thêm danh sách phân tích độ nhạy và phân tích E10, vì mọi phân tích đã đăng ký phải được nêu (Phần B §10).
+- **Theo lựa chọn cắt của user:** quy tắc metric không xác định, CI Clopper–Pearson, cách đối chiếu PFA với α theo từng ô (E8) chuyển sang phụ lục; mục 7.1 dùng chúng.
+- **Nhận đủ các việc chương 04, 05 chuyển sang:** quy tắc run trùng và số run sau lọc (6.1); mục tiêu tune (6.3); run lỗi, EDD ghép cặp, a = T, T − a, F1 (6.6); số run vi phạm τ ≤ `step_count` và độ dài run (6.1, run #22); ngưỡng G3 (6.1); fold chia bằng sha256 (6.2); lần train cuối (6.3); thống kê NaN là run lỗi (6.6); phép kiểm phát lại (6.8).
+- **Kiểm Bảng 4 (Review Focus 5)**, theo thứ tự thời gian:
+  1. Amendment 1 của Phần A (D1–D3, ghi thêm `rejected`): trước P2, chưa có feature.
+  2. Thay đổi bản nháp Phần B: điểm 1–14 (§10 cho phép), điểm 15–19 và 21 (#14, #15): trước khi chốt, không dùng nhãn.
+  3. `79e574d`, `4783aee` sửa `qcd/dubey.py`, `qcd/dubey_runner.py` sau `a18de8c`: trước P3; design P3 D7 có test lô bằng lẻ.
+  4. Amendment 1 của Phần B: chốt ở `7199213`, trước P3.
+  5. #17: ghi nhận, không đổi thủ tục.
+  6. Amendment 2: chốt ở `a53163a`, sau P3, trước P4; điều đã thấy ghi ở đầu amendment.
+  7. `3815160` sửa câu chữ E1.2 (11:47), sau mốc chốt (10:47), trước T1 (13:13).
+  8. `69a5f11`: trước T1 (báo cáo P4 §1.3).
+  9. `3ae69f9`: sau E1 (#19, điểm 1).
+  10. Mục 7 của báo cáo P4: sau E1 (#19, điểm 2).
+  11. Run #22: sau E1, chỉ đọc dữ liệu.
+  - Thiết kế P2, P3 không đổi sau mốc chốt của mình (`git log`).
+- **Nhất quán với các quyết định:** #11 (G3), #12, #13 (mỗi task 1 run), #14, #15, #16–#19, #21 (không kết luận phương pháp nào thắng), #22.
+
+### Vòng 3 — Phản biện
+
+1. **Câu hỏi khó nhất:** baseline có được tune công bằng với M1 không?
+   - Cùng ngân sách tối đa 30 cấu hình, cùng mục tiêu, cùng tập hiệu chỉnh; cấu hình mặc định của tác giả B3 luôn có mặt.
+   - B0, B1 không có tham số, B4 chỉ có u_min. Chương nêu rõ đây là do định nghĩa, không phải bất lợi bị giấu.
+2. **Đã thấy gì trước khi chốt amendment 2?** Bảng 4 dòng 6 liệt kê đủ ba thứ; fold xoay vòng làm chúng chạm tới mọi fold, nhưng chỉ trong vai trò hiệu chỉnh hoặc validation (amendment 2, đầu văn bản).
+3. **Run #22 chạy sau E1 có làm lệch kết quả không?** Run chỉ đọc `runs.parquet` (τ, `step_count`, quần thể, số step), không đọc dự đoán hay ngưỡng; hai số nó báo không đổi thủ tục nào. Bảng 4 dòng 11 ghi rõ.
+4. **B4 lệch số công bố, B3 bỏ kênh log-prob:** nêu ở 6.3 và trỏ 9.2.
+5. **Grep C6:** không có từ nào trong danh sách. Câu "fold test được mở lần đầu" dùng "lần đầu", không phải claim "đầu tiên".
+6. **Mâu thuẫn với chương 04, 05:** không có. Mọi chỗ hai chương trỏ tới (6.1, 6.2, 6.3, 6.4, 6.6, 6.7, 6.8, 6.9) đều có nội dung.
+7. **Chỗ nghe xuôi nhưng cần bằng chứng:**
+   - "Mọi run chạy trên một laptop i5-8300H": báo cáo P4 §1.1 ghi cho các run P4; `env.txt` của P3 final trùng chuỗi platform và processor.
+   - "phép đối chiếu không có tiêu chí đạt hay không": thiết kế P2 §4.4 và `fsm-validation/notes.md` §1.
+
+### Đã sửa; giới hạn còn lại
+
+- **Đã sửa:**
+  - claim của số 52 có đoạn code nên không xóa được số khỏi danh sách kiểm tay; đổi mẫu;
+  - câu điểm dừng (ii) viết lại thành "không lớn hơn max(B0, B1)", đúng Phần B §9;
+  - thêm trang cho 3.326 (tr. 2–3) và cập nhật dòng `li2026codetracer`;
+  - ngưỡng gốc của B3 viết theo bài (phân vị 1 − β, tr. 4), thay cho "ngưỡng 95%" của thiết kế P2;
+  - `check_numbers.py`: glob `p[134]` kéo theo run `p1-pipeline` cũ (14 run nguồn); đổi thành danh sách chỉ thêm run của #22 (11 run nguồn).
+- **Giới hạn còn lại:**
+  - độ dài vượt đích khoảng 39%;
+  - `holm1979` chưa đối chiếu được với bản gốc; `clopper1934` đã tra Crossref nhưng chưa thêm, vì câu Clopper–Pearson chuyển sang phụ lục.
+- **Việc cho chương khác** (ghi cả vào ledger):
+  - 07: mục 7.1 phải nêu cách đối chiếu PFA với α theo từng ô và cờ E8, CI Clopper–Pearson chỉ danh nghĩa; nêu các số tự kiểm của E1 (0 run lỗi, 15/200 ô h = +∞ ở mỗi phương pháp).
+  - 09: 9.2 nêu B4 lệch số công bố và B3 bỏ kênh log-prob; 9.3 nêu thiên lệch do lọc aligned và tên task trùng; 9.1 nêu hai điểm dừng của P3.
+  - Phụ lục (Task 15) nhận thêm: định nghĩa đủ B1–B4; không gian tham số; số cột biến thể; n khả thi của RQ3 theo scaffold; mười phân tích độ nhạy; quy tắc metric không xác định, Clopper–Pearson (thêm `clopper1934`), cách đọc PFA (E8); phiên bản thư viện, môi trường B3; danh sách run và commit.
+
+### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)

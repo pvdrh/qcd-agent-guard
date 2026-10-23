@@ -58,3 +58,14 @@ Quy ước: giữ thuật ngữ tiếng Anh, lần đầu xuất hiện trong m�
 | Clipping | c | chặn ±c | ℓ_k bị chặn trong [−c, c], giới hạn ảnh hưởng của một step lên CUSUM; c ∈ {3, ∞}, c = ∞ là không chặn (Phần B §3, phụ lục) |
 | Step label | y | nhãn step | y = 1 khi run thuộc F⁺ và k ≥ τ, còn lại y = 0; run F⁰ không dùng khi train (Phần A §4; Phần B §2) |
 | Parity | — | parity | Độ khớp giữa margin do `qcd/gbdt.py` (Python thuần) tính và margin của LightGBM trên cùng model; ngưỡng đặt trước 10⁻⁶ (design P3 D9) |
+| Outer fold | k | outer fold | Một trong 5 fold chia theo task, fold(task) = sha256(`task_name`) mod 5. Với fold test k: fold hiệu chỉnh là (k+1) mod 5, 3 fold còn lại để train (Phần A §6; Phần B §2) |
+| Inner CV | — | inner CV | Kiểm định chéo trong 3 fold train: lần lượt để riêng từng fold làm validation; dùng để tune (Phần B §2, §4) |
+| Ablation | A1–A4 | ablation | Biến thể của M1 bỏ một kênh feature (A1–A3) hoặc bỏ phần cộng dồn của CUSUM (A4); dùng cho RQ1 (Phần B §7) |
+| Sign-flip permutation test | — | kiểm định hoán vị đổi dấu | Đổi dấu ngẫu nhiên tổng chênh lệch D_t của từng task, 100.000 lần; p hai phía (Phần B §6) |
+| Holm correction | — | hiệu chỉnh Holm | Hiệu chỉnh p cho nhiều so sánh trong một họ kiểm định (Phần B §6) |
+| Task-cluster bootstrap | — | bootstrap theo cụm task | Rút lại có hoàn lại các task, không phải các run, để lấy CI 95% percentile (Phần B §5–§6; amendment 2 E1) |
+| Amendment | — | amendment | Văn bản bổ sung pre-registration sau khi chốt, ghi ngày, lý do và đã thấy kết quả nào (Phần B §10) |
+| Leave-one-scaffold-out | — | leave-one-scaffold-out | Thiết lập của RQ3: train trên 3 scaffold nguồn, test trên scaffold đích (Phần B §7) |
+| G3 scope | — | phạm vi G3 | Các scaffold đạt ngưỡng G3 (≥ 0,90 thao tác ghi `.py` tái dựng được nội dung): OpenHands, SWE-agent, Terminus2 (Phần A §9; #11; amendment 2 E2.2) |
+| Oracle threshold | — | ngưỡng oracle | Ngưỡng đặt trên run S của chính fold test để PFA khớp mức đích; chỉ mô tả, không triển khai được (amendment 2 E10) |
+| Stopping rule | — | điểm dừng | Điều kiện đăng ký trước để dừng và debug ở P3: (i) PFA trên nửa đo của fold hiệu chỉnh; (ii) mục tiêu tune của M1 không hơn B0, B1 (Phần B §9; amendment 1 E1) |
