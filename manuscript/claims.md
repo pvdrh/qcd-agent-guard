@@ -61,3 +61,59 @@ Mỗi dòng ghim một chuỗi số của bản thảo vào đúng một hàng n
 | 06-thiet-ke-thuc-nghiem.md | d6 | section=length; scope=all; metric=S_median | của run S là {value:i} |
 | 06-thiet-ke-thuc-nghiem.md | d6 | section=length; scope=all; metric=F+_q90 | lần lượt là {value:1} |
 | 06-thiet-ke-thuc-nghiem.md | d6 | section=length; scope=all; metric=S_q90 | và {value:i} (run |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 15/200 ô |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 1.214 run S (502 task) và 1.012 run F⁺ (271 task) |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | PFA theo run 0,007, phát hiện 0,037 |
+| 07-ket-qua.md | e1 | section=metric; method=M1; metric=pfa_task; scope=all; alpha=0.1 | PFA theo trọng số task {mean} [{lo}; {hi}] |
+| 07-ket-qua.md | e1 | section=metric; method=M1; metric=detect; scope=all; alpha=0.1 | tỷ lệ phát hiện {mean} [{lo}; {hi}] |
+| 07-ket-qua.md | e1 | section=metric; method=M1; metric=pfa_task; scope=all; alpha=0.05 | của M1 là {mean} [{lo}; {hi}] |
+| 07-ket-qua.md | e1 | section=metric; method=M1; metric=detect; scope=all; alpha=0.05 | và {mean} [{lo}; {hi}]. |
+| 07-ket-qua.md | e1 | section=test; ref=B1; alpha=0.1 | Δ = {mean} [{lo}; {hi}], p Holm = {p_holm:5} |
+| 07-ket-qua.md | e1 | section=test; ref=B2; alpha=0.1 | Δ = {mean} [{lo}; {hi}], p Holm = {p_holm:5} |
+| 07-ket-qua.md | e1 | section=test; ref=B3; alpha=0.1 | Δ = {mean} [{lo}; {hi}], p Holm = {p_holm:5} |
+| 07-ket-qua.md | e1 | section=test; ref=B0; alpha=0.1 | p Holm đều là {p_holm:5} |
+| 07-ket-qua.md | e1 | section=test; ref=B0; alpha=0.1 | Δ = {mean} [{lo}; {hi}] với B0 |
+| 07-ket-qua.md | e1 | section=test; ref=B4; alpha=0.1 | Δ = {mean} [{lo}; {hi}] với B4 |
+| 07-ket-qua.md | e1 | section=test; ref=B4; alpha=0.1 | nhưng p Holm = {p_holm:5}. |
+| 07-ket-qua.md | e1 | section=test; ref=B1; alpha=0.05 | B1 (p Holm = {p_holm:5}) |
+| 07-ket-qua.md | e1 | section=test; ref=B2; alpha=0.05 | B2 ({p_holm:5}) |
+| 07-ket-qua.md | e1 | section=test; ref=B3; alpha=0.05 | B3 ({p_holm:5}) |
+| 07-ket-qua.md | e1 | section=test; ref=B4; alpha=0.05 | B4 ({p_holm:5}) |
+| 07-ket-qua.md | e1 | section=test; ref=B0; alpha=0.05 | Δ = {mean} [{lo}; {hi}] và p Holm = {p_holm:5} |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 9/56 ô |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 0,069–0,093 |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 0,017–0,044 |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 15–23 task |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 15 run F⁺ (15 task) |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 0,067 tỷ lệ phát hiện |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 674 run F⁺, 231 task |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 1,00000; 1,00000; 1,00000; 0,35700 |
+| 07-ket-qua.md | e1 | section=test; ref=A4; alpha=0.05 | Δ = {mean} [{lo}; {hi}], p Holm = {p_holm:5} |
+| 07-ket-qua.md | e1 | section=test; ref=A1; alpha=0.05 | A1 (p Holm = {p_holm:5}) |
+| 07-ket-qua.md | e1 | section=test; ref=A2; alpha=0.05 | A2 ({p_holm:5}) |
+| 07-ket-qua.md | e1 | section=test; ref=A3; alpha=0.05 | A3 ({p_holm:5}) |
+| 07-ket-qua.md | e1 | section=rq3a; scope=Terminus2; metric=pfa_task; alpha=0.1 | là {mean} [{lo}; {hi}] |
+| 07-ket-qua.md | e1 | section=rq3a; scope=Terminus2; metric=pfa_task; alpha=0.05 | và {mean} [{lo}; {hi}] ở |
+| 07-ket-qua.md | e1 | section=rq3a; scope=mini-SWE-agent; metric=pfa_task; alpha=0.1 | là {mean} [{lo}; {hi}]. |
+| 07-ket-qua.md | e1 | section=rq3a; scope=OpenHands; metric=pfa_task; alpha=0.1 | PFA là {mean} ở |
+| 07-ket-qua.md | e1 | section=rq3a; scope=OpenHands; metric=pfa_task; alpha=0.05 | và {mean} ở |
+| 07-ket-qua.md | e1 | section=rq3a; scope=OpenHands; metric=detect; alpha=0.1 | phát hiện {mean} |
+| 07-ket-qua.md | e1 | section=rq3a; scope=OpenHands; metric=detect; alpha=0.05 | và {mean}. |
+| 07-ket-qua.md | docs/2026-10-22-p4-design/preregistration-part-b-amendment-2.md |  | 100 cặp (seed, lần rút) |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 0,072–0,097 |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 0,031–0,051 |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 0,074–0,088 |
+| 07-ket-qua.md | e1 | section=f1; method=M1; alpha=0.1 | tính trên {n_runs:i} run |
+| 07-ket-qua.md | e1 | section=f1; method=M1; alpha=0.1 | ({n_tasks:i} task) |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 0,001–0,004 |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 0,406 |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 0,229 |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 2.765 run (119.225 step) |
+| 07-ket-qua.md | e2 | section=time_ms; scope=all; metric=total_p50 | có p50 {value:2} ms |
+| 07-ket-qua.md | e2 | section=time_ms; scope=all; metric=total_p95 | p95 {value:2} ms và |
+| 07-ket-qua.md | e2 | section=time_ms; scope=all; metric=total_p99 | p99 {value:2} ms mỗi step |
+| 07-ket-qua.md | e2 | section=time_ms; scope=all; metric=feature_p95 | feature có p95 {value:2} ms |
+| 07-ket-qua.md | e2 | section=time_ms; scope=all; metric=feature_p99 | và p99 {value:2} ms; |
+| 07-ket-qua.md | e2 | section=time_ms; scope=all; metric=score_p99 | chấm điểm có p99 {value:2} ms |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 23,6% |
+| 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 5,4% |

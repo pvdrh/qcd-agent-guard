@@ -69,3 +69,7 @@ Quy ước: giữ thuật ngữ tiếng Anh, lần đầu xuất hiện trong m�
 | G3 scope | — | phạm vi G3 | Các scaffold đạt ngưỡng G3 (≥ 0,90 thao tác ghi `.py` tái dựng được nội dung): OpenHands, SWE-agent, Terminus2 (Phần A §9; #11; amendment 2 E2.2) |
 | Oracle threshold | — | ngưỡng oracle | Ngưỡng đặt trên run S của chính fold test để PFA khớp mức đích; chỉ mô tả, không triển khai được (amendment 2 E10) |
 | Stopping rule | — | điểm dừng | Điều kiện đăng ký trước để dừng và debug ở P3: (i) PFA trên nửa đo của fold hiệu chỉnh; (ii) mục tiêu tune của M1 không hơn B0, B1 (Phần B §9; amendment 1 E1) |
+| Matched-PFA comparison | — | phát hiện ở PFA khớp nhau | So tỷ lệ phát hiện khi ngưỡng của mỗi phương pháp là ngưỡng oracle cho PFA theo trọng số task ≤ β trên run S của fold test; chỉ mô tả (amendment 2 E10) |
+| Reference expectation | e | kỳ vọng tham chiếu | Trung bình qua 5 outer fold của 1 − r/(n+1), trọng số là số task test có run S; bằng 0 khi h = +∞ (amendment 2 E8) |
+| Significance rule | — | khác biệt có ý nghĩa | Chỉ dùng khi p sau hiệu chỉnh Holm trong họ kiểm định nhỏ hơn 0,05; CI chỉ dùng để báo độ lớn (Phần B §6) |
+| F1 ceiling | — | trần F1 | F1 lớn nhất có thể đạt khi tập dự đoán là {τ̂}: tỷ lệ run có G khác rỗng (trần đăng ký) và trung bình của 2/(\|G\| + 1) (trần chặt) (amendment 2 E3.5) |

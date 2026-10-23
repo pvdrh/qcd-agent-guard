@@ -352,3 +352,72 @@ Mỗi chương một mục, theo khuôn ở `plans/2026-10-23-arxiv-v1.md` §5 (
 ### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
 - 2026-10-23 (C3 của chương 07), nguyên văn: "duyeejt" (hiểu là "duyệt" gõ Telex chưa chuyển dấu).
 - Ghi nhận: user duyệt plan chương 07, không nhận xét gì về chương 06. Chương 06 giữ nguyên bản commit `3e91b91`.
+
+## Chương 07 — Kết quả (2026-10-23)
+
+- Plan: `plans/2026-10-23-arxiv-ch07-ket-qua.md`, duyệt 2026-10-23 (user trả lời "duyeejt", hiểu là "duyệt"). Commit: xem `git log` của commit "docs(manuscript): chương 07 — Kết quả".
+- C4: `make_tables.py` sinh 8 bảng của báo cáo P4 bằng `render_report.main_tables` rồi đổi sang kiểu Việt, và danh sách 7.7 bằng các hàm của `report_extras.py`; `make_figures.py` vẽ Hình 3. 6 test mới viết trước, đã thấy fail (commit `2d8b805`, `9a286ed`).
+- `check_numbers.py`: lỗi 0 trên 14 tệp (3 chương cũ, chương 07, 10 bảng); cần kiểm tay 8 số của chương 07; 56 claim mới.
+- Độ dài (`wc -w`): 1.915 từ, dưới đích 2.200; không cắt.
+- Hình 3: `manuscript/figures/hinh-phat-hien-pfa.svg`; đã xem bản render; `validate_palette.js` của skill `dataviz` (xem vòng 2).
+
+### Vòng 1 — Đúng/sai, có bằng chứng
+
+| Số hoặc mục kiểm | Nguồn đối chiếu | Kết quả |
+|---|---|---|
+| Dòng 4, 23: 95 (CI 95%) | Phần B §5; amendment 2 E1.1 | Khớp |
+| Dòng 5, 46, 48: 0,05 (ngưỡng p Holm) | Phần B §6 | Khớp |
+| Dòng 31: 0,05 (B4 ở α = 0,1 có p Holm không nhỏ hơn 0,05) | Câu này là quy tắc; giá trị p Holm 0,08998 có claim | Khớp |
+| Dòng 71: 0,05 (bậc PFA ở SWE-agent) | Báo cáo P4 §5 ("PFA đi theo bậc khoảng 0,05") | Khớp |
+| Dòng 100: 10 | "Bảng 4, dòng 10" của chương 06, không phải số liệu | — |
+| Δ và p Holm (7.1, 7.2) | Claim theo hàng của E1 section `test` (lọc `ref`, `alpha`): B0–B4 ở hai mức α, A1–A4 ở α = 0,05; p Holm của A1–A4 ở α = 0,1 ghim nguyên văn vào báo cáo P4 §3 | Script khớp |
+| Số của M1 (7.1) | Claim theo hàng của E1 section `metric` (`method=M1; scope=all`), PFA theo trọng số task và tỷ lệ phát hiện ở hai mức α | Script khớp |
+| RQ3 (7.3) | Claim theo hàng của `rq3a` (Terminus2, mini-SWE-agent, OpenHands); hai khoảng của cách (b) ghim nguyên văn vào báo cáo P4 §4. Đầu mút đối chiếu với Bảng 5b của `bang-chinh.md`: mini-SWE-agent n = 50 là 0,072 và Terminus2 n = 20 là 0,097 (α = 0,1); mini-SWE-agent n = 50 là 0,031 và OpenHands n = 20 là 0,051 (α = 0,05) | Khớp |
+| 7.4, 7.5 | Khoảng 0,074–0,088, 0,001–0,004 và hai trần 0,406, 0,229 ghim vào báo cáo P4 §5, §6; 913 run và 545 task ghim vào hàng `f1` của M1 | Khớp |
+| Độ trễ (7.6) | Claim theo hàng của E2 section `time_ms`, scope `all`; 2.765 run (119.225 step), 23,6%, 5,4% ghim vào báo cáo P4 §8 | Script khớp |
+| Tự kiểm E1 (7.1) | 15/200 ô, 9/56 ô ghim vào báo cáo P4 §1.4; `params.json` của E1: `failed_runs` toàn 0, `h_inf` 15 ở mỗi phương pháp, `h_zero` 0, `pfa_flags` rỗng | Khớp |
+| Kỳ vọng tham chiếu | E1 section `pfa_expected`: SWE-agent thấp nhất ở cả hai mức (0,0689 và 0,0173) | Khớp |
+| Tóm tắt 7.7 | Đối chiếu từng câu với `bang-thuan-chieu.md` bằng script: phát hiện-trong-d (d = 0, 1, 3, 5, 10 ở α = 0,1; d = 0, 3, 5 ở α = 0,05); đủ bốn metric định vị; bỏ lỡ không có ô nào; tỷ lệ phát hiện theo scaffold ở cả bốn scaffold (α = 0,1), ở SWE-agent, mini-SWE-agent (α = 0,05); RQ1: M1k cao hơn ở cả bốn ô, PFA thấp hơn ở mọi biến thể khi α = 0,05, trừ A2 khi α = 0,1 (G3: trừ cả M1k); PFA khớp nhau và EDD ghép cặp đúng các ô | Khớp |
+| Bảng 5–10 và bảng phụ lục | Test `test_paper_tables_are_the_eight_p4_tables_with_the_same_numbers`: mọi số của bảng mới trùng theo thứ tự với bảng tương ứng của `bang-chinh.md` (đã duyệt, #20); `check_numbers.py` khớp mọi bộ "giá trị [CI]" với hàng nguồn | Khớp |
+| Hình 3 | `fig3_data` lấy 32 hàng của E1 section `metric` (`scope=all`); test so tệp đã commit với tệp sinh lại | Khớp |
+| Trích dẫn | `clopper1934` (Crossref), "chưa xác minh" | Đúng |
+| Số tự chạy hay minh họa | Mọi số từ E1, E2 hoặc báo cáo P4; Hình 3 vẽ từ E1 | Đúng |
+
+### Vòng 2 — Thẩm định
+
+- **Đủ bảy mục của outline 07, đúng thứ tự của brief** (RQ2, RQ1 gồm A4, RQ3, PFA khớp nhau, định vị, độ trễ, rồi 7.7).
+- **Đủ yêu cầu của brief:** 8 bảng sinh bằng script; test kiểm số và đủ 8 bảng; Hình 3 có test cho dữ liệu; mọi Δ và p Holm có claim; mục 7.7 đủ nội dung báo cáo P4 §7 và ghi rõ tiêu chí chọn sau E1.
+- **Hình 3 và skill `dataviz`:**
+  - dạng "emphasis" (một màu nhấn, phần còn lại xám) theo `choosing-a-form.md`;
+  - validator báo FAIL "Chroma floor" cho màu xám `#555555`. Phép kiểm này dành cho bảng màu phân loại; màu xám nền của dạng emphasis cố ý không có sắc độ, nên không áp dụng;
+  - WARN tách màu CVD ΔE 7,2 (protan) nằm trong vùng 6–8, hợp lệ khi có mã hóa phụ: tên phương pháp ghi trên từng dòng, và M1 luôn ở dòng đầu;
+  - normal-vision và tương phản: PASS;
+  - hình in nên không có lớp hover; Bảng 5 là bảng số liệu của hình.
+- **Nhận các việc chương 06 chuyển sang:** cách đọc PFA theo từng ô (E8), CI Clopper–Pearson danh nghĩa, số tự kiểm của E1 (7.1).
+- **Nhất quán với các quyết định:** #19 (7.7), #20 (bảng đã duyệt), #21 (không kết luận phương pháp nào thắng).
+
+### Vòng 3 — Phản biện
+
+1. **Câu hỏi khó nhất:** Δ dương ở mọi so sánh RQ2, nhưng PFA thực đạt khác nhau; chênh lệch phát hiện có phải do chênh lệch PFA?
+   - Mục 7.4 trả lời ở dạng mô tả. Hình 3 đặt PFA cạnh tỷ lệ phát hiện của từng phương pháp.
+   - Chương không kết luận; diễn giải thuộc chương 08.
+2. **M1k (thêm chỉ số step k) có tỷ lệ phát hiện cao hơn M1 ở cả bốn ô.** Chương nêu ở 7.7, không bình luận. Chương 08 phải đặt điều này cạnh B0 và câu hỏi độ dài run (8.2).
+3. **Chọn ô ở 7.7 có thiên lệch không?** Tiêu chí chọn sau E1 và chương nói rõ; danh sách đầy đủ sinh bằng script; thân bài nêu mọi nhóm.
+4. **Grep C6:** không có từ nào trong danh sách. Cụm "khác biệt có ý nghĩa" chỉ dùng cho p Holm < 0,05.
+5. **Mâu thuẫn với chương khác:** không có. Chương 06 trỏ "mục 7.1 dùng chúng khi đọc PFA": 7.1 có đủ. Chương 04 trỏ 7.4: có. Chương 05 trỏ 7.6: có.
+6. **Chỗ nghe xuôi nhưng cần bằng chứng:** câu về phần feature chiếm phần lớn độ trễ chỉ viết dưới dạng số (p95 20,90 so với 21,88 ms); không thêm nhận định.
+
+### Đã sửa; giới hạn còn lại
+
+- **Đã sửa:**
+  - danh sách 7.7 còn mã `loc_in_G` (regex chỉ nhận chữ thường) → commit `9a286ed`;
+  - hai mẫu claim "ăn" mất từ nối của mẫu sau nên 0,058 và 40,95 không được ghim → rút gọn mẫu.
+- **Giới hạn còn lại:**
+  - bảng giữ 3 chữ số thập phân cho trung vị độ trễ, như `render_report`, để test so số khớp tuyệt đối;
+  - bảng phụ lục (BC3, BC7, danh sách 7.7) chờ Task 15 ghép.
+- **Việc cho chương khác** (ghi cả vào ledger):
+  - 08: đặt M1k và B0 cạnh câu hỏi độ dài run (8.2); đọc kết quả PFA khớp nhau (7.4) cạnh Bảng 6; số LLM đã công bố (8.4); độ trễ đặt cạnh ngân sách p95 ≤ 200 ms của RQ4, ghi rõ đây là phép phát lại, không phải plugin.
+  - 09: 9.4 nêu kiểm định có điều kiện theo fold, CI Clopper–Pearson danh nghĩa, 10 ô của #17, SWE-agent ở α = 0,05 có h = +∞.
+  - Phụ lục (Task 15): BC3, BC7, danh sách 7.7 (đã sinh trong `manuscript/tables/`), section `cp`.
+
+### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
