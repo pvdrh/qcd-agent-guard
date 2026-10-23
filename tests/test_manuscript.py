@@ -2,6 +2,7 @@
 import importlib.util
 import pathlib
 
+import pandas as pd
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -107,3 +108,69 @@ def test_manuscript_passes_number_and_cite_checks(monkeypatch):
         pytest.skip("chưa có chương nào")
     monkeypatch.chdir(ROOT)
     assert cn.main([]) == 0
+
+
+def _load(*parts):
+    """Nạp một script theo đường dẫn khi test cần; script chưa có thì chỉ test đó lỗi."""
+    spec = importlib.util.spec_from_file_location(parts[-1].removesuffix(".py"), ROOT.joinpath(*parts))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture
+def mt():
+    return _load("manuscript", "scripts", "make_tables.py")
+
+
+COUNTS = (("pfa_run", 1214, 502), ("detect", 1012, 271), ("f0_alarm", 539, 236))
+
+
+def _e1(tmp_path, scopes, counts=COUNTS):
+    """table.csv tối giản: mỗi (metric, phạm vi) lặp ở 2 phương pháp × 2 mức α với cùng số đếm."""
+    rows = [{"section": "metric", "method": me, "alpha": a, "metric": metric, "scope": scope, "n_runs": n, "n_tasks": k}
+            for me in ("M1", "B0") for a in (0.05, 0.1) for scope in scopes for metric, n, k in counts]
+    p = tmp_path / "e1.csv"
+    pd.DataFrame(rows).to_csv(p, index=False)
+    return p
+
+
+def test_data_table_writes_runs_and_tasks_per_scope_in_vietnamese_format(tmp_path, mt):
+    out = mt.data_table(_e1(tmp_path, [s for s, _ in mt.SCOPES]))
+    assert "| Gộp | 1.214 (502) | 1.012 (271) | 539 (236) |" in out
+    assert len(out.splitlines()) == 2 + len(mt.SCOPES)
+
+
+def test_data_table_rejects_counts_that_differ_between_methods(tmp_path, mt):
+    p = _e1(tmp_path, [s for s, _ in mt.SCOPES])
+    t = pd.read_csv(p)
+    t.loc[0, "n_runs"] = 1213
+    t.to_csv(p, index=False)
+    with pytest.raises(ValueError, match="pfa_run"):
+        mt.data_table(p)
+
+
+def test_committed_data_table_matches_e1(monkeypatch, mt):
+    """Bảng trong manuscript/tables/ phải trùng bảng sinh lại từ table.csv của E1 (plan tổng §5.2)."""
+    monkeypatch.chdir(ROOT)
+    assert (ROOT / "manuscript" / "tables" / "bang-du-lieu.md").read_text(encoding="utf-8") == mt.data_table(mt.E1)
+
+
+@pytest.fixture
+def da():
+    return _load("docs", "2026-10-23-arxiv-ch06", "scripts", "describe_arxiv.py")
+
+
+def test_describe_counts_tau_violations_on_every_row_and_lengths_only_on_kept_runs(da):
+    """#22: τ > step_count đếm trên mọi dòng manifest; độ dài run chỉ tính trên run được giữ."""
+    runs = pd.DataFrame({"agent": ["A", "A", "A", "B", "B", "B"],
+                         "pop": ["S", "F+", "F+", "S", "F0", "S"],
+                         "tau": pd.array([None, 3, 41, None, None, None], dtype="Int64"),
+                         "step_count": [10, 8, 40, 6, 5, 7],
+                         "n_steps": pd.array([10, 8, 40, 6, 5, 7], dtype="Int64"),
+                         "include": [True, True, False, True, True, False]})
+    v = {(r["section"], r["scope"], r["metric"]): r["value"] for r in da.describe(runs)}
+    assert v[("tau_check", "manifest", "tau_gt_step_count")] == 1
+    assert v[("length", "all", "F+_median")] == 8 and v[("length", "all", "F+_n")] == 1
+    assert v[("length", "all", "S_median")] == 8 and v[("length", "all", "S_q90")] == 9.6
+    assert v[("length", "B", "S_n")] == 1
