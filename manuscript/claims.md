@@ -117,3 +117,15 @@ Mỗi dòng ghim một chuỗi số của bản thảo vào đúng một hàng n
 | 07-ket-qua.md | e2 | section=time_ms; scope=all; metric=score_p99 | chấm điểm có p99 {value:2} ms |
 | 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 23,6% |
 | 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 5,4% |
+| 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/2604.11641-codetracer.md |  | 15% trajectory |
+| 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/2604.11641-codetracer.md |  | κ = 0,73 trên nhãn error-critical step |
+| 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/README.md |  | κ = 0,73 về bước |
+| 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/2608.15242-longrca-bench.md |  | 310 cặp |
+| 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/2608.15242-longrca-bench.md |  | khớp chính xác 40,3% |
+| 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/README.md |  | κ = 0,767 |
+| 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/2609.02783-earlyeval.md |  | 82,7% |
+| 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/2609.02783-earlyeval.md |  | 69,0% |
+| 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/2610.05572-disentangling-task-difficulty.md |  | 99,93% |
+| 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/2610.17633-executable-prefix-values.md |  | 66% |
+| 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/README.md |  | 40 trajectory |
+| 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/README.md |  | 12 dataset |

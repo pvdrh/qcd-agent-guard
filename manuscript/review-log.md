@@ -423,3 +423,93 @@ Mỗi chương một mục, theo khuôn ở `plans/2026-10-23-arxiv-v1.md` §5 (
 ### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
 - 2026-10-23 (C3 của chương 03), nguyên văn: "Chọn B".
 - Ghi nhận: user duyệt plan chương 03 với phương án B, không nhận xét gì về chương 07. Chương 07 giữ nguyên bản commit `6d3e4c1`.
+
+## Chương 03 — Công trình liên quan (2026-10-23)
+
+- Plan: `plans/2026-10-23-arxiv-ch03-cong-trinh-lien-quan.md`, duyệt 2026-10-23 (user trả lời "Chọn B"). Commit: xem `git log` của commit "docs(manuscript): chương 03 — Công trình liên quan".
+- C4 (phương án B): 4 ghi chú đọc toàn văn mới, commit `d0d63d2`; kiểm 2 câu gốc rút ngẫu nhiên và câu κ của Traverse với PDF: khớp từng chữ (README ghi chú §4).
+- Điểm dừng §5 kích hoạt: Traverse chạm một phần điểm (a). User chọn "Giữ (a), viết lại chính xác" (#23).
+- `check_numbers.py`: lỗi 0 trên 15 tệp; 12 claim mới ghim số "theo tác giả" vào ghi chú; cần kiểm tay 3 số của chương 03 (23, 17, 15: số đếm của phạm vi khảo sát và của Bảng 11).
+- Độ dài (`wc -w`): 3.159 từ sau 3 bước cắt của plan (> 3.080) → hỏi user, user chọn "Cắt còn ~2.900"; bản cuối 2.995 từ, gồm 2.543 từ ngoài Bảng 11, 316 từ trong bảng và các dấu `|` mà `wc -w` cũng đếm.
+
+### Vòng 1 — Đúng/sai, có bằng chứng
+
+Mọi câu nói về công trình khác được đối chiếu với câu gốc kèm trang trong ghi chú `docs/2026-10-23-related-work-v2/`.
+
+| Dòng | Ý trong chương | Căn cứ (ghi chú, trang) | Kết quả |
+|---|---|---|---|
+| 5 | 23 công trình đọc toàn văn; 17 chỉ đọc abstract | README §1: 19 ghi chú (nhóm A–D, G) + 4 (nhóm H); `novelty-scan.md` §3: 14 bài mức thấp, đã đọc 4 → 10; `triage.md`: 10 đầu mối, đã đọc 3 → 7 | Khớp (đếm tay) |
+| 10–12 | CodeTracer: LLM trên run thu sẵn, ngân sách offline ngang nhau; nhãn do tác giả gán; 15% gán đôi, κ = 0,73 | tr. 7, 11 ("matched offline budgets on previously collected runs"); tr. 3 ("All annotations are performed by the authors of this paper."); ghi chú: 15%, κ = 0,73 trên nhãn error-critical step (tr. 3) | Khớp; hai số có claim |
+| 15–18 | Traverse: nhãn từng bước và lỗi đầu tiên; ba miền; hai người gán, người thứ ba phân xử, κ = 0,73 về bước; nguồn CodeTracer, 4 harness; chỉ offline | tr. 5, 9; tr. 7 (câu κ, đã so với PDF); tr. 6 (câu "draw on existing agent trace datasets … SWE-agent, OpenHands, mini-SWE-agent, and Terminus"); tr. 11 (verifier đọc trajectory); tr. 19 (online là hướng mở) | Khớp; κ có claim (README §2) |
+| 20–28 | Failure as a Process: ba mốc; LLM soạn nháp, hai người chốt; "not necessarily the first error to appear"; prefix monitor là LLM | tr. 4 (cả bốn câu gốc) | Khớp |
+| 30–31 | LongRCA Bench: bước root-cause sớm nhất trên run thất bại, dùng cả lịch sử; 310 cặp, khớp chính xác 40,3% | tr. 3; tr. 4 (câu "310 pairs … step exact agreement is 40.3%") | Khớp; hai số có claim |
+| 32–33 | AgentProcessBench: nhãn +1/0/−1, bốn benchmark, không coding; κ = 0,767; metric bước −1 đầu tiên | tr. 2, 4, 5, 6 | Khớp; κ có claim (README §2) |
+| 34 | Feng et al.: split conformal, đoạn bước liên tiếp, coverage biên, chỉ run thất bại, hệ đa agent | tr. 2 (contiguous sets), tr. 3 (failed trajectory), tr. 4 (phân vị ⌈(n+1)(1−α)⌉/n), tr. 5 (Định lý 3.4), tr. 15 ("coverage is valid marginally") | Khớp |
+| 36 | Các công trình ở 3.1 đều offline, trừ prefix monitor của Failure as a Process, vốn không có ngưỡng theo mức báo động giả | README §2 (cột online/offline, bảo đảm); ghi chú Failure as a Process | Khớp (khẳng định phủ định theo lượt đọc toàn văn) |
+| 43–44 | CURA: sáu tín hiệu, cộng theo dấu, CUSUM, không LLM; Learn-then-Test trên run thành công, Pr(FPR ≤ α) ≥ 1 − δ, FPR theo run; kết cục run; một ngưỡng chung | tr. 3–4 (câu gốc "CURA makes no calls to the monitored agent and no LLM calls of its own.", "normalize-and-accumulate", W_t, "Pr(τ_θ < ∞ \| Y = 0) ≤ α", "observed only after termination"); ngưỡng chung: ghi chú (không thấy ngưỡng theo miền, agent) | Khớp |
+| 46–48 | PrefixGuard: thất bại trong H bước, nhãn từ kết cục run, một mô hình mỗi cặp benchmark–horizon; chỉ v2 có split conformal trên max, cận biên; v1 không nêu quy tắc hay bảo đảm; ngưỡng theo benchmark | v2 tr. 3–4, 18, 19, 17, 10; v1 tr. 21; ghi chú "So sánh v1 và v2" (v1 không có từ "conformal") | Khớp |
+| 50–52 | E-valuator: tỷ số mật độ bằng bộ phân loại kèm hiệu chỉnh tỷ lệ tiên nghiệm; verifier là LLM hoặc PRM; PAC trên max của run thành công; không anytime-valid | tr. 3, 4–5, 6–7 | Khớp |
+| 54–55 | Doomed from the Start: cổng ở các vòng đầu, độ tin cậy cao theo tập hiệu chỉnh; probe trên hidden state; offline bằng replay; TextCraft, WebShop | tr. 3, 4, 7, 13 | Khớp |
+| 57–58 | Schirmer et al.: ngưỡng không đổi trên tín hiệu verifier; CRC hoặc cận xác suất cao; báo động giả theo chuỗi; "on par" trên MATH và báo sớm hơn; e-valuator-PAC cao nhất trên Red Teaming; bỏ qua cấu trúc thời gian | tr. 1–3; tr. 3 ("on par"); tr. 4 (độ trễ; "e-valuator-PAC achieves the highest power on Red Teaming"); tr. 5 | Khớp sau khi sửa (mục "Đã sửa") |
+| 62–71 | Mười công trình không có bảo đảm, mỗi công trình một câu | EarlyEval tr. 1–2, 6, 11; AgentStop tr. 3–5, 7; Fail-Fast tr. 1–4; StopLoss tr. 1, 3–4, 15; Monitoring Web Agents tr. 1, 3–4, 6; AgentForesight tr. 1, 6–7, 19; SWE-PRM tr. 5–7; Dubey tr. 2–4, 12; Cho et al. tr. 4–5, 8; Kim et al. tr. 1, 3–4 | Khớp |
+| 76–78 | Tiền lệ của dạng ngưỡng và của CUSUM | E-valuator tr. 4–5; PrefixGuard v2 tr. 18; StopLoss tr. 4; Dubey công thức 6, tr. 4; Schirmer et al. tr. 2; CURA tr. 4; Kim et al. tr. 1, 3 | Khớp |
+| 82–88 | 3.3: StopLoss đổi executor, cùng Terminus-2; Fail-Fast ba policy, mini-swe-agent; CURA đổi regime; EarlyEval giấu scaffold, 82,7% → 69,0%; Dubey mức ngẫu nhiên, câu "Ranking transfers …", readout dạng đóng | StopLoss tr. 4; Fail-Fast tr. 1–2, 7; CURA tr. 7, 15; EarlyEval tr. 2, 6–7; Dubey tr. 2, 5 | Khớp; hai số có claim |
+| 90 | Trong phạm vi khảo sát, hiệu chỉnh lại khi đổi executor, policy hay regime đều trên một scaffold; thiết lập chéo scaffold thì không hiệu chỉnh lại | Các dòng 82–86; README §6 (c) và mục bổ sung | Khớp |
+| 95–96 | Disentangling: 99,93% cặp khác đơn vị; Executable Prefix Values: 66%, 40 trajectory, điểm không quay lại | Disentangling tr. 1–2; Executable Prefix Values tr. 1–2, 4–5, 25 | Khớp; ba số có claim |
+| 102 | Chỉ Dubey và Cho et al. báo số đo thời gian chấm mỗi bước; StopLoss là proxy | Dubey tr. 1 ("∼200 µs"); Cho et al. tr. 8 ("0.006 ms/step"); StopLoss tr. 16 ("amortized scoring proxy"); các ghi chú còn lại: không đo | Khớp |
+| 108–123 | Bảng 11 | Từng ô đối chiếu với README §2 và ghi chú cùng tên; ô thời gian tính của AgentForesight không dùng (không có câu gốc) | Khớp |
+| 127–131 | Ba điểm phân biệt | README §6 và mục bổ sung sau nhóm H; #23 | Khớp |
+| — | Trích dẫn | 19 khóa mới, 4 dòng cũ bổ sung chương 03; tất cả "chưa xác minh"; hai DOI ACM có bản ghi Crossref | Đúng |
+| — | Số tự chạy hay minh họa | Chương không có số tự đo; mọi số là số tác giả công trình khác báo, có claim | Đúng |
+
+### Vòng 2 — Thẩm định
+
+- **Đủ năm mục của outline 03.** Bảng 11 theo đúng tiêu chí của outline; tiêu chí thời gian tính thành một câu (bước cắt 2 của plan). Hai giới hạn của design §3 nằm ở 3.5.
+- **Đủ yêu cầu của brief Task 9:**
+  - mỗi công trình được trích có dòng trong `citations.md`, ghi mọi điều chương viết, kèm trang;
+  - không có claim "đầu tiên": mọi chữ "đầu tiên" trong chương là định nghĩa (lỗi đầu tiên, bước `incorrect` đầu tiên);
+  - công trình mức thấp chỉ được trích sau khi đọc toàn văn (4 bài, phương án B).
+- **Khác plan, đã ghi ruling:**
+  - CURA thêm vào 3.3;
+  - đoạn tiền lệ nói cả M1 lẫn A4 dùng cùng dạng ngưỡng, và CUSUM cũng có tiền lệ (CURA, Kim et al.);
+  - Bảng 11 có 15 công trình (thêm Traverse).
+- **Nhất quán với quyết định và chương khác:**
+  - #21: bỏ claim "đầu tiên"; #23: câu (a);
+  - chương 04: τ khác error-critical step;
+  - chương 05: ℓ_k cùng dạng E-valuator; quy tắc ngưỡng ở 5.4 cùng dạng PrefixGuard v2;
+  - chương 06: B3, B4 lấy từ Dubey, Cho et al.; RQ3 ở 6.5.
+
+### Vòng 3 — Phản biện
+
+1. **Câu hỏi khó nhất:** "Traverse có nhãn lỗi đầu tiên gán đôi toàn bộ, có phân xử, lại lấy một phần từ CodeTracer; sao không đánh giá trên Traverse, hoặc ít nhất đối chiếu τ với nhãn của Traverse?"
+   - Chương 03 nêu Traverse ở 3.1 và trong câu (a).
+   - Chương 09 phải nêu giới hạn này (#23): bộ dữ liệu chưa có link công bố, và #21 không cho chạy thêm.
+2. **"CUSUM có gì mới khi CURA đã dùng CUSUM với ngưỡng trên run thành công?"** Chương nói thẳng rằng dạng ngưỡng và CUSUM không phải điểm phân biệt. Vai trò của việc cộng dồn được đo bằng A4 (mục 7.2).
+3. **"Sao không so trực tiếp với CURA, PrefixGuard, EarlyEval?"** Nêu là giới hạn ở 3.5, kèm lý do theo Bảng 11 (khác miền, nhãn đích hoặc loại bảo đảm).
+4. **Phạm vi quét có thể sót bài:**
+   - chương nêu ngày quét, cách quét và 17 bài chỉ đọc abstract;
+   - đầu mối 2607.20129 (do Kim et al. trích) chưa mở; theo câu trích, bài này không phải giám sát agent (README ghi chú).
+5. **Giả định chưa kiểm chứng:** ô của Bảng 11 lập từ README §2; vòng 1 đã đối chiếu lại với ghi chú.
+6. **Mâu thuẫn với chương khác:** không thấy. Chương 04 (τ), 05 (5.3, 5.4), 06 (6.3, 6.5), 07 (7.2) khớp với những gì chương 03 trỏ tới.
+7. **Chỗ nghe xuôi nhưng là suy luận:**
+   - "hiệu chỉnh lại ở bài Dubey gồm cả fit lại readout" là suy luận từ câu tr. 2; chương viết rõ căn cứ ("vì tác giả viết rằng …");
+   - "một ngưỡng chung cho cả pipeline" của CURA là khẳng định phủ định theo lượt đọc toàn văn; `citations.md` ghi điều này.
+
+### Đã sửa; giới hạn còn lại
+
+- **Đã sửa:**
+  - viết lại (a) theo #23 sau khi đọc Traverse;
+  - câu về Schirmer et al.: bản đầu viết "ngang về tỷ lệ phát hiện". Trên MATH, e-valuator-anytime có tỷ lệ phát hiện cao hơn ở mức dung sai nhỏ (tr. 3), nên đổi thành trích nguyên chữ "on par" của tác giả;
+  - `check_numbers.py` bắt "(3.1)", "8.3", "9.2" và "Claude Sonnet 4.6" là dấu chấm thập phân kiểu Anh: đổi thành "mục 3.1", "mục 8.3", "mục 9.2" và bỏ số phiên bản của model;
+  - README §6 thiếu CURA trong danh sách gần điểm (c): đã bổ sung;
+  - Bảng 11 bỏ số "khoảng 1 s" của AgentForesight (không có câu gốc).
+- **Giới hạn còn lại:**
+  - độ dài 2.995 từ, đích 2.200 (user chọn "Cắt còn ~2.900");
+  - 19 khóa mới chưa xác minh (Task 17);
+  - Traverse v1 còn chỗ giữ chỗ chưa hoàn thiện; bản sau có thể đổi số hoặc mô tả.
+- **Việc cho chương khác** (ghi cả vào ledger):
+  - 01 và tóm tắt: đóng góp viết theo câu (a) mới (#23).
+  - 08: Disentangling (độ khó task, 8.2); Executable Prefix Values (nhãn và điểm không quay lại, 8.3); Traverse tr. 14 (cách agent thất bại phụ thuộc task hơn scaffold).
+  - 09: chưa đối chiếu τ với nhãn Traverse và khác biệt định nghĩa lỗi (Traverse tr. 7) (#23); tập hiệu chỉnh nhỏ (Doomed from the Start tr. 11).
+
+### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)

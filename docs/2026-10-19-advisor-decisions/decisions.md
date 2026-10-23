@@ -463,6 +463,29 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 
 ---
 
+## #23 — Viết điểm phân biệt (a) sau khi đọc Traverse (2026-10-23)
+
+- **Căn cứ:**
+  - Plan chương 03 `plans/2026-10-23-arxiv-ch03-cong-trinh-lien-quan.md`, phương án B (đọc toàn văn 4 công trình mức thấp) và điểm dừng §5.
+  - Ghi chú `docs/2026-10-23-related-work-v2/2609.17930-traverse.md` (Rahman et al., v1):
+    - Traverse có nhãn lỗi đầu tiên do hai người gán độc lập, người thứ ba phân xử, κ = 0,73 về bước (tr. 7).
+    - Phần SWE-bench và TerminalBench lấy một phần từ CodeTracer, nhãn từng bước được "verify and standardize" lại (tr. 6–7). Bộ dùng cùng 4 harness với CodeTraceBench.
+    - Traverse chỉ định vị offline; phát hiện online chỉ được nêu là hướng mở (tr. 11, 19).
+    - Chưa có link hay giấy phép của bộ dữ liệu.
+  - Điểm (a) ở thiết kế arXiv §3 và README ghi chú §6: τ do người gán, kèm phát hiện online trên coding agent.
+- **Quyết định** (user chọn "Giữ (a), viết lại chính xác" khi được hỏi ở điểm dừng của chương 03, ngày 2026-10-23):
+  - Giữ (a) dưới dạng tổ hợp: đích là τ của CodeTraceBench (bước `incorrect` đầu tiên do người gán), kèm phát hiện online trên coding agent.
+  - Câu (a) nói rõ rằng Traverse đã có nhãn cùng loại trên trajectory coding, một phần lấy từ CodeTracer, nhưng chỉ định vị offline.
+  - Câu (a) cũng nói rõ rằng công trình có phát hiện online so với nhãn bước thì dùng nhãn do LLM gán (Monitoring Web Agents, AgentForesight) hoặc mốc t_lock (Failure as a Process).
+  - Chương 03, mục 3.1 thêm Traverse.
+- **Phương án đã cân nhắc:** bỏ (a), chỉ giữ (b) kênh artifact code và (c) ngưỡng conformal theo scaffold; phát hiện online so với τ chỉ được mô tả là thiết lập đánh giá.
+- **Hệ quả:**
+  - Chương 01 và tóm tắt viết đóng góp theo câu (a) mới, không ngụ ý rằng nhãn lỗi đầu tiên do người gán trên coding agent chỉ có ở CodeTraceBench.
+  - Chương 09 thêm giới hạn: bài chưa đối chiếu τ với nhãn của Traverse. Bộ dữ liệu chưa có link công bố, và #21 không cho chạy thêm.
+  - Chương 09 nêu thêm khác biệt về định nghĩa: lỗi của Traverse có vế "sends the task away from any path that could still solve it" (tr. 7); card CodeTraceBench không có vế này.
+
+---
+
 ## Đang chờ quyết định (chưa đánh số)
 
 - **Q5 — Tạp chí cụ thể:** quyết sau, khi có kết quả sơ bộ (user, 2026-10-20). Tạm thời viết plan theo chuẩn tạp chí SE chung.
