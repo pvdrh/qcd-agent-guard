@@ -421,3 +421,5 @@ Mỗi chương một mục, theo khuôn ở `plans/2026-10-23-arxiv-v1.md` §5 (
   - Phụ lục (Task 15): BC3, BC7, danh sách 7.7 (đã sinh trong `manuscript/tables/`), section `cp`.
 
 ### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
+- 2026-10-23 (C3 của chương 03), nguyên văn: "Chọn B".
+- Ghi nhận: user duyệt plan chương 03 với phương án B, không nhận xét gì về chương 07. Chương 07 giữ nguyên bản commit `6d3e4c1`.

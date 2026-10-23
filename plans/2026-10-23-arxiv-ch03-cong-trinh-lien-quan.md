@@ -1,6 +1,6 @@
 # arXiv v1 — Plan chương 03: Công trình liên quan
 
-- **Ngày lập:** 2026-10-23. **Trạng thái:** CHỜ DUYỆT.
+- **Ngày lập:** 2026-10-23. **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-23. User trả lời "Chọn B" ở lượt trình C3 của Task 9; hiểu là duyệt plan này với phương án B ở mục 2, điểm 1 (đọc toàn văn 4 bài trước khi trích), vì đó là lựa chọn duy nhất plan còn để ngỏ.
 - **Plan tổng:** `plans/2026-10-23-arxiv-v1.md`, Task 9. **Outline:** `manuscript/outline.md`, mục 03 (duyệt 2026-10-23).
 - **Tệp sẽ tạo:** `manuscript/vi/03-cong-trinh-lien-quan.md`; nếu chọn phương án B ở mục 2, điểm 1: 4 ghi chú đọc toàn văn mới trong `docs/2026-10-23-related-work-v2/`.
 - **Tệp sẽ sửa:** glossary, `claims.md`, `citations.md`, `refs.bib`, `review-log.md`; `docs/2026-10-23-related-work-v2/README.md` nếu có ghi chú mới.
