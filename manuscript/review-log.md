@@ -513,3 +513,5 @@ Mọi câu nói về công trình khác được đối chiếu với câu gốc
   - 09: chưa đối chiếu τ với nhãn Traverse và khác biệt định nghĩa lỗi (Traverse tr. 7) (#23); tập hiệu chỉnh nhỏ (Doomed from the Start tr. 11).
 
 ### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
+- 2026-10-23 (C3 của chương 02), nguyên văn: "duyệt".
+- Ghi nhận: user duyệt plan chương 02 (phương án B), không nhận xét gì về chương 03. Chương 03 giữ nguyên bản commit `02c9aca` và `914204a`.

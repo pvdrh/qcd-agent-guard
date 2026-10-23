@@ -1,6 +1,6 @@
 # arXiv v1 — Plan chương 02: Nền tảng
 
-- **Ngày lập:** 2026-10-23. **Trạng thái:** CHỜ DUYỆT.
+- **Ngày lập:** 2026-10-23. **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-23. User trả lời "duyệt" ở lượt trình C3 của Task 10; lượt trình đã nói trước rằng chỉ "duyệt" thì hiểu là chọn phương án B ở mục 2, điểm 1 (đọc toàn văn 3 bài trước khi trích).
 - **Plan tổng:** `plans/2026-10-23-arxiv-v1.md`, Task 10. **Outline:** `manuscript/outline.md`, mục 02 (duyệt 2026-10-23).
 - **Tệp sẽ tạo:** `manuscript/vi/02-nen-tang.md`; nếu chọn phương án B ở mục 2, điểm 1: ghi chú đọc toàn văn mới trong `docs/2026-10-23-related-work-v2/`.
 - **Tệp sẽ sửa:** glossary, `claims.md`, `citations.md`, `refs.bib`, `review-log.md`; README ghi chú nếu có ghi chú mới.
