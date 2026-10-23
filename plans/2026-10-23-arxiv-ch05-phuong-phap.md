@@ -1,6 +1,6 @@
 # arXiv v1 — Plan chương 05: Phương pháp
 
-- **Ngày lập:** 2026-10-23. **Trạng thái:** CHỜ DUYỆT.
+- **Ngày lập:** 2026-10-23. **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-23. User viết "duyệt chương 5" sau lượt trình C3 của Task 6; hiểu là duyệt plan này, gồm ba điểm đã nêu khi trình: phụ lục nhận thêm nội dung (mục 1, ranh giới), không nối τ̂ với Moustakides (mục 2, điểm 1), ước lượng độ dài 2.100–2.400 từ (mục 1).
 - **Plan tổng:** `plans/2026-10-23-arxiv-v1.md`, Task 6. **Outline:** `manuscript/outline.md`, mục 05 (duyệt 2026-10-23).
 - **Tệp sẽ tạo:**
   - `manuscript/vi/05-phuong-phap.md`;

@@ -178,3 +178,5 @@ Mỗi chương một mục, theo khuôn ở `plans/2026-10-23-arxiv-v1.md` §5 (
 - **Còn lại:** độ dài vượt đích 900 khoảng 50%. Plan chương 05 kiểm lại cách ước lượng số từ (`wc -w` đếm âm tiết) trước khi đặt đích.
 
 ### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
+- 2026-10-23 (C3 của chương 05), nguyên văn: "duyệt chương 5".
+- Ghi nhận: user duyệt plan chương 05, không nhận xét gì về chương 04. Chương 04 giữ nguyên bản commit `8441aa3`.
