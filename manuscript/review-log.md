@@ -54,3 +54,42 @@ Mỗi chương một mục, theo khuôn ở `plans/2026-10-23-arxiv-v1.md` §5 (
 - Licence CodeTraceBench: card khai báo MIT; repo dataset không có tệp LICENSE (HF API ở revision ghim trả 404 ngày 2026-10-23). Đã sửa câu "licence chưa rõ" cho đúng fact.
 - `check_numbers.py` sau khi sửa: lỗi 0, kiểm tay 0, 17 claim.
 - Còn lại: cách xưng hô "Thầy/Cô" để user chỉnh.
+
+## Outline (2026-10-23)
+
+- Tệp: `manuscript/outline.md` (plan arxiv-v1, Task 4). Skill `academic-paper`, mode `outline-only`, chạy trong phiên: intake điền từ thiết kế đã duyệt, bỏ bước tìm tài liệu, khuôn của structure architect áp thẳng vào outline.
+
+### Vòng 1 — Đúng/sai, có bằng chứng
+| Mục kiểm | Nguồn đối chiếu | Kết quả |
+|---|---|---|
+| Các mục nguồn được trỏ tới có tồn tại | `grep` tiêu đề của Phần A (§1–§9), Phần B (§1–§10), thiết kế P2 (§2.1–§2.4, §4), P3 (§4, §5, §11), P4 (§4.4, §4.6, §4.7, §11; P4-D1, D10, D11, D16, D18), data card (§1–§7), báo cáo P4 (§1.2–§9) | Có đủ |
+| Tệp ghi chú được trỏ tới | `ls` `docs/2026-10-21-fsm-validation/notes.md`, `docs/2026-10-21-dubey-b3/notes.md`, 19 ghi chú của Task 2 | Có đủ |
+| Section và phạm vi của phụ lục | E1 `table.csv`: section `metric`, `cp`, `edd_paired`, `pfa_expected`, `sens1`, `sens2`, `sens5a`, `sens5b`, `sens6`, `faap`, `position`, `f1`, `rq3_n`; scope `verified`, `SWE`, `TB`, `G3`, từng scaffold; metric `pfa_s0` | Có đủ; khớp danh sách APPENDIX của `render_report.py` |
+| Đại lượng được đảm bảo ≤ α | Phần B §5: "PFA theo trọng số task … Đây là đại lượng được đảm bảo ≤ α" | Bản đầu ghi đảm bảo áp cho PFA theo run (mục 2.2): sai. Đã sửa 2.2 và 4.3 |
+| Số trong outline | 4 scaffold, 5 baseline (Phần B §1); 15 run F⁺ của SWE-agent, outer 0–2, 3 step (báo cáo P4 §9); 49 feature (Phần B mục 20); 25–35 trang (design §4) | Khớp. Số từ đích là chỉ tiêu của plan, không phải số liệu |
+| Không chương nào claim "đầu tiên" | `grep -n "đầu tiên" manuscript/outline.md`: 5 chỗ, đều là thuật ngữ ("bước lỗi đầu tiên", "bước incorrect đầu tiên"), mô tả bài khác, hoặc lời dặn không claim | Đạt |
+
+- Citation: outline không trích tài liệu; chỉ trỏ tới ghi chú, mọi tài liệu ở trạng thái "chưa xác minh".
+- Số liệu: outline không đưa số kết quả mới; số kết quả chỉ được nêu tên metric và nguồn.
+
+### Vòng 2 — Thẩm định
+- RQ1–RQ3 và độ trễ đều có mục thiết kế, kết quả, thảo luận (đối chiếu 1).
+- BC1–BC8 đều có chỗ: sáu bảng ở thân bài, BC3 và BC7 ở phụ lục kèm đoạn tóm tắt ở thân bài (đối chiếu 2). Global Constraints cho phép thân bài hoặc phụ lục.
+- Hai giới hạn của design §3 có chỗ ở 3.5, 8.3, 9.2, 9.3, 10 (đối chiếu 3), cùng mọi mục của báo cáo P4 §9 và thiết kế P3 §11.
+- Nhất quán với #21 (phạm vi, A4, không claim "đầu tiên", `sn-jnl`), #11 (Failure as a Process chỉ có số tổng hợp), #13.4 (số LLM không so trực tiếp), #19 (tiêu chí của 7.7 chọn sau E1).
+- Phương án đơn giản hơn: gộp 04 vào 05, gộp 09 vào 08. Không chọn, vì cấu trúc chương đã chốt ở design §4; bài SE thực nghiệm thường tách riêng phần threats to validity.
+
+### Vòng 3 — Phản biện
+1. Câu hỏi khó nhất về outline: tổng 15.700 từ có quá dài so với 25–35 trang không? Ước lượng dựa trên giả định một từ tiếng Anh ứng với khoảng 1,4 âm tiết tiếng Việt; giả định này chưa đo. Plan từng chương kiểm lại độ dài; nếu GVHD chọn TSE thì bản Anh phải cắt mạnh (U4).
+2. Giả định chưa kiểm:
+   - mục 1.1 cần nguồn cho câu "nhu cầu giám sát online rẻ": paper gốc trong `paper/` chưa có ghi chú đọc kèm câu gốc, plan chương 01 phải xử lý;
+   - các hình ứng viên (Hình 1–3) có thể bị bỏ ở plan chương;
+   - giới hạn độ dài abstract chưa tra.
+3. Mâu thuẫn với tài liệu khác: số thứ tự bảng trong bài sẽ khác "Bảng 1–8" của báo cáo P4. Outline gọi bảng chính là BC1–BC8 để tránh nhầm.
+4. Nghe xuôi nhưng chưa có bằng chứng: liên hệ τ̂ với ước lượng của Moustakides (5.5) để ở dạng điều kiện ("chỉ nêu khi đã kiểm cách đánh chỉ số"), không viết như fact.
+
+### Đã sửa; giới hạn còn lại
+- Đã sửa: đại lượng được đảm bảo ≤ α là PFA theo trọng số task (2.2, 4.3). Bản tóm tắt gửi GVHD thêm cùng chi tiết này ở mục 1.
+- Còn lại: độ dài đích là ước lượng; danh sách hình và thuật ngữ mới là ứng viên, chốt ở plan chương.
+
+### Ý kiến user (điền ở checkpoint Task 4, Bước 5)
