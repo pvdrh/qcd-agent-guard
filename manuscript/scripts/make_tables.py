@@ -120,7 +120,7 @@ def favourable_list(ev):
         rx.favourable(t, "metric", rx.VARIANTS, ["all", "G3"], ["detect", "pfa_task"], "RQ1")
         rx.favourable(t, "oracle", rx.OTHERS, ["all", *rx.AGENTS], ["detect"], "PFA khớp nhau")
         rx.paired(t)
-    out = re.sub(r", ([\w-]+), ([a-z_0-9]+): ", lambda m: f", {VI.get(m.group(1), m.group(1))}, {VI.get(m.group(2), m.group(2))}: ",
+    out = re.sub(r", ([\w-]+), ([A-Za-z_0-9]+): ", lambda m: f", {VI.get(m.group(1), m.group(1))}, {VI.get(m.group(2), m.group(2))}: ",
                  buf.getvalue())
     return out.replace(", all, ", ", gộp, ").replace("B1'", "B1′").lstrip("\n")
 
