@@ -1,6 +1,6 @@
 # arXiv v1 — Plan chương 04: Bài toán
 
-- **Ngày lập:** 2026-10-23. **Trạng thái:** CHỜ DUYỆT.
+- **Ngày lập:** 2026-10-23. **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-23. User viết "duyệt chương 5"; hiểu là checkpoint của Task 5, tức plan này. Hình 1 dùng bộ màu đề xuất ở mục 2, điểm 4.
 - **Plan tổng:** `plans/2026-10-23-arxiv-v1.md`, Task 5. **Outline:** `manuscript/outline.md`, mục 04 (duyệt 2026-10-23).
 - **Tệp sẽ tạo:**
   - `manuscript/vi/04-bai-toan.md`;

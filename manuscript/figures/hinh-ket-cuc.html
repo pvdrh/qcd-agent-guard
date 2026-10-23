@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hình 1 — Kết cục của báo động đầu tiên</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #ffffff;
+      --color-ink:    #000000;
+      --color-muted:  #555555;
+      --color-accent: #b2182b;
+      --font-sans:    Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 760px; width: 100%; }
+
+    .eyebrow {
+      font-size: 0.66rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 400;
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Timeline · Diagram Design · profile paper-qcd</p>
+    <h1>Hình 1 — Kết cục của báo động đầu tiên</h1>
+
+    <!-- Sơ đồ minh họa, không chứa số liệu. Step k nằm ở x = 216 + 32(k − 1), k = 1..12. -->
+    <svg viewBox="0 0 640 456" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hinh-ket-cuc-title hinh-ket-cuc-desc" font-family="Arial, Helvetica, sans-serif">
+      <title id="hinh-ket-cuc-title">Kết cục của báo động đầu tiên trên run S và run F⁺</title>
+      <desc id="hinh-ket-cuc-desc">Sơ đồ minh họa bốn run giả định: một run S có báo động giả, và ba run F⁺ ứng với ba kết cục báo sớm (a &lt; τ), phát hiện (a ≥ τ, độ trễ a − τ) và bỏ lỡ (không có báo động).</desc>
+
+      <rect width="100%" height="100%" fill="#ffffff"/>
+
+      <!-- Trục chung -->
+      <text x="216" y="56" fill="#555555" font-size="11" text-anchor="middle">step 1</text>
+      <text x="568" y="56" fill="#555555" font-size="11" text-anchor="middle">step <tspan font-family="'Times New Roman', Times, serif" font-size="12" font-style="italic">T</tspan></text>
+
+      <!-- Đường cơ sở của 4 run -->
+      <g stroke="#555555" stroke-width="1">
+        <line x1="216" y1="96" x2="568" y2="96"/>
+        <line x1="216" y1="180" x2="568" y2="180"/>
+        <line x1="216" y1="264" x2="568" y2="264"/>
+        <line x1="216" y1="348" x2="568" y2="348"/>
+      </g>
+
+      <!-- Vạch step -->
+      <g stroke="#767676" stroke-width="1">
+        <path d="M216 92v8M248 92v8M280 92v8M312 92v8M344 92v8M376 92v8M408 92v8M440 92v8M472 92v8M504 92v8M536 92v8M568 92v8"/>
+        <path d="M216 176v8M248 176v8M280 176v8M312 176v8M344 176v8M376 176v8M408 176v8M440 176v8M472 176v8M504 176v8M536 176v8M568 176v8"/>
+        <path d="M216 260v8M248 260v8M280 260v8M312 260v8M344 260v8M376 260v8M408 260v8M440 260v8M472 260v8M504 260v8M536 260v8M568 260v8"/>
+        <path d="M216 344v8M248 344v8M280 344v8M312 344v8M344 344v8M376 344v8M408 344v8M440 344v8M472 344v8M504 344v8M536 344v8M568 344v8"/>
+      </g>
+
+      <!-- Đoạn từ τ tới T của run F⁺ -->
+      <g stroke="#000000" stroke-width="3">
+        <line x1="440" y1="180" x2="568" y2="180"/>
+        <line x1="344" y1="264" x2="568" y2="264"/>
+        <line x1="376" y1="348" x2="568" y2="348"/>
+      </g>
+      <g stroke="#000000" stroke-width="1.2">
+        <line x1="440" y1="172" x2="440" y2="188"/>
+        <line x1="344" y1="256" x2="344" y2="272"/>
+        <line x1="376" y1="340" x2="376" y2="356"/>
+      </g>
+      <g fill="#000000" font-family="'Times New Roman', Times, serif" font-size="12" font-style="italic" text-anchor="middle">
+        <text x="440" y="204">τ</text>
+        <text x="344" y="288">τ</text>
+        <text x="376" y="372">τ</text>
+      </g>
+
+      <!-- Độ trễ a − τ của run phát hiện -->
+      <path d="M344 296V300H472V296" fill="none" stroke="#555555" stroke-width="1"/>
+      <text x="408" y="316" fill="#555555" font-family="'Times New Roman', Times, serif" font-size="12" font-style="italic" text-anchor="middle">a − τ</text>
+
+      <!-- Báo động đầu tiên a -->
+      <g fill="#b2182b">
+        <polygon points="402,78 414,78 408,90"/>
+        <polygon points="306,162 318,162 312,174"/>
+        <polygon points="466,246 478,246 472,258"/>
+      </g>
+      <g fill="#000000" font-family="'Times New Roman', Times, serif" font-size="12" font-style="italic" text-anchor="middle">
+        <text x="408" y="72">a</text>
+        <text x="312" y="156">a</text>
+        <text x="472" y="240">a</text>
+      </g>
+
+      <!-- Tên run và kết cục -->
+      <g fill="#000000" font-size="12" font-weight="700">
+        <text x="40" y="92">Run S</text>
+        <text x="40" y="176">Run F<tspan dy="-5" font-size="9">+</tspan></text>
+        <text x="40" y="260">Run F<tspan dy="-5" font-size="9">+</tspan></text>
+        <text x="40" y="344">Run F<tspan dy="-5" font-size="9">+</tspan></text>
+      </g>
+      <g fill="#555555" font-size="11">
+        <text x="40" y="108">báo động giả</text>
+        <text x="40" y="192">báo sớm: <tspan font-family="'Times New Roman', Times, serif" font-size="12" font-style="italic">a</tspan> &lt; <tspan font-family="'Times New Roman', Times, serif" font-size="12" font-style="italic">τ</tspan></text>
+        <text x="40" y="276">phát hiện: <tspan font-family="'Times New Roman', Times, serif" font-size="12" font-style="italic">a</tspan> ≥ <tspan font-family="'Times New Roman', Times, serif" font-size="12" font-style="italic">τ</tspan></text>
+        <text x="40" y="360">bỏ lỡ: không có báo động</text>
+      </g>
+
+      <!-- Chú giải -->
+      <line x1="40" y1="396" x2="600" y2="396" stroke="#000000" stroke-opacity="0.12" stroke-width="0.8"/>
+      <polygon points="40,420 52,420 46,432" fill="#b2182b"/>
+      <text x="60" y="430" fill="#555555" font-size="11"><tspan font-family="'Times New Roman', Times, serif" font-size="12" font-style="italic">a</tspan>: báo động đầu tiên</text>
+      <line x1="220" y1="426" x2="244" y2="426" stroke="#000000" stroke-width="3"/>
+      <text x="252" y="430" fill="#555555" font-size="11">các step từ <tspan font-family="'Times New Roman', Times, serif" font-size="12" font-style="italic">τ</tspan> tới <tspan font-family="'Times New Roman', Times, serif" font-size="12" font-style="italic">T</tspan></text>
+      <line x1="408" y1="426" x2="432" y2="426" stroke="#555555" stroke-width="1"/>
+      <line x1="420" y1="422" x2="420" y2="430" stroke="#767676" stroke-width="1"/>
+      <text x="440" y="430" fill="#555555" font-size="11">một step</text>
+    </svg>
+  </div>
+</body>
+</html>

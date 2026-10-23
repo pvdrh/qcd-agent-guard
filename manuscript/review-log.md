@@ -99,3 +99,82 @@ Mỗi chương một mục, theo khuôn ở `plans/2026-10-23-arxiv-v1.md` §5 (
   - BC3 và BC7 ở phụ lục, thân bài có đoạn tóm tắt;
   - Hình 1–3 là ứng viên, chốt ở plan chương;
   - thuật ngữ mới thêm vào glossary theo từng chương (bước C5).
+
+## Chương 04 — Bài toán (2026-10-23)
+
+- Plan: `plans/2026-10-23-arxiv-ch04-bai-toan.md`, duyệt 2026-10-23. User viết "duyệt chương 5"; hiểu là checkpoint của Task 5, tức plan chương 04. Hình 1 dùng bộ màu đề xuất. Commit: xem `git log` của commit "docs(manuscript): chương 04 — Bài toán".
+- `check_numbers.py`: lỗi 0; cần kiểm tay 1 số; chương không có claim.
+- Độ dài (`wc -w`): bản đầu 1.838 từ; sau khi cắt theo plan còn 1.461, vẫn vượt ngưỡng dừng 1.300 (đích 900). User chọn "Cắt còn ~1.300 (Recommended)" (2026-10-23). Bản cuối 1.365 từ.
+- Hình 1: `manuscript/figures/hinh-ket-cuc.svg`, nguồn `hinh-ket-cuc.html` (skill `diagram-design`, profile `paper-qcd`). Self-check của skill: OK; SVG parse được dạng XML.
+
+### Vòng 1 — Đúng/sai, có bằng chứng
+| Số hoặc mục kiểm | Nguồn đối chiếu | Kết quả |
+|---|---|---|
+| 10 (d ∈ {0, 1, 3, 5, 10}, dòng 66): số duy nhất trong danh sách kiểm tay | Phần B §5; `qcd/p4_eval.py:34` (`DS`) | Khớp |
+| Số dưới 10, script không kiểm: 4 scaffold; ít nhất 5 step; τ = 1; α ∈ {0,05; 0,1}; ngưỡng định vị 0, 1, 3; ba tỷ lệ cộng lại bằng 1 | Phần A §2, §5; Phần B §3, §5, §6; `qcd/labels.py:9` (`MIN_STEPS = 5`); `qcd/p4_eval.py:227` | Khớp |
+| Run là một trajectory duy nhất | Phần A §1; amendment 1 của Phần A, D2; `qcd/build.py:44` (`dedup`) | Khớp sau khi thêm nguồn amendment 1. Quy tắc nhóm trùng chuyển sang 6.1 |
+| Step, aligned | Phần A §2; `qcd/labels.py:39–41` (`include`: `status == "aligned"`) | Khớp |
+| Online | Phần A §8 (danh sách trường và tệp cấm; "chỉ dùng step 1..k") | Khớp sau khi thêm "metadata …, kể cả `step_count`" |
+| τ | Phần A §3; `qcd/labels.py:21–24` (`tau`) | Khớp |
+| τ không phải error-critical step | Phần A §3; ghi chú CodeTracer, tr. 14 và mục "Bước lỗi đầu tiên" | Khớp |
+| Quần thể; `solved` không xác định | Phần A §4; amendment 1 của Phần A, D1; `qcd/labels.py:27–31` (`population`) | Khớp |
+| G, S0 | Phần A §4; Phần B §5; `qcd/p4_eval.py:136` | Khớp |
+| Bộ lọc | Phần A §5; `include` | Khớp. τ ≤ T trùng τ ≤ `step_count`, vì run aligned có T = `step_count`. Phần A ghi run vi phạm "bị loại khỏi F⁺", code loại mọi run vi phạm: 0 run bị ảnh hưởng (plan chương §2, điểm 1) |
+| U; báo động đầu tiên | Phần B §3; design P2 §3; `qcd/detect.py:26–28` (`tie_u`), 55–58 (`first_alarm`, so tuple theo thứ tự từ điển) | Khớp |
+| Ngưỡng theo scaffold và α; h = +∞ | Phần B §3; `qcd/detect.py:45–47` (`conformal_threshold`) | Khớp |
+| B1′ không kiểm soát α | Phần B §1, §3 | Khớp |
+| Mọi báo động trên S là báo động giả | Phần A §4 ("PFA chính đo trên mọi S (bảo thủ)") | Khớp |
+| PFA theo run; PFA theo trọng số task | Phần B §5; `qcd/metrics.py:24` (`ratio`), 32 (`task_mean`); `qcd/p4_eval.py:197` | Khớp |
+| Đảm bảo biên theo scaffold | Design P2 §3; Phần B §5; amendment 2 E8.1, E8.3 | Khớp; câu nêu đủ ba điều: PFA theo trọng số task, theo từng scaffold, đảm bảo biên |
+| Ba kết cục | Phần B §5; `qcd/detect.py:61–62` (`outcome`); `qcd/p4_eval.py:213` | Khớp |
+| Phát hiện-trong-d, mẫu số mọi F⁺ | Phần B §5; `qcd/p4_eval.py:218` | Khớp |
+| Độ trễ a − τ (EDD) | Phần B §5 | Khớp |
+| Định vị chỉ cho M1, M2, B2, B3 | Phần B §5; design P2 §3; amendment 2 E3.4; `qcd/detect.py:65–67` (`tau_hat`); `qcd/p4_eval.py:227` | Khớp |
+| Endpoint chính, họ kiểm định phụ | Phần B §6 | Khớp |
+| Endpoint không phạt độ trễ | Báo cáo P4 §9 | Khớp |
+| So khi PFA khớp nhau | Amendment 2 E10; outline mục 7.4 | Khớp |
+| Hình 1 | Vị trí τ và a trong hình là minh họa; chú thích ghi "Sơ đồ minh họa, không chứa số liệu" | Đạt (CLAUDE.md §4) |
+
+- Citation: 1 khóa (`li2026codetracer`), trạng thái "chưa xác minh" trong `citations.md`. Câu trích ở tr. 14 đã đối chiếu với ghi chú đọc toàn văn.
+- Số liệu: chương không có số kết quả, không có số minh họa lẫn với số thật.
+
+### Vòng 2 — Thẩm định
+- Có đủ các ý của outline mục 04 và plan chương §1, trừ các ý đã chuyển đi:
+  - quy tắc nhóm run trùng (sang 6.1) và run lỗi (sang 6.6), theo plan;
+  - EDD ghép cặp, tỷ lệ a = T, T − a, F1 (sang 6.6) và mục tiêu tune (sang 6.3), theo lựa chọn của user về độ dài.
+  - Plan chương 06 phải nhận các ý này.
+- Thêm ý "online" khi đánh giá phát lại (ngoài outline), như plan chương đã nêu.
+- Nhất quán với:
+  - #21: không có số kết quả, không claim;
+  - #11: không nhắc nhãn Failure as a Process;
+  - #13: hiệu chỉnh trên run S; chi tiết 1 run mỗi task để ở 5.4;
+  - #8: PFA theo run được báo cáo nhưng không phải đại lượng được đảm bảo, đúng Phần B §5.
+- Phương án đơn giản hơn là bỏ hình (phương án C của plan); không chọn.
+
+### Vòng 3 — Phản biện
+1. **Câu hỏi khó nhất:** vì sao báo động trước τ trên run F⁺ không tính là báo động giả, và vì sao ràng buộc chỉ đặt trên run S?
+   - Chương nêu định nghĩa và hệ quả: báo sớm được báo riêng và không bị ràng buộc.
+   - Pre-registration không ghi lý do, nên chương không tự thêm.
+   - Đề xuất đưa câu hỏi này vào 9.2 (plan chương 09).
+2. **Giả định chưa kiểm, edge case:**
+   - đảm bảo biên cần exchangeability giữa task hiệu chỉnh và task test (5.4, 9.4);
+   - run có τ = 1: mọi báo động đều là phát hiện, nên trên nhóm này tỷ lệ phát hiện không phản ánh việc tránh báo sớm. Chương giữ câu "được báo riêng" của Phần A §5; số run có τ = 1 thuộc 6.1;
+   - run S có G khác rỗng vẫn tính báo động giả, tức cách đo bảo thủ; PFA trên S0 bổ sung cho điều này.
+3. **Mâu thuẫn với chương khác:**
+   - outline, mục "Tổng quan mạch bài", ghi "ràng buộc PFA theo run", lệch 4.3. Sửa ở plan chương 01;
+   - các plan chương sau phải giữ các trỏ 2.1, 2.3, 5.2, 5.4, 5.5, 6.1, 6.3, 6.6, 6.7, 6.9, 7.4, 9.2. Riêng 5.2 phải sửa nếu bảng tách step chuyển sang phụ lục.
+4. **Nghe xuôi nhưng chưa có bằng chứng:**
+   - "bài CodeTracer không nói step này trùng với step `incorrect` đầu tiên" là khẳng định phủ định, căn cứ lượt đọc toàn văn tr. 1–23. Đã ghi ở `citations.md` để user tra ở Task 17;
+   - câu "không giả định đã biết phân phối" so với QCD cổ điển: chương 02 phải nêu điều kiện của kết quả cổ điển, kèm trích dẫn.
+- Grep từ khẳng định: 5 chỗ "đầu tiên" (dòng 19, 21, 40, 55, 64). Cả 5 đều là thuật ngữ ("step `incorrect` đầu tiên", "báo động đầu tiên"), không có claim.
+
+### Đã sửa; giới hạn còn lại
+- **Đã sửa:**
+  - script báo "dấu chấm thập phân kiểu Anh: 9.2" vì câu viết "mục 2.3 và 9.2"; đổi thành "mục 2.3 và mục 9.2";
+  - thêm nguồn amendment 1 của Phần A cho "trajectory duy nhất";
+  - câu về online thêm metadata và `step_count`;
+  - rút độ dài từ 1.838 xuống 1.365 từ, theo lựa chọn của user.
+- **Hình 1:** τ nghiêng bằng Arial trông như T, nên các ký hiệu toán dùng Times New Roman nghiêng.
+- **Còn lại:** độ dài vượt đích 900 khoảng 50%. Plan chương 05 kiểm lại cách ước lượng số từ (`wc -w` đếm âm tiết) trước khi đặt đích.
+
+### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
