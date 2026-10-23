@@ -1,6 +1,6 @@
 # arXiv v1 — Plan chương 06: Thiết kế thực nghiệm
 
-- **Ngày lập:** 2026-10-23. **Trạng thái:** CHỜ DUYỆT.
+- **Ngày lập:** 2026-10-23. **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-23. User trả lời "duyệt" ở lượt trình C3 của Task 7; theo lời trình, câu này nghĩa là duyệt plan và chọn phương án A ở mục 2, điểm 1 (run mô tả nhỏ, quyết định #22).
 - **Plan tổng:** `plans/2026-10-23-arxiv-v1.md`, Task 7. **Outline:** `manuscript/outline.md`, mục 06 (duyệt 2026-10-23).
 - **Tệp sẽ tạo:**
   - `manuscript/vi/06-thiet-ke-thuc-nghiem.md`;
@@ -187,7 +187,7 @@
    - **Số run vi phạm τ ≤ `step_count`:** Phần A §5 yêu cầu báo số này. Không run nào trong `results/` ghi nó; bảng đếm của P1 không tách được bộ lọc này. Kiểm chỉ đọc trên `runs.parquet` khi lập plan cho 0 dòng manifest vi phạm, nhưng đây chưa phải số được phép trích (CLAUDE.md §4), vì không có run lưu lại.
    - **Độ dài run S so với F⁺:** mục 5.2 đã viết "run F⁺ thường dài hơn run S (mục 6.1)". Số duy nhất hiện có (trung vị 34 so với 25 step) nằm ở `results/p2-design-stats/20261021-094740_seed0`. Run này có từ trước P3, không có trường `code_dirty`, và không thuộc danh sách nguồn của design §5.2.
    - **Phương án:**
-     - **(A, khuyến nghị)** chạy một run mô tả nhỏ, trả lời cả hai số. Script trong `docs/2026-10-23-arxiv-ch06/scripts/`, commit trước khi chạy; chỉ đọc `runs.parquet` (τ, `step_count`, quần thể, số step, cột `include`); ghi `results/p1-describe-ch06/…` gồm `params.json` (có `code_dirty`), `table.csv`, `env.txt`. Chạy vài giây; không đọc dự đoán hay kết quả của phương pháp nào. Đây là ngoại lệ của "không run mới" (#21), nên nếu user chọn thì ghi vào `decisions.md`.
+     - **(A, khuyến nghị)** chạy một run mô tả nhỏ, trả lời cả hai số. Script trong `docs/2026-10-23-arxiv-ch06/scripts/`, commit trước khi chạy; chỉ đọc `runs.parquet` (τ, `step_count`, quần thể, số step, cột `include`); ghi `results/p1-describe-arxiv/…` gồm `params.json` (có `code_dirty`), `table.csv`, `env.txt`. Chạy vài giây; không đọc dự đoán hay kết quả của phương pháp nào. Đây là ngoại lệ của "không run mới" (#21), nên nếu user chọn thì ghi vào `decisions.md`.
      - **(B)** không chạy gì: Bảng 4 ghi "số run vi phạm không được báo cáo" thành sai lệch về báo cáo; độ dài run trích `p2-design-stats`, tức mở rộng danh sách nguồn của design §5.2 cho một run trước P3.
      - **(C)** không chạy, không mở rộng nguồn: τ như (B); bỏ câu về độ dài run ở 6.1, và sửa lý do ở mục 5.2 thành câu không cần số liệu (bộ đếm cộng dồn tăng theo k, nên tách được run dài với run ngắn mà không nhận ra thay đổi nào); chạy lại C6–C8 cho chương 05.
 2. **Độ dài run theo quần thể** đi cùng điểm 1. Nếu chọn (A), hai số này có claim theo hàng của run mới.
@@ -311,6 +311,18 @@ if __name__ == "__main__":
 - [ ] **Bước 4: chạy** `python -I -X utf8 manuscript/scripts/make_tables.py`, rồi `python -m pytest -q tests/test_manuscript.py`. Kỳ vọng: 15 test pass; `bang-du-lieu.md` có dòng `| Gộp | 1.214 (502) | 1.012 (271) | 539 (236) |`.
 - [ ] **Bước 5:** chạy `python -I -X utf8 manuscript/scripts/check_numbers.py`. Kỳ vọng: lỗi 0 (số của bảng đều có trong E1).
 - [ ] **Bước 6:** `python -m pytest -q tests/` pass; commit `feat(manuscript): bảng dữ liệu cho chương 06`.
+
+**C4, phần 2 — run mô tả (phương án A, #22; thêm sau khi duyệt):**
+- [ ] **Bước 7: viết test fail** trong `tests/test_manuscript.py` cho hàm `describe(runs)` của `docs/2026-10-23-arxiv-ch06/scripts/describe_arxiv.py`, trên bảng run tổng hợp:
+  - đếm đúng số dòng có τ > `step_count`, kể cả dòng không được giữ;
+  - trung vị và phân vị 90 của số step theo quần thể chỉ tính trên run `include`; một run bị loại có số step khác hẳn để bắt lỗi lọc.
+- [ ] **Bước 8: chạy test.** Kỳ vọng: lỗi vì script chưa có.
+- [ ] **Bước 9: viết script.**
+  - `describe(runs)` trả các dòng (`section`, `scope`, `metric`, `value`), cùng dạng với `p2-design-stats`: section `tau_check` (scope `manifest`) và `length` (gộp và 4 scaffold; S, F⁺, F⁰; `_median`, `_q90` làm tròn 1 chữ số, `_n`).
+  - `main(path)` đọc `runs.parquet`, rồi ghi run bằng `qcd.p3.write_run` (CLAUDE.md §12; `extra` = chính script), kèm sha256 của đầu vào.
+- [ ] **Bước 10:** test pass; `python -m pytest -q tests/` pass; commit script và test.
+- [ ] **Bước 11: chạy** `python -I -X utf8 docs/2026-10-23-arxiv-ch06/scripts/describe_arxiv.py data/processed/codetracebench-aa213b8`. Kỳ vọng: `code_dirty: false`; `tau_gt_step_count` = 0; trung vị S 25, F⁺ 34 (trùng `p2-design-stats`).
+- [ ] **Bước 12: thêm run vào nguồn của `check_numbers.py`:** đọc thêm `results/p1-describe-arxiv/*/` như các run P3, P4, và thêm khóa `d6` vào `TABLES` cho claim theo hàng. Chạy lại test và script kiểm; commit run cùng thay đổi này.
 
 **C5:**
 1. Sửa glossary như mục 1.

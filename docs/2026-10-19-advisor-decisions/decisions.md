@@ -442,6 +442,25 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
     - P6 (bản thảo tiếng Việt) bắt đầu với phạm vi RQ1–RQ3.
   - Repo `pvdrh/paper_ai` đang private. Cách công bố code phải quyết trước khi đăng (design §8).
 
+## #22 — Một run mô tả dữ liệu cho chương 06, ngoại lệ của "không chạy thêm" ở #21 (2026-10-23)
+
+- **Căn cứ:**
+  - Plan chương 06 `plans/2026-10-23-arxiv-ch06-thiet-ke-thuc-nghiem.md`, mục 2, điểm 1.
+  - Phần A §5 yêu cầu báo số run vi phạm τ ≤ `step_count`. Chưa run nào trong `results/` ghi số này; bảng đếm của P1 không tách được bộ lọc này.
+  - Chương 05, mục 5.2, viết "run F⁺ thường dài hơn run S (mục 6.1)". Số duy nhất hiện có nằm ở `results/p2-design-stats/20261021-094740_seed0`, run trước P3, ngoài danh sách nguồn của design arXiv §5.2.
+- **Quyết định** (user trả lời "duyệt" ở checkpoint C3 của chương 06, ngày 2026-10-23; lời trình nêu rằng "duyệt" nghĩa là chọn phương án A):
+  - Chạy một run mô tả `results/p1-describe-arxiv/…`, bằng script `docs/2026-10-23-arxiv-ch06/scripts/describe_arxiv.py` có test, commit trước khi chạy.
+  - Run chỉ đọc `runs.parquet` của P1. Nó ghi số dòng manifest có τ > `step_count`, và trung vị, phân vị 90 của số step theo quần thể trên các run được giữ, gộp và theo scaffold.
+  - Run không đọc dự đoán, ngưỡng hay kết quả của phương pháp nào, và không tính metric nào trên fold test.
+  - Run được thêm vào danh sách nguồn số liệu của design arXiv §5.2; `check_numbers.py` đọc nó như các run P3, P4.
+- **Phương án đã cân nhắc:**
+  - (B) Không chạy: ghi việc thiếu số run vi phạm thành sai lệch về báo cáo; trích độ dài run từ `p2-design-stats` (không có trường `code_dirty`).
+  - (C) Không chạy, không mở rộng nguồn: bỏ câu về độ dài run ở 6.1 và sửa câu ở 5.2.
+- **Thay thế một phần:** #21, điểm 3 ("không chạy thêm thực nghiệm"): thêm đúng một ngoại lệ này. Run này mô tả dữ liệu, không phải thực nghiệm.
+- **Hệ quả:**
+  - Bảng sai lệch của chương 06 có một dòng cho run này: số mô tả của dữ liệu, bổ sung sau E1 theo yêu cầu của Phần A §5; không phải phân tích mới.
+  - Mục 6.1 dùng run này cho số run vi phạm và độ dài run.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)

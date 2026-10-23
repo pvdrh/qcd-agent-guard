@@ -267,3 +267,5 @@ Mỗi chương một mục, theo khuôn ở `plans/2026-10-23-arxiv-v1.md` §5 (
   - Phụ lục (Task 15): như ranh giới ở plan chương 05, thêm nghĩa nhóm luật F, S và mã E9 của ruff.
 
 ### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
+- 2026-10-23 (C3 của chương 06), nguyên văn: "duyệt".
+- Ghi nhận: user duyệt plan chương 06 (phương án A, #22), không nhận xét gì về chương 05. Chương 05 giữ nguyên bản commit `f91b4b6`.
