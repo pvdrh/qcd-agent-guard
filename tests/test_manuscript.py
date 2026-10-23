@@ -1,0 +1,109 @@
+"""Script kiểm số liệu và khóa trích dẫn của bản thảo (design arXiv v1 §5.2, §6; plan arxiv-v1 Task 1)."""
+import importlib.util
+import pathlib
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location("check_numbers", ROOT / "manuscript" / "scripts" / "check_numbers.py")
+cn = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(cn)
+
+
+def _src(tmp_path):
+    (tmp_path / "t.csv").write_text("section,ref,alpha,mean,lo,hi,p_holm,n_runs\n"
+                                    "test,A4,0.05,0.0331,0.0121,0.0544,0.011283,\n"
+                                    "test,B0,0.05,0.0412,0.0213,0.0611,0.000102,\n"
+                                    "metric,,0.1,-0.0123,-0.0301,0.0049,,2765\n", encoding="utf-8")
+    (tmp_path / "note.md").write_text("Theo tác giả: bắt 42,3% thất bại; 21,88 ms; 49 feature.\n", encoding="utf-8")
+    (tmp_path / "params.json").write_text('{"reps": 10000, "note": "CPU 3,5%", "sha": "05b8d175975465be"}', encoding="utf-8")
+    return cn.sources([tmp_path / "note.md"], [tmp_path / "t.csv"], [tmp_path / "params.json"])
+
+
+def _check(tmp_path, text, name="ch.md", allow=None, pinned=None):
+    (tmp_path / name).write_text(text, encoding="utf-8")
+    return cn.check([tmp_path / name], *_src(tmp_path), allow or {}, pinned or {})
+
+
+def test_numbers_from_sources_pass_in_vietnamese_format(tmp_path):
+    probs, _ = _check(tmp_path, "Có 2.765 run, 10.000 lần rút; Δ = 0,033 [0,012; 0,054]; Δ = −0,012 [−0,030; 0,005];\n"
+                                "p Holm = 0,01128; độ trễ 21,88 ms; CPU 3,5%; theo tác giả 42,3%.\n")
+    assert probs == []
+
+
+def test_planted_wrong_number_is_reported_with_its_line(tmp_path):
+    probs, _ = _check(tmp_path, "Dòng một.\nCó 2.766 run.\n")
+    assert len(probs) == 1 and "ch.md:2" in probs[0] and "2.766" in probs[0]
+
+
+def test_value_with_ci_must_match_one_source_row(tmp_path):
+    probs, _ = _check(tmp_path, "PFA 0,033 [0,012; 0,055]. Δ = 0,012 [−0,030; 0,005].\n")
+    assert len(probs) == 2 and all("CI" in p for p in probs)
+
+
+def test_weakly_checked_numbers_are_listed_for_manual_check(tmp_path):
+    """Nguồn chứa gần như mọi tỷ lệ 0,000–1,000 và mọi số nguyên < 1.000: chỉ liệt kê, không tính là đã kiểm."""
+    probs, weak = _check(tmp_path, "Tỷ lệ 0,033; 21,88 ms; 49 feature; 2.765 run; p = 0,01128; Δ = 0,033 [0,012; 0,054].\n")
+    assert probs == [] and [w.split(": ")[-1] for w in weak] == ["0,033", "21,88", "49"]
+
+
+def test_english_decimal_point_is_reported_once(tmp_path):
+    probs, _ = _check(tmp_path, "α = 0.05 và tỷ lệ 0.033; δ = 1.5.\n")
+    assert len(probs) == 3 and all("kiểu Anh" in p for p in probs)
+
+
+def test_references_code_citations_dates_versions_and_small_integers_are_skipped(tmp_path):
+    text = ("RQ1 ở mục 4.2, Bảng 12, Hình 10, §5.2, #21, 3 seed, ngày 2026-10-22, `results/p4-eval/20261022-201757_seed0`,\n"
+            "[@page1954, tr. 100], arXiv 2608.27808v2, ruff 0.15.12, máy i5-8300H, P4-D10, E9.1, α = 0,05, β = 0,1, α ∈ {0,05; 0,1}.\n"
+            "```\nx = 12345\n```\n<!-- ghi chú 777 -->\n")
+    assert _check(tmp_path, text) == ([], [])
+
+
+def test_allowlist_needs_the_exact_number(tmp_path):
+    probs, _ = _check(tmp_path, "Năm 2026, có 4.900 feature.\n", allow={"2026": "năm"})
+    assert len(probs) == 1 and "4.900" in probs[0]
+
+
+def test_claim_pins_a_value_to_its_row_and_file(tmp_path):
+    _src(tmp_path)
+    (tmp_path / "claims.md").write_text("| Tệp | Run | Lọc | Mẫu |\n|---|---|---|---|\n"
+                                        "| ch.md | e1 | section=test; ref=A4; alpha=0.05 | Δ = {mean} [{lo}; {hi}], p Holm = {p_holm:5} |\n"
+                                        "| ch.md | e1 | section=metric | {n_runs:i} run |\n", encoding="utf-8")
+    pinned, cprobs = cn.render_claims(tmp_path / "claims.md", {"e1": tmp_path / "t.csv"})
+    assert cprobs == [] and pinned["ch.md"] == ["Δ = 0,033 [0,012; 0,054], p Holm = 0,01128", "2.765 run"]
+    ok, _ = _check(tmp_path, "Với A4, Δ = 0,033 [0,012; 0,054], p Holm = 0,01128 trên 2.765 run.\n", pinned=pinned)
+    swapped, _ = _check(tmp_path, "Với A4, Δ = 0,041 [0,021; 0,061], p Holm = 0,00010 trên 2.765 run.\n", pinned=pinned)
+    assert ok == [] and len(swapped) == 1 and "claim" in swapped[0]
+
+
+def test_claim_filter_must_select_exactly_one_row_and_literal_must_be_in_its_source(tmp_path):
+    _src(tmp_path)
+    (tmp_path / "claims.md").write_text("| Tệp | Run | Lọc | Mẫu |\n|---|---|---|---|\n"
+                                        "| ch.md | e1 | section=test | {mean} |\n"
+                                        f"| ch.md | {(tmp_path / 'note.md').as_posix()} |  | 42,3% |\n"
+                                        f"| ch.md | {(tmp_path / 'note.md').as_posix()} |  | 43,2% |\n", encoding="utf-8")
+    pinned, cprobs = cn.render_claims(tmp_path / "claims.md", {"e1": tmp_path / "t.csv"})
+    assert len(cprobs) == 2 and "2 hàng" in cprobs[0] and "43,2%" in cprobs[1] and pinned["ch.md"] == ["42,3%"]
+
+
+def test_headline_files_need_every_checked_number_pinned(tmp_path):
+    probs, weak = _check(tmp_path, "Phát hiện 0,033 trên 2.765 run.\n", name="00-tom-tat.md", pinned={"00-tom-tat.md": ["2.765 run"]})
+    assert weak == [] and len(probs) == 1 and "0,033" in probs[0] and "claim" in probs[0]
+
+
+def test_cite_keys_must_be_in_bib_and_citation_table(tmp_path):
+    (tmp_path / "refs.bib").write_text("@article{page1954,\n  title={Continuous inspection schemes}}\n@misc{lee2026,\n}\n", encoding="utf-8")
+    (tmp_path / "citations.md").write_text("| Khóa | Trạng thái |\n|---|---|\n| `page1954` | user đã tra (2026-10-30) |\n"
+                                           "| `lee2026` | chưa xác minh |\n", encoding="utf-8")
+    (tmp_path / "ch.md").write_text("Theo [@page1954; @lee2026, tr. 3], và @kim2026 cho rằng; email a@b.com; `@pytest.fixture`.\n",
+                                    encoding="utf-8")
+    probs, unverified = cn.cite_problems([tmp_path / "ch.md"], tmp_path / "refs.bib", tmp_path / "citations.md")
+    assert len(probs) == 2 and all("kim2026" in p for p in probs) and unverified == 1
+
+
+def test_manuscript_passes_number_and_cite_checks(monkeypatch):
+    """AX-2: các chương đã có trong manuscript/vi qua được script kiểm; chưa có chương nào thì bỏ qua."""
+    if not list((ROOT / "manuscript" / "vi").glob("*.md")):
+        pytest.skip("chưa có chương nào")
+    monkeypatch.chdir(ROOT)
+    assert cn.main([]) == 0

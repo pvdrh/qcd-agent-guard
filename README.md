@@ -23,6 +23,7 @@ Trạng thái và mọi quyết định thiết kế: `docs/2026-10-19-advisor-d
   - `env.txt`.
 - `docs/` — tài liệu theo ngày: thiết kế, pre-registration, data card, ghi chú validate.
 - `plans/` — plan từng giai đoạn.
+- `manuscript/` — bản thảo arXiv v1: `vi/` (bản Việt, một file mỗi chương), `scripts/check_numbers.py` (kiểm số liệu và khóa trích dẫn: `python -I -X utf8 manuscript/scripts/check_numbers.py`), `claims.md`, `citations.md`, `refs.bib`, `review-log.md`. Plan: `plans/2026-10-23-arxiv-v1.md`.
 - `paper/` — các bài tham khảo gốc.
 - `CLAUDE.md` — quy tắc làm việc của dự án.
 
