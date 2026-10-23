@@ -1,0 +1,125 @@
+<svg viewBox="0 0 640 496" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hinh-phat-hien-pfa-title hinh-phat-hien-pfa-desc" font-family="Arial, Helvetica, sans-serif" font-size="11">
+<title id="hinh-phat-hien-pfa-title">PFA theo trọng số task và tỷ lệ phát hiện, phạm vi gộp</title>
+<desc id="hinh-phat-hien-pfa-desc">Trung bình 5 seed và CI 95% của PFA theo trọng số task và tỷ lệ phát hiện cho 8 phương pháp, ở α = 0,1 (hàng trên) và α = 0,05 (hàng dưới); đường nét đứt là mức α.</desc>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="8" y="24" font-weight="700">α = 0,1</text>
+<line x1="70.0" y1="36" x2="70.0" y2="202" stroke="#000000" stroke-opacity="0.08"/>
+<text x="70.0" y="215" fill="#555555" text-anchor="middle">0</text>
+<line x1="155.7" y1="36" x2="155.7" y2="202" stroke="#000000" stroke-opacity="0.08"/>
+<text x="155.7" y="215" fill="#555555" text-anchor="middle">0,05</text>
+<line x1="241.4" y1="36" x2="241.4" y2="202" stroke="#000000" stroke-opacity="0.08"/>
+<text x="241.4" y="215" fill="#555555" text-anchor="middle">0,1</text>
+<line x1="70" y1="202" x2="310" y2="202" stroke="#bdbdbd"/>
+<text x="190.0" y="230" fill="#555555" text-anchor="middle">PFA theo trọng số task</text>
+<line x1="241.4" y1="36" x2="241.4" y2="202" stroke="#000000" stroke-dasharray="3,3"/>
+<text x="62" y="50" text-anchor="end">M1</text>
+<line x1="164.8" y1="46" x2="222.5" y2="46" stroke="#b2182b" stroke-width="1.5"/>
+<circle cx="192.8" cy="46" r="4" fill="#b2182b" stroke="#b2182b" stroke-width="1.5"/>
+<text x="62" y="70" text-anchor="end">M2</text>
+<line x1="168.5" y1="66" x2="228.7" y2="66" stroke="#555555" stroke-width="1.5"/>
+<circle cx="197.6" cy="66" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<text x="62" y="90" text-anchor="end">B0</text>
+<line x1="184.0" y1="86" x2="249.6" y2="86" stroke="#555555" stroke-width="1.5"/>
+<circle cx="215.7" cy="86" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<text x="62" y="110" text-anchor="end">B1</text>
+<line x1="196.9" y1="106" x2="258.2" y2="106" stroke="#555555" stroke-width="1.5"/>
+<circle cx="226.5" cy="106" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<text x="62" y="130" text-anchor="end">B2</text>
+<line x1="180.0" y1="126" x2="244.1" y2="126" stroke="#555555" stroke-width="1.5"/>
+<circle cx="211.2" cy="126" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<text x="62" y="150" text-anchor="end">B3</text>
+<line x1="166.6" y1="146" x2="223.4" y2="146" stroke="#555555" stroke-width="1.5"/>
+<circle cx="194.4" cy="146" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<text x="62" y="170" text-anchor="end">B4</text>
+<line x1="178.5" y1="166" x2="240.3" y2="166" stroke="#555555" stroke-width="1.5"/>
+<circle cx="208.2" cy="166" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<text x="62" y="190" text-anchor="end">B1′</text>
+<line x1="75.1" y1="186" x2="102.9" y2="186" stroke="#555555" stroke-width="1.5"/>
+<circle cx="87.5" cy="186" r="4" fill="#ffffff" stroke="#555555" stroke-width="1.5"/>
+<line x1="350.0" y1="36" x2="350.0" y2="202" stroke="#000000" stroke-opacity="0.08"/>
+<text x="350.0" y="215" fill="#555555" text-anchor="middle">0</text>
+<line x1="418.6" y1="36" x2="418.6" y2="202" stroke="#000000" stroke-opacity="0.08"/>
+<text x="418.6" y="215" fill="#555555" text-anchor="middle">0,1</text>
+<line x1="487.1" y1="36" x2="487.1" y2="202" stroke="#000000" stroke-opacity="0.08"/>
+<text x="487.1" y="215" fill="#555555" text-anchor="middle">0,2</text>
+<line x1="555.7" y1="36" x2="555.7" y2="202" stroke="#000000" stroke-opacity="0.08"/>
+<text x="555.7" y="215" fill="#555555" text-anchor="middle">0,3</text>
+<line x1="350" y1="202" x2="590" y2="202" stroke="#bdbdbd"/>
+<text x="470.0" y="230" fill="#555555" text-anchor="middle">Tỷ lệ phát hiện</text>
+<line x1="513.5" y1="46" x2="564.0" y2="46" stroke="#b2182b" stroke-width="1.5"/>
+<circle cx="539.0" cy="46" r="4" fill="#b2182b" stroke="#b2182b" stroke-width="1.5"/>
+<line x1="510.4" y1="66" x2="562.4" y2="66" stroke="#555555" stroke-width="1.5"/>
+<circle cx="536.3" cy="66" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<line x1="496.5" y1="86" x2="540.1" y2="86" stroke="#555555" stroke-width="1.5"/>
+<circle cx="518.3" cy="86" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<line x1="414.5" y1="106" x2="439.5" y2="106" stroke="#555555" stroke-width="1.5"/>
+<circle cx="427.0" cy="106" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<line x1="456.8" y1="126" x2="500.1" y2="126" stroke="#555555" stroke-width="1.5"/>
+<circle cx="478.3" cy="126" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<line x1="485.9" y1="146" x2="526.1" y2="146" stroke="#555555" stroke-width="1.5"/>
+<circle cx="505.4" cy="146" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<line x1="489.1" y1="166" x2="536.0" y2="166" stroke="#555555" stroke-width="1.5"/>
+<circle cx="512.6" cy="166" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<line x1="367.5" y1="186" x2="383.1" y2="186" stroke="#555555" stroke-width="1.5"/>
+<circle cx="375.1" cy="186" r="4" fill="#ffffff" stroke="#555555" stroke-width="1.5"/>
+<text x="8" y="260" font-weight="700">α = 0,05</text>
+<line x1="70.0" y1="272" x2="70.0" y2="438" stroke="#000000" stroke-opacity="0.08"/>
+<text x="70.0" y="451" fill="#555555" text-anchor="middle">0</text>
+<line x1="155.7" y1="272" x2="155.7" y2="438" stroke="#000000" stroke-opacity="0.08"/>
+<text x="155.7" y="451" fill="#555555" text-anchor="middle">0,05</text>
+<line x1="241.4" y1="272" x2="241.4" y2="438" stroke="#000000" stroke-opacity="0.08"/>
+<text x="241.4" y="451" fill="#555555" text-anchor="middle">0,1</text>
+<line x1="70" y1="438" x2="310" y2="438" stroke="#bdbdbd"/>
+<text x="190.0" y="466" fill="#555555" text-anchor="middle">PFA theo trọng số task</text>
+<line x1="155.7" y1="272" x2="155.7" y2="438" stroke="#000000" stroke-dasharray="3,3"/>
+<text x="62" y="286" text-anchor="end">M1</text>
+<line x1="112.3" y1="282" x2="149.5" y2="282" stroke="#b2182b" stroke-width="1.5"/>
+<circle cx="129.8" cy="282" r="4" fill="#b2182b" stroke="#b2182b" stroke-width="1.5"/>
+<text x="62" y="306" text-anchor="end">M2</text>
+<line x1="120.4" y1="302" x2="165.0" y2="302" stroke="#555555" stroke-width="1.5"/>
+<circle cx="141.7" cy="302" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<text x="62" y="326" text-anchor="end">B0</text>
+<line x1="126.4" y1="322" x2="176.0" y2="322" stroke="#555555" stroke-width="1.5"/>
+<circle cx="149.8" cy="322" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<text x="62" y="346" text-anchor="end">B1</text>
+<line x1="117.7" y1="342" x2="156.8" y2="342" stroke="#555555" stroke-width="1.5"/>
+<circle cx="136.1" cy="342" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<text x="62" y="366" text-anchor="end">B2</text>
+<line x1="109.8" y1="362" x2="149.9" y2="362" stroke="#555555" stroke-width="1.5"/>
+<circle cx="129.0" cy="362" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<text x="62" y="386" text-anchor="end">B3</text>
+<line x1="110.1" y1="382" x2="149.5" y2="382" stroke="#555555" stroke-width="1.5"/>
+<circle cx="128.7" cy="382" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<text x="62" y="406" text-anchor="end">B4</text>
+<line x1="104.9" y1="402" x2="141.5" y2="402" stroke="#555555" stroke-width="1.5"/>
+<circle cx="122.2" cy="402" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<text x="62" y="426" text-anchor="end">B1′</text>
+<line x1="75.1" y1="422" x2="102.9" y2="422" stroke="#555555" stroke-width="1.5"/>
+<circle cx="87.5" cy="422" r="4" fill="#ffffff" stroke="#555555" stroke-width="1.5"/>
+<line x1="350.0" y1="272" x2="350.0" y2="438" stroke="#000000" stroke-opacity="0.08"/>
+<text x="350.0" y="451" fill="#555555" text-anchor="middle">0</text>
+<line x1="418.6" y1="272" x2="418.6" y2="438" stroke="#000000" stroke-opacity="0.08"/>
+<text x="418.6" y="451" fill="#555555" text-anchor="middle">0,1</text>
+<line x1="487.1" y1="272" x2="487.1" y2="438" stroke="#000000" stroke-opacity="0.08"/>
+<text x="487.1" y="451" fill="#555555" text-anchor="middle">0,2</text>
+<line x1="555.7" y1="272" x2="555.7" y2="438" stroke="#000000" stroke-opacity="0.08"/>
+<text x="555.7" y="451" fill="#555555" text-anchor="middle">0,3</text>
+<line x1="350" y1="438" x2="590" y2="438" stroke="#bdbdbd"/>
+<text x="470.0" y="466" fill="#555555" text-anchor="middle">Tỷ lệ phát hiện</text>
+<line x1="458.3" y1="282" x2="504.0" y2="282" stroke="#b2182b" stroke-width="1.5"/>
+<circle cx="481.0" cy="282" r="4" fill="#b2182b" stroke="#b2182b" stroke-width="1.5"/>
+<line x1="445.9" y1="302" x2="488.5" y2="302" stroke="#555555" stroke-width="1.5"/>
+<circle cx="467.0" cy="302" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<line x1="448.6" y1="322" x2="485.7" y2="322" stroke="#555555" stroke-width="1.5"/>
+<circle cx="467.2" cy="322" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<line x1="385.7" y1="342" x2="404.1" y2="342" stroke="#555555" stroke-width="1.5"/>
+<circle cx="394.9" cy="342" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<line x1="419.9" y1="362" x2="453.7" y2="362" stroke="#555555" stroke-width="1.5"/>
+<circle cx="436.6" cy="362" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<line x1="425.4" y1="382" x2="457.0" y2="382" stroke="#555555" stroke-width="1.5"/>
+<circle cx="440.9" cy="382" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<line x1="426.1" y1="402" x2="463.8" y2="402" stroke="#555555" stroke-width="1.5"/>
+<circle cx="444.5" cy="402" r="4" fill="#555555" stroke="#555555" stroke-width="1.5"/>
+<line x1="367.5" y1="422" x2="383.1" y2="422" stroke="#555555" stroke-width="1.5"/>
+<circle cx="375.1" cy="422" r="4" fill="#ffffff" stroke="#555555" stroke-width="1.5"/>
+</svg>

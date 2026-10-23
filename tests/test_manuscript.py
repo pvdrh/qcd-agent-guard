@@ -174,3 +174,56 @@ def test_describe_counts_tau_violations_on_every_row_and_lengths_only_on_kept_ru
     assert v[("length", "all", "F+_median")] == 8 and v[("length", "all", "F+_n")] == 1
     assert v[("length", "all", "S_median")] == 8 and v[("length", "all", "S_q90")] == 9.6
     assert v[("length", "B", "S_n")] == 1
+
+
+@pytest.fixture
+def mf():
+    return _load("manuscript", "scripts", "make_figures.py")
+
+
+def test_vi_text_converts_decimals_minus_and_thousands_outside_code(mt):
+    s = "| B1' | 0.089 ± 0.004 [-0.003; 0.108] | -0.000 | 119225 | `results/p4-eval/20261022-201757_seed0` |"
+    assert mt.vi_text(s) == "| B1' | 0,089 ± 0,004 [−0,003; 0,108] | 0,000 | 119.225 | `results/p4-eval/20261022-201757_seed0` |"
+
+
+def test_paper_tables_are_the_eight_p4_tables_with_the_same_numbers(monkeypatch, mt):
+    """Bảng 1–8 của báo cáo P4, chỉ đổi định dạng: mọi số của bảng mới trùng số của bảng cùng số trong bang-chinh.md."""
+    monkeypatch.chdir(ROOT)
+    ours = mt.paper_tables(mt.E1_DIR, mt.E2_DIR)
+    assert sorted(ours) == list(range(1, 9))
+    p4 = mt.p4_sections(open(mt.P4_TABLES, encoding="utf-8").read())
+    for n, md in ours.items():
+        assert mt.numbers(md, vi=True) == mt.numbers(p4[n], vi=False), n
+
+
+def test_favourable_list_values_are_those_of_the_p4_report(monkeypatch, mt):
+    """Phần giá trị của mỗi dòng (sau dấu hai chấm cuối) có nguyên văn trong báo cáo P4 §7."""
+    monkeypatch.chdir(ROOT)
+    report = open("docs/2026-10-22-p4-results/report.md", encoding="utf-8").read()
+    lines = [l for l in mt.favourable_list(mt.E1_DIR).splitlines() if l.startswith("- ")]
+    assert len(lines) > 20 and all(l.rsplit(": ", 1)[1] in report for l in lines)
+
+
+def test_committed_tables_match_regenerated(monkeypatch, mt):
+    monkeypatch.chdir(ROOT)
+    for name, md in mt.all_tables().items():
+        assert (ROOT / "manuscript" / "tables" / f"{name}.md").read_text(encoding="utf-8") == md, name
+
+
+def test_fig3_data_reads_pooled_pfa_and_detection_for_every_method_and_alpha(tmp_path, mf):
+    rows = [{"section": "metric", "scope": "all", "method": k, "alpha": a, "metric": met, "mean": 0.1 + i / 100, "lo": 0.05, "hi": 0.2}
+            for i, k in enumerate(mf.METHODS) for a in (0.1, 0.05) for met in ("pfa_task", "detect")]
+    p = tmp_path / "e1.csv"
+    pd.DataFrame(rows).to_csv(p, index=False)
+    d = mf.fig3_data(p)
+    assert len(d) == 2 * len(mf.METHODS) and d[0]["method"] == "M1" and d[0]["detect_mean"] == 0.1
+    pd.DataFrame(rows[1:]).to_csv(p, index=False)
+    with pytest.raises(ValueError, match="M1"):
+        mf.fig3_data(p)
+
+
+def test_committed_figure_matches_e1(monkeypatch, mf):
+    monkeypatch.chdir(ROOT)
+    svg = mf.svg(mf.fig3_data(mf.E1))
+    assert svg.count("<circle") == 4 * len(mf.METHODS)
+    assert (ROOT / "manuscript" / "figures" / "hinh-phat-hien-pfa.svg").read_text(encoding="utf-8") == svg
