@@ -129,3 +129,6 @@ Mỗi dòng ghim một chuỗi số của bản thảo vào đúng một hàng n
 | 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/2610.17633-executable-prefix-values.md |  | 66% |
 | 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/README.md |  | 40 trajectory |
 | 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/README.md |  | 12 dataset |
+| 02-nen-tang.md | docs/2026-10-23-related-work-v2/2604.11641-codetracer.md |  | 15% trajectory |
+| 02-nen-tang.md | docs/2026-10-23-related-work-v2/2604.11641-codetracer.md |  | κ = 0,73 trên nhãn error-critical step |
+| 02-nen-tang.md | docs/2026-10-20-p1-data-pipeline/data-card.md |  | 13/33 nhóm |

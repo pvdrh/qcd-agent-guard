@@ -94,3 +94,13 @@ Quy ước: giữ thuật ngữ tiếng Anh, lần đầu xuất hiện trong m�
 | Policy | — | policy | Model điều khiển hành động của agent (cách gọi của Fail-Fast, 2608.03222) |
 | Coverage | — | coverage | Xác suất tập dự đoán của conformal prediction chứa giá trị đúng |
 | Precision | — | precision | Tỷ lệ dự đoán dương là đúng |
+| Split conformal | — | split conformal | Chia dữ liệu thành phần fit mô hình và phần hiệu chỉnh; ngưỡng là giá trị nhỏ thứ ⌈(n+1)(1−α)⌉ của điểm hiệu chỉnh, bằng +∞ khi bậc này vượt n (Angelopoulos và Bates, Theorem 1; Lei et al. 2018, eq. (2)) — chưa xác minh |
+| Exchangeability | — | exchangeable (hoán đổi được) | Phân phối đồng thời không đổi khi hoán vị các biến; điều kiện của bổ đề phân vị mẫu (Lei et al. 2018). Trong bài, đơn vị exchangeable là run (qua max_k s_k), không phải step |
+| Inductive conformal | — | inductive conformal | Tên trong tài liệu dự đoán online của ý tưởng split conformal (Papadopoulos et al. 2002; Vovk et al. 2005), theo Lei et al. 2018 — chưa xác minh |
+| Stopping time | N | thời điểm dừng (stopping time) | Thời điểm báo động của một quy tắc phát hiện; quyết định dừng tại n chỉ dựa vào quan sát tới n. Khác "Stopping rule" (điểm dừng đăng ký trước của P3) |
+| Outlier detection | — | phát hiện outlier | Hiệu chỉnh trên dữ liệu sạch, báo outlier khi điểm vượt ngưỡng; xác suất báo nhầm một điểm sạch ≤ α (Angelopoulos và Bates §4.4) — chưa xác minh |
+| Density ratio | — | tỷ số mật độ | f₁/f₀; log của tỷ số này là LLR. Dùng khi mô tả E-valuator (chương 02, 03) |
+| Hyvärinen score | S_H | Hyvärinen score | Điểm của một quan sát theo một mô hình, tính từ gradient và Laplacian của log mật độ; không cần hằng số chuẩn hóa. Score-based CUSUM thay LLR bằng hiệu hai điểm này (Wu et al., arXiv 2302.00250) — chưa xác minh |
+| Conformal p-value | p_n | p-value conformal | Hạng chuẩn hóa, có phá thế hòa ngẫu nhiên, của điểm nonconformity của quan sát mới so với các điểm trước đó; dưới i.i.d., các p-value độc lập và phân phối đều trên [0, 1] (Volkhonskiy et al. 2017, Theorem 1) — chưa xác minh |
+| Betting function | g_n | betting function | Hàm của p-value có tích phân trên [0, 1] bằng 1; conformal martingale là tích các giá trị của nó (Volkhonskiy et al. 2017, eq. (3)) — chưa xác minh |
+| Conformal martingale | S_n | conformal martingale | Martingale dựng từ p-value conformal qua betting function; theo bất đẳng thức Ville, P(∃n: S_n ≥ C) ≤ 1/C dưới mọi phân phối exchangeable (Volkhonskiy et al. 2017) — chưa xác minh |

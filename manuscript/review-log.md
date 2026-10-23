@@ -515,3 +515,108 @@ Mọi câu nói về công trình khác được đối chiếu với câu gốc
 ### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
 - 2026-10-23 (C3 của chương 02), nguyên văn: "duyệt".
 - Ghi nhận: user duyệt plan chương 02 (phương án B), không nhận xét gì về chương 03. Chương 03 giữ nguyên bản commit `02c9aca` và `914204a`.
+
+## Chương 02 — Nền tảng (2026-10-23)
+
+- Plan: `plans/2026-10-23-arxiv-ch02-nen-tang.md`, duyệt 2026-10-23 (user trả lời "duyệt", hiểu là phương án B). Commit: xem `git log` của commit "docs(manuscript): chương 02 — Nền tảng".
+- C4 (phương án B): 3 ghi chú đọc toàn văn mới (nhóm I), commit `6c74753`; kiểm 2 câu gốc rút ngẫu nhiên và các chỗ chương trích với PDF: khớp (README ghi chú §4). Không bài nào chạm ba điểm phân biệt; điểm dừng §5 của plan không kích hoạt.
+- `check_numbers.py`: lỗi 0 trên 16 tệp; 3 claim mới (15% trajectory, κ = 0,73, 13/33 nhóm); chương 02 không còn số cần kiểm tay.
+- Độ dài (`wc -w`): 1.750 từ, 1.632 từ nếu bỏ phần trong ngoặc trích dẫn (đích 1.300; ngưỡng dừng 1.820). Đã làm đủ 3 bước cắt của plan; phần vượt chủ yếu do phương án B (khoảng 200 từ ở 2.1 và 2.2).
+
+### Vòng 1 — Đúng/sai, có bằng chứng
+
+Mọi phát biểu lý thuyết và mọi câu về CodeTraceBench được đối chiếu với ghi chú: nhóm F (`nen-tang.md`), nhóm I, ghi chú CodeTracer. Trang của Lorden và Moustakides là trang tạp chí.
+
+| Dòng | Ý trong chương | Căn cứ (ghi chú, trang) | Kết quả |
+|---|---|---|---|
+| 8 | Thiết lập QCD cổ điển: quan sát độc lập, f₀ trước m, f₁ từ m; f₀, f₁ đã biết, m chưa biết | lorden1971 tr. 1897; moustakides1986 tr. 1379 (m là chỉ số quan sát đầu tiên có F₁) | Khớp |
+| 9 | Thời điểm dừng; tiêu chí Lorden Ē₁N, eq. (1) | moustakides1986 tr. 1379 ("We define optimality of a s.t. in the sense of Lorden"); lorden1971 eq. (1), tr. 1897 | Khớp |
+| 10 | Ràng buộc E₀N ≥ γ; E₀N là ARL₀ | lorden1971 tr. 1897 (ràng buộc), tr. 1898 (Page gọi E₀N, E₁N là average run length) | Khớp; "ARL₀" là ký hiệu của glossary |
+| 11 | Bài toán tối ưu; n(γ) là infimum | moustakides1986 tr. 1379 ("We would like to minimize D(N) over those s.t. ..."); lorden1971 Theorem 3, tr. 1901 (định nghĩa n(γ)) | Khớp |
+| 13 | Đệ quy CUSUM; báo động khi vượt ngưỡng | lorden1971 eq. (2)–(3), tr. 1897–1898; moustakides1986 eq. (4)–(5), tr. 1380 (N_P = inf{n ≥ 1: S_n ≥ μ}) | Khớp; Page (1954) chỉ trích làm nguồn gốc |
+| 14 | Gia số là LLR một quan sát; ℓ_k xấp xỉ đại lượng này | Đệ quy ở dòng 13; chương 05, mục 5.3 | Khớp |
+| 15 | Lorden Theorem 3 (n(γ) ~ log γ / I₁, Page đạt tiệm cận); Moustakides Theorem 1 (tối ưu đúng) | lorden1971 tr. 1901 (Theorem 3 và Remark ngay trước; câu "Theorem 3 establishes that this is asymptotically the best one can do."); moustakides1986 tr. 1382 (Theorem 1), tr. 1379 (câu "generalization of an existing result ... optimal asymptotically") | Khớp |
+| 17 | Ba điều kiện của hai kết quả | lorden1971 tr. 1897; moustakides1986 tr. 1379 | Khớp |
+| 18 | Bài toán của bài khác ở cả ba điểm | Chương 05, mục 5.3 (step không độc lập); chương 04, mục 4.5 (run hữu hạn, ràng buộc trên xác suất có báo động, không giả định biết phân phối) | Khớp |
+| 19–20 | Không dựa vào kết quả tối ưu; A4 bỏ cộng dồn lẫn phần chặn | Brief Task 10; chương 06, mục 6.4 (A4: s_k = logit p_k − logit π, không chặn) | Khớp |
+| 21 | Score-based CUSUM: hiệu Hyvärinen score; cần mô hình cả hai phân phối; cận ARL giả định i.i.d. | 2302.00250: eq. (8), tr. 6; Algorithm 1, tr. 7 (đã so với PDF); Theorem 3, tr. 9 | Khớp |
+| 22 | Neural CUSUM: bộ phân loại học online giữa dữ liệu mới và dữ liệu tham chiếu; gia số không gắn trực tiếp với LLR; phân tích ARL để công việc sau; ngưỡng bằng mô phỏng | 2210.17312: tr. 3; tr. 11 (hai câu, đã so với PDF); tr. 15 | Khớp |
+| 23 | Bài ước LLR bằng bộ phân loại có giám sát trên nhãn step; ngưỡng split conformal | Chương 05, mục 5.3–5.4 | Khớp |
+| 27–30 | Conformal gắn với phân vị mẫu; exchangeable; bổ đề với r và +∞ khi r > n; hạng phân phối đều | lei2018 tr. 2 (câu "related to a simple result about sample quantiles"), eq. (2) | Khớp |
+| 31 | Split conformal: chia dữ liệu, điểm trên phần hiệu chỉnh, giá trị nhỏ thứ r làm ngưỡng | angelopoulos2023 Theorem 1 (v6 tr. 6; q̂ là phân vị ⌈(n+1)(1−α)⌉/n) | Khớp |
+| 32 | Ý tưởng tương tự dưới tên inductive conformal inference | lei2018 tr. 4 (câu "Similar ideas have appeared ...") | Khớp |
+| 34 | Đảm bảo biên | angelopoulos2023 eq. (1), tr. 4 (câu "marginal coverage"); lei2018 Remark 3 | Khớp |
+| 35 | Coverage có điều kiện ~ Beta(n + 1 − l, l), l = ⌊(n+1)α⌋; càng phân tán khi n nhỏ | angelopoulos2023 §3.2, tr. 14–15 | Khớp; vế "càng phân tán" suy từ phương sai của phân phối Beta, ghi ở `citations.md` |
+| 36–37 | Cận dưới; cận trên 1 − α + 1/(n+1) cần liên tục hoặc phá thế hòa; bài phá thế hòa | angelopoulos2023 eq. (1), chú thích 1 (tr. 5); lei2018 Remark 1 (tr. 3); chương 05, mục 5.4 | Khớp |
+| 39–40 | Phát hiện outlier, xác suất báo nhầm ≤ α; run S là dữ liệu sạch | angelopoulos2023 §4.4, eq. (14), Proposition 3 (tr. 19–20); chương 05, mục 5.4 | Khớp |
+| 41 | Hiệu chỉnh theo nhóm; nhóm là scaffold | angelopoulos2023 §4.1, Proposition 1 (tr. 16–17) | Khớp |
+| 42 | Giả định cùng phân phối; RQ3 | angelopoulos2023 §4.5 (câu "assumes that the incoming test points come from the same distribution", tr. 20); chương 06, mục 6.5 | Khớp |
+| 44–45 | PFA theo trọng số task; đơn vị exchangeable là run | Chương 05, mục 5.4; chương 04, mục 4.3 | Khớp (suy luận logic, nhất quán với 5.4) |
+| 47–48 | Volkhonskiy et al.: p-value conformal, C_n theo eq. (9), báo động khi C_n ≥ h; Ville cho S_n; đảm bảo mất khi chuyển sang C_n | 1706.03415: eq. (9), tr. 7; tr. 4 (Ville); tr. 7 (câu "the theoretical validity is lost ..."); đã so với PDF | Khớp |
+| 52–53 | Họ SWE-bench và TerminalBench; 4 scaffold, 5 backbone; stage; nhãn `incorrect`, `unuseful` | CodeTracer tr. 2, 6, 11 | Khớp |
+| 55–57 | Truy ngược; step thừa, thử-sai; step mơ hồ mặc định `incorrect`; "incorrect" chỉ được định nghĩa trong prompt | CodeTracer tr. 3, 14, 17, 20 | Khớp; vế "không định nghĩa" là khẳng định phủ định, căn cứ lượt đọc toàn văn |
+| 58 | Tác giả gán; 15%, κ = 0,73 | CodeTracer tr. 3 | Khớp; hai số có claim |
+| 59 | Card: "human-verified step-level annotations" | `nen-tang.md`, mục codetracebench-card (câu gốc trên trang card) | Khớp |
+| 61–66 | τ là định nghĩa vận hành; nhãn phụ thuộc người gán; κ không đo trên τ; số trajectory lệch; 13/33; Traverse | Chương 04, mục 4.2; CodeTracer tr. 11; chương 06, mục 6.1 (claim "13/33 nhóm" ghim vào data card); chương 03, mục 3.1; #23 | Khớp |
+| 68 | CURA dùng CUSUM; PrefixGuard v2 split conformal trên max của run thành công; E-valuator tỷ số mật độ bằng bộ phân loại | CURA tr. 4; PrefixGuard v2 tr. 18–19; E-valuator Eq. 3, tr. 6; chương 03, mục 3.2 | Khớp |
+| — | Trích dẫn | 8 khóa mới (5 tài liệu nền, 3 bài nhóm I); 6 dòng cũ thêm chương 02 (page1954, lei2018, li2026codetracer, kumar2026cura, huang2026prefixguard, sadhuka2025evaluator); tất cả "chưa xác minh" (39 dòng) | Đúng |
+| — | Số tự chạy hay minh họa | Chương không có số tự đo; 15%, κ = 0,73 là số tác giả CodeTracer báo; 13/33 lấy từ data card P1 | Đúng |
+
+### Vòng 2 — Thẩm định
+
+- **Đủ ba mục của outline 02;** không có bảng, hình. Các chỗ chương 04 (dòng 22, 68, 80) và chương 05 (dòng 65) trỏ tới đều có nội dung: 2.1 nêu độ trễ theo Lorden, ARL₀ và gia số LLR; 2.3 nêu nguồn gốc và giới hạn của nhãn.
+- **Đủ yêu cầu riêng của brief Task 10:** kết quả lý thuyết phát biểu đúng như nguồn, kèm định lý, phương trình, trang; không câu nào nói CUSUM tối ưu cho bài toán của bài (dòng 19 nói ngược lại); khoảng cách để mục 9.2.
+- **Khác plan, đã ghi ruling:**
+  - nháp viết song song với lúc 2 subagent đọc;
+  - câu về Neural CUSUM viết theo ghi chú (gia số "not directly related to likelihood ratio"), không theo mô tả của plan;
+  - độ dài 1.750 từ, hơn ước lượng khoảng 1.600 của plan, dưới ngưỡng dừng 1.820.
+- **Nhất quán:**
+  - chương 03: mục 3.2 (CURA, PrefixGuard v2, E-valuator; dạng ngưỡng và CUSUM có tiền lệ); Traverse ở 3.1 (#23);
+  - chương 04: 4.2 (τ khác error-critical step), 4.4 (EDD không phải độ trễ kỳ vọng cổ điển), 4.5 (ba khác biệt với QCD cổ điển);
+  - chương 05: 5.3 (ℓ_k xấp xỉ LLR, step không độc lập), 5.4 (Lei eq. (2), Remark 1, Remark 3; phá thế hòa), 5.5 (không nêu liên hệ τ̂ với Moustakides);
+  - chương 06: 6.1 (số trajectory, 13/33), 6.4 (A4), 6.5 (RQ3);
+  - #21 (không claim "đầu tiên"), #23.
+- **Có phương án đơn giản hơn không:** phương án A của plan (không trích ba bài nhóm I) ngắn hơn khoảng 200 từ, nhưng để hở hai câu hỏi dễ gặp: CUSUM với gia số học từ dữ liệu, và conformal cho phát hiện thay đổi.
+
+### Vòng 3 — Phản biện
+
+1. **"Không có kết quả tối ưu nào áp dụng được, vậy vì sao dùng CUSUM?"**
+   - Dòng 19–20 không biện minh bằng tính tối ưu: A4 đo đóng góp của việc cộng dồn (mục 7.2), và A4 khác M1 cả ở phần chặn (mục 9.2).
+   - Tác giả Neural CUSUM có lập luận CUSUM so với kiểu Shewhart (tr. 2, 20), nhưng trên dữ liệu i.i.d.; nếu dùng thì ở chương 08, ghi "theo tác giả".
+2. **"Neural CUSUM đã ghép bộ phân loại với CUSUM; bài khác gì?"**
+   - Dòng 21–23 nêu tiền lệ.
+   - Khác ở cách học (có giám sát trên nhãn step, so với online không nhãn), dạng gia số (điểm từng step, so với hiệu trung bình trên batch) và ngưỡng (split conformal, so với mô phỏng ARL).
+   - Chương 03 không coi dạng của ℓ_k là điểm phân biệt (E-valuator, mục 3.2).
+3. **"Sao không dùng conformal martingale để có đảm bảo trên cả dãy?"** Theo Volkhonskiy et al., đảm bảo lý thuyết mất khi chuyển sang thống kê dừng C_n (dòng 48). Bài đặt ngưỡng trên giá trị lớn nhất của run, nên đảm bảo áp cho chính quy tắc báo động; đổi lại cần run S đã kết thúc để hiệu chỉnh. Dòng 48 nêu cả hai vế.
+4. **"Đảm bảo conformal có đúng khi step phụ thuộc nhau?"** Dòng 45: đơn vị exchangeable là run. Các run cùng task được xử lý bằng cách lấy mỗi task một run (mục 5.4).
+5. **"Nhãn τ đáng tin đến đâu?"** Dòng 61–66: κ chỉ đo trên error-critical step và 15% trajectory; 13/33 nhóm trùng gán khác nhau; chưa đối chiếu với Traverse. Bàn ở 9.2.
+6. **Từ khóa của C6:** "chứng minh" ở dòng 15 là định lý của Lorden và Moustakides; "đầu tiên" ở dòng 61, 66 là thuật ngữ định nghĩa (step `incorrect` đầu tiên, lỗi đầu tiên).
+7. **Giả định chưa kiểm:**
+   - số mục, định lý của Angelopoulos và Bates theo arXiv v6, chưa kiểm bản FnT;
+   - Lei et al. theo bản JASA online-first;
+   - Neural CUSUM theo arXiv v6, bản OpenReview không mở được;
+   - score-based CUSUM theo arXiv v1, bản AISTATS chưa đọc.
+   Đã ghi ở `citations.md` để user tra ở Task 17.
+
+### Đã sửa
+
+- Ba bước cắt của plan: đoạn đổi phân phối còn một câu; bỏ chi tiết truy ngược; gộp hai kết quả tối ưu.
+- "Nền tảng của conformal prediction là…" đổi thành "gắn với…", sát câu gốc của Lei et al. ("is related to").
+- Dòng 48 thêm cái giá của cách dùng conformal ở bài (cần tập hiệu chỉnh gồm run S đã kết thúc).
+- Câu về Neural CUSUM: bỏ "bài chỉ chứng minh cận độ trễ" (khẳng định phủ định), thay bằng điều tác giả viết (phân tích ARL để cho công việc sau).
+- "xác suất phủ" đổi thành "coverage", theo glossary.
+
+### Giới hạn còn lại
+
+- Chương dài 1.750 từ, hơn đích 1.300; cắt thêm ở Task 16 nếu cần.
+- Page (1954), Papadopoulos et al. (2002), Vovk et al. (2005) chỉ được trích làm nguồn gốc; công thức CUSUM lấy từ Lorden và Moustakides.
+- Lorden và Moustakides đọc từ bản quét; bản của Moustakides lấy từ bản lưu Wayback của trang tác giả.
+
+### Việc cho chương khác
+
+- 09, mục 9.2: khoảng cách giữa điều kiện của Lorden, Moustakides và bài toán (độc lập, mật độ đã biết, ràng buộc ARL trên dãy không giới hạn); dòng 19 trỏ tới đây.
+- 09, mục 9.4: coverage có điều kiện phân tán khi tập hiệu chỉnh nhỏ (dòng 35).
+- 08: lập luận CUSUM so với kiểu Shewhart của Neural CUSUM (tr. 2, 20) khi bàn A4, ghi "theo tác giả".
+- 03 (Task 16): cân nhắc trỏ từ đoạn "Dạng ngưỡng và CUSUM đều có tiền lệ" ở 3.2 sang 2.1 và 2.2 (Neural CUSUM, Volkhonskiy et al.).
+
+### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
