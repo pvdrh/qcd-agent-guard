@@ -11,3 +11,20 @@ Mỗi dòng ghim một chuỗi số của bản thảo vào đúng một hàng n
 
 | Tệp | Run | Lọc | Mẫu |
 |---|---|---|---|
+| brief.md | docs/2026-10-21-p2-design/preregistration-part-b.md |  | 49 feature |
+| brief.md | docs/2026-10-22-p4-results/report.md |  | CI 95% bootstrap theo cụm task |
+| brief.md | e1 | section=metric; method=M1; metric=pfa_run; scope=all; alpha=0.1 | {n_runs:i} run S ({n_tasks:i} task) |
+| brief.md | e1 | section=metric; method=M1; metric=detect; scope=all; alpha=0.1 | {n_runs:i} run F⁺ ({n_tasks:i} task) |
+| brief.md | e1 | section=metric; method=M1; metric=pfa_run; scope=all; alpha=0.1 | PFA theo run {mean} [{lo}; {hi}] |
+| brief.md | e1 | section=metric; method=M1; metric=detect; scope=all; alpha=0.1 | tỷ lệ phát hiện {mean} [{lo}; {hi}] |
+| brief.md | docs/2026-10-22-p4-results/report.md |  | p Holm < 0,05 |
+| brief.md | e1 | section=test; ref=A4; alpha=0.05 | Δ = {mean} [{lo}; {hi}], p Holm = {p_holm:5} |
+| brief.md | e1 | section=test; ref=A4; alpha=0.1 | p Holm = {p_holm:5} |
+| brief.md | docs/2026-10-22-p4-results/report.md |  | 2.765 run (119.225 step) |
+| brief.md | e2 | section=time_ms; scope=all; metric=total_p95 | p95 {value:2} ms |
+| brief.md | e2 | section=time_ms; scope=all; metric=total_p99 | p99 {value:2} ms |
+| brief.md | docs/2026-10-22-arxiv-prep/venue-check.md |  | 12 trang |
+| brief.md | docs/2026-10-22-arxiv-prep/venue-check.md |  | 220 USD/trang |
+| brief.md | docs/2026-10-22-arxiv-prep/venue-check.md |  | 16 trang |
+| brief.md | docs/2026-10-22-arxiv-prep/venue-check.md |  | APC 1.450 USD |
+| brief.md | docs/2026-10-22-arxiv-prep/design.md |  | 25–35 trang |
