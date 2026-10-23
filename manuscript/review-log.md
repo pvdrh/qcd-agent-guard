@@ -180,3 +180,90 @@ Mỗi chương một mục, theo khuôn ở `plans/2026-10-23-arxiv-v1.md` §5 (
 ### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
 - 2026-10-23 (C3 của chương 05), nguyên văn: "duyệt chương 5".
 - Ghi nhận: user duyệt plan chương 05, không nhận xét gì về chương 04. Chương 04 giữ nguyên bản commit `8441aa3`.
+
+## Chương 05 — Phương pháp (2026-10-23)
+
+- Plan: `plans/2026-10-23-arxiv-ch05-phuong-phap.md`, duyệt 2026-10-23 (user viết "duyệt chương 5" sau lượt trình C3 của Task 6). Commit: xem `git log` của commit "docs(manuscript): chương 05 — Phương pháp".
+- `check_numbers.py`: lỗi 0; cần kiểm tay 9 số của chương 05; 6 claim mới (49, 19, 8, 18, 4, 12 feature).
+- Độ dài (`wc -w`): bản đầu 2.021 từ; bản cuối 2.095 (đích 1.800, ngưỡng dừng 2.520). Đã áp bước cắt 2 của plan (M2 còn 2 câu). Bước 1 (chuyển chi tiết parity) và bước 3 (bớt cột tín hiệu của Bảng 1) không áp: chương dưới ngưỡng dừng, và parity là kết quả đo duy nhất của chương.
+- Hình 2: `manuscript/figures/hinh-pipeline.svg`, nguồn `hinh-pipeline.html` (skill `diagram-design`, kiểu Architecture, profile `paper-qcd`). Self-check của skill: OK; SVG parse được dạng XML; đã xem bản render.
+
+### Vòng 1 — Đúng/sai, có bằng chứng
+
+| Số hoặc mục kiểm | Nguồn đối chiếu | Kết quả |
+|---|---|---|
+| Dòng 35: 20 (cửa sổ đếm) | design P2 §2.3 ("cửa sổ ≤ 20 step"); `qcd/features.py:36` (`WIN` = 20) | Khớp |
+| Dòng 35: 50 (chặn khoảng cách) | design P2 §2.3; `qcd/features.py:36` (`SINCE_CAP` = 50) | Khớp |
+| Dòng 45: 10 (cửa sổ tỷ lệ chu trình) | design P2 §2.3 (`p_cycle10`); `qcd/features.py:184` (`heads[-10:]`) | Khớp |
+| Dòng 71: 0,5 (δ) | Phần B, phụ lục, hàng M1 ("δ {0; 0,5; 1}") | Khớp |
+| Dòng 80: 19 | Suy từ r ≤ n: ⌈(n+1)(1−α)⌉ ≤ n ⇔ n ≥ 1/α − 1 = 19 ở α = 0,05; design P2 §1, điểm 2 ("n ≥ 19") | Khớp |
+| Dòng 111: 50 (run kiểm parity mỗi model) | design P3 D9 (50 run rút bằng `random.Random(f"{k}:{s}")` từ fold test); P3 `table.csv` section `parity`, cột `steps` 1.666–2.919 | Khớp |
+| Dòng 111: 10 (10⁻⁶) | design P3 D9 (max \|Δ margin\| và max \|Δ p\| ≤ 1e-6) | Khớp |
+| Dòng 113: 25 (số model) | P3 `table.csv` section `parity`: 25 hàng, seed 0–4 × outer 0–4 | Khớp |
+| Dòng 113: 10 (10⁻¹⁵) | P3 `table.csv` section `parity`: `max_d_prob` 1,11·10⁻¹⁶–1,67·10⁻¹⁶; `max_d_margin` = 0,0 ở cả 25 hàng. Run `results/p3-final/20261022-003359_seed0`: `code_dirty: false`, commit `0940957`, lightgbm 4.6.0 | Khớp |
+| Số dưới 10 (script bỏ qua) | c ∈ {3, ∞}: Phần B phụ lục; 7 framework: design P2 §2.3 (pytest, unittest, Jest, cargo, Maven, go test, mocha); n < 9: suy từ r ≤ n ở α = 0,1; 5 seed × 5 outer fold: P3 `table.csv` | Khớp |
+| Claim số feature | `qcd/features.py:21–31`: `FEATURES_P` 9 + 9 = 18, `FEATURES_AEDIT` 19, `FEATURES_ATEST` 8, `FEATURES_R` 4, tổng 49; `CONTENT_DERIVED` 12. Script khớp nguyên văn với Phần B, design P2 §2.3, design P4 P4-D16 | Khớp |
+| LLR (5.3) | `qcd/models.py:48–50` (`llr_stats`): `max(min(m − logit_pi, c), −c)`, rồi `cusum(·, δ)`; Phần B §3 viết logit(p_k) − logit(π), design P3 D4 margin = logit p_k | Khớp |
+| CUSUM (5.3) | `qcd/detect.py:11–17` (`cusum`): W_0 = 0, W_k = max(0, W_{k−1} + x − δ); NaN → `ValueError`, tính là run lỗi (design P3 D8) | Khớp |
+| Tập hiệu chỉnh (5.4) | `qcd/detect.py:31–36` (`one_run_per_task`): mỗi task `random.Random(f"{seed}:{task}").choice(sorted(ids))`; n = số task | Khớp |
+| Ngưỡng (5.4) | `qcd/detect.py:39–47` (`_kth`, `conformal_threshold`): cặp nhỏ thứ ⌈(n+1)(1−α)⌉, làm tròn 9 chữ số trước khi lấy trần để tránh sai số dấu phẩy động; (∞, 1) khi r > n | Khớp Phần B §3 |
+| Báo động, U (5.1, 5.4) | `qcd/detect.py:55–58` (`first_alarm`): so tuple (s_k, U) > (h, u_h), tức thứ tự từ điển; `qcd/detect.py:26–28` (`tie_u`): U từ sha256 của "seed:traj_id" | Khớp |
+| τ̂ (5.5) | `qcd/detect.py:65–67` (`tau_hat`); design P2 §3; Phần B §5 (M1, M2, B2, B3); amendment 2 của Phần B, E3.4 (B3) | Khớp |
+| Lập luận chặn PFA (5.4) | "Báo động ⇔ (M, U) > (h, u_h)": run hữu hạn nên max đạt tại một step. Cận 1 − r/(n+1): design P2 §3; `nen-tang.md` mục lei2018 (eq. (2), JASA tr. 2) | Đúng |
+| LightGBM (5.3) | design P3 D2 (objective binary, không trọng số lớp, không early stopping); P3 `params.json` `versions.lightgbm` = 4.6.0 | Khớp |
+| Bảng 1 và các câu về kênh (5.2) | design P2 §2.2–§2.3; data card §3 và design P2 §2.1 (hai quy tắc Terminus2, #15); Phần A §9 (G3, ngưỡng 0,90) và #11 (mini-SWE-agent G3 = 0,825); design P2 §1, điểm 7 và §2.5 | Khớp sau khi sửa (xem dưới) |
+| "Không gọi LLM" (5.1) | Import của `qcd/features.py` (hashlib, json, math, numbers, os, re, sys) và `qcd/textops.py` (hashlib, json, posixpath, re, shlex, subprocess, textwrap, collections); ruff chạy qua subprocess; design P2 §1 (#0) | Đúng |
+| Suy luận Python thuần, parity (5.6) | docstring `qcd/gbdt.py:1–8` (NumericalDecision của LightGBM 4.6.0; chỉ import json, math); design P3 D9 (phép kiểm đọc feature, không đọc nhãn) | Khớp |
+| M2 (5.7) | Phần B §1, phụ lục; design P3 D3 (SimpleImputer median + cờ thiếu → StandardScaler → LogisticRegression L2; margin = `decision_function`) | Khớp |
+| Trích dẫn | `refs.bib`, `citations.md`: page1954, ke2017, lei2018, ruff, đều "chưa xác minh". Câu dùng khớp `nen-tang.md`: lei2018 eq. (2) tr. 2, Remark 1 tr. 3, Remark 3 tr. 4 (bản JASA trên trang tác giả); ke2017 tr. 1; page1954 chỉ là nguồn gốc của CUSUM | Đúng |
+| Số tự chạy hay minh họa | Số đo duy nhất là parity, lấy từ run P3 tự chạy. Hình 2 không chứa số đo | Đúng |
+
+### Vòng 2 — Thẩm định
+
+- **Đủ bảy mục 5.1–5.7 của outline**; Bảng 1 và Hình 2 đúng như plan. Phụ lục nhận định nghĩa đủ 49 feature và các quy tắc tách step, như user đã duyệt.
+- **Kiểu hình:** plan ghi "dạng data flow"; kiểu Data flow của skill dành cho pipeline chia theo vai trò người dùng, nên Hình 2 dùng kiểu Architecture (luồng trái sang phải, hai vùng "lúc chạy" và "trước khi chạy"). Màu nhấn chỉ dùng cho đầu ra báo động, cùng nghĩa với Hình 1.
+- **Lỗi thiết kế bắt được khi viết:** bản đầu viết rằng U thay giả định phân phối liên tục "mà phép xếp hạng cần". Theo Lei et al. (Remark 1), cận trên của PFA không cần giả định đó; giả định liên tục, hay phá thế hòa, chỉ cần để PFA không thấp hơn α quá nhiều. Đã sửa, và đặt câu này cạnh lý do phá thế hòa (so sánh cùng mức), đúng design P2 §3.
+- **Thêm điều kiện còn thiếu của split conformal:** mô hình chỉ học trên fold train, tách khỏi fold hiệu chỉnh và fold test (Phần B §2).
+- **Nhất quán với các quyết định:** #8 và #12 (không dùng chỉ số step làm feature; suy luận Python thuần); #11 (mini-SWE-agent để trống 12 feature); #13 (mỗi task một run); #14 (khóa action); #15 (màn hình Terminus2); #21 (không kết luận phương pháp nào thắng). Thủ tục khớp Phần B §1–§3, §5, §8 và amendment 2 E3.
+
+### Vòng 3 — Phản biện
+
+1. **Câu hỏi khó nhất:** vì sao gọi ℓ_k là LLR khi bộ chấm điểm không được hiệu chỉnh xác suất và các step không độc lập?
+   - Chương nêu suy diễn Bayes kèm điều kiện, nói rõ ℓ_k chỉ là xấp xỉ, và trỏ 9.2.
+   - Đảm bảo PFA không dựa vào điều này: ngưỡng conformal chỉ cần exchangeability của cặp (M, U) cả run.
+2. **Model đổi theo outer fold thì đảm bảo còn không?** Ngưỡng đặt theo từng outer fold, seed, scaffold và α, bằng chính model của fold đó. Kết quả gộp 5 fold chỉ là mô tả (amendment 2 E8; chương 04, mục 4.3).
+3. **Rò thông tin tương lai:**
+   - Phần A §8 cấm metadata;
+   - màn hình Terminus2 chỉ gắn vào lệnh cuối của lô;
+   - không có bộ đếm cộng dồn; chuỗi liên tiếp chỉ nhìn về trước;
+   - phép kiểm parity đọc feature, không đọc nhãn.
+4. **"Hash tên task là phép chia ngẫu nhiên" là giả định.** Chương viết "được coi như"; exchangeability không kiểm định được (trỏ 9.4).
+5. **Parity chỉ kiểm 50 run mỗi model.** Phép phát lại khi đo độ trễ kiểm W_k trên mọi run (design P4 P4-D16). Chương 06, mục 6.8 phải nêu phép kiểm này.
+6. **Grep C6:** không có từ nào trong danh sách, kể cả "tối ưu".
+7. **Mâu thuẫn với chương 04:** không có. Các chỗ chương 04 trỏ tới (5.2 tách step, 5.4 điều kiện, 5.5 τ̂) đều có nội dung. Câu h = +∞ ở 5.4 nói rõ hơn 4.3 (các run của scaffold trong fold test), không trái.
+8. **Chỗ nghe xuôi nhưng cần bằng chứng:**
+   - "run F⁺ thường dài hơn run S": `results/p2-design-stats/20261021-094740_seed0/table.csv`, section `length` (trung vị 34 so với 25 step). Run này có từ trước P3, không có trường `code_dirty`; plan chương 06 chọn nguồn số khi báo ở 6.1.
+   - "Nhiều thao tác sửa chỉ chứa một đoạn": báo cáo P0 §4; design P2 §2.2 (OpenHands/TB: 3.790 `str_replace`, 1.901 `create`).
+   - "chạy được trong hook": chỉ là mục đích thiết kế, chương ghi "thuộc bản sau của bài".
+
+### Đã sửa; giới hạn còn lại
+
+- **Đã sửa ở vòng 1–3:**
+  - câu về Remark 1;
+  - các bộ đếm theo chuỗi liên tiếp (`p_rep_consec`, `p_err_streak`, `t_fail_streak`) không bị chặn ở 20, nên câu về cửa sổ nêu thêm "chuỗi liên tiếp, đặt lại khi bị ngắt";
+  - kênh bám yêu cầu gồm cả lời giải thích của agent và path;
+  - "biểu thức chính quy" thành "quy tắc phân tích văn bản", vì có cả tách lệnh shell;
+  - quy tắc ảnh chụp màn hình áp cho mọi phép tìm mẫu, không riêng mẫu lỗi;
+  - điều kiện mô hình học trên fold train;
+  - câu h = +∞ nói rõ fold test;
+  - tách bullet có hai câu; nói rõ hai cách tính của parity.
+- **Giới hạn còn lại:**
+  - độ dài vượt đích khoảng 16%;
+  - nghĩa của hai nhóm luật F và S của ruff, và khóa action của `think` (gồm `message`), để ở phụ lục.
+- **Việc cho chương khác** (ghi cả vào ledger):
+  - 06: 6.1 báo độ dài run S và F⁺; 6.1 hoặc 6.4 nêu ngưỡng G3 và giá trị của mini-SWE-agent; 6.2 nêu fold chia bằng sha256 tên task (Phần A §6); 6.3 mô tả lần train cuối (5 seed × 5 outer fold), vì 5.6 trỏ tới; 6.6 tính thống kê NaN là run lỗi; 6.8 nêu phép kiểm phát lại W_k.
+  - 02: 2.1 viết gia số của CUSUM cổ điển là LLR một bước (Lorden 1971, eq. (2)–(3)), vì 5.3 trỏ tới.
+  - 09: 9.2 thêm giới hạn "ℓ_k chỉ xấp xỉ LLR".
+  - Phụ lục (Task 15): như ranh giới ở plan chương 05, thêm nghĩa nhóm luật F, S và mã E9 của ruff.
+
+### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)

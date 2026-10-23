@@ -32,7 +32,7 @@ Quy ước: giữ thuật ngữ tiếng Anh, lần đầu xuất hiện trong m�
 | Premature alarm | — | báo sớm | Báo động đầu tiên trên run F⁺ xảy ra trước τ; báo cáo riêng, không tính là phát hiện |
 | Change-point estimate | τ̂ | ước lượng điểm thay đổi | Chỉ có ở detector dạng CUSUM (M1, M2, B2, B3): bước ngay sau lần cuối thống kê bằng 0 trước báo động. Detector khác không có τ̂ (Phần B §5; design P2 §3) |
 | Step scorer | — | bộ chấm điểm step | Mô hình (GBDT/LR) cho xác suất một step thuộc giai đoạn sau thay đổi |
-| Log-likelihood ratio | LLR, ℓ_k | tỷ số log-likelihood | ℓ_k = logit(p_k) − logit(π), π = tỷ lệ step sau thay đổi trong tập train |
+| Log-likelihood ratio | LLR, ℓ_k | tỷ số log-likelihood | ℓ_k = clip(margin_k − logit π, −c, c), với margin_k = logit p_k và π = tỷ lệ step có y = 1 trong tập train của đúng lần fit đó (Phần B §3; design P3 D4). ℓ_k chỉ xấp xỉ LLR: bộ chấm điểm không được hiệu chỉnh xác suất và các step không độc lập |
 | StuckDetector | — | giữ nguyên "StuckDetector" | Bộ luật phát hiện vòng lặp của OpenHands, dùng làm baseline luật cố định |
 | Cycle rate | — | tỷ lệ chu trình | Theo Cho et al. (arXiv 2608.23670), chưa xác minh. Bài gốc không cho công thức; đề tài dùng 1 − u_k/k |
 | Run | — | run | Một trajectory duy nhất: một lần một agent (scaffold cộng model) giải một task, ứng với một dòng manifest split `full` của CodeTraceBench; các dòng có file trajectory giống hệt nhau tính là một run (Phần A §1; amendment 1 của Phần A, D2) |
@@ -49,3 +49,12 @@ Quy ước: giữ thuật ngữ tiếng Anh, lần đầu xuất hiện trong m�
 | Randomized tie-breaking | U | phá thế hòa ngẫu nhiên | Mỗi run nhận U ~ Uniform(0, 1) theo (seed, run); so cặp (s_k, U) với (h, u_h) theo thứ tự từ điển (Phần B §3; design P2 §3) |
 | Localization | — | định vị | Độ gần của τ̂ với τ hoặc với tập bước `incorrect` G, trên run phát hiện; chỉ cho detector dạng CUSUM (Phần B §5) |
 | Primary endpoint | — | endpoint chính | Tỷ lệ phát hiện gộp mọi scaffold ở α = 0,1, so M1 với từng baseline B0–B4 (Phần B §6) |
+| Channel | — | kênh | Nhóm feature theo nguồn tín hiệu: kênh artifact code (nhóm A-edit, A-test), kênh process, kênh bám yêu cầu (design P2 §2.3) |
+| A-edit | — | nhóm A-edit | Nhóm feature của kênh artifact code, tính từ thao tác sửa file, gồm số lỗi ruff trên nội dung mới của file `.py`; 19 feature (design P2 §2.2–§2.3) |
+| A-test | — | nhóm A-test | Nhóm feature của kênh artifact code, tính từ lần chạy test và dòng tổng kết của framework test; 8 feature (design P2 §2.3) |
+| Action key | — | khóa action | `kind` cộng lệnh đã chuẩn hóa khoảng trắng cộng JSON của `args`; với `think` gồm cả `message`. Dùng để đếm action lặp (design P2 §2.1; #14) |
+| Margin | margin_k | margin | Đầu ra của bộ chấm điểm trước hàm sigmoid; với GBDT binary là tổng giá trị lá, margin_k = logit p_k (design P3 D4) |
+| Drift | δ | drift δ | Hằng số trừ ở mỗi step của CUSUM, W_k = max(0, W_{k−1} + ℓ_k − δ); δ ∈ {0; 0,5; 1} được tune (Phần B §3, phụ lục) |
+| Clipping | c | chặn ±c | ℓ_k bị chặn trong [−c, c], giới hạn ảnh hưởng của một step lên CUSUM; c ∈ {3, ∞}, c = ∞ là không chặn (Phần B §3, phụ lục) |
+| Step label | y | nhãn step | y = 1 khi run thuộc F⁺ và k ≥ τ, còn lại y = 0; run F⁰ không dùng khi train (Phần A §4; Phần B §2) |
+| Parity | — | parity | Độ khớp giữa margin do `qcd/gbdt.py` (Python thuần) tính và margin của LightGBM trên cùng model; ngưỡng đặt trước 10⁻⁶ (design P3 D9) |

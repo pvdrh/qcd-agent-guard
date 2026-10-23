@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 640 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hinh-pipeline-title hinh-pipeline-desc" font-family="Arial, Helvetica, sans-serif">
+      <title id="hinh-pipeline-title">Pipeline của detector M1</title>
+      <desc id="hinh-pipeline-desc">Tại mỗi step k, 49 feature tính từ step 1 tới k đi qua bộ chấm điểm GBDT, LLR có chặn và CUSUM, rồi thống kê được so với ngưỡng để báo động; mô hình, π và ngưỡng (h, u_h) được xác định trước khi chạy, bằng huấn luyện trên fold train và hiệu chỉnh conformal theo scaffold.</desc>
+      <defs>
+        <marker id="hp-arr-muted" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#555555"/></marker>
+        <marker id="hp-arr-accent" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b2182b"/></marker>
+      </defs>
+
+      <rect width="100%" height="100%" fill="#ffffff"/>
+
+      <!-- Vùng -->
+      <rect x="16" y="36" width="608" height="116" rx="8" fill="#000000" fill-opacity="0.02" stroke="#000000" stroke-opacity="0.12" stroke-width="0.8"/>
+      <rect x="16" y="188" width="608" height="116" rx="8" fill="#000000" fill-opacity="0.02" stroke="#000000" stroke-opacity="0.12" stroke-width="0.8"/>
+      <g fill="#555555" font-size="8" letter-spacing="0.14em">
+        <text x="32" y="49">LÚC CHẠY, TẠI MỖI STEP <tspan font-family="'Times New Roman', Times, serif" font-size="10" font-style="italic" letter-spacing="0">k</tspan></text>
+        <text x="32" y="201">TRƯỚC KHI CHẠY</text>
+      </g>
+
+      <!-- Mũi tên (vẽ trước hộp) -->
+      <g stroke="#555555" stroke-width="1" fill="none" marker-end="url(#hp-arr-muted)">
+        <line x1="72" y1="100" x2="95" y2="100"/>
+        <line x1="176" y1="100" x2="199" y2="100"/>
+        <line x1="280" y1="100" x2="303" y2="100"/>
+        <line x1="384" y1="100" x2="407" y2="100"/>
+        <line x1="488" y1="100" x2="511" y2="100"/>
+        <line x1="240" y1="220" x2="240" y2="133"/>
+        <line x1="344" y1="220" x2="344" y2="133"/>
+        <line x1="560" y1="220" x2="560" y2="133"/>
+      </g>
+      <line x1="560" y1="68" x2="560" y2="29" stroke="#b2182b" stroke-width="1.2" marker-end="url(#hp-arr-accent)"/>
+
+      <!-- Nhãn mũi tên dọc -->
+      <g fill="#ffffff">
+        <rect x="246" y="162" width="44" height="16" rx="2"/>
+        <rect x="350" y="162" width="16" height="16" rx="2"/>
+        <rect x="566" y="162" width="48" height="16" rx="2"/>
+      </g>
+      <text x="248" y="174" fill="#555555" font-size="11">mô hình</text>
+      <g fill="#000000" font-family="'Times New Roman', Times, serif" font-size="12" font-style="italic">
+        <text x="352" y="174">π</text>
+        <text x="568" y="174"><tspan font-style="normal">(</tspan>h<tspan font-style="normal">,</tspan> u<tspan font-size="9" dy="3">h</tspan><tspan font-style="normal" dy="-3">)</tspan></text>
+      </g>
+
+      <!-- Đầu vào và đầu ra -->
+      <text x="32" y="104" fill="#000000" font-size="11">step <tspan font-family="'Times New Roman', Times, serif" font-size="12" font-style="italic">k</tspan></text>
+      <text x="560" y="20" fill="#b2182b" font-size="11" text-anchor="middle">báo động <tspan font-family="'Times New Roman', Times, serif" font-size="12" font-style="italic">a</tspan></text>
+
+      <!-- Hộp hàng trên: tính tại mỗi step -->
+      <g fill="#ffffff" stroke="#000000" stroke-width="1">
+        <rect x="96" y="68" width="80" height="64" rx="6"/>
+        <rect x="200" y="68" width="80" height="64" rx="6"/>
+        <rect x="304" y="68" width="80" height="64" rx="6"/>
+        <rect x="408" y="68" width="80" height="64" rx="6"/>
+        <rect x="512" y="68" width="96" height="64" rx="6"/>
+      </g>
+      <g fill="#000000" font-size="12" font-weight="700" text-anchor="middle">
+        <text x="136" y="94">Feature</text>
+        <text x="240" y="94">GBDT</text>
+        <text x="344" y="94">LLR</text>
+        <text x="448" y="94">CUSUM</text>
+        <text x="560" y="94">So ngưỡng</text>
+      </g>
+      <g fill="#555555" font-size="9" text-anchor="middle">
+        <text x="136" y="110">49 feature</text>
+        <text x="136" y="122">từ step 1..<tspan font-family="'Times New Roman', Times, serif" font-size="10" font-style="italic">k</tspan></text>
+        <text x="240" y="110">LightGBM</text>
+        <text x="240" y="122">margin<tspan font-family="'Times New Roman', Times, serif" font-size="8" font-style="italic" dy="2">k</tspan></text>
+        <text x="344" y="110"><tspan font-family="'Times New Roman', Times, serif" font-size="10">ℓ</tspan><tspan font-family="'Times New Roman', Times, serif" font-size="8" font-style="italic" dy="2">k</tspan></text>
+        <text x="344" y="122">chặn ±<tspan font-family="'Times New Roman', Times, serif" font-size="10" font-style="italic">c</tspan></text>
+        <text x="448" y="110"><tspan font-family="'Times New Roman', Times, serif" font-size="10" font-style="italic">W</tspan><tspan font-family="'Times New Roman', Times, serif" font-size="8" font-style="italic" dy="2">k</tspan></text>
+        <text x="448" y="122">drift <tspan font-family="'Times New Roman', Times, serif" font-size="10" font-style="italic">δ</tspan></text>
+        <text x="560" y="110">(<tspan font-family="'Times New Roman', Times, serif" font-size="10" font-style="italic">W</tspan><tspan font-family="'Times New Roman', Times, serif" font-size="8" font-style="italic" dy="2">k</tspan><tspan dy="-2">, </tspan><tspan font-family="'Times New Roman', Times, serif" font-size="10" font-style="italic">U</tspan>) &gt; (<tspan font-family="'Times New Roman', Times, serif" font-size="10" font-style="italic">h</tspan>, <tspan font-family="'Times New Roman', Times, serif" font-size="10" font-style="italic">u</tspan><tspan font-family="'Times New Roman', Times, serif" font-size="8" font-style="italic" dy="2">h</tspan><tspan dy="-2">)</tspan></text>
+        <text x="560" y="122">thứ tự từ điển</text>
+      </g>
+
+      <!-- Hộp hàng dưới: xác định trước khi chạy -->
+      <g fill="#f2f2f2" stroke="#555555" stroke-width="1">
+        <rect x="200" y="220" width="200" height="64" rx="6"/>
+        <rect x="448" y="220" width="160" height="64" rx="6"/>
+      </g>
+      <g fill="#000000" font-size="12" font-weight="700" text-anchor="middle">
+        <text x="300" y="246">Huấn luyện</text>
+        <text x="528" y="246">Hiệu chỉnh</text>
+      </g>
+      <g fill="#555555" font-size="9" text-anchor="middle">
+        <text x="300" y="262">step của run S và F<tspan font-size="7" dy="-3">+</tspan><tspan dy="3"> trong fold train</tspan></text>
+        <text x="300" y="274">nhãn <tspan font-family="'Times New Roman', Times, serif" font-size="10" font-style="italic">y</tspan> = 1 khi <tspan font-family="'Times New Roman', Times, serif" font-size="10" font-style="italic">k</tspan> ≥ <tspan font-family="'Times New Roman', Times, serif" font-size="10" font-style="italic">τ</tspan> trên run F<tspan font-size="7" dy="-3">+</tspan></text>
+        <text x="528" y="262">run S, mỗi task một run</text>
+        <text x="528" y="274">theo scaffold và <tspan font-family="'Times New Roman', Times, serif" font-size="10" font-style="italic">α</tspan></text>
+      </g>
+    </svg>

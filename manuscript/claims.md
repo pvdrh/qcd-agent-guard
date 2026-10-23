@@ -28,3 +28,9 @@ Mỗi dòng ghim một chuỗi số của bản thảo vào đúng một hàng n
 | brief.md | docs/2026-10-22-arxiv-prep/venue-check.md |  | 16 trang |
 | brief.md | docs/2026-10-22-arxiv-prep/venue-check.md |  | APC 1.450 USD |
 | brief.md | docs/2026-10-22-arxiv-prep/design.md |  | 25–35 trang |
+| 05-phuong-phap.md | docs/2026-10-21-p2-design/preregistration-part-b.md |  | 49 feature |
+| 05-phuong-phap.md | docs/2026-10-21-p2-design/design.md |  | 19 feature |
+| 05-phuong-phap.md | docs/2026-10-21-p2-design/design.md |  | 8 feature |
+| 05-phuong-phap.md | docs/2026-10-21-p2-design/design.md |  | 18 feature |
+| 05-phuong-phap.md | docs/2026-10-21-p2-design/design.md |  | 4 feature |
+| 05-phuong-phap.md | docs/2026-10-22-p4-design/design.md |  | 12 feature |
