@@ -7,7 +7,7 @@
   - Thiết kế P3 duyệt ngày 2026-10-21: quyết định #16, `docs/2026-10-21-p3-design/`, kèm amendment 1 của Phần B.
   - P3 chạy xong ngày 2026-10-22. Không điểm dừng nào kích hoạt theo thủ tục (điểm dừng (i) xét seed 0); seed 1 và 2 có kích hoạt ở một ô, xem mục P3.
   - Thiết kế P4 duyệt ngày 2026-10-22: quyết định #18, `docs/2026-10-22-p4-design/`, kèm amendment 2 của Phần B. Sửa dòng A20 theo #18.
-  - Chuẩn bị arXiv v1: thiết kế ngày 2026-10-23, quyết định #21, `docs/2026-10-22-arxiv-prep/design.md`. Bản v1 gồm RQ1–RQ3, viết tiếng Việt trước, và đi trước P5 cũng như trước bản tiếng Anh đầy đủ của P7.
+  - Chuẩn bị arXiv v1: thiết kế ngày 2026-10-23, quyết định #21, `docs/2026-10-22-arxiv-prep/design.md`. Bản v1 gồm RQ1–RQ3, viết tiếng Việt trước, và đi trước P5 cũng như trước bản tiếng Anh đầy đủ của P7. Plan thực thi `plans/2026-10-23-arxiv-v1.md` (chờ duyệt) gồm cả P6 cho phạm vi RQ1–RQ3.
   - Sửa sau P0: dòng FaaP của RQ2 (P4).
   - Sửa sau thiết kế P2 (#13): A14; mục P2, P3; RQ2 (dòng CodeTracer, B0); RQ3; kiểm định.
 - **Thay thế:** `plans/2026-10-20-research-plan.md` (v1, dùng SWE-chat) — theo decisions #10.

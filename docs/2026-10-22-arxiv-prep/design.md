@@ -1,7 +1,7 @@
 # Thiết kế chuẩn bị bản preprint arXiv v1
 
 - **Ngày:** khảo sát 2026-10-22, thiết kế 2026-10-23.
-- **Trạng thái:** user đồng ý hướng thiết kế trong hội thoại ngày 2026-10-22 và 2026-10-23 (quyết định #21). Bản viết này chờ user đọc trước khi viết plan thực thi.
+- **Trạng thái:** user đồng ý hướng thiết kế trong hội thoại ngày 2026-10-22 và 2026-10-23 (quyết định #21). User đọc bản viết và cho viết plan thực thi ngày 2026-10-23: `plans/2026-10-23-arxiv-v1.md`. §5.1 và §5.2 được sửa khi lập plan (xem đầu plan).
 - **Căn cứ:**
   - Quyết định #4 (song ngữ, tiếng Việt trước), #5 (tạp chí SE), #6 (arXiv khi có kết quả chính), #20 (duyệt báo cáo P4), #21.
   - Báo cáo P4 `docs/2026-10-22-p4-results/report.md`, kèm `bang-chinh.md`, `phu-luc.md`, `llm-reference.md`.
@@ -104,6 +104,8 @@ Thêm thư mục gốc `manuscript/` (cập nhật CLAUDE.md §0 và README):
 - `scripts/`: `make_tables.py`, `make_figures.py`, `check_numbers.py`.
 - `refs.bib`.
 - `citations.md`: bảng trạng thái citation (§6).
+- `claims.md`: claim ghim số vào đúng hàng nguồn và đúng chương (§5.2; thêm khi lập plan).
+- `outline.md`: outline cả bài (§7; thêm khi lập plan).
 - `review-log.md`: kết quả review 3 vòng của từng chương.
 - `en/`: tạo ở bước bản Anh.
 
@@ -112,14 +114,19 @@ PDF của tài liệu tham khảo để trong `paper/`. Thư mục này đã git
 ### 5.2 Số liệu
 
 - **Nguồn được phép:**
-  - `table.csv` và `params.json` của E1 `results/p4-eval/20261022-201757_seed0` và E2 `results/p4-latency/20261022-202514_seed0`, cùng các run P3, P4 mà báo cáo P4 §1.1 liệt kê (mọi run có `code_dirty: false`);
+  - `table.csv` và `params.json` của mọi run `results/p3-*`, `results/p4-*` có `code_dirty: false`: 10 run, gồm E1 `results/p4-eval/20261022-201757_seed0` và E2 `results/p4-latency/20261022-202514_seed0` (mở rộng khi lập plan; bản đầu chỉ gồm các run ở báo cáo P4 §1.1);
   - `report.md`, `bang-chinh.md`, `phu-luc.md`;
   - data card P1;
+  - pre-registration Phần A (kèm amendment 1) và Phần B (kèm amendment 1, 2), cho số của thủ tục (thêm khi lập plan);
   - với số "theo tác giả" của công trình khác: `llm-reference.md` và ghi chú đọc full text.
 - **Bảng:** sinh bằng `make_tables.py` từ `table.csv`, không chép tay.
 - **Hình:** sinh bằng `make_figures.py` (skill `dataviz`); sơ đồ pipeline vẽ bằng skill `diagram-design`. Danh sách hình chốt trong plan của chương 05 và 07.
 - **`check_numbers.py`:** mọi số thập phân và mọi số nguyên từ 10 trở lên trong văn bản phải có trong nguồn, sau khi chuẩn hóa dấu phẩy thập phân thành dấu chấm và bỏ dấu chấm ngăn cách hàng nghìn.
   - Số không có trong nguồn chỉ được giữ khi có trong danh sách cho phép, kèm lý do. Ví dụ: năm, α, số chương.
+  - Thêm khi lập plan, vì phép kiểm "có trong nguồn" yếu. Đo ngày 2026-10-23: nguồn chứa 99,8% mọi giá trị 0,000–1,000 viết 3 chữ số thập phân, và 98–100% mọi số nguyên từ 10 đến 999.
+    - Mỗi bộ "giá trị [lo; hi]" phải khớp một hàng nguồn.
+    - Claim trong `claims.md` ghim số vào đúng hàng nguồn và đúng chương. Bắt buộc với mọi số ở tóm tắt, mở đầu, kết luận.
+    - Số không kèm CI, không có claim, và thuộc nhóm kiểm yếu (số nguyên dưới 1.000, số có tối đa 4 chữ số thập phân) được in ra để đối chiếu tay ở review vòng 1.
   - Ở bước bản Anh, script kiểm thêm số giữa bản Việt và bản Anh khớp nhau.
   - Cách làm theo `docs/2026-10-22-p4-results/scripts/check_report.py`.
 - **TDD cho các script:** test trong `tests/test_manuscript.py`. Ví dụ: chèn một số sai thì `check_numbers.py` phải báo; bảng sinh ra phải khớp `table.csv`.
