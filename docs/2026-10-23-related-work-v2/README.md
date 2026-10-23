@@ -1,0 +1,146 @@
+# Đọc toàn văn công trình liên quan cho bản arXiv v1 (2026-10-23)
+
+- **Căn cứ:** plan `plans/2026-10-23-arxiv-v1.md`, Task 2; thiết kế arXiv §6.
+- **Cách làm:**
+  - 6 subagent chạy song song (nhóm A–F).
+  - Nhóm E đánh dấu 3 đầu mối cần đọc toàn văn, nên có thêm nhóm G.
+  - Mỗi subagent tự đối chiếu câu gốc với text của đúng trang PDF.
+- **PDF:** để ở `paper/related-v2/<id>/`, đã gitignore, không commit.
+- **Quy ước:**
+  - Câu gốc viết dạng `> "..." (tr. N)`; N là số thứ tự trang trong file PDF. Riêng PrefixGuard ghi thêm phiên bản: `(v1, tr. N)`.
+  - Số "theo tác giả" là số các bài tự báo, không phải số đề tài đo.
+- **Trạng thái:** mọi citation ở đây đều **chưa xác minh** cho tới khi user tự tra (Task 17; CLAUDE.md §1).
+
+## 1. Mục lục
+
+| Nhóm | Ghi chú | Công trình | Phiên bản đã đọc |
+|---|---|---|---|
+| A | [2604.11641-codetracer.md](2604.11641-codetracer.md) | CodeTracer (bài giới thiệu CodeTraceBench) | v3 |
+| A | [2607.09510-failure-as-a-process.md](2607.09510-failure-as-a-process.md) | Failure as a Process | v1 |
+| A | [2608.02464-dubey.md](2608.02464-dubey.md) | Dubey | v1 |
+| A | [2608.23670-cho-automata.md](2608.23670-cho-automata.md) | Cho et al. | v1 |
+| A | [2605.08715-agentforesight.md](2605.08715-agentforesight.md) | AgentForesight | v2 |
+| B | [2608.27808-cura.md](2608.27808-cura.md) | CURA | v1 |
+| B | [2605.06455-prefixguard.md](2605.06455-prefixguard.md) | PrefixGuard | v1 và v2 |
+| B | [2609.02783-earlyeval.md](2609.02783-earlyeval.md) | EarlyEval | v1 |
+| C | [2608.03222-failfast-restartsmart.md](2608.03222-failfast-restartsmart.md) | Fail-Fast, Restart-Smart | v1 |
+| C | [2610.25525-stoploss.md](2610.25525-stoploss.md) | StopLoss | v1 |
+| C | [2610.05572-disentangling-task-difficulty.md](2610.05572-disentangling-task-difficulty.md) | Disentangling Task Difficulty | v1 |
+| C | [2610.17633-executable-prefix-values.md](2610.17633-executable-prefix-values.md) | Executable Prefix Values | v1 |
+| D | [2512.03109-e-valuator.md](2512.03109-e-valuator.md) | E-valuator | v2 |
+| D | [2605.15206-agentstop.md](2605.15206-agentstop.md) | AgentStop | v1 |
+| D | [2607.06503-doomed-from-the-start.md](2607.06503-doomed-from-the-start.md) | Doomed from the Start | v2 |
+| D | [2609.02057-monitoring-web-agents.md](2609.02057-monitoring-web-agents.md) | Monitoring Web Agents Without Internal Signals | v1 |
+| E | [triage.md](triage.md) | Phân loại 10 đầu mối, chỉ đọc abstract | — |
+| F | [nen-tang.md](nen-tang.md) | 14 tài liệu nền (CUSUM, conformal, LightGBM, scaffold, ruff, card CodeTraceBench) | — |
+| G | [2509.02360-swe-prm.md](2509.02360-swe-prm.md) | SWE-PRM | v2 |
+| G | [2608.15242-longrca-bench.md](2608.15242-longrca-bench.md) | LongRCA Bench | v4 |
+| G | [2603.14465-agentprocessbench.md](2603.14465-agentprocessbench.md) | AgentProcessBench | v2 |
+
+## 2. Bảng tổng hợp
+
+Mỗi hàng tóm tắt ghi chú cùng tên; căn cứ và trang nằm trong ghi chú. "Thời gian tính" là chi phí tính toán mỗi bước, không phải độ trễ phát hiện.
+
+| Công trình | Online / offline | LLM lúc chạy | Nhãn đích (ai gán) | Bảo đảm báo động giả | Miền | Scaffold | Thời gian tính |
+|---|---|---|---|---|---|---|---|
+| [CodeTracer](2604.11641-codetracer.md) | Offline, chẩn đoán cả trajectory | Có | Tập bước incorrect; tác giả tự gán, κ = 0,73 trên phần gán đôi | Không có báo động | Coding | 4: SWE-Agent, MiniSWE-Agent, OpenHands, Terminus 2 | Không đo; báo chi phí token |
+| [Failure as a Process](2607.09510-failure-as-a-process.md) | Chủ yếu offline; có thí nghiệm prefix monitor | Có (monitor là LLM) | t_err, t_lock, t_obs; LLM soạn nháp, hai người chốt | Không | Coding CLI, Terminal-Bench | 3: MiniSWE, OpenHands, Terminus2 | Không đo |
+| [Dubey](2608.02464-dubey.md) | Online | Không (LLM judge chỉ là lớp leo thang) | Onset do bộ tiêm lỗi | Không; ngưỡng là phân vị 1 − β của điểm max trên episode khỏe | Agent dùng tool, không phải coding | 3 framework | Khoảng 200 µs mỗi bước để chấm điểm |
+| [Cho et al.](2608.23670-cho-automata.md) | Offline và online | Không (monitor) | Kết cục run | Không; chỉ có cận regret | 12 dataset, 8 miền, có coding | Không mô tả | Replay 0,003–0,015 ms mỗi trace |
+| [AgentForesight](2605.08715-agentforesight.md) | Online | Có (LLM 7B ở mọi prefix) | k*: lỗi quyết định sớm nhất; nhãn từ tiêm lỗi hoặc đồng thuận LLM | Không; có đo FAR theo run | Đa agent; coding chỉ ở mức hàm (HumanEval+, MBPP+) | AutoGen, MetaGPT, Smolagents | Khoảng 1 s mỗi lần gọi |
+| [CURA](2608.27808-cura.md) | Online | Không | Kết cục run | Learn-then-Test: Pr(FPR ≤ α) ≥ 1 − δ, FPR theo run; có biến thể anytime-valid | Computer-use (OSWorld) | 1 pipeline, 1 ngưỡng chung | Không đo |
+| [PrefixGuard](2605.06455-prefixguard.md) | Online | Không khi chấm điểm | Thất bại trong H bước tới, suy từ kết cục run | v2: split conformal trên điểm max của run thành công; v1: không nêu quy tắc hay bảo đảm | Web, tool-use, TerminalBench | Hiệu chỉnh theo benchmark và horizon, không theo scaffold | Không báo |
+| [EarlyEval](2609.02783-earlyeval.md) | Online, dự đoán sớm kết cục | Không | Kết cục run, cả hai chiều | Không | SWE-bench Verified, TerminalBench, Toolathlon | TerminalBench: 6 scaffold, có OpenHands, mini-SWE-agent, Terminus-2 | Chỉ có phát biểu "well under a millisecond", không có số đo |
+| [Fail-Fast](2608.03222-failfast-restartsmart.md) | Online | Có (LM 0,6B mỗi bước) | Kết cục run, cộng tiến độ F2P | Không; ngưỡng grid search dưới FPR mục tiêu | Coding (SWE-bench Verified) | 1: mini-swe-agent | Không đo |
+| [StopLoss](2610.25525-stoploss.md) | Online | Có (LM 7–8B trên GPU) | Kết cục run | Không ("not a guarantee"); ngưỡng là thống kê thứ tự của điểm max trên run thành công | Coding (SWE-bench Verified, SWE-bench Pro) | 1: Terminus-2, 2 executor | 0,21 giây mỗi window mỗi adapter trên GPU; tác giả gọi là proxy |
+| [Disentangling](2610.05572-disentangling-task-difficulty.md) | Offline, nghiên cứu đo lường | Không áp dụng | Kết cục run | Không | Chủ yếu coding | SWE-agent, OpenHands, OpenClaw | Không đo |
+| [Executable Prefix Values](2610.17633-executable-prefix-values.md) | Offline, định vị bằng chạy lại agent | Có | "Lỗi đầu tiên" của 4 judge LLM; thêm 40 trajectory do một người gán | Không | Coding (SWE-bench Verified) | 1: mini-swe-agent | Không đo |
+| [E-valuator](2512.03109-e-valuator.md) | Online, kiểm định tuần tự | Có (verifier mỗi bước là LLM hoặc PRM) | Kết cục run | PAC: với xác suất ≥ 1 − δ, FAR theo run ≤ α; ngưỡng là thống kê thứ tự của max trên run thành công | Toán, QA | Không có khái niệm scaffold | Không đo |
+| [AgentStop](2605.15206-agentstop.md) | Online, một quyết định ở một bước cố định | Không gọi, nhưng cần log-prob của LLM agent | Kết cục run | Không | QA, coding (SWE-Bench Verified) | smolagents | Không đo |
+| [Doomed from the Start](2607.06503-doomed-from-the-start.md) | Offline | Không gọi LLM phụ; cần hidden state | Kết cục episode | Kiểm soát recall của run thành công bằng Clopper–Pearson theo cổng; bảo đảm hình thức cần thêm chứng nhận | Không phải coding | Không mô tả | Không đo |
+| [Monitoring Web Agents](2609.02057-monitoring-web-agents.md) | Online, cắt ở prefix | Feature Macro: không; Micro: gọi lại agent nhiều lần mỗi bước | k*: lỗi nghiêm trọng đầu tiên; LLM judge gán, đối chiếu người trên 150 trajectory | Không | Web | 1 framework ReAct | Không đo |
+| [SWE-PRM](2509.02360-swe-prm.md) | Online, PRM theo lịch cố định | Có | Không đánh giá theo nhãn bước; chỉ báo tỷ lệ giải | Không | Coding | 1: SWE-agent | Không đo; báo chi phí USD |
+| [LongRCA Bench](2608.15242-longrca-bench.md) | Offline, chỉ run thất bại | Có | Bước root-cause quyết định sớm nhất; 22 người gán, khớp chính xác 40,3% | Không | 5 nguồn, có coding | Đội agent tự dựng | Không đo |
+| [AgentProcessBench](2603.14465-agentprocessbench.md) | Offline | Có (LLM đánh giá) | Nhãn bước +1/0/−1; chuyên gia, κ = 0,767 | Không | QA, tool-use; không có coding | Không áp dụng | Không đo |
+
+## 3. Phân loại 10 đầu mối (từ `triage.md`)
+
+- Mức cao: không có bài nào.
+- Mức trung bình, đã đọc toàn văn ở nhóm G: 2609.02360 SWE-PRM, 2608.15242 LongRCA Bench, 2603.14465 AgentProcessBench.
+- Mức trung bình, không cần đọc toàn văn: 2508.00500 ProbGuard. Abstract đã nêu đủ khác biệt về miền, cách đặt ngưỡng và loại bảo đảm.
+- Mức thấp: 2609.32514 CEG-Agent, 2610.01256 DeFA, 2610.06001 AgentSpy, 2610.11334 ReCast, 2609.38812, 2607.28815 ECLoop.
+
+## 4. Kiểm ngẫu nhiên 5 câu gốc (Task 2, Bước 4)
+
+Lệnh lấy mẫu (`random.seed(0)`) lọc theo `'tr. ' in l` thay cho `'(tr. ' in l`, để không bỏ sót các câu dạng `(v1, tr. N)` của PrefixGuard. Tổng số câu gốc: 612. Claude mở đúng trang PDF bằng Read và so từng chữ.
+
+| Ghi chú | Trang | Kết quả |
+|---|---|---|
+| CURA | tr. 4 | Khớp từng chữ |
+| Monitoring Web Agents | tr. 9 | Khớp từng chữ |
+| E-valuator | tr. 5 | Khớp từng chữ; ký hiệu toán chép lại dạng chữ |
+| Failure as a Process | tr. 6 | Khớp từng chữ |
+| Executable Prefix Values | tr. 24 | Khớp từng chữ |
+
+## 5. So với `novelty-scan.md`: điều đổi sau khi đọc toàn văn
+
+- **E-valuator:**
+  - Phương pháp chính không phải anytime-valid. Ngưỡng là ngưỡng PAC đặt trên max của cả run; ngưỡng kiểu Ville chỉ đúng cho e-process chính xác và chỉ dùng cho baseline.
+  - Tỷ số mật độ được ước bằng bộ phân loại kèm hiệu chỉnh tỷ lệ tiên nghiệm, cùng dạng với LLR = logit(p) − logit(π) của đề tài.
+- **AgentStop:** feature thứ ba là tỷ lệ trùng token giữa hai bước liền kề, không phải số bước lặp. Có thí nghiệm coding trên SWE-Bench Verified. Không có bảo đảm; chuyển giữa hai LLM thất bại.
+- **Doomed from the Start:**
+  - Đã có v2.
+  - Biến thể quantile conformal không đạt mục tiêu khi tập hiệu chỉnh nhỏ. Reviewer có thể dùng kết quả này để hỏi về ngưỡng conformal theo scaffold khi scaffold có ít run (SWE-agent).
+- **Monitoring Web Agents:**
+  - Đã đọc đủ toàn văn.
+  - Thiết kế đánh giá gần P1 nhất: chỉ tính phát hiện khi cắt ở bước ≥ k*, tỷ lệ báo nhầm tính theo run trên run thành công.
+  - k* do LLM judge gán, miền web, không có bảo đảm.
+- **Executable Prefix Values:** không chỉ kiểm nhãn của LLM judge. Có thêm 40 trajectory do một người có nền software engineering gán, và một phần nhãn người nằm sau điểm không quay lại. Bài không dùng CodeTraceBench.
+- **StopLoss:** FK thực đạt vượt xa mức danh định trong một cấu hình. Khi đổi executor, bài chỉ hiệu chỉnh lại ngưỡng, nhưng vẫn trên một scaffold.
+- **CURA:**
+  - Bảo đảm là Learn-then-Test, không phải conformal.
+  - Dùng một ngưỡng chung; FPR theo từng miền con có chỗ vượt α.
+- **PrefixGuard:**
+  - Ngưỡng split conformal chỉ có ở v2; v1 không có từ "conformal". TerminalBench có ở cả hai bản.
+  - Hiệu chỉnh theo benchmark và horizon, không theo scaffold; chưa đánh giá chuyển sang agent mới.
+  - Recall nêu trong `novelty-scan.md` là số của v2.
+- **EarlyEval:**
+  - Danh sách scaffold TerminalBench có thêm Codex và Gemini CLI.
+  - Có thiết lập chéo scaffold nhưng không hiệu chỉnh lại ngưỡng.
+  - Chi phí CPU dưới 1 ms là phát biểu, không phải số đo.
+- **Dubey:**
+  - Ngưỡng là phân vị của điểm max trên episode khỏe, không có bảo đảm hữu hạn mẫu.
+  - Chuyển sang model khác mà không hiệu chỉnh lại thì monitor ở mức ngẫu nhiên. "Hiệu chỉnh lại" theo nghĩa của tác giả gồm cả fit lại readout, không chỉ đặt lại ngưỡng.
+  - Trên một corpus ngoài, tác giả viết "Ranking transfers to another project's agents and frameworks; the operating point does not."
+- **CodeTracer và card CodeTraceBench:**
+  - Bài ghi nhãn do chính tác giả gán; card dùng cụm "human-verified", bài không dùng cụm này.
+  - "Incorrect" không được định nghĩa trong hướng dẫn gán nhãn.
+  - Số trajectory giữa bài và card không khớp nhau.
+- **Failure as a Process:** t_err "not necessarily the first error", nên khác τ về định nghĩa. Repo không có tệp LICENSE.
+- **Tài liệu nền** (`nen-tang.md`):
+  - Kết quả tối ưu của CUSUM (Lorden; Moustakides) giả định dữ liệu i.i.d., mật độ đã biết, và ràng buộc báo động giả dạng ARL, không phải PFA theo run.
+  - Quy tắc ngưỡng conformal đã đăng ký trùng phương trình (2) của Lei et al.
+
+## 6. Ba điểm phân biệt sau khi đọc toàn văn (Task 2, Bước 6)
+
+Ba điểm còn đứng được ở thiết kế arXiv §3, đối chiếu với 19 ghi chú và 10 đầu mối:
+
+- **(a) τ do người gán, kèm phát hiện online trên coding agent:** không công trình nào có đủ cả ba yếu tố. Gần nhất:
+  - Failure as a Process: prefix monitor là LLM, nhãn t_lock do người chốt, trên coding agent; nhưng t_lock khác τ và không có ngưỡng. Bài này đã có trong bảng tham chiếu LLM của báo cáo P4.
+  - Monitoring Web Agents: cùng kiểu thiết kế đánh giá, nhưng nhãn do LLM gán và miền web.
+  - AgentForesight: online, đích là bước lỗi quyết định sớm nhất, nhưng nhãn từ tiêm lỗi hoặc LLM, và coding chỉ ở mức hàm.
+- **(b) Kênh artifact code:** không công trình nào dùng feature lấy từ chính mã nguồn agent sinh ra (lint, phân tích tĩnh).
+- **(c) Ngưỡng conformal theo scaffold, chuyển scaffold chỉ bằng hiệu chỉnh lại ngưỡng:** không công trình nào. Gần nhất:
+  - StopLoss: đổi executor, cùng scaffold, không bảo đảm;
+  - Fail-Fast: đổi policy, cùng scaffold;
+  - EarlyEval: chéo scaffold nhưng không hiệu chỉnh lại;
+  - PrefixGuard: hiệu chỉnh theo benchmark, không đánh giá chuyển agent.
+
+**Kết luận:** điểm dừng của Bước 6 không kích hoạt. Tuy vậy, điểm (a) phải viết chính xác: đích là τ của CodeTraceBench (bước incorrect đầu tiên), không phải "nhãn bước" nói chung, vì Failure as a Process và Monitoring Web Agents đã có phát hiện online so với nhãn bước.
+
+**Điểm cần mang vào các chương:**
+- Ngưỡng đặt trên điểm max của run thành công có nhiều tiền lệ: E-valuator (PAC), PrefixGuard v2 (conformal), StopLoss (thống kê thứ tự), Dubey (phân vị). A4 dùng cùng dạng này; chương 03 và 07 phải nói rõ.
+- Tính hợp lệ của τ: Executable Prefix Values (nhãn người có thể nằm sau điểm không quay lại); Failure as a Process (t_err khác lỗi đầu tiên); LongRCA Bench (độ khớp giữa người gán thấp). Đưa vào chương 08 và 09.
+- Nhiễu do độ khó task: Disentangling (AUROC gộp chủ yếu đến từ khác biệt giữa các task). Đưa vào chương 08.
+- Tập hiệu chỉnh nhỏ: Doomed from the Start. Đưa vào chương 09, cùng giới hạn SWE-agent của báo cáo P4.
+- CUSUM: không viết rằng CUSUM tối ưu trong bài toán này; chỉ nêu điều kiện của các kết quả gốc (chương 02, 05).
