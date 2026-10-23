@@ -1,6 +1,6 @@
 # arXiv v1 — Plan chương 07: Kết quả
 
-- **Ngày lập:** 2026-10-23. **Trạng thái:** CHỜ DUYỆT.
+- **Ngày lập:** 2026-10-23. **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-23. User trả lời "duyeejt" ở lượt trình C3 của Task 8; hiểu là "duyệt" gõ Telex chưa chuyển dấu: duyệt plan này, gồm ba điểm đã nêu khi trình (dùng lại script P4, Hình 3 dạng dot plot, phụ lục nhận BC3, BC7 và danh sách 7.7).
 - **Plan tổng:** `plans/2026-10-23-arxiv-v1.md`, Task 8. **Outline:** `manuscript/outline.md`, mục 07 (duyệt 2026-10-23).
 - **Tệp sẽ tạo:**
   - `manuscript/vi/07-ket-qua.md`;

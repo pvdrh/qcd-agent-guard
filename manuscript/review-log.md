@@ -350,3 +350,5 @@ Mỗi chương một mục, theo khuôn ở `plans/2026-10-23-arxiv-v1.md` §5 (
   - Phụ lục (Task 15) nhận thêm: định nghĩa đủ B1–B4; không gian tham số; số cột biến thể; n khả thi của RQ3 theo scaffold; mười phân tích độ nhạy; quy tắc metric không xác định, Clopper–Pearson (thêm `clopper1934`), cách đọc PFA (E8); phiên bản thư viện, môi trường B3; danh sách run và commit.
 
 ### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
+- 2026-10-23 (C3 của chương 07), nguyên văn: "duyeejt" (hiểu là "duyệt" gõ Telex chưa chuyển dấu).
+- Ghi nhận: user duyệt plan chương 07, không nhận xét gì về chương 06. Chương 06 giữ nguyên bản commit `3e91b91`.
