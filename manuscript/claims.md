@@ -132,3 +132,44 @@ Mỗi dòng ghim một chuỗi số của bản thảo vào đúng một hàng n
 | 02-nen-tang.md | docs/2026-10-23-related-work-v2/2604.11641-codetracer.md |  | 15% trajectory |
 | 02-nen-tang.md | docs/2026-10-23-related-work-v2/2604.11641-codetracer.md |  | κ = 0,73 trên nhãn error-critical step |
 | 02-nen-tang.md | docs/2026-10-20-p1-data-pipeline/data-card.md |  | 13/33 nhóm |
+| 08-thao-luan.md | e1 | section=test; ref=B0; alpha=0.1 | (p Holm = {p_holm:5} với cả hai) |
+| 08-thao-luan.md | e1 | section=test; ref=B4; alpha=0.1 | = {p_holm:5} với cả hai |
+| 08-thao-luan.md | e1 | section=test; ref=B4; alpha=0.05 | có ý nghĩa (p Holm = {p_holm:5}) |
+| 08-thao-luan.md | e1 | section=test; ref=B0; alpha=0.05 | còn với B0 thì không (p Holm = {p_holm:5}) |
+| 08-thao-luan.md | e1 | section=test; ref=A4; alpha=0.05 | Δ = {mean} [{lo}; {hi}], p Holm = {p_holm:5} |
+| 08-thao-luan.md | e1 | section=test; ref=A4; alpha=0.1 | ở α = 0,1 thì không (p Holm = {p_holm:5}) |
+| 08-thao-luan.md | e1 | section=rq3a; scope=SWE-agent; metric=pfa_task; alpha=0.1 | {mean} [{lo}; {hi}] ở α = 0,1 |
+| 08-thao-luan.md | e1 | section=rq3a; scope=SWE-agent; metric=pfa_task; alpha=0.05 | {mean} [{lo}; {hi}] ở α = 0,05 |
+| 08-thao-luan.md | e1 | section=rq3a; scope=mini-SWE-agent; metric=pfa_task; alpha=0.05 | với {mean} [{lo}; {hi}] |
+| 08-thao-luan.md | docs/2026-10-22-p4-results/report.md |  | 0,072–0,097 |
+| 08-thao-luan.md | docs/2026-10-22-p4-results/report.md |  | 0,031–0,051 |
+| 08-thao-luan.md | docs/2026-10-22-p4-results/report.md |  | 0,014–0,020 |
+| 08-thao-luan.md | e1 | section=metric; method=M1; metric=edd_median; scope=all; alpha=0.1 | M1 là {mean:1} step |
+| 08-thao-luan.md | e1 | section=sens5b; method=M1; metric=detect_T_low; scope=all; alpha=0.1 | là {mean} [{lo}; {hi}], |
+| 08-thao-luan.md | e1 | section=sens5b; method=M1; metric=detect_T_mid; scope=all; alpha=0.1 | {mean} [{lo}; {hi}] và |
+| 08-thao-luan.md | e1 | section=sens5b; method=M1; metric=detect_T_high; scope=all; alpha=0.1 | {mean} [{lo}; {hi}] (độ nhạy 5b) |
+| 08-thao-luan.md | e1 | section=metric; method=M1k; metric=detect; scope=all; alpha=0.1 | phát hiện {mean} [{lo}; {hi}] so với |
+| 08-thao-luan.md | e1 | section=metric; method=M1; metric=detect; scope=all; alpha=0.1 | {mean} của M1 |
+| 08-thao-luan.md | e1 | section=metric; method=M1k; metric=pfa_task; scope=all; alpha=0.1 | PFA theo trọng số task {mean} so với |
+| 08-thao-luan.md | e1 | section=metric; method=M1; metric=pfa_task; scope=all; alpha=0.1 | {mean} (chỉ mô tả) |
+| 08-thao-luan.md | e1 | section=sens5a; method=M1; metric=detect_b0_silent; scope=all; alpha=0.1 | vẫn phát hiện {mean} [{lo}; {hi}] |
+| 08-thao-luan.md | e1 | section=test; ref=A3; alpha=0.1 | (p Holm = {p_holm:5} ở α = 0,1) |
+| 08-thao-luan.md | e1 | section=metric; method=M1; metric=premature; scope=all; alpha=0.1 | ({mean} [{lo}; {hi}] với M1 |
+| 08-thao-luan.md | e1 | section=metric; method=A3; metric=premature; scope=all; alpha=0.1 | {mean} [{lo}; {hi}] với A3 |
+| 08-thao-luan.md | qcd/p4_eval.py |  | (0; 0,1] |
+| 08-thao-luan.md | e1 | section=position; method=M1; metric=S_bin1; scope=all; alpha=0.1 | là {mean}, còn |
+| 08-thao-luan.md | e1 | section=position; method=M1; metric=S_bin8; scope=all; alpha=0.1 | cuối là {mean} |
+| 08-thao-luan.md | e1 | section=position; method=M1; metric=S_bin9; scope=all; alpha=0.1 | , {mean} và |
+| 08-thao-luan.md | e1 | section=position; method=M1; metric=S_bin10; scope=all; alpha=0.1 | {mean} (độ nhạy 9) |
+| 08-thao-luan.md | e1 | section=faap; method=M1; metric=detect_terr; scope=all; alpha=0.1 | trên {n_runs:i} run thất bại (F⁺ và F⁰; {n_tasks:i} task) |
+| 08-thao-luan.md | e1 | section=faap; method=M1; metric=detect_terr; scope=all; alpha=0.1 | M1 phát hiện {mean} [{lo}; {hi}] số run thất bại |
+| 08-thao-luan.md | e1 | section=faap; method=B0; metric=detect_terr; scope=all; alpha=0.1 | so với {mean} [{lo}; {hi}] của B0 |
+| 08-thao-luan.md | docs/2026-10-23-related-work-v2/2604.11641-codetracer.md |  | 48,02 |
+| 08-thao-luan.md | docs/2026-10-23-related-work-v2/2607.09510-failure-as-a-process.md |  | 18,2% |
+| 08-thao-luan.md | docs/2026-10-23-related-work-v2/2607.09510-failure-as-a-process.md |  | 28,8% |
+| 08-thao-luan.md | docs/2026-10-23-related-work-v2/2607.09510-failure-as-a-process.md |  | 82% |
+| 08-thao-luan.md | docs/2026-10-22-p4-results/llm-reference.md |  | 2.659 |
+| 08-thao-luan.md | docs/2026-10-22-p4-results/llm-reference.md |  | 600 trajectory Terminal-Bench |
+| 08-thao-luan.md | e1 | section=metric; method=M1; metric=missed; scope=all; alpha=0.1 | (bỏ lỡ {mean} [{lo}; {hi}]) |
+| 08-thao-luan.md | e2 | section=time_ms; scope=all; metric=total_p95 | p95 {value:2} ms mỗi step |
+| 08-thao-luan.md | docs/2026-10-21-p2-design/preregistration-part-b.md |  | p95 ≤ 200 ms |

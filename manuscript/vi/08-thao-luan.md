@@ -1,0 +1,74 @@
+# 8. Thảo luận
+
+Chương này diễn giải kết quả của chương 07: số liệu cho thấy điều gì và chưa cho thấy điều gì.
+Số nêu lại giữ quy ước của chương 07 về cách gộp seed, CI và cụm "khác biệt có ý nghĩa" (mục 6.6, mục 6.7).
+Các phân tích độ nhạy được gọi theo số thứ tự trong danh sách đăng ký trước (Phần B §8); kết quả đầy đủ nằm ở phụ lục.
+
+## 8.1 Đọc kết quả
+
+Với RQ2, ở endpoint chính (α = 0,1), tỷ lệ phát hiện của M1 cao hơn B1, B2 và B3 với khác biệt có ý nghĩa; với B0 và B4, chênh lệch không có ý nghĩa sau hiệu chỉnh Holm (p Holm = 0,08998 với cả hai), nên số liệu không phân biệt được M1 với hai baseline này.
+Ở α = 0,05, khác biệt với B4 có ý nghĩa (p Holm = 0,00210), còn với B0 thì không (p Holm = 0,18996).
+
+Với RQ1, bỏ riêng một kênh (A1, A2 hoặc A3) không làm tỷ lệ phát hiện thay đổi có ý nghĩa ở cả hai mức α; dữ liệu không xác định được đóng góp riêng của từng kênh.
+Ở α = 0,05, M1 phát hiện nhiều hơn A4 với khác biệt có ý nghĩa (Δ = 0,033 [0,012; 0,054], p Holm = 0,01128); ở α = 0,1 thì không (p Holm = 0,35700).
+Vì A4 khác M1 cả ở phần chặn ±c (mục 6.4), hiệu này không quy riêng được cho việc cộng dồn.
+
+Với RQ3, PFA khi dùng ngưỡng đặt từ scaffold nguồn phụ thuộc scaffold đích (mục 7.3).
+PFA vượt α ở Terminus2, ở cả hai mức α, và ở mini-SWE-agent khi α = 0,1; PFA gần 0 ở OpenHands.
+Ở SWE-agent, PFA nằm quanh α: 0,089 [0,038; 0,149] ở α = 0,1 và 0,040 [0,011; 0,079] ở α = 0,05; mini-SWE-agent khi α = 0,05 cũng vậy, với 0,053 [0,028; 0,081].
+Như vậy, ngưỡng đặt từ scaffold nguồn không giữ được PFA quanh α ở ba trong bốn scaffold đích khi α = 0,1.
+Hiệu chỉnh lại trên run S của scaffold đích đưa PFA về quanh α ở cả bốn scaffold: 0,072–0,097 ở α = 0,1 và 0,031–0,051 ở α = 0,05.
+
+Endpoint chính không phạt độ trễ: mọi báo động từ τ tới T đều tính là phát hiện (mục 4.5).
+Mọi phương pháp chủ yếu báo động muộn so với τ: ở α = 0,1, phát hiện-trong-3 chỉ là 0,014–0,020 với M1, M2 và B0–B4, và trung vị độ trễ của M1 là 15,0 step.
+
+## 8.2 Nhiễu do độ dài run và độ khó task
+
+Mục này xét hai cách giải thích khác cho tỷ lệ phát hiện của M1: độ dài run và độ khó task.
+
+Một phần tín hiệu của M1 gắn với độ dài run: tỷ lệ phát hiện tăng theo độ dài, và thêm chỉ số step làm feature thì tỷ lệ phát hiện tăng.
+Ở α = 0,1, khi chia run F⁺ thành ba nhóm theo tam phân vị của độ dài, tỷ lệ phát hiện của M1 lần lượt là 0,096 [0,067; 0,128], 0,317 [0,262; 0,372] và 0,424 [0,361; 0,485] (độ nhạy 5b).
+Biến thể M1k, thêm chỉ số step k làm feature, phát hiện 0,329 [0,293; 0,366] so với 0,276 của M1, ở PFA theo trọng số task 0,070 so với 0,072 (chỉ mô tả).
+Tuy vậy, trên các run F⁺ ngắn tới mức B0 không thể báo động, M1 vẫn phát hiện 0,180 [0,146; 0,215] (độ nhạy 5a).
+
+Các phân tích đã đăng ký không cho thấy M1 dựa vào mô tả task: bỏ kênh bám yêu cầu (A3), kênh duy nhất dùng mô tả task, không làm tỷ lệ phát hiện thay đổi có ý nghĩa (p Holm = 1,00000 ở α = 0,1), và tỷ lệ báo sớm gần như không đổi (0,066 [0,049; 0,084] với M1, 0,062 [0,046; 0,079] với A3; chỉ mô tả).
+Về vị trí, khi chia a/T thành mười khoảng đều nhau, tỷ lệ báo động của M1 trên run S ở α = 0,1 rơi vào khoảng đầu tiên, (0; 0,1], là 0,000, còn ba khoảng cuối là 0,198, 0,172 và 0,184 (độ nhạy 9).
+Tuy vậy, bài không đo khả năng phân biệt giữa các run của cùng một task, nên không loại trừ được việc M1 học độ khó task qua hành vi của agent.
+Disentangling khuyến nghị báo AUROC tính trong cùng một cặp (model, task) bên cạnh AUROC gộp [@esfandyaridoulabi2026disentangling, tr. 5, 17]; lý do đã nêu ở mục 3.4.
+
+## 8.3 Tính hợp lệ của τ
+
+τ là định nghĩa vận hành: step `incorrect` đầu tiên theo nhãn của CodeTraceBench (mục 4.2).
+Độ tin cậy của mốc này chưa được đo trực tiếp, vì hệ số κ mà bài gốc báo đo trên nhãn error-critical step, không đo trên τ (mục 2.3).
+Các công trình khác đặt mốc lỗi theo cách khác.
+Failure as a Process gán t_err là lỗi quyết định, "not necessarily the first error to appear" [@zhao2026faap, tr. 4].
+Executable Prefix Values lấy mốc là bước mà xác suất thành công của agent giảm nhiều nhất, ước bằng cách chạy lại agent từ các trạng thái trung gian của trajectory [@shen2026prefixvalues, tr. 2–3].
+
+Kết quả phụ thuộc định nghĩa điểm thay đổi.
+Độ nhạy 7 thay τ bằng τ′ = t_err trên 632 run thất bại (F⁺ và F⁰; 84 task) của phần TB ghép được với Failure as a Process.
+Với τ′ = t_err, ở α = 0,1, M1 phát hiện 0,285 [0,232; 0,341] số run thất bại, so với 0,233 [0,187; 0,281] của B0 (chỉ mô tả).
+Chỉ số step của hai nguồn chỉ được kiểm khớp nội dung ở OpenHands (chương 09).
+
+## 8.4 Số LLM đã công bố
+
+Bảng 12 nêu số đã công bố của hai phương pháp dùng LLM trên trajectory của coding agent; mọi số là số theo tác giả, không do bài chạy lại.
+
+Bảng 12. Số đã công bố của hai phương pháp dùng LLM (viết tay từ các ghi chú đọc toàn văn).
+
+| Công trình | Phương pháp | Metric | Số theo tác giả | Thiết lập | Lý do không so trực tiếp |
+|---|---|---|---|---|---|
+| CodeTracer [@li2026codetracer, tr. 7] | CodeTracer với GPT-5 | Macro F1 định vị các step `incorrect` | 48,02 | Offline, đọc cả trajectory sau khi run kết thúc; tập đánh giá không nêu rõ | Đo độ trùng giữa tập step dự đoán và tập step `incorrect`, không đo báo động online so với τ |
+| Failure as a Process [@zhao2026faap, tr. 4, 6] | Prefix monitor là LLM | Recall khi chỉ có tên task, khi thêm yêu cầu của task; precision | 18,2%, 28,8%; 82% | 2.659 tiền tố của 600 trajectory Terminal-Bench, cắt theo tỷ lệ của t_lock | Nhãn dương theo t_lock; đơn vị là tiền tố lấy mẫu, không phải run; vị trí cắt suy từ nhãn |
+
+Các số này không đặt cạnh số của chương 07, vì khác metric, dữ liệu và định nghĩa nhãn; vì cùng lý do, F1 theo README ở mục 7.5 không được so với F1 của CodeTracer.
+
+## 8.5 Điểm vận hành và chi phí
+
+Điểm vận hành (operating point) là cặp PFA và tỷ lệ phát hiện mà một ngưỡng tạo ra; trong bài, ngưỡng đặt theo α.
+Ở α = 0,1, M1 không báo động trên khoảng hai phần ba số run F⁺ (bỏ lỡ 0,658 [0,617; 0,700]).
+Giá trị sử dụng của điểm vận hành này phụ thuộc chi phí của báo động giả và của bỏ lỡ trong từng cách dùng, mà bài không đo.
+
+Độ trễ tính toán đo bằng phát lại (p95 21,88 ms mỗi step) nhỏ hơn ngân sách p95 ≤ 200 ms mỗi tool call của RQ4 (Phần B §7).
+Tuy vậy, đây chưa phải số của plugin: phép đo chưa gồm adapter đọc payload và hook, vốn thuộc bản sau của bài (mục 6.8).
+
+Chương 09 gom các giới hạn đã nhắc ở trên, cùng các giới hạn khác, theo bốn loại đe dọa tới tính hợp lệ.

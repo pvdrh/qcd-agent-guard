@@ -104,3 +104,7 @@ Quy ước: giữ thuật ngữ tiếng Anh, lần đầu xuất hiện trong m�
 | Conformal p-value | p_n | p-value conformal | Hạng chuẩn hóa, có phá thế hòa ngẫu nhiên, của điểm nonconformity của quan sát mới so với các điểm trước đó; dưới i.i.d., các p-value độc lập và phân phối đều trên [0, 1] (Volkhonskiy et al. 2017, Theorem 1) — chưa xác minh |
 | Betting function | g_n | betting function | Hàm của p-value có tích phân trên [0, 1] bằng 1; conformal martingale là tích các giá trị của nó (Volkhonskiy et al. 2017, eq. (3)) — chưa xác minh |
 | Conformal martingale | S_n | conformal martingale | Martingale dựng từ p-value conformal qua betting function; theo bất đẳng thức Ville, P(∃n: S_n ≥ C) ≤ 1/C dưới mọi phân phối exchangeable (Volkhonskiy et al. 2017) — chưa xác minh |
+| Operating point | — | điểm vận hành | Cặp (PFA, tỷ lệ phát hiện) mà một ngưỡng tạo ra; trong bài, ngưỡng đặt theo α (mục 8.5) |
+| Sensitivity analysis | — | phân tích độ nhạy | Mười phân tích đăng ký trước ở Phần B §8, gọi theo số thứ tự (ví dụ độ nhạy 5a); kết quả ở phụ lục, bàn ở mục 8.2, 8.3 |
+| Latency | — | độ trễ tính toán | Thời gian tính mỗi step của detector, đo bằng phát lại (mục 6.8, 7.6); chương 07 gọi tắt là độ trễ. Khác độ trễ phát hiện a − τ |
+| Prefix monitor | — | prefix monitor | Monitor chỉ đọc t step đầu của trajectory và trả lời ở từng điểm cắt; ở Failure as a Process là một LLM (mục 3.1, 8.4) |

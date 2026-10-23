@@ -622,3 +622,114 @@ Mọi phát biểu lý thuyết và mọi câu về CodeTraceBench được đ�
 ### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
 - 2026-10-23 (C3 của chương 08), nguyên văn: "duyệt".
 - Ghi nhận: user duyệt plan chương 08 với phương án (a) cho cả K1–K11, không nhận xét gì về chương 02. Chương 02 giữ nguyên bản commit `598e3ce`. Việc "08: lập luận CUSUM so với kiểu Shewhart của Neural CUSUM" ở trên không làm, vì K3 chọn (a).
+
+## Chương 08 — Thảo luận (2026-10-23)
+
+- Plan: `plans/2026-10-23-arxiv-ch08-thao-luan.md`, duyệt 2026-10-23 (user trả lời "duyệt", tức phương án (a) cho cả K1–K11). Commit: xem `git log` của commit "docs(manuscript): chương 08 — Thảo luận".
+- C4: 41 claim mới (tổng 162), viết trước khi viết chương; `check_numbers.py` lỗi 0 trước khi có chương, tức mỗi lọc ra đúng 1 hàng.
+- `check_numbers.py`: lỗi 0 trên 17 tệp; chương 08 không còn số cần kiểm tay, sau khi sửa 6 mẫu claim chồng nhau (mục "Đã sửa").
+- Độ dài (`wc -w`): 1.408 từ, 1.394 từ nếu bỏ phần trong ngoặc trích dẫn (đích 1.500; ngưỡng dừng 2.100). Không cần cắt.
+
+### Câu K so với phương án (a) đã duyệt
+
+| Câu | Dòng | Khác bản (a) trong plan | Lý do |
+|---|---|---|---|
+| K1 | 9–10 | Thêm "(α = 0,1)" và p Holm của B0, B4; thêm một câu về α = 0,05 | Endpoint chính là α = 0,1; ở α = 0,05, khác biệt với B4 có ý nghĩa (p Holm = 0,00210), bỏ câu này thì người đọc chỉ thấy một mức α |
+| K2 | 12 | Thêm "(A1, A2 hoặc A3)" và "ở cả hai mức α" | Cho rõ phạm vi; ở α = 0,05, p Holm là 0,05684; 0,05049; 0,05684 |
+| K3 | 13–14 | Thêm Δ, CI, p Holm; "phần chặn ±c (mục 6.4)" | Số làm căn cứ, cùng claim với chương 07 |
+| K4 | 16–20 | Thu hẹp phạm vi: "không giữ được PFA quanh α ở ba trong bốn scaffold đích khi α = 0,1"; thêm PFA của SWE-agent (hai mức α) và của mini-SWE-agent ở α = 0,05 | Căn cứ của plan bỏ sót hai ô này. Ở SWE-agent, PFA là 0,089 [0,038; 0,149] và 0,040 [0,011; 0,079]; ở mini-SWE-agent, α = 0,05, PFA là 0,053 [0,028; 0,081]: đều quanh α. Bản (a) "không giữ được PFA ở scaffold đích" vì vậy rộng hơn dữ liệu |
+| K5 | 22–23 | Thêm câu "Endpoint chính không phạt độ trễ" (mục 4.5); ghi rõ dải 0,014–0,020 là của M1, M2, B0–B4 | Dải này không gồm các biến thể của RQ1: A1, A1e, M1k, A4 có phát hiện-trong-3 từ 0,022 tới 0,031, còn B1′ có 0,001 |
+| K6 | 29–32 | Thêm số của độ nhạy 5b, M1k (kèm PFA) và độ nhạy 5a; "run F⁺ mà B0 không báo động" thành "run F⁺ ngắn tới mức B0 không thể báo động" | Định nghĩa của độ nhạy 5a (Phần B §8): run có T ≤ ngưỡng của B0 ở cùng scaffold, fold và seed |
+| K7 | 34, 36–37 | "không đổi tỷ lệ phát hiện hay tỷ lệ báo sớm" thành "không làm tỷ lệ phát hiện thay đổi có ý nghĩa (…), và tỷ lệ báo sớm gần như không đổi (…; chỉ mô tả)"; thêm "kênh duy nhất dùng mô tả task"; thêm câu về khuyến nghị của Disentangling (dòng 37) | Tỷ lệ báo sớm không qua kiểm định; brief Task 11 yêu cầu đối chiếu 2610.05572. Câu ở dòng 37 chỉ nêu khuyến nghị, không áp kết quả của Disentangling vào số của bài (phần đó thuộc (c)) |
+| K8 | 41–50 | Thêm đoạn về định nghĩa: τ, κ, t_err của Failure as a Process, mốc của Executable Prefix Values; thêm 632 run (84 task), CI và giới hạn ghép chỉ số step | Brief Task 11 yêu cầu bàn 2610.17633. Chương chỉ nêu định nghĩa mốc của bài đó, không nêu phát hiện "nhãn thường muộn hơn bước quyết định" (thuộc (b)) |
+| K9 | 54–63 | Bảng 12 dùng số có trong bài báo, ghim vào ghi chú đọc toàn văn; không dùng số V1–V3 và F1 của `llm-reference.md` | Bài báo Failure as a Process chỉ có recall 18,2% và 28,8%, precision 82% (tr. 6; kiểm bằng pdftotext). Số V1–V3 và F1 chỉ có trong `docs/oracle_VARIANTS.md` của replication package, không có khóa trong `refs.bib`, và plan không cho thêm khóa |
+| K10 | 67–69 | Thêm câu định nghĩa "điểm vận hành"; thêm CI của tỷ lệ bỏ lỡ | Thuật ngữ mới của outline 08 |
+| K11 | 71–72 | "(P5)" thành "vốn thuộc bản sau của bài (mục 6.8)"; thêm "mỗi tool call" cho ngân sách | Chương 05, 06 không dùng tên P5; ngân sách ở Phần B §7 tính theo tool call |
+
+**Câu ngoài K1–K11** (điểm dừng 2 của plan, đưa vào checkpoint sau C7):
+
+- dòng 3–5, 27, 74: câu mở chương, mở 8.2, chuyển sang 09;
+- dòng 35: vị trí báo động (độ nhạy 9), chỉ mô tả; brief Task 11 yêu cầu nêu "vị trí báo động";
+- dòng 43–45: định nghĩa mốc của Failure as a Process và Executable Prefix Values;
+- dòng 54 và 63: hai câu kèm Bảng 12.
+
+**Không đưa vào chương:**
+
+- Traverse tr. 14 (bước cắt 2 của plan, làm sớm): câu gốc nói cách agent thất bại phụ thuộc task và phản hồi của môi trường, không nói về độ khó task; đưa vào 8.2 sẽ thêm một suy luận ngoài K7(a).
+- Outline 8.5 có "PFA thực đạt khác nhau giữa các phương pháp; BC6". K10(a) không có ý này, nên ý này chỉ còn ở mục 7.4.
+
+### Vòng 1 — Đúng/sai, có bằng chứng
+
+Mọi số có claim (41 dòng); bảng dưới đối chiếu phần chữ.
+
+| Dòng | Ý trong chương | Căn cứ | Kết quả |
+|---|---|---|---|
+| 4–5 | Quy ước số; độ nhạy gọi theo số thứ tự, kết quả ở phụ lục | Chương 07, dòng 4–5 (mục 6.6, 6.7); chương 06, dòng 113 | Khớp |
+| 9–10 | K1: B1, B2, B3 có ý nghĩa; B0, B4 p Holm 0,08998; ở α = 0,05, B4 có ý nghĩa, B0 không | E1 `section=test`; chương 07, dòng 28–30; endpoint chính ở glossary và chương 04, mục 4.5 | Khớp |
+| 12 | K2: A1–A3 không có ý nghĩa ở hai mức α | Chương 07, dòng 46, 48 (1,00000 ở α = 0,1; 0,05684; 0,05049; 0,05684 ở α = 0,05) | Khớp |
+| 13–14 | K3: A4 có ý nghĩa ở α = 0,05, không ở α = 0,1; A4 không chặn | E1 `section=test`, `ref=A4`; chương 06, mục 6.4 (dòng 79); báo cáo P4 §9 | Khớp |
+| 16–19 | K4: PFA cách (a) theo scaffold; ba trong bốn scaffold khi α = 0,1 | E1 `section=rq3a`: Terminus2 0,319 [0,254; 0,387] và 0,218 [0,161; 0,278]; mini-SWE-agent 0,146 [0,106; 0,188] ở α = 0,1; OpenHands 0,012 và 0,000; SWE-agent và mini-SWE-agent ở α = 0,05 có CI chứa α | Khớp |
+| 20 | Cách (b) đưa PFA về quanh α ở cả bốn scaffold | E1 `section=rq3b`: 28 hàng, PFA 0,0715–0,0974 ở α = 0,1 và 0,0312–0,0509 ở α = 0,05, đủ 4 scaffold và mọi n; dải ghim vào báo cáo P4 §4 | Khớp |
+| 22 | Endpoint chính không phạt độ trễ | Chương 04, dòng 77 (mục 4.5) | Khớp |
+| 23 | K5: "Mọi phương pháp chủ yếu báo động muộn"; dải 0,014–0,020 với M1, M2, B0–B4; trung vị 15,0 | Báo cáo P4 §9 (dòng 293); E1 `metric`. Kiểm câu "chủ yếu" trên cả 15 phương pháp bằng hai trung bình đã có (`detect`, `detect_within_3`): ít nhất 82,4% số run phát hiện có a > τ + 3 ở α = 0,1 (thấp nhất là B1) và 89,4% ở α = 0,05; số này chỉ dùng để review, không đưa vào chương | Khớp |
+| 29–32 | K6: độ nhạy 5b, M1k, độ nhạy 5a | E1 `sens5b`, `metric` (M1k), `sens5a`; định nghĩa ở Phần B §8 mục 5, 8 | Khớp |
+| 34 | K7: A3 là kênh duy nhất dùng mô tả task; p Holm 1,00000; tỷ lệ báo sớm | Chương 05, Bảng 1 (chỉ kênh bám yêu cầu dùng mô tả task); chương 06, dòng 78; E1 `test`, `metric` (`premature`); Phần B §8 mục 9 (so báo sớm của M1 với A3) | Khớp |
+| 35 | Vị trí: mười khoảng a/T; khoảng đầu (0; 0,1] là 0,000; ba khoảng cuối | E1 `position` (`S_bin1`, `S_bin8`–`S_bin10`); `qcd/p4_eval.py` dòng 349 (⌈10·a/T⌉); mẫu số là run S có báo động | Khớp |
+| 36–37 | Bài không đo phân biệt trong cùng task; Disentangling: đơn vị (model, task), khuyến nghị AUROC trong cùng đơn vị | P4 không có phân tích này; ghi chú 2610.05572, dòng 62 (tr. 5), dòng 192 (tr. 17); chương 03, mục 3.4 | Khớp |
+| 41–42 | τ là định nghĩa vận hành; κ không đo trên τ | Chương 04, mục 4.2; chương 02, dòng 64 | Khớp |
+| 44 | t_err là lỗi quyết định, "not necessarily the first error to appear" | Ghi chú 2607.09510, dòng 57, 59 (tr. 4) | Khớp |
+| 45 | Executable Prefix Values: bước mà xác suất thành công giảm nhiều nhất, ước bằng cách chạy lại agent | Ghi chú 2610.17633, dòng 21 (tr. 2), dòng 44 (t∗ = argmax Δ_t, tr. 2–3) | Khớp |
+| 47–50 | K8: 632 run thất bại (F⁺ và F⁰; 84 task); M1 0,285, B0 0,233; chỉ số step chỉ kiểm ở OpenHands | E1 `faap`; `qcd/p4_eval.py` `faap_section` (mẫu số 1 ≤ t_err ≤ T); báo cáo P4 §9 | Khớp |
+| 60 | CodeTracer với GPT-5: macro F1 48,02; offline; tập đánh giá không nêu rõ | Ghi chú 2604.11641, dòng 119–120, 127 (Table 3, tr. 7); `llm-reference.md` §2.1 | Khớp |
+| 61 | Failure as a Process: prefix monitor là LLM; 2.659 tiền tố, 600 trajectory, cắt theo t_lock; recall 18,2%, 28,8%; precision 82%; nhãn theo t_lock | Ghi chú 2607.09510, dòng 38–42 (tr. 4), dòng 100–105 (tr. 6); PDF (pdftotext): "lifts recall from 18.2% to 28.8%", "at 82% precision" | Khớp |
+| 63 | Không đặt cạnh số chương 07; F1 theo README không so với F1 của CodeTracer | Chương 07, dòng 78; `llm-reference.md` §2 | Khớp |
+| 67–69 | K10: định nghĩa điểm vận hành; bỏ lỡ 0,658 | E1 `metric` (`missed`); glossary | Khớp |
+| 71–72 | K11: p95 21,88 ms mỗi step; ngân sách p95 ≤ 200 ms mỗi tool call; chưa gồm adapter và hook | E2; Phần B §7 (RQ4, dòng 178); báo cáo P4 §8; chương 06, mục 6.8 | Khớp |
+| — | Trích dẫn | Không có khóa mới; 4 dòng cũ thêm chương 08 (li2026codetracer, zhao2026faap, esfandyaridoulabi2026disentangling, shen2026prefixvalues); tất cả "chưa xác minh" (39 dòng) | Đúng |
+| — | Số tự chạy hay minh họa | Số của bài lấy từ E1, E2; số của công trình khác ghi "theo tác giả" (Bảng 12) hoặc nêu như định nghĩa, không có số minh họa | Đúng |
+
+### Vòng 2 — Thẩm định
+
+- **Đủ năm mục của outline 08** và đủ năm nội dung của brief Task 11: diễn giải trung tính; nhiễu do độ khó task (A3, tỷ lệ báo sớm, vị trí báo động, 2610.05572); tính hợp lệ của τ (2610.17633); số LLM ghi "theo tác giả" và không so trực tiếp; điểm vận hành.
+- **Không phân tích mới (#21):** mọi số lấy từ hàng đã có của E1, E2 hoặc từ ghi chú. Phép kiểm "chủ yếu" ở dòng 23 dùng hai trung bình đã có và không vào chương. Các số mô tả có nhãn "chỉ mô tả" (M1k, báo sớm, độ nhạy 7).
+- **Ngưỡng oracle (Bảng 9) không được dùng ở 8.5,** vì K10 chọn (a).
+- **Nhất quán:**
+  - chương 07: không thêm kiểm định, không đổi số; 8.1 thêm PFA cách (a) của SWE-agent và của mini-SWE-agent ở α = 0,05, là hai ô chương 07 chưa nêu (xem "Việc cho chương khác");
+  - chương 04 (4.2 τ, 4.5 endpoint không phạt độ trễ), chương 05 (Bảng 1, M1k chỉ để mô tả), chương 06 (6.4 A4, 6.8 đo độ trễ, dòng 113 trỏ tới 8.2 và 8.3);
+  - chương 03, mục 3.4 (Disentangling, Executable Prefix Values được hứa dùng ở 8.2, 8.3);
+  - chương 02, mục 2.3 (κ không đo trên τ);
+  - #11 (nhãn Failure as a Process chỉ dùng để đánh giá, chỉ số tổng hợp), #13 (số LLM theo tác giả, không so trực tiếp), #20, #21.
+- **Có phương án đơn giản hơn không:** bỏ Bảng 12 (bước cắt 1) ngắn hơn, nhưng K9 chọn (a); chương đã dưới đích độ dài.
+
+### Vòng 3 — Phản biện
+
+1. **"M1 không khác B0 có ý nghĩa, và tỷ lệ phát hiện tăng theo độ dài. M1 có hơn đếm step không?"** Dòng 9 nêu đúng kết quả kiểm định. Dòng 29–32 nêu các số mô tả: độ nhạy 5b, M1k, và 0,180 trên các run mà B0 không thể báo động. Không câu nào biến các số này thành kết luận về M1 so với B0.
+2. **"Tỷ lệ phát hiện tăng theo độ dài có phải vì tín hiệu của M1, hay vì run dài có nhiều step sau τ hơn để vượt ngưỡng?"** Chương chưa tách hai cách giải thích này. K6(c) có nêu, nhưng user chọn (a); cụm "gắn với" ở dòng 29 chỉ là liên hệ, không phải nguyên nhân. Đưa vào checkpoint.
+3. **"Báo động trên run S dồn về cuối run thì có chứng tỏ M1 không học độ khó task?"** Không: việc cộng dồn của CUSUM cũng đẩy báo động về sau. Dòng 35 chỉ mô tả, và dòng 36 nói rõ không loại trừ được việc M1 học độ khó task. Đưa vào checkpoint, kèm lựa chọn thêm một câu caveat.
+4. **"τ không đáng tin thì kết quả còn nghĩa gì?"** Dòng 41–50: τ là định nghĩa vận hành; với τ′ = t_err, số mô tả nêu ở dòng 49. Giới hạn của phép ghép ở dòng 50; bàn tiếp ở 9.2.
+5. **"Tỷ lệ phát hiện 0,276 có dùng được không?"** Dòng 68–69: bỏ lỡ 0,658; chi phí của từng cách dùng không được đo.
+6. **Edge case:** ở SWE-agent, RQ3 chỉ có 94 run S và 15 run F⁺, nên "PFA nằm quanh α" ở dòng 18 dựa trên CI rộng ([0,038; 0,149]). CI được nêu cùng số.
+7. **Từ khóa của C6:** "đầu tiên" ở dòng 35 là khoảng a/T thứ nhất; ở dòng 41 là định nghĩa của τ (step `incorrect` đầu tiên). Cả hai là thứ tự, không phải nhận định. Không có hit nào khác.
+
+### Đã sửa
+
+- K4: căn cứ của plan bỏ sót SWE-agent và mini-SWE-agent ở α = 0,05. Phạm vi của câu được thu hẹp trước khi viết (bảng "Câu K" ở trên).
+- 6 mẫu claim chồng nhau ("so với…", "(0; 0,1]…", dãy ba khoảng a/T, nhóm độ dài cao) làm regex ghim bỏ sót 4 số; đã tách mẫu, chương 08 không còn số cần kiểm tay.
+- K11: "(P5)" đổi thành "bản sau của bài", theo chương 05, 06.
+- Bảng 12: số của Failure as a Process lấy theo bài báo, không theo replication package.
+
+### Giới hạn còn lại
+
+- Dòng 29 ("gắn với độ dài run") và dòng 35 (vị trí) có cách đọc khác chưa được nêu (Vòng 3, điểm 2 và 3).
+- 8.2 không có Traverse; 8.5 không nhắc PFA thực đạt khác nhau (chỉ còn ở 7.4).
+- Bảng 12 không có số theo từng biến thể V1–V3 của Failure as a Process.
+
+### Việc cho chương khác
+
+- 07 (Task 16): mục 7.3 chưa nêu PFA cách (a) của SWE-agent (hai mức α) và của mini-SWE-agent ở α = 0,05; 8.1 hiện là nơi duy nhất có các số này.
+- 09, mục 9.2: t_err khác τ về định nghĩa; chỉ số step ghép với Failure as a Process chỉ được kiểm ở OpenHands; vị trí báo động chịu ảnh hưởng của việc cộng dồn. Mục 9.3: RQ3 ở SWE-agent có 94 run S.
+- 03 (Task 16): "prefix monitor" đã vào glossary ở chương này; chương 03 dùng thuật ngữ này trước khi có dòng glossary.
+
+### Ý kiến user (checkpoint sau C7 của Task 11; điền tiếp ở C3 của chương sau hoặc ở Task 16)
+- 2026-10-23 (checkpoint sau C7 của chương 08), nguyên văn: "duyệt".
+- Ghi nhận: giữ nguyên chương như bản trình (lượt trình đã nói trước cách hiểu này): K4 dùng bản thu hẹp phạm vi; Bảng 12 dùng số theo bài báo; không thêm câu về cách giải thích khác ở dòng 29 (K6) và dòng 35 (vị trí báo động); không thêm hàng V1–V3; không thêm Traverse.

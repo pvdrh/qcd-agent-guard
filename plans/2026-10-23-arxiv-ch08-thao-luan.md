@@ -1,6 +1,7 @@
 # arXiv v1 — Plan chương 08: Thảo luận
 
 - **Ngày lập:** 2026-10-23. **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-23. User trả lời "duyệt" ở lượt trình C3 của Task 11; lượt trình đã nói trước rằng chỉ "duyệt" thì dùng phương án (a) cho cả K1–K11 (mục 2), nên K9 là Bảng 12 kèm 2 câu và không thêm `gong2024neuralcusum`.
+- **Checkpoint sau C7:** user duyệt 2026-10-23 ("duyệt") bản chương có hai chỗ khác mục 2: K4 thu hẹp phạm vi, vì căn cứ ở mục 2 bỏ sót PFA cách (a) của SWE-agent và của mini-SWE-agent ở α = 0,05; Bảng 12 dùng số có trong bài báo Failure as a Process thay cho số V1–V3 của replication package. Chi tiết ở `manuscript/review-log.md`, mục Chương 08.
 - **Plan tổng:** `plans/2026-10-23-arxiv-v1.md`, Task 11. **Outline:** `manuscript/outline.md`, mục 08 (duyệt 2026-10-23).
 - **Tệp sẽ tạo:** `manuscript/vi/08-thao-luan.md`.
 - **Tệp sẽ sửa:** glossary, `claims.md`, `citations.md` (thêm chương 08 vào các dòng đã có), `review-log.md`.
