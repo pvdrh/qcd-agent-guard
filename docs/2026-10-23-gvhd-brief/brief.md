@@ -7,7 +7,7 @@
 
 Bài báo xét bài toán phát hiện online bước lỗi đầu tiên τ trong một run của AI coding agent, tức là chỉ dựa vào phần run đã diễn ra; τ là nhãn do người gán của dataset CodeTraceBench.
 Detector không gọi LLM lúc chạy: 49 feature rẻ từ ba kênh (artifact code qua ruff, process, bám yêu cầu) đi qua bộ chấm điểm GBDT, log-likelihood ratio rồi CUSUM.
-Ngưỡng báo động đặt bằng split conformal theo từng scaffold, để xác suất báo động giả theo run (PFA) trên run thành công không vượt mức α; khi chuyển sang scaffold khác, model giữ nguyên và chỉ ngưỡng được hiệu chỉnh lại (RQ3).
+Ngưỡng báo động đặt bằng split conformal theo từng scaffold, để xác suất báo động giả theo run (PFA) trên run thành công không vượt mức α (đảm bảo biên theo scaffold, áp cho PFA tính theo trọng số task); khi chuyển sang scaffold khác, model giữ nguyên và chỉ ngưỡng được hiệu chỉnh lại (RQ3).
 Đánh giá trên 4 scaffold theo thủ tục đã đăng ký trước (pre-registration), so với 5 baseline và các ablation.
 
 ## 2. Trạng thái
