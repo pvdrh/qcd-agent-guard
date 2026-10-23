@@ -40,8 +40,13 @@
 | H | [2609.17930-traverse.md](2609.17930-traverse.md) | Locating Hidden Failures Makes Long-Horizon Agents More Reliable (bộ Traverse) | v1 |
 | H | [2607.02510-online-safety-monitoring.md](2607.02510-online-safety-monitoring.md) | Online Safety Monitoring for LLMs | v1 |
 | H | [2608.25379-adaptive-triggering.md](2608.25379-adaptive-triggering.md) | Adaptive Triggering for Bias Correction in LLM Reasoning | v1 |
+| I | [2210.17312-neural-cusum.md](2210.17312-neural-cusum.md) | Neural network-based CUSUM for online change-point detection | v6 |
+| I | [2302.00250-score-based-cusum.md](2302.00250-score-based-cusum.md) | Quickest Change Detection for Unnormalized Statistical Models (score-based CUSUM) | v1 |
+| I | [1706.03415-conformal-martingales-cpd.md](1706.03415-conformal-martingales-cpd.md) | Inductive Conformal Martingales for Change-Point Detection | v1 |
 
 Nhóm H đọc ngày 2026-10-23 cho chương 03 (plan `plans/2026-10-23-arxiv-ch03-cong-trinh-lien-quan.md`, phương án B): 4 trong 14 công trình mức thấp của `novelty-scan.md` §3, 2 subagent, cùng prompt khuôn của Task 2.
+
+Nhóm I đọc ngày 2026-10-23 cho chương 02 (plan `plans/2026-10-23-arxiv-ch02-nen-tang.md`, phương án B): 3 công trình về CUSUM với gia số học từ dữ liệu hoặc thay cho LLR, và conformal cho phát hiện điểm thay đổi; 2 subagent, cùng prompt khuôn của Task 2.
 
 ## 2. Bảng tổng hợp
 
@@ -72,6 +77,9 @@ Mỗi hàng tóm tắt ghi chú cùng tên; căn cứ và trang nằm trong ghi 
 | [Traverse](2609.17930-traverse.md) | Offline (verifier Scout); online chỉ nêu là hướng mở | Có (LLM 4B) | Lỗi đầu tiên m; hai người gán độc lập, người thứ ba phân xử, κ = 0,73 về bước; phần SWE và TB lấy một phần từ CodeTracer | Không | SWE-bench, TerminalBench, BixBench | 4 harness: mini-SWE-agent, SWE-agent, OpenHands, Terminus 2 | Không đo |
 | [Online Safety Monitoring](2607.02510-online-safety-monitoring.md) | Online | Có (verifier mỗi bước: PRM 7B, Llama Guard) | Nhãn an toàn của cả chuỗi; MATH do o3-mini gán | CRC (trung bình theo tập hiệu chỉnh) hoặc UCB (xác suất cao), theo chuỗi | Đầu ra LLM: toán, red teaming | Không áp dụng | Không đo |
 | [Adaptive Triggering](2608.25379-adaptive-triggering.md) | Online, kích hoạt can thiệp | White-box: log-prob; black-box: gọi LLM giám khảo mỗi bước | Accuracy và bias của đáp án cuối (BBQ); không có nhãn bước | Không; (k, h) chọn theo mục tiêu downstream | Suy luận LLM | Không áp dụng | Không đo; báo số lần gọi |
+| [Neural CUSUM](2210.17312-neural-cusum.md) | Online | Không; mạng vẫn cập nhật bằng SGD lúc chạy | Không có nhãn; điểm thay đổi đặt theo thiết kế (mô phỏng, chuỗi ghép từ dữ liệu UCI) | Không; ngưỡng hiệu chỉnh bằng mô phỏng ARL hoặc Type-I error thực nghiệm; không có định lý ARL | Luồng vector số (mô phỏng, vật lý hạt) | Không áp dụng | Không đo |
+| [Score-based CUSUM](2302.00250-score-based-cusum.md) | Online | Không | Không có nhãn; điểm thay đổi do mô phỏng | Cận ARL ≥ e^τ (Theorem 3); cần dữ liệu i.i.d. và score function của cả hai phân phối | Dữ liệu mô phỏng | Không áp dụng | Thời gian mỗi lần thử, tính bằng giây (Bảng I) |
+| [Conformal martingales](1706.03415-conformal-martingales-cpd.md) | Online | Không | Không có nhãn; điểm thay đổi do mô phỏng | Ville cho martingale gốc S_n; theo tác giả, mất khi chuyển sang thống kê dừng C_n; xác suất báo động giả chỉ đo bằng Monte-Carlo | Gaussian một chiều mô phỏng | Không áp dụng | Không đo |
 
 ## 3. Phân loại 10 đầu mối (từ `triage.md`)
 
@@ -99,6 +107,16 @@ Lệnh lấy mẫu (`random.seed(0)`) lọc theo `'tr. ' in l` thay cho `'(tr. '
 | Adaptive Triggering | tr. 3 | Khớp từng chữ |
 | Adaptive Triggering | tr. 5 | Khớp từng chữ |
 | Traverse (kiểm thêm) | tr. 7 | Khớp từng chữ |
+
+**Nhóm I (plan chương 02, C4):** cùng lệnh lấy mẫu, lọc theo 3 tệp mới; 130 câu gốc. Hai câu rút được đều ở 1706.03415. Claude kiểm thêm các chỗ chương 02 trích: phương trình (9) và bất đẳng thức Ville của 1706.03415, câu "not directly related to likelihood ratio" của 2210.17312, đầu vào Algorithm 1 của 2302.00250.
+
+| Ghi chú | Trang | Kết quả |
+|---|---|---|
+| Conformal martingales | tr. 7 | Khớp từng chữ |
+| Conformal martingales | tr. 11 | Khớp từng chữ |
+| Conformal martingales (kiểm thêm) | tr. 4, 7 | Khớp; ký hiệu toán chép lại dạng chữ |
+| Neural CUSUM (kiểm thêm) | tr. 11 | Khớp từng chữ |
+| Score-based CUSUM (kiểm thêm) | tr. 7 | Khớp |
 
 ## 5. So với `novelty-scan.md`: điều đổi sau khi đọc toàn văn
 
@@ -174,3 +192,12 @@ Ba điểm còn đứng được ở thiết kế arXiv §3, đối chiếu vớ
 - **(c), bổ sung danh sách gần nhất ở trên:** CURA. Khi đổi regime planner, CURA phải hiệu chỉnh lại ngưỡng trên run thành công (tr. 7) và coi bộ điểm tổng hợp là công cụ phải fit lại (tr. 15); CURA có một pipeline và dùng Learn-then-Test. (c) vẫn đứng.
 - **Đầu mối mới, chưa mở:** arXiv 2607.20129, do 2608.25379 trích ("CUSUM-style statistics trigger re-decoding under quantization-induced drift [17]", tr. 2). Theo câu trích, đây không phải giám sát agent; không trích.
 - **Bảng §2:** ô thời gian tính của AgentForesight ("Khoảng 1 s mỗi lần gọi") không có câu gốc kèm trang trong ghi chú; chương 03 không dùng số này.
+
+**Bổ sung sau nhóm I (2026-10-23, plan chương 02):**
+
+- **Không bài nào chạm (a), (b) hay (c).** Cả ba dùng dữ liệu mô phỏng hoặc vật lý hạt; không có nhãn người, không có kênh code, không có ngưỡng split conformal theo nhóm.
+- **Neural CUSUM là tiền lệ trực tiếp của chuỗi "bộ phân loại → xấp xỉ LLR → CUSUM có drift"** (tr. 4, 23). Khác bài: học online, không nhãn, giữa dữ liệu tham chiếu và dữ liệu online; gia số là hiệu trung bình đầu ra trên batch; tác giả ghi gia số "not directly related to likelihood ratio" (tr. 11); không có định lý ARL. Chương 02, mục 2.1 nêu.
+- **Conformal cho phát hiện điểm thay đổi đã có từ 2017** (bài dẫn thêm Ho 2005 là lần thử đầu, tr. 2; chưa mở). Cơ chế khác bài: p-value conformal cộng betting function, không có phân vị trên tập hiệu chỉnh; đảm bảo Ville chỉ cho martingale gốc. Chương 02, mục 2.2 nêu.
+- **Score-based CUSUM** thay LLR bằng hiệu Hyvärinen score, không học từ dữ liệu, cần mô hình của cả hai phân phối. Chương 02, mục 2.1 nêu.
+- **Dùng cho chương khác:** hai câu của Neural CUSUM về CUSUM so với kiểu Shewhart (tr. 2, 20; dữ liệu i.i.d.) có thể dùng ở chương 08 khi bàn A4, ghi rõ "theo tác giả".
+- **Đầu mối chưa mở:** Ho (2005); bài ICASSP 2023 của Neural CUSUM; bản AISTATS của score-based CUSUM.
