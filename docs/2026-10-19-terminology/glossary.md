@@ -73,10 +73,10 @@ Quy ước: giữ thuật ngữ tiếng Anh, lần đầu xuất hiện trong m�
 | Reference expectation | e | kỳ vọng tham chiếu | Trung bình qua 5 outer fold của 1 − r/(n+1), trọng số là số task test có run S; bằng 0 khi h = +∞ (amendment 2 E8) |
 | Significance rule | — | khác biệt có ý nghĩa | Chỉ dùng khi p sau hiệu chỉnh Holm trong họ kiểm định nhỏ hơn 0,05; CI chỉ dùng để báo độ lớn (Phần B §6) |
 | F1 ceiling | — | trần F1 | F1 lớn nhất có thể đạt khi tập dự đoán là {τ̂}: tỷ lệ run có G khác rỗng (trần đăng ký) và trung bình của 2/(\|G\| + 1) (trần chặt) (amendment 2 E3.5) |
-| Learn-then-Test | LTT | Learn-then-Test | Chọn ngưỡng bằng một chuỗi kiểm định giả thuyết trên tập hiệu chỉnh, cho bảo đảm dạng Pr(FPR ≤ α) ≥ 1 − δ; cách đặt ngưỡng của CURA (2608.27808), chương 03 — chưa xác minh |
-| PAC guarantee | (α, δ) | bảo đảm dạng PAC | Với xác suất ít nhất 1 − δ theo phép rút tập hiệu chỉnh, đại lượng cần kiểm soát không vượt α; khác bảo đảm biên của split conformal (mục 5.4) |
+| Learn-then-Test | LTT | Learn-then-Test | Chọn ngưỡng bằng một chuỗi kiểm định giả thuyết trên tập hiệu chỉnh, cho đảm bảo dạng Pr(FPR ≤ α) ≥ 1 − δ; cách đặt ngưỡng của CURA (2608.27808), chương 03 — chưa xác minh |
+| PAC guarantee | (α, δ) | đảm bảo dạng PAC | Với xác suất ít nhất 1 − δ theo phép rút tập hiệu chỉnh, đại lượng cần kiểm soát không vượt α; khác đảm bảo biên của split conformal (mục 5.4) |
 | E-process | — | e-process | Quá trình không âm có kỳ vọng không vượt 1 dưới H₀ tại mọi thời điểm dừng; kèm bất đẳng thức Ville cho ngưỡng 1/α đúng ở mọi thời điểm |
-| Anytime-valid | — | anytime-valid (đúng ở mọi thời điểm) | Bảo đảm vẫn đúng dù thời điểm dừng được chọn tùy ý |
+| Anytime-valid | — | anytime-valid (đúng ở mọi thời điểm) | Đảm bảo vẫn đúng dù thời điểm dừng được chọn tùy ý |
 | Prefix | — | prefix | Các bước 1..k của một run; detector online chỉ thấy prefix |
 | Process reward model | PRM | process reward model (PRM) | Mô hình chấm điểm từng bước hoặc từng đoạn của trajectory |
 | Point of no return | t_pnr | điểm không quay lại | Theo Executable Prefix Values (2610.17633): bước sớm nhất mà xác suất thành công khi chạy tiếp được chứng nhận thấp hơn một ngưỡng nhỏ — chưa xác minh |

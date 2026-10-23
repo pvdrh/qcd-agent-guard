@@ -31,33 +31,33 @@ LongRCA Bench tìm bước root-cause quyết định sớm nhất trên run th�
 Theo tác giả, trên 310 cặp nhãn của các trajectory được gán nhiều lần, hai người gán có tỷ lệ khớp chính xác 40,3% về bước [@zhang2026longrca, tr. 4].
 AgentProcessBench gán nhãn +1, 0 hoặc −1 cho từng bước của agent dùng tool, trên bốn benchmark hỏi đáp và gọi tool, không có coding [@fan2026agentprocessbench, tr. 2, 4].
 Theo tác giả, hai chuyên gia gán độc lập đạt κ = 0,767, và một metric của bộ này là độ chính xác khi tìm bước −1 đầu tiên [@fan2026agentprocessbench, tr. 5–6].
-Feng et al. dùng split conformal để dựng một đoạn bước liên tiếp chứa lỗi quyết định, với coverage biên, chỉ trên trajectory đã thất bại của hệ đa agent [@feng2026conformal, tr. 2–5, 15]; bảo đảm này là về việc chứa lỗi trên run thất bại, khác đại lượng báo động giả trên run thành công của bài này.
+Feng et al. dùng split conformal để dựng một đoạn bước liên tiếp chứa lỗi quyết định, với coverage biên, chỉ trên trajectory đã thất bại của hệ đa agent [@feng2026conformal, tr. 2–5, 15]; đảm bảo này là về việc chứa lỗi trên run thất bại, khác đại lượng báo động giả trên run thành công của bài này.
 
 Các công trình trên đều đọc cả trajectory sau khi run kết thúc, trừ prefix monitor của Failure as a Process, vốn không có ngưỡng đặt theo một mức báo động giả cho trước.
 
 ## 3.2 Phát hiện online và dừng sớm
 
-Các công trình ở mục này chấm điểm prefix khi run đang chạy; năm công trình có bảo đảm cho báo động giả, các công trình còn lại chọn ngưỡng theo thực nghiệm.
+Các công trình ở mục này chấm điểm prefix khi run đang chạy; năm công trình có đảm bảo cho báo động giả, các công trình còn lại chọn ngưỡng theo thực nghiệm.
 
-**Có bảo đảm báo động giả.**
+**Có đảm bảo báo động giả.**
 CURA chuẩn hóa sáu tín hiệu hành vi mà harness quan sát được, cộng chúng theo dấu cố định trước, rồi cộng dồn bằng CUSUM, không gọi LLM [@kumar2026cura, tr. 4].
-Một ngưỡng chung cho cả pipeline computer-use được chọn bằng Learn-then-Test trên run thành công, cho bảo đảm Pr(FPR ≤ α) ≥ 1 − δ với FPR tính theo run; đích là kết cục run [@kumar2026cura, tr. 3–4].
+Một ngưỡng chung cho cả pipeline computer-use được chọn bằng Learn-then-Test trên run thành công, cho đảm bảo Pr(FPR ≤ α) ≥ 1 − δ với FPR tính theo run; đích là kết cục run [@kumar2026cura, tr. 3–4].
 
 PrefixGuard dự đoán thất bại trong H bước tới, với nhãn suy từ kết cục run và một mô hình cho mỗi cặp benchmark–horizon [@huang2026prefixguard, v2, tr. 3–4, 18].
-Chỉ bản v2 có ngưỡng split conformal, là một thống kê thứ tự của điểm max trên run thành công, cùng dạng với quy tắc ở mục 5.4, với cận báo động giả là biên; bản v1 không nêu quy tắc chọn ngưỡng hay bảo đảm [@huang2026prefixguard, v1, tr. 21; @huang2026prefixguard, v2, tr. 18–19].
+Chỉ bản v2 có ngưỡng split conformal, là một thống kê thứ tự của điểm max trên run thành công, cùng dạng với quy tắc ở mục 5.4, với cận báo động giả là biên; bản v1 không nêu quy tắc chọn ngưỡng hay đảm bảo [@huang2026prefixguard, v1, tr. 21; @huang2026prefixguard, v2, tr. 18–19].
 Ngưỡng đặt theo benchmark, không theo agent hay scaffold, và tác giả viết "Performance on unseen tasks and agents remains unmeasured." [@huang2026prefixguard, v2, tr. 10, 17].
 
 E-valuator ước tỷ số mật độ bằng bộ phân loại kèm hiệu chỉnh theo tỷ lệ tiên nghiệm, cùng dạng với ℓ_k ở mục 5.3, trên điểm của một verifier sau mỗi bước (LLM làm giám khảo hoặc một process reward model, PRM); đích là kết cục run, trên toán học và hỏi đáp [@sadhuka2025evaluator, tr. 3, 6–7].
-Ngưỡng là một thống kê thứ tự của max theo cả run thành công, cho bảo đảm dạng PAC: với xác suất ít nhất 1 − δ theo tập hiệu chỉnh, tỷ lệ báo động giả theo run không vượt α [@sadhuka2025evaluator, tr. 4–5].
-Bảo đảm này không anytime-valid (đúng ở mọi thời điểm): ngưỡng Ville cho e-process chính xác chỉ được dùng ở baseline [@sadhuka2025evaluator, tr. 5, 7].
+Ngưỡng là một thống kê thứ tự của max theo cả run thành công, cho đảm bảo dạng PAC: với xác suất ít nhất 1 − δ theo tập hiệu chỉnh, tỷ lệ báo động giả theo run không vượt α [@sadhuka2025evaluator, tr. 4–5].
+Đảm bảo này không anytime-valid (đúng ở mọi thời điểm): ngưỡng Ville cho e-process chính xác chỉ được dùng ở baseline [@sadhuka2025evaluator, tr. 5, 7].
 
 Doomed from the Start đặt một cổng dừng ở mỗi vòng trong các vòng đầu của episode, với ngưỡng mỗi cổng giữ được một tỷ lệ run thành công cho trước ở độ tin cậy cao theo tập hiệu chỉnh [@ruan2026doomed, tr. 3].
 Probe đọc trạng thái ẩn (hidden state) của LLM agent; đánh giá là offline bằng replay, với đích là kết cục episode trên TextCraft và WebShop [@ruan2026doomed, tr. 3–4, 7, 13].
 
-Schirmer et al. đặt một ngưỡng không đổi thẳng lên tín hiệu verifier ở mỗi bước, hiệu chỉnh bằng conformal risk control (bảo đảm trung bình theo phép rút tập hiệu chỉnh) hoặc bằng một cận trên xác suất cao, với báo động giả tính theo chuỗi đầu ra LLM [@schirmer2026safety, tr. 1–3].
+Schirmer et al. đặt một ngưỡng không đổi thẳng lên tín hiệu verifier ở mỗi bước, hiệu chỉnh bằng conformal risk control (đảm bảo trung bình theo phép rút tập hiệu chỉnh) hoặc bằng một cận trên xác suất cao, với báo động giả tính theo chuỗi đầu ra LLM [@schirmer2026safety, tr. 1–3].
 Trên MATH, tác giả đánh giá cách này "on par" với hai biến thể của E-valuator và báo động sớm hơn, còn trên Red Teaming, biến thể PAC của E-valuator có tỷ lệ phát hiện cao nhất; tác giả cũng nêu rằng ngưỡng không đổi bỏ qua cấu trúc thời gian của tín hiệu [@schirmer2026safety, tr. 3–5].
 
-**Không có bảo đảm.**
+**Không có đảm bảo.**
 
 - EarlyEval dừng run khi một trong hai bộ phân loại LightGBM (thành công, thất bại) trên feature hành vi, văn bản và lời giải tham chiếu vượt ngưỡng định trước; đích là kết cục run khi đánh giá benchmark [@shi2026earlyeval, tr. 1–2, 6, 11].
 - AgentStop dùng GBDT trên log-prob token của LLM agent và vài tín hiệu rẻ để quyết định dừng tại một bước cố định; đích là kết cục run, có thí nghiệm coding [@pham2026agentstop, tr. 3–5, 7].
@@ -73,7 +73,7 @@ Trên MATH, tác giả đánh giá cách này "on par" với hai biến thể c�
 Dubey và Cho et al. là nguồn của baseline B3 và B4 (mục 6.3).
 
 **Dạng ngưỡng và CUSUM đều có tiền lệ.**
-E-valuator, PrefixGuard v2, StopLoss và Dubey đặt ngưỡng trên giá trị lớn nhất của điểm qua cả run thành công, còn Schirmer et al. đặt ngưỡng thẳng lên tín hiệu từng bước, với các loại bảo đảm khác nhau.
+E-valuator, PrefixGuard v2, StopLoss và Dubey đặt ngưỡng trên giá trị lớn nhất của điểm qua cả run thành công, còn Schirmer et al. đặt ngưỡng thẳng lên tín hiệu từng bước, với các loại đảm bảo khác nhau.
 CURA cộng dồn điểm từng bước bằng CUSUM trước khi đặt ngưỡng, và Kim et al. dùng CUSUM để quyết định lúc can thiệp.
 Bài này dùng cùng dạng ngưỡng cho M1 (trên thống kê CUSUM) và cho ablation A4 (trên điểm từng bước, không cộng dồn); vì vậy cả dạng ngưỡng lẫn việc dùng CUSUM đều không phải điểm phân biệt của bài.
 
@@ -103,7 +103,7 @@ Tiêu chí thứ bảy là có đo thời gian tính hay không: trong các côn
 
 Bảng 11. Định vị theo sáu tiêu chí (viết tay từ các ghi chú đọc toàn văn).
 
-| Công trình | Online hay offline | LLM lúc chạy | Nhãn đích (ai gán) | Bảo đảm báo động giả | Miền | Số scaffold |
+| Công trình | Online hay offline | LLM lúc chạy | Nhãn đích (ai gán) | Đảm bảo báo động giả | Miền | Số scaffold |
 |---|---|---|---|---|---|---|
 | CodeTracer [@li2026codetracer] | Offline | Có | Tập bước `incorrect` (tác giả) | Không có báo động | Coding | 4 |
 | Traverse [@rahman2026traverse] | Offline | Có | Lỗi đầu tiên (hai người gán, người thứ ba phân xử) | Không có báo động | Coding, CLI, khoa học | 4 (phần coding, CLI) |
@@ -133,5 +133,5 @@ Bảng 11. Định vị theo sáu tiêu chí (viết tay từ các ghi chú đ�
 **Giới hạn của so sánh.**
 
 - So sánh dựa trên văn bản của các bài, không phải thực nghiệm chạy lại.
-- Bài chưa so trực tiếp với CURA, PrefixGuard hay EarlyEval; ba công trình này khác bài về miền, nhãn đích hoặc loại bảo đảm (Bảng 11).
+- Bài chưa so trực tiếp với CURA, PrefixGuard hay EarlyEval; ba công trình này khác bài về miền, nhãn đích hoặc loại đảm bảo (Bảng 11).
 - Bài chưa đo giá trị của nhãn τ so với nhãn kết cục run: mọi phương pháp trong bài đều được đánh giá theo τ.
