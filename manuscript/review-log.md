@@ -93,3 +93,9 @@ Mỗi chương một mục, theo khuôn ở `plans/2026-10-23-arxiv-v1.md` §5 (
 - Còn lại: độ dài đích là ước lượng; danh sách hình và thuật ngữ mới là ứng viên, chốt ở plan chương.
 
 ### Ý kiến user (điền ở checkpoint Task 4, Bước 5)
+- 2026-10-23, nguyên văn: "duyệt plan và đồng ý theo đề xuất nhé".
+- Ghi nhận: outline được duyệt, không yêu cầu sửa. Các đề xuất trong lời trình duyệt được giữ:
+  - độ dài đích theo từng chương, tổng thân bài khoảng 15.700 từ (ước lượng, kiểm lại ở plan từng chương);
+  - BC3 và BC7 ở phụ lục, thân bài có đoạn tóm tắt;
+  - Hình 1–3 là ứng viên, chốt ở plan chương;
+  - thuật ngữ mới thêm vào glossary theo từng chương (bước C5).

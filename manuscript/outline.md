@@ -1,6 +1,6 @@
 # Outline bản arXiv v1
 
-- **Ngày lập:** 2026-10-23. **Trạng thái:** CHỜ DUYỆT. Khi user duyệt: ghi ngày duyệt vào dòng này.
+- **Ngày lập:** 2026-10-23. **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-23 (user đồng ý các đề xuất trong lời trình duyệt; xem `review-log.md`, mục Outline).
 - **Plan:** `plans/2026-10-23-arxiv-v1.md`, Task 4. Mỗi chương có plan riêng, lập từ mục tương ứng của outline này (bước C1, C2).
 - **Căn cứ:**
   - thiết kế arXiv `docs/2026-10-22-arxiv-prep/design.md` §3, §4 (quyết định #21);
