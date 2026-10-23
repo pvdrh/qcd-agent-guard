@@ -735,3 +735,138 @@ Mọi số có claim (41 dòng); bảng dưới đối chiếu phần chữ.
 - Ghi nhận: giữ nguyên chương như bản trình (lượt trình đã nói trước cách hiểu này): K4 dùng bản thu hẹp phạm vi; Bảng 12 dùng số theo bài báo; không thêm câu về cách giải thích khác ở dòng 29 (K6) và dòng 35 (vị trí báo động); không thêm hàng V1–V3; không thêm Traverse.
 - 2026-10-23 (C3 của chương 09), nguyên văn: "duyệt".
 - Ghi nhận: user duyệt plan chương 09 với phương án (a) cho cả V1–V4, không nhận xét thêm về chương 08. Chương 08 giữ nguyên bản commit `297a8a2`.
+
+## Chương 09 — Tính hợp lệ (2026-10-23)
+
+- Plan: `plans/2026-10-23-arxiv-ch09-tinh-hop-le.md`, duyệt 2026-10-23 (user trả lời "duyệt", tức phương án (a) cho cả V1–V4). Commit: xem `git log` của commit "docs(manuscript): chương 09 — Tính hợp lệ".
+- C4: 18 claim viết trước khi viết chương. Sau bước cắt còn 17, vì bỏ claim "5,9–22,8 điểm %" khi câu về B4 chỉ còn trỏ sang mục 6.3. Vòng 2 thêm claim "khớp chính xác 40,3%" (LongRCA), nên còn 18; tổng 180.
+- `check_numbers.py`: lỗi 0 trên 18 tệp; chương 09 không có số cần kiểm tay.
+- Độ dài (`wc -w`): 1.648 từ; 1.620 từ nếu bỏ phần trong ngoặc trích dẫn (đích 1.200, ngưỡng dừng 1.680).
+  - Bản đầu 1.937 từ, vượt ngưỡng dừng; sau đủ 3 bước cắt của plan còn 1.517.
+  - Sau đó tăng lại vì:
+    - thêm lại hai ý bị cắt mất (dòng 37, 52);
+    - một chỗ sửa ở vòng 1 (dòng 15–16);
+    - hai chỗ bổ sung ở vòng 2 (dòng 23, 24–25).
+  - Phần vượt đích là do chương có khoảng 38 đe dọa, mỗi đe dọa một câu.
+
+### Câu V so với phương án (a) đã duyệt
+
+| Câu | Dòng | Bản trong chương |
+|---|---|---|
+| V1 | 26 | Đúng (a): nhãn lỗi đầu tiên nhiều khi không trùng bước mà xác suất thành công giảm; bài không đo độ lệch này cho τ |
+| V2 | 61 | Đúng (a); bỏ chữ "(mục 5.4)" thứ hai vì câu trước đã trỏ |
+| V3, V4 | 35–36 | Nội dung của (a), gộp thành hai câu trong cùng gạch đầu dòng về độ dài run và độ khó task (bước cắt 3): "Tỷ lệ phát hiện tăng theo độ dài run có thể một phần vì …; phân bố vị trí báo động cũng chịu ảnh hưởng của việc cộng dồn. Bài chưa tách được phần do tín hiệu và phần do các cơ chế này." |
+
+### Vòng 1 — Đúng/sai, có bằng chứng
+
+| Dòng | Ý trong chương | Căn cứ | Kết quả |
+|---|---|---|---|
+| 10 | Cùng thủ tục tune, tối đa 30 cấu hình; B0, B1, B4 ít tham số | Chương 06, dòng 58–67 (mục 6.3); Phần B (claim "tối đa 30 cấu hình") | Khớp |
+| 11 | Điểm dừng (i): không kích hoạt ở seed 0; kích hoạt ở B1 / mini-SWE-agent / α = 0,1 ở seed 1 và 2 | #17; plan tổng thể, mục P3 | Khớp |
+| 12 | Giới hạn của điểm dừng (i); không kiểm được SWE-agent và Terminus2 ở α = 0,05 | Thiết kế P3 §11; plan tổng thể, mục P3 (14 ô không kiểm được, vì nửa hiệu chỉnh chỉ có 7–17 task, dưới 19) | Khớp |
+| 13 | Điểm dừng (ii) là phép phủ quyết yếu | Thiết kế P3 §11 | Khớp |
+| 14 | Cùng một mô hình qua 5 seed; sd chỉ từ hiệu chỉnh | Báo cáo P4 §9; thiết kế P4 §11 | Khớp |
+| 15–16 | Sửa code sau code review P2, P4 và runner B3 trước khi mở fold test; warm-up của B4 dùng nhãn quần thể | Bảng 4, dòng 2, 3, 8; thiết kế P3, D5 | Khớp |
+| 22–23 | τ là định nghĩa vận hành; 15% trajectory, κ = 0,73 trên error-critical step; 13/33 nhóm; LongRCA: khớp chính xác 40,3% về bước | Chương 04, mục 4.2; CodeTracer tr. 3 (claim); chương 06, dòng 15 (claim); ghi chú 2608.15242, dòng 211 (tr. 4); chương 03, dòng 31 | Khớp |
+| 24–25 | t_err không nhất thiết là lỗi đầu tiên; điều kiện lỗi của Traverse, vế mà định nghĩa `incorrect` của CodeTracer không có; chưa đối chiếu với Traverse vì bộ dữ liệu chưa có link | Ghi chú 2607.09510 tr. 4; ghi chú 2609.17930, dòng 84 (tr. 7, ba điều kiện, câu trích nguyên văn); chương 02, dòng 57, 66; #23 (hệ quả cho chương 09) | Khớp; "chỉ coi … khi" đúng vì đây là một trong ba điều kiện cần |
+| 26 | V1(a) | Chương 03, mục 3.4; ghi chú 2610.17633 (tr. 1: 66% nhãn không có độ giảm; tr. 5: một người gán) | Khớp |
+| 27 | Chỉ số step của Failure as a Process chỉ kiểm ở OpenHands | Báo cáo P4 §9; chương 08, dòng 50 | Khớp |
+| 28 | Chưa đo giá trị của nhãn τ so với nhãn kết cục run | Design arXiv §3; chương 03, mục 3.5 | Khớp |
+| 29 | Endpoint không phạt độ trễ; 0,014–0,020 | Chương 04, dòng 77; báo cáo P4 §9 (claim) | Khớp |
+| 30 | Báo sớm không bị ràng buộc; pre-registration không ghi lý do | Chương 04, dòng 62; review chương 04, vòng 3 | Khớp |
+| 31–32 | PFA theo trọng số task là đại lượng được đảm bảo; F1; A4 | Glossary; chương 07, mục 7.5; chương 06, dòng 79 | Khớp |
+| 33 | Không thỏa điều kiện của kết quả tối ưu; ℓ_k xấp xỉ log tỷ số hợp lý | Chương 02, dòng 17–19; chương 05, dòng 66 | Khớp |
+| 34–36 | Độ dài run, độ khó task; khuyến nghị của Disentangling; V3, V4 | Chương 08, mục 8.2; ghi chú 2610.05572, dòng 192 (tr. 17) | Khớp |
+| 37 | B4 cài lại, lệch số công bố, không có tiêu chí đạt | Chương 06, dòng 53–56; #15 | Khớp |
+| 38–39 | B3 thiếu token-surprisal, log latency, kênh g; số của tác giả | Ghi chú 2608.02464, dòng 32–37 (Table 1, tr. 4), 81 (tr. 1), 93 (tr. 5), 181 (tr. 12); `qcd/dubey_runner.py` dòng 23 gọi `episode_from_trace` mà không truyền `grounding`; `derail/telemetry/adapter.py` dòng 613 (`grounding: bool = False`) trong repo của Dubey | Khớp; câu cuối dòng 39 là suy luận, có "có thể" (vòng 3) |
+| 40 | Thiếu exit code, toàn văn file, 12 feature trống ở mini-SWE-agent; quy tắc màn hình Terminus2 | Data card §7; chương 05, dòng 42; #15 | Khớp |
+| 46–48 | Một dataset, 4 scaffold, không có harness Claude Code; quần thể được giữ; 197 run; task mang hai tên | Chương 06, mục 6.1, 6.2; plan tổng thể §2 (A19), §6; data card §7 | Khớp |
+| 49 | SWE-agent 15 run F⁺ (15 task), 94 run S | Báo cáo P4 (claim); E1 `metric`, M1, SWE-agent, `pfa_task`, `n_runs` = 94 | Khớp |
+| 50–53 | RQ3 n = 20, ít dữ liệu train; Failure as a Process chỉ phần TB; độ trễ chỉ M1, không có số tài nguyên của baseline; chưa so với CURA, PrefixGuard, EarlyEval | Báo cáo P4 §8, §9; thiết kế P4 §11; chương 07, dòng 61; chương 06, dòng 114; chương 03, mục 3.5 | Khớp |
+| 59–61 | Kiểm định có điều kiện; Clopper–Pearson danh nghĩa; đảm bảo biên không kiểm định được; V2(a) | Báo cáo P4 §1.4, §9; chương 05, mục 5.4; plan tổng thể §6 | Khớp |
+| 62–63 | Coverage có điều kiện phân tán; Doomed from the Start; 15–23 task; h = +∞, 15/200 ô | Chương 02, dòng 35; ghi chú 2607.06503, dòng 161 (tr. 11); báo cáo P4 §1.4 (claim) | Khớp |
+| 64–65 | 10 ô của #17 và chiều lệch; 9/56 ô | #17; báo cáo P4 §1.4 (claim) | Khớp |
+| 69–70 | Bảng 4; ba thay đổi sau E1 | Chương 06, mục 6.9 (Bảng 4, dòng 9–11); #19, #22 | Khớp |
+| — | Trích dẫn | Không có khóa mới; 14 dòng cũ thêm chương 09; tất cả "chưa xác minh" (39 dòng) | Đúng |
+| — | Số tự chạy hay minh họa | Số của bài từ E1, báo cáo P4, data card, Phần B; số của công trình khác ghi "theo tác giả" (CodeTracer, LongRCA, Dubey). Không có số minh họa | Đúng |
+
+**Chỗ trỏ tới 9.x** (bảng ở mục 3 của plan): 18/18 có nội dung. 02:19 → dòng 33; 02:35 → 62; 02:62 và 04:22 → 22–27; 03:97 → 24–26, 34; 04:77 → 29; 05:66 → 33; 05:93 → 60; 06:15 → 22; 06:24 và 06:31 → 48; 06:56 → 37; 06:70 → 11–13; 06:136 → 59; 06:144 → 52; 06:166 → 64; 07:61 → 50; 08:50 → 27.
+
+### Vòng 2 — Thẩm định
+
+- **Đủ yêu cầu của outline 09 và brief Task 12:**
+  - bốn loại đe dọa;
+  - mục riêng cho thay đổi sau khi mở fold test (9.5, tên mục ghi rõ);
+  - hai giới hạn của design §3 (dòng 28, 53);
+  - khoảng cách với lý thuyết CUSUM (dòng 33).
+- **Việc review-log các chương 02–08 để lại cho chương 09:** đã làm hết (bảng vòng 1).
+- **Bổ sung sau khi đối chiếu nguồn ở vòng 2:**
+  - #23 (hệ quả cho chương 09) yêu cầu nêu hai điều: định nghĩa lỗi của Traverse có vế mà CodeTraceBench không có; bộ dữ liệu Traverse chưa có link. Bản trước thiếu cả hai, nay ở dòng 24–25.
+  - README ghi chú §6 ghi LongRCA Bench (độ khớp giữa người gán thấp) cho chương 08 và 09. Plan chương 09 bỏ sót ý này; nay ở dòng 23.
+- **Khác plan, đã ghi ruling hoặc nêu ở đây:**
+  - B3 thiếu cả kênh content-grounding g, ngoài token-surprisal và latency (ledger, Task 12). Plan chỉ ghi "không có kênh log-prob và latency".
+  - Câu về B4 chỉ còn trỏ sang mục 6.3 (bước cắt 1), nhưng giữ lý do không có tiêu chí đạt, vì chương 06, dòng 56 trỏ sang 9.2.
+  - Tên mục 9.5 thêm "và thay đổi sau khi mở fold test".
+  - Độ dài 1.648 từ: hơn đích 1.200, dưới ngưỡng dừng.
+- **Nhất quán:**
+  - chương 06: Bảng 4 không lặp lại ở 9.5;
+  - chương 08: 9.2 thêm V3, V4 ở dạng giới hạn; chương 08 không nêu hai ý này, nhưng không có câu nào trái nhau;
+  - các quyết định #11, #17 (chiều lệch có lợi cho baseline), #19, #21 (không chạy lại B3), #22, #23.
+- **Có phương án đơn giản hơn không:** phương án B (một bảng chung) ngắn hơn, nhưng ô bảng dài và khó trỏ tới từng đe dọa.
+
+### Vòng 3 — Phản biện
+
+1. **"So sánh có công bằng với baseline không?"** Chương nêu bốn điểm đã biết chiều:
+   - B3 thiếu kênh g, mà theo tác giả kênh này nâng tỷ lệ phát hiện lỗi nội dung từ 0,28 lên 0,59;
+   - B4 lệch số công bố;
+   - điểm dừng (ii) dùng ước lượng lạc quan của M1;
+   - mười ô của #17 nghiêng về phía có lợi cho baseline.
+
+   Chương không chạy lại B3 với kênh g (#21); đây là giới hạn còn lại. Câu cuối dòng 39 viết "có thể", vì hiệu của kênh g được đo trên dữ liệu của tác giả, không phải trên CodeTraceBench.
+2. **"Đảm bảo PFA đứng được đến đâu?"** Dòng 47 và 60–63:
+   - đảm bảo chỉ cho quần thể run được giữ;
+   - là đảm bảo biên, không kiểm định được với 5 tập hiệu chỉnh cố định;
+   - tập hiệu chỉnh của SWE-agent nhỏ, và có h = +∞ ở α = 0,05.
+3. **"τ có ý nghĩa gì nếu không đáng tin?"** Dòng 22–28:
+   - độ tin cậy chưa được đo trên τ; ở một bộ nhãn bước khác, người gán khớp thấp;
+   - mỗi công trình đặt mốc lỗi theo cách riêng;
+   - chưa so với nhãn kết cục run.
+4. **Mâu thuẫn với chương khác:**
+   - chương 06, dòng 51 viết B3 "chỉ dùng các kênh không cần log-prob", nhưng B3 cũng không dùng kênh g, vốn không cần log-prob. Câu này cần sửa ở Task 16;
+   - không thấy mâu thuẫn nào khác.
+5. **"Nghe xuôi tai nhưng chưa có bằng chứng":**
+   - dòng 39 (B3 có thể yếu hơn) đã bàn ở điểm 1;
+   - dòng 35 nêu một cách giải thích ở dạng "có thể", không kết luận.
+6. **Từ khóa của C6:**
+   - "lỗi đầu tiên" ở dòng 24 và 26 là thuật ngữ;
+   - bản đầu có "cấu hình tốt nhất" ở điểm dừng (ii), đã đổi thành "mục tiêu tune của cấu hình được chọn";
+   - không còn hit nào khác.
+
+### Đã sửa
+
+- Làm đủ ba bước cắt của plan:
+  - mỗi đe dọa còn một câu, trỏ sang chương có chi tiết;
+  - 9.5 gộp ba gạch đầu dòng thành một câu;
+  - các ý về nhãn gộp vào một gạch đầu dòng.
+- Thêm lại hai ý bị cắt mất:
+  - lý do phép đối chiếu B4 không có tiêu chí đạt (chỗ trỏ 06:56);
+  - baseline không có số tài nguyên (thiết kế P4 §11).
+- Dòng 15: bản đầu viết "mọi lần sửa code sau code review" đều trước khi mở fold test. Bản sửa `render_report.py` xảy ra sau E1, nên câu đổi thành "các lần sửa sau code review của P2 và P4 … ; lần sửa duy nhất sau đó nêu ở mục 9.5".
+- Dòng 39 thêm "gộp các corpus" cho khớp nguồn ("detection nội dung gộp").
+- "cấu hình tốt nhất" đổi thành "mục tiêu tune của cấu hình được chọn".
+- Vòng 2:
+  - thêm LongRCA ở dòng 23;
+  - thêm khác biệt định nghĩa lỗi và lý do chưa đối chiếu Traverse ở dòng 24–25 (#23).
+
+### Giới hạn còn lại
+
+- Chương dài hơn đích khoảng 450 từ. Ở Task 16 có thể cắt thêm, ví dụ gom các đe dọa đã đủ ở chương khác vào một câu trỏ chung.
+- B3 thiếu kênh g là giới hạn của thực nghiệm, không sửa được trong bản v1 (#21).
+
+### Việc cho chương khác
+
+- 06 (Task 16): dòng 51 viết B3 "chỉ dùng các kênh không cần log-prob". Nên nói rõ B3 không dùng kênh content-grounding g, và cân nhắc thêm một dòng vào Bảng 4 nếu user xếp đây là sai lệch so với thiết kế B3.
+- 10: kết luận phát biểu trong phạm vi các giới hạn của chương này (dòng 72).
+- 01 (Task 13): phần đóng góp không gọi đảm bảo PFA là kết quả lý thuyết mới (V2 đã nêu ở 9.4).
+
+### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)

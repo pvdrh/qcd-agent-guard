@@ -173,3 +173,21 @@ Mỗi dòng ghim một chuỗi số của bản thảo vào đúng một hàng n
 | 08-thao-luan.md | e1 | section=metric; method=M1; metric=missed; scope=all; alpha=0.1 | (bỏ lỡ {mean} [{lo}; {hi}]) |
 | 08-thao-luan.md | e2 | section=time_ms; scope=all; metric=total_p95 | p95 {value:2} ms mỗi step |
 | 08-thao-luan.md | docs/2026-10-21-p2-design/preregistration-part-b.md |  | p95 ≤ 200 ms |
+| 09-tinh-hop-le.md | docs/2026-10-21-p2-design/preregistration-part-b.md |  | tối đa 30 cấu hình |
+| 09-tinh-hop-le.md | docs/2026-10-23-related-work-v2/2604.11641-codetracer.md |  | 15% trajectory |
+| 09-tinh-hop-le.md | docs/2026-10-23-related-work-v2/2604.11641-codetracer.md |  | κ = 0,73 trên nhãn error-critical step |
+| 09-tinh-hop-le.md | docs/2026-10-20-p1-data-pipeline/data-card.md |  | 13/33 nhóm |
+| 09-tinh-hop-le.md | docs/2026-10-22-p4-results/report.md |  | 0,014–0,020 |
+| 09-tinh-hop-le.md | docs/2026-10-23-related-work-v2/2608.02464-dubey.md |  | +0,000 |
+| 09-tinh-hop-le.md | docs/2026-10-23-related-work-v2/2608.02464-dubey.md |  | 0,28 |
+| 09-tinh-hop-le.md | docs/2026-10-23-related-work-v2/2608.02464-dubey.md |  | 0,59 |
+| 09-tinh-hop-le.md | docs/2026-10-21-p2-design/preregistration-part-b.md |  | 12 feature |
+| 09-tinh-hop-le.md | docs/2026-10-20-p1-data-pipeline/data-card.md |  | 197 run |
+| 09-tinh-hop-le.md | docs/2026-10-22-p4-results/report.md |  | 15 run F⁺ (15 task) |
+| 09-tinh-hop-le.md | e1 | section=metric; method=M1; metric=pfa_task; scope=SWE-agent; alpha=0.1 | và {n_runs:i} run S |
+| 09-tinh-hop-le.md | docs/2026-10-22-p4-results/report.md |  | n = 20 |
+| 09-tinh-hop-le.md | docs/2026-10-22-p4-results/report.md |  | 15–23 task |
+| 09-tinh-hop-le.md | docs/2026-10-22-p4-results/report.md |  | 15/200 ô |
+| 09-tinh-hop-le.md | docs/2026-10-22-p4-results/report.md |  | 10 ô |
+| 09-tinh-hop-le.md | docs/2026-10-22-p4-results/report.md |  | 9/56 ô |
+| 09-tinh-hop-le.md | docs/2026-10-23-related-work-v2/2608.15242-longrca-bench.md |  | khớp chính xác 40,3% |

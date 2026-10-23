@@ -108,3 +108,8 @@ Quy ước: giữ thuật ngữ tiếng Anh, lần đầu xuất hiện trong m�
 | Sensitivity analysis | — | phân tích độ nhạy | Mười phân tích đăng ký trước ở Phần B §8, gọi theo số thứ tự (ví dụ độ nhạy 5a); kết quả ở phụ lục, bàn ở mục 8.2, 8.3 |
 | Latency | — | độ trễ tính toán | Thời gian tính mỗi step của detector, đo bằng phát lại (mục 6.8, 7.6); chương 07 gọi tắt là độ trễ. Khác độ trễ phát hiện a − τ |
 | Prefix monitor | — | prefix monitor | Monitor chỉ đọc t step đầu của trajectory và trả lời ở từng điểm cắt; ở Failure as a Process là một LLM (mục 3.1, 8.4) |
+| Threats to validity | — | mối đe dọa tới tính hợp lệ | Các yếu tố có thể làm kết quả sai lệch hoặc không khái quát được; chương 09 xếp theo bốn loại ở bốn dòng dưới |
+| Internal validity | — | tính hợp lệ nội tại (internal validity) | Chênh lệch đo được đến từ phương pháp hay từ cách tiến hành thực nghiệm (mục 9.1) |
+| Construct validity | — | tính hợp lệ cấu trúc (construct validity) | Đại lượng đo có đúng khái niệm cần đo không: τ, phát hiện, báo động giả, tín hiệu đầu vào (mục 9.2) |
+| External validity | — | tính hợp lệ ngoại tại (external validity) | Kết quả có khái quát ra ngoài dữ liệu và thiết lập của bài không (mục 9.3) |
+| Conclusion validity | — | tính hợp lệ của kết luận (conclusion validity) | Suy luận thống kê có đứng được không (mục 9.4) |
