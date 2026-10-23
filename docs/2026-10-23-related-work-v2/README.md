@@ -36,6 +36,12 @@
 | G | [2509.02360-swe-prm.md](2509.02360-swe-prm.md) | SWE-PRM | v2 |
 | G | [2608.15242-longrca-bench.md](2608.15242-longrca-bench.md) | LongRCA Bench | v4 |
 | G | [2603.14465-agentprocessbench.md](2603.14465-agentprocessbench.md) | AgentProcessBench | v2 |
+| H | [2605.06788-conformal-error-attribution.md](2605.06788-conformal-error-attribution.md) | Conformal Agent Error Attribution | v1 |
+| H | [2609.17930-traverse.md](2609.17930-traverse.md) | Locating Hidden Failures Makes Long-Horizon Agents More Reliable (bộ Traverse) | v1 |
+| H | [2607.02510-online-safety-monitoring.md](2607.02510-online-safety-monitoring.md) | Online Safety Monitoring for LLMs | v1 |
+| H | [2608.25379-adaptive-triggering.md](2608.25379-adaptive-triggering.md) | Adaptive Triggering for Bias Correction in LLM Reasoning | v1 |
+
+Nhóm H đọc ngày 2026-10-23 cho chương 03 (plan `plans/2026-10-23-arxiv-ch03-cong-trinh-lien-quan.md`, phương án B): 4 trong 14 công trình mức thấp của `novelty-scan.md` §3, 2 subagent, cùng prompt khuôn của Task 2.
 
 ## 2. Bảng tổng hợp
 
@@ -62,6 +68,10 @@ Mỗi hàng tóm tắt ghi chú cùng tên; căn cứ và trang nằm trong ghi 
 | [SWE-PRM](2509.02360-swe-prm.md) | Online, PRM theo lịch cố định | Có | Không đánh giá theo nhãn bước; chỉ báo tỷ lệ giải | Không | Coding | 1: SWE-agent | Không đo; báo chi phí USD |
 | [LongRCA Bench](2608.15242-longrca-bench.md) | Offline, chỉ run thất bại | Có | Bước root-cause quyết định sớm nhất; 22 người gán, khớp chính xác 40,3% | Không | 5 nguồn, có coding | Đội agent tự dựng | Không đo |
 | [AgentProcessBench](2603.14465-agentprocessbench.md) | Offline | Có (LLM đánh giá) | Nhãn bước +1/0/−1; chuyên gia, κ = 0,767 | Không | QA, tool-use; không có coding | Không áp dụng | Không đo |
+| [Conformal Error Attribution](2605.06788-conformal-error-attribution.md) | Offline, chỉ run thất bại | Có (điểm từ LLM) | Bước lỗi quyết định; Who&When do người gán, MATH và GSM8k do tiêm lỗi | Không có báo động; coverage biên của tập bước chứa lỗi quyết định | Toán, hệ đa agent | 2 kiến trúc đa agent (DyLAN, MACNET) | Không đo; báo số lần gọi hàm chấm |
+| [Traverse](2609.17930-traverse.md) | Offline (verifier Scout); online chỉ nêu là hướng mở | Có (LLM 4B) | Lỗi đầu tiên m; hai người gán độc lập, người thứ ba phân xử, κ = 0,73 về bước; phần SWE và TB lấy một phần từ CodeTracer | Không | SWE-bench, TerminalBench, BixBench | 4 harness: mini-SWE-agent, SWE-agent, OpenHands, Terminus 2 | Không đo |
+| [Online Safety Monitoring](2607.02510-online-safety-monitoring.md) | Online | Có (verifier mỗi bước: PRM 7B, Llama Guard) | Nhãn an toàn của cả chuỗi; MATH do o3-mini gán | CRC (trung bình theo tập hiệu chỉnh) hoặc UCB (xác suất cao), theo chuỗi | Đầu ra LLM: toán, red teaming | Không áp dụng | Không đo |
+| [Adaptive Triggering](2608.25379-adaptive-triggering.md) | Online, kích hoạt can thiệp | White-box: log-prob; black-box: gọi LLM giám khảo mỗi bước | Accuracy và bias của đáp án cuối (BBQ); không có nhãn bước | Không; (k, h) chọn theo mục tiêu downstream | Suy luận LLM | Không áp dụng | Không đo; báo số lần gọi |
 
 ## 3. Phân loại 10 đầu mối (từ `triage.md`)
 
@@ -81,6 +91,14 @@ Lệnh lấy mẫu (`random.seed(0)`) lọc theo `'tr. ' in l` thay cho `'(tr. '
 | E-valuator | tr. 5 | Khớp từng chữ; ký hiệu toán chép lại dạng chữ |
 | Failure as a Process | tr. 6 | Khớp từng chữ |
 | Executable Prefix Values | tr. 24 | Khớp từng chữ |
+
+**Nhóm H (plan chương 03, C4):** cùng lệnh lấy mẫu, lọc theo 4 tệp mới; 170 câu gốc. Hai câu rút được đều ở 2608.25379; Claude kiểm thêm câu κ của Traverse vì câu này quyết định điểm dừng.
+
+| Ghi chú | Trang | Kết quả |
+|---|---|---|
+| Adaptive Triggering | tr. 3 | Khớp từng chữ |
+| Adaptive Triggering | tr. 5 | Khớp từng chữ |
+| Traverse (kiểm thêm) | tr. 7 | Khớp từng chữ |
 
 ## 5. So với `novelty-scan.md`: điều đổi sau khi đọc toàn văn
 
@@ -144,3 +162,15 @@ Ba điểm còn đứng được ở thiết kế arXiv §3, đối chiếu vớ
 - Nhiễu do độ khó task: Disentangling (AUROC gộp chủ yếu đến từ khác biệt giữa các task). Đưa vào chương 08.
 - Tập hiệu chỉnh nhỏ: Doomed from the Start. Đưa vào chương 09, cùng giới hạn SWE-agent của báo cáo P4.
 - CUSUM: không viết rằng CUSUM tối ưu trong bài toán này; chỉ nêu điều kiện của các kết quả gốc (chương 02, 05).
+
+**Bổ sung sau nhóm H (2026-10-23, plan chương 03):**
+
+- **Traverse chạm một phần điểm (a).**
+  - Có nhãn lỗi đầu tiên do hai người gán độc lập, người thứ ba phân xử, κ = 0,73 về bước (tr. 7).
+  - Phần SWE-bench và TerminalBench lấy một phần từ CodeTracer, nhãn từng bước được "verify and standardize" lại (tr. 6–7); 4 harness trùng 4 scaffold của CodeTraceBench.
+  - Chỉ định vị offline bằng verifier Scout; phát hiện online chỉ được nêu là hướng mở (tr. 11, 19).
+  - Vì vậy tổ hợp của (a) vẫn đứng, nhưng nhãn lỗi đầu tiên do người gán trên trajectory coding không còn chỉ có ở CodeTraceBench. Theo plan chương 03 §5: dừng, báo user trước khi chốt câu chữ của chương.
+- **2605.06788, 2607.02510, 2608.25379 không chạm điểm nào.**
+- **(c), bổ sung danh sách gần nhất ở trên:** CURA. Khi đổi regime planner, CURA phải hiệu chỉnh lại ngưỡng trên run thành công (tr. 7) và coi bộ điểm tổng hợp là công cụ phải fit lại (tr. 15); CURA có một pipeline và dùng Learn-then-Test. (c) vẫn đứng.
+- **Đầu mối mới, chưa mở:** arXiv 2607.20129, do 2608.25379 trích ("CUSUM-style statistics trigger re-decoding under quantization-induced drift [17]", tr. 2). Theo câu trích, đây không phải giám sát agent; không trích.
+- **Bảng §2:** ô thời gian tính của AgentForesight ("Khoảng 1 s mỗi lần gọi") không có câu gốc kèm trang trong ghi chú; chương 03 không dùng số này.
