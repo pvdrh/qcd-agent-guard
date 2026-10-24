@@ -870,3 +870,5 @@ Mọi số có claim (41 dòng); bảng dưới đối chiếu phần chữ.
 - 01 (Task 13): phần đóng góp không gọi đảm bảo PFA là kết quả lý thuyết mới (V2 đã nêu ở 9.4).
 
 ### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
+- 2026-10-24 (C3 của chương 01), nguyên văn: "duyệt".
+- Ghi nhận: user duyệt plan chương 01 với phương án (a) cho cả D1–D6, không nhận xét gì về chương 09. Chương 09 giữ nguyên bản commit `371cbf2`. Câu hỏi có xếp việc B3 thiếu kênh g thành sai lệch (thêm một dòng vào Bảng 4) hay không chưa được trả lời; để lại cho Task 16, như lượt trình đã nói.

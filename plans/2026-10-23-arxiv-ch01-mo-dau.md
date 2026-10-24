@@ -1,6 +1,6 @@
 # arXiv v1 — Plan chương 01: Mở đầu
 
-- **Ngày lập:** 2026-10-23. **Trạng thái:** CHỜ DUYỆT.
+- **Ngày lập:** 2026-10-23. **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-24. User trả lời "duyệt" ở lượt trình C3 của Task 13; lượt trình đã nói trước rằng chỉ "duyệt" thì dùng phương án (a) cho cả D1–D6 (mục 2): D1 có câu khác biệt theo #23; D2 có câu "trong phạm vi khảo sát", không có số p95; D3 có câu về sai lệch và mục 7.7; D4 chỉ ba ý; D5 tóm tắt đủ bốn ý; D6 chỉ dùng các công trình đã đọc toàn văn.
 - **Plan tổng:** `plans/2026-10-23-arxiv-v1.md`, Task 13. **Outline:** `manuscript/outline.md`, mục 01 (duyệt 2026-10-23).
 - **Tệp sẽ tạo:** `manuscript/vi/01-mo-dau.md`.
 - **Tệp sẽ sửa:** `claims.md`, `citations.md` (thêm chương 01 vào các dòng đã có), `review-log.md`. Glossary: không thêm (outline).
