@@ -1174,3 +1174,76 @@ Mọi số có claim (41 dòng); bảng dưới đối chiếu phần chữ.
 - Task 18, 19: trạng thái công khai của repo và cách đóng gói phụ lục báo cáo P4.
 
 ### Ý kiến user (thu ở Task 16, bước 4)
+
+## Review độc lập (Task 16, 2026-10-24)
+
+- Báo cáo: `docs/2026-10-24-arxiv-review/review.md`. Một subagent context sạch chạy `academic-paper-reviewer` ở mode `full`, với năm ghế (EIC, R1 phương pháp, R2 lĩnh vực, R3 góc nhìn vận hành, Devil's Advocate) chạy trong năm context riêng.
+- Khuyến nghị: Major Revision, cả bốn ghế chấm điểm cùng chọn. 0 Critical, 12 Major, 58 Minor (tổng 70). Phần đối chiếu số của reviewer không thấy số nào lệch giữa các chương, phụ lục và báo cáo P4.
+- Mọi ghế cùng họ model với công cụ đã soạn bản thảo (báo cáo, mục 2). Vì vậy bài vẫn cần GVHD đọc trước khi nộp tạp chí.
+- Theo brief Task 16, bước 2: phát hiện chạm kết luận, hoặc cần phân tích hay run mới, phải dừng hỏi user. Global Constraints của plan v1 cũng cấm run mới, amendment 3 và metric mới trên fold test.
+
+### Kiểm nhanh hai sự thật trước khi phân loại (chỉ đọc run đã có)
+
+- F08: theo `results/p3-tune/20261021-223406_seed0/params.json` (`selected`, `configs`), M1 chọn c = 3 ở outer fold 0 và 3, c = ∞ ở outer fold 1, 2, 4, và δ = 0 ở cả 5 fold. Câu "A4 khác M1 cả ở phần chặn ±c" (07, 08, 10) vẫn đúng; chỉ cần ghi cụ thể là 2/5 outer fold.
+- F01, câu hỏi 2 và 11 của reviewer: B3 được fit một lần trên run S của cả bốn scaffold trong các fold train (`qcd/p3.py:224`). Code ở commit `d756e2d` có tùy chọn kênh g (`episode_from_trace(..., grounding=False)`, `docs/2026-10-21-dubey-b3/notes.md` dòng 13), nhưng không gian tune của B3 trong thiết kế P2 §4.3 và phụ lục Phần B chỉ gồm e+m và e+m+x. Như vậy B3 thiếu kênh g là lựa chọn thiết kế đã chốt trước kết quả, không phải chỗ code lệch đăng ký.
+
+### Phân loại
+
+Ký hiệu cột "Xử lý":
+- **Sửa:** sửa câu chữ, thuật ngữ, tính nhất quán hay tài liệu hóa, từ nguồn đã có; không đổi kết luận.
+- **Q1:** cần phân tích, metric hoặc run mới, ngoài phạm vi plan v1; chờ user chọn phạm vi.
+- **Q2:** đổi câu chữ của kết luận hoặc định vị đóng góp, dùng số đã có (phần lớn là các phân tích độ nhạy đã đăng ký, hiện chỉ có ở phụ lục); chờ user chọn cách đóng khung.
+- **Q3:** câu hỏi còn treo từ Task 13 về kênh g của B3.
+- **Task 17, 18, 19:** thuộc task sau, cần user hoặc GVHD.
+
+| ID | Mức | Xử lý | Ghi chú |
+|---|---|---|---|
+| F01 | Major | Q2; Sửa; Q1 | Q2: câu RQ2 ở 00, 01, 07, 08, 10 nêu ưu thế gộp với B3 và B0 ở α = 0,1 đến từ mini-SWE-agent (Bảng A8, độ nhạy 3). Sửa: nêu B3 fit gộp bốn scaffold; thêm vế trỏ 9.2 ở 08:9. Q1: kiểm định phân tầng; fit lại B3 theo scaffold |
+| F02 | Major | Q2 | Đưa số của `verified`, phần SWE (độ nhạy 3) và nhóm T > 49 (độ nhạy 5b) vào thân bài; sửa câu 01:50 về danh sách 7.7 |
+| F03 | Major | Q2; Q1 | Q2: đảm bảo là biên theo hỗn hợp task của scaffold; PFA của M1 ở phần TB 0,169, phần SWE 0,023 (độ nhạy 3). Q1: theo scaffold × nhóm task, theo backbone; hiệu chỉnh theo nhóm |
+| F04 | Major | Q2 | Câu RQ3 ở 00, 01, 08, 10 theo Bảng 8: vượt α ở Terminus2 và mini-SWE-agent, quá bảo thủ ở OpenHands, CI rộng ở SWE-agent; bỏ hoặc định nghĩa "quanh α". Gộp việc của Task 11 (số cách (a) ở 7.3) |
+| F05 | Major | Q2; Q1 | Q2: định vị đóng góp, kết quả A1 và A1e, cụm "nhanh nhất" ở từ khóa. Q1: endpoint phạt độ trễ, precision |
+| F06 | Major | Sửa; Task 18 | Sửa: định nghĩa P0–P4, E1, E2; thay "#n" bằng tên tài liệu; gọi đúng "pre-registration nội bộ, có mốc thời gian git". Task 18: công bố bản lưu trữ có DOI |
+| F07 | Major | Sửa; Q1 | Sửa: 9.2 nêu metric nào nhạy với sai số của τ. Q1: dịch τ ±1, ±3; kiểm nội dung step τ |
+| F08 | Minor | Sửa | Bảng cấu hình đã chọn (run tune P3) ở phụ lục; câu A4 ghi "2/5 outer fold" |
+| F09 | Minor | Q2 | Caveat A4 trong tóm tắt (tóm tắt đang 299/300 từ) |
+| F10 | Minor | Sửa | 5.2, 9.2: feature khoảng cách chặn ở 50 vẫn mang thông tin thời gian |
+| F11 | Minor | Sửa | Viết lại đoạn 8.2 về mô tả task: A3 không có ý nghĩa không chứng minh được là không dùng; khoảng a/T đầu bằng 0 cũng đúng với B0 |
+| F12 | Major | Q2 | 1.1 nêu các monitor online dùng đích kết cục run; 3.5 nêu láng giềng gần nhất (EarlyEval về miền, Monitoring Web Agents về thiết kế đánh giá); thêm việc đối chiếu người của k* |
+| F13 | Minor | Sửa | Thu hẹp câu tính mới của kênh artifact code ở 01:48 theo README ghi chú §6(b) |
+| F14 | Minor | Sửa | Thêm Schirmer et al. vào Bảng 11, hoặc nêu tiêu chí chọn |
+| F15 | Major | Q2; Q1 | Q2: thêm "trung bình" ở 08:20, 10:14; nêu n tối thiểu. Q1: phân bố PFA theo từng lần hiệu chỉnh trên fold test |
+| F16 | Minor | Sửa | Bảng luồng lọc từ data card |
+| F17 | Minor | Sửa | Liệt kê 9 ô PFA điểm > α ở phụ lục (báo cáo P4) |
+| F18 | Minor | Sửa | 6.3, 9.1: tune ở α = 0,1 với ngưỡng trong mẫu trên mọi run S |
+| F19 | Minor | Sửa | Mô tả ngắn P0 |
+| F20 | Minor | Sửa | Định nghĩa đủ các cột của Bảng A17; số run ghép theo scaffold |
+| F21 | Minor | Sửa; Q1 | Sửa: bàn độ nhạy 6 ở 8.2, kèm việc chưa có đối chứng. Q1: τ giả |
+| F22 | Major | Sửa; Q2; Q1 | Sửa: giới hạn ở 9.2; số run có τ = 1. Q2: có đưa giới hạn này lên tóm tắt không. Q1: biến thể train bằng nhãn kết cục run |
+| F23 | Minor | Q2; Q1 | Q2: nói rõ PFA của cách (b) được đảm bảo theo cấu trúc. Q1: đối chứng cùng cỡ dữ liệu train |
+| F24 | Minor | Sửa | 9.3: không so với monitor dùng LLM trên τ |
+| F25 | Minor | Sửa | Thêm dòng RQ4 vào Bảng 4 |
+| F26 | Minor | Sửa | Nêu giao thức tìm kiếm văn liệu; giải thích cách đếm 23 công trình |
+| F27 | Major | Q2; Q1 | Q2: viết lại câu "Tuy vậy..." ở 8.2 (độ nhạy 5a chỉ nhìn vế F⁺). Q1: báo động trên run S theo tầng độ dài |
+| F28 | Minor | Sửa; Q1 | Sửa: 9.2 bàn hai lựa chọn của endpoint bằng số đã có. Q1: endpoint thay thế |
+| F29 | Minor | Q2; Q1 | Q2: câu A4 ở tóm tắt. Q1: PFA khớp nhau cho A1–A4 |
+| F30 | Minor | Q2; Sửa | Ghi chú "có điều kiện theo fold và mô hình" ở tóm tắt (Q2) và 1.4 |
+| F31 | Minor | Sửa | Thêm số của Bảng 9 vào 7.4 |
+| F32 | Minor | Sửa | Gọi B4 là heuristic tỷ lệ chu trình theo mô tả của Cho et al. |
+| F33 | Minor | Sửa | 6.5, 9.3: RQ3 đo chuyển mô hình và ngưỡng khi đã có adapter viết tay; thu hẹp 10:15 |
+| F34 | Minor | Sửa; Q1 | Sửa: nêu phạm vi phép đo độ trễ. Q1: đo lại có tách ruff |
+| F35 | Minor | Sửa; Task 17 | Phân biệt soạn và duyệt; thêm "Peer review simulation" vào 11 (việc của Task 14) |
+| R01 | Major | Task 17 | User tra citation |
+| R02 | Minor | Task 18 | Tiêu đề, chọn sau Q2 |
+| R03 | Minor | Task 18, 20 | Các chỗ "[Chờ" |
+| R04 | Minor | Task 18 | Licence của dữ liệu |
+| R05 | Minor | Task 19 | Nhúng bảng khi dựng bản đăng |
+| T01–T10 | Minor | Sửa | Thuật ngữ; T05 thêm khoảng 15 dòng glossary. T01 và T09 trùng việc của Task 13 và Task 15 |
+| V01–V06 | Minor | Sửa | Văn phong |
+| C01–C14 | Minor | Sửa | Nhất quán. C01 là việc đánh số lại bảng (G6). C09, C10, C14 nằm ở tóm tắt, sửa cùng Q2. C03, C04, C12 đối chiếu ghi chú đọc trước khi sửa |
+
+Việc Task 16 nhận từ các chương trước mà báo cáo không nêu: thay "bảng ở phụ lục" bằng số Bảng A (Sửa); câu 06:51 về kênh của B3 (Sửa, cùng Q3); trỏ từ 3.2 sang 2.1, 2.2 (Sửa, tùy chọn).
+
+### Trạng thái
+
+- 2026-10-24: dừng ở bước 2, hỏi user Q1–Q3 trước khi sửa.
