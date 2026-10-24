@@ -1174,6 +1174,8 @@ Mọi số có claim (41 dòng); bảng dưới đối chiếu phần chữ.
 - Task 18, 19: trạng thái công khai của repo và cách đóng gói phụ lục báo cáo P4.
 
 ### Ý kiến user (thu ở Task 16, bước 4)
+- 2026-10-24 (Task 16, bước 4, checkpoint 6 của design §7), nguyên văn: "duyệt".
+- Ghi nhận: user duyệt bản Việt hoàn chỉnh như bản trình (commit `7336ced`), gồm phụ lục với Bảng A21 và bảng con chín ô; không nhận xét riêng về phụ lục. Không yêu cầu cắt độ dài (chương 10 650 từ, phụ lục 2.974 từ, thân bài khoảng 20.000 từ), nên giữ nguyên. Hai câu mới ở chương 11 (Claude soạn bản nháp pre-registration, tác giả chọn phương án và duyệt; bài chưa qua lượt kiểm độc lập của người cho code ngưỡng conformal và code metric) giữ như bản trình.
 
 ## Review độc lập (Task 16, 2026-10-24)
 
@@ -1248,6 +1250,7 @@ Việc Task 16 nhận từ các chương trước mà báo cáo không nêu: tha
 
 - 2026-10-24: dừng ở bước 2, hỏi user Q1–Q3 trước khi sửa.
 - 2026-10-24: user chọn (a) cho cả ba câu (AskUserQuestion): Q1 giữ phạm vi v1 (không run mới, không metric mới trên fold test, không amendment 3; các phân tích reviewer đề nghị ghi thành giới hạn ở chương 09 và hướng tiếp theo ở chương 10); Q2 giữ cấu trúc ba đóng góp, nêu rõ kết quả âm ở 1.3, tóm tắt và kết luận, đưa số đã đăng ký từ phụ lục lên thân bài, bỏ "nhanh nhất" khỏi từ khóa; Q3 không xếp kênh g của B3 thành sai lệch, giữ ở giới hạn 9.2.
+- 2026-10-24: user duyệt bản Việt hoàn chỉnh sau các sửa (bước 4); ý kiến ghi ở mục "Ý kiến user" của phần phụ lục.
 
 ### Kết quả xử lý (bước 2)
 
