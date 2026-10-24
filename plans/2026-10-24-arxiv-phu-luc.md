@@ -1,6 +1,6 @@
 # arXiv v1 — Plan phụ lục
 
-- **Ngày lập:** 2026-10-24. **Trạng thái:** CHỜ DUYỆT.
+- **Ngày lập:** 2026-10-24. **Trạng thái:** ĐÃ DUYỆT 2026-10-24, phương án (a) cho P1 và P2 (user: "duyệt theo đề xuất nhé").
 - **Plan tổng:** `plans/2026-10-23-arxiv-v1.md`, Task 15. **Outline:** `manuscript/outline.md`, mục "Phụ lục" (duyệt 2026-10-23).
 - **Tệp sẽ tạo:**
   - `manuscript/vi/phu-luc.md`;

@@ -1103,3 +1103,5 @@ Mọi số có claim (41 dòng); bảng dưới đối chiếu phần chữ.
 ### Ý kiến user (checkpoint sau C7 của Task 14; điền tiếp ở C3 của task sau hoặc ở Task 16)
 - 2026-10-24 (checkpoint sau C7 của Task 14), nguyên văn: "duyệt".
 - Ghi nhận: giữ nguyên ba tệp như bản trình (lượt trình đã nói trước cách hiểu này). 00 giữ bản cắt T2 về phía (b), tức bỏ Δ và p Holm của A4, và không thêm câu về việc B3 thiếu kênh content-grounding. 10 giữ cụm "(PFA trung bình 0,072–0,097)" ở dòng 14. 11 giữ khai báo AI như bản trình, gồm cụm "chủ yếu là `Claude Opus 5.5`". User chưa gửi thông tin tài trợ và xung đột lợi ích, nên hai mục này vẫn là "[Chờ user.]"; mục code và đóng góp của tác giả vẫn chờ GVHD.
+- 2026-10-24 (C3 của Task 15, plan phụ lục), nguyên văn: "duyệt theo đề xuất nhé".
+- Ghi nhận: chọn (a) cho P1 (phụ lục chỉ chứa bảng gọn, trỏ tới phụ lục P4 cho các hàng còn lại; đóng gói quyết ở Task 19) và (a) cho P2 (đáp ứng đủ các lời hứa của chương 05–06 trong phụ lục). Không có nhận xét thêm về 00, 10, 11.
