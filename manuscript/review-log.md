@@ -971,3 +971,5 @@ Mọi số có claim (41 dòng); bảng dưới đối chiếu phần chữ.
 - 00 tóm tắt, 10 kết luận (Task 14): dùng cùng mẫu claim với chương 01 cho các số trùng; câu đóng góp lấy theo D1–D3 đã chốt.
 
 ### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
+- 2026-10-24 (C3 của Task 14), nguyên văn: "duyệt".
+- Ghi nhận: user duyệt plan chung của chương 10, tóm tắt 00 và khai báo 11 theo cách hiểu lượt trình đã nói trước, không nhận xét gì về chương 01. Chương 01 giữ nguyên bản commit `da88479`, gồm cả câu về B3 ở dòng 59 và cụm "tỷ số log-likelihood (LLR)" ở D2 (hai chỗ lượt trình đã nêu riêng).

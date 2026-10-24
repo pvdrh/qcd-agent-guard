@@ -1,6 +1,6 @@
 # arXiv v1 — Plan chương 10 (Kết luận), tóm tắt 00 và khai báo 11
 
-- **Ngày lập:** 2026-10-24. **Trạng thái:** CHỜ DUYỆT.
+- **Ngày lập:** 2026-10-24. **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-24. User trả lời "duyệt" ở lượt trình C3 của Task 14; lượt trình đã nói trước cách hiểu (mục 2): (a) ở mọi câu có phương án (T1–T4, L1–L4, F1, F4, F5); danh sách việc dùng AI ở F1 là đủ và không có công cụ AI nào khác; F2 (tài trợ) và F3 (xung đột lợi ích) ghi "chờ user".
 - **Plan tổng:** `plans/2026-10-23-arxiv-v1.md`, Task 14. **Outline:** `manuscript/outline.md`, mục 00, 10, 11 (duyệt 2026-10-23).
 - **Tệp sẽ tạo:** `manuscript/vi/10-ket-luan.md`, `00-tom-tat.md`, `11-khai-bao.md`.
 - **Tệp sẽ sửa:** `claims.md`; `citations.md` (thêm "10", "11" vào các dòng đã có); glossary (mục 1); `review-log.md`.
