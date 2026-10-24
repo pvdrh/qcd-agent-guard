@@ -205,3 +205,20 @@ Mỗi dòng ghim một chuỗi số của bản thảo vào đúng một hàng n
 | 01-mo-dau.md | docs/2026-10-22-p4-results/report.md |  | 0,014–0,020 |
 | 01-mo-dau.md | e1 | section=metric; method=M1; metric=edd_median; scope=all; alpha=0.1 | của M1 là {mean:1} step |
 | 01-mo-dau.md | e2 | section=time_ms; scope=all; metric=total_p95 | p95 {value:2} ms mỗi step |
+| 10-ket-luan.md | docs/2026-10-21-p2-design/preregistration-part-b.md |  | 49 feature |
+| 10-ket-luan.md | e1 | section=metric; method=M1; metric=detect; scope=all; alpha=0.1 | M1 phát hiện {mean} số run F⁺ |
+| 10-ket-luan.md | e1 | section=metric; method=M1; metric=pfa_task; scope=all; alpha=0.1 | PFA theo trọng số task {mean} mà |
+| 10-ket-luan.md | e1 | section=test; ref=A4; alpha=0.05 | (p Holm = {p_holm:5}) |
+| 10-ket-luan.md | e1 | section=test; ref=A4; alpha=0.1 | (p Holm = {p_holm:5}) |
+| 10-ket-luan.md | docs/2026-10-22-p4-results/report.md |  | 0,072–0,097 |
+| 10-ket-luan.md | docs/2026-10-22-p4-results/report.md |  | 0,014–0,020 |
+| 10-ket-luan.md | e1 | section=metric; method=M1; metric=edd_median; scope=all; alpha=0.1 | của M1 là {mean:1} step |
+| 10-ket-luan.md | e2 | section=time_ms; scope=all; metric=total_p95 | p95 {value:2} ms mỗi step |
+| 00-tom-tat.md | docs/2026-10-21-p2-design/preregistration-part-b.md |  | 49 feature |
+| 00-tom-tat.md | e1 | section=metric; method=M1; metric=pfa_task; scope=all; alpha=0.1 | PFA {mean} [{lo}; {hi}] |
+| 00-tom-tat.md | e1 | section=metric; method=M1; metric=detect; scope=all; alpha=0.1 | tỷ lệ phát hiện {mean} [{lo}; {hi}] |
+| 00-tom-tat.md | docs/2026-10-22-p4-results/report.md |  | CI 95% |
+| 00-tom-tat.md | e1 | section=test; ref=B0; alpha=0.1 | (p Holm = {p_holm:5} với cả hai) |
+| 00-tom-tat.md | e1 | section=test; ref=B4; alpha=0.1 | = {p_holm:5} với cả hai |
+| 00-tom-tat.md | docs/2026-10-22-p4-results/report.md |  | 0,072–0,097 |
+| 00-tom-tat.md | e2 | section=time_ms; scope=all; metric=total_p95 | p95 {value:2} ms mỗi step |

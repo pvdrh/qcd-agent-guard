@@ -973,3 +973,133 @@ Mọi số có claim (41 dòng); bảng dưới đối chiếu phần chữ.
 ### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
 - 2026-10-24 (C3 của Task 14), nguyên văn: "duyệt".
 - Ghi nhận: user duyệt plan chung của chương 10, tóm tắt 00 và khai báo 11 theo cách hiểu lượt trình đã nói trước, không nhận xét gì về chương 01. Chương 01 giữ nguyên bản commit `da88479`, gồm cả câu về B3 ở dòng 59 và cụm "tỷ số log-likelihood (LLR)" ở D2 (hai chỗ lượt trình đã nêu riêng).
+
+## Chương 10 — Kết luận, tóm tắt 00 và khai báo 11 (2026-10-24)
+
+- Plan: `plans/2026-10-24-arxiv-ch10-ket-luan-tom-tat-khai-bao.md`, duyệt 2026-10-24 (user trả lời "duyệt": (a) ở mọi câu có phương án; danh sách việc dùng AI ở F1 là đủ, không có công cụ AI khác; F2, F3 ghi "chờ user"). Commit: xem `git log` của commit "docs(manuscript): chương 10, tóm tắt 00 và khai báo 11".
+- C4: 19 claim viết trước khi viết (9 cho 10, 10 cho 00). Ở C5, hai mẫu claim của 00 đổi theo câu đã rút gọn, rồi bỏ hai claim của A4 khi cắt tóm tắt (mục "Đã sửa"); còn 17, tổng 211.
+- `check_numbers.py`: lỗi 0 trên 22 tệp. 00 và 10 thuộc `STRICT`, nên mọi số từ 10 trở lên và mọi số thập phân đều đã ghim; 11 có 1 số cần kiểm tay (dòng 20: 404).
+- Độ dài (`wc -w`):
+  - 00: 299 từ, không tính dòng từ khóa (giới hạn cứng 300). Bản Anh nháp (scratchpad, không commit) có 237 từ, hoặc 245 nếu tính "α = 0,1" là ba từ, và 1.606 ký tự, toàn ASCII; vừa EMSE (150–250 từ) và arXiv (1.920 ký tự), nhưng biên về số từ hẹp.
+  - 10: 478 từ (đích 400, +19,5%; ngưỡng dừng 560).
+  - 11: 417 từ (đích 300, +39%; ngưỡng dừng 420). Lý do: anchor IEEE buộc mỗi việc dùng AI phải kèm phần bài bị ảnh hưởng và mức độ dùng (G8), và mục Declarations của EMSE có bảy đầu mục.
+
+### Câu T, L, F so với phương án đã duyệt
+
+| Câu | Tệp, dòng | Bản trong bài |
+|---|---|---|
+| T1 | 00:3–12 | (a): một đoạn |
+| T2 | 00:7–11 | (a) đã cắt một phần về (b) theo thứ tự cắt của plan: giữ hai số của M1 kèm CI, p Holm của B0 và B4, khoảng 0,072–0,097 và p95; bỏ Δ và p Holm của A4, kết quả A4 chỉ nói bằng lời |
+| T3 | 00:12 | Đúng (a) |
+| T4 | 00:14 | Đúng (a): 4 từ khóa |
+| L1 | 10:7–8 | Đúng (a), kèm câu B3 |
+| L2 | 10:14–15 | Nội dung (a); thêm "(PFA trung bình 0,072–0,097)"; câu "vì vậy…" tách thành dòng riêng |
+| L3 | 10:22–27 | Đúng (a) |
+| L4 | 10:5 | Đúng (a), nguyên văn |
+| F1 | 11:3–15 | (a): mode `disclosure`, anchor `ieee` (bản ghi dưới) |
+| F2, F3 | 11:28–34 | "[Chờ user.]" |
+| F4 | 11:36–38 | (a): "[Chờ GVHD.]" |
+| F5 | 11:40–42 | Đúng (a) |
+
+### Mode `disclosure`, anchor `ieee` (F1)
+
+- Đã đọc `references/disclosure_mode_protocol.md` (Inputs, Phase 1–2) và `references/policy_anchor_disclosure_protocol.md` (§2, §3.4) cùng mục `ieee` của `references/policy_anchor_table.md` trước khi soạn, theo hợp đồng dispatch của skill.
+- **Phân loại (Phase 2), hợp của danh sách user xác nhận và lịch sử commit:**
+
+| Loại | Trạng thái | Căn cứ |
+|---|---|---|
+| Research assistance | USED | Danh sách F1 (đọc và ghi chú tài liệu); `docs/2026-10-23-related-work-v2/` |
+| Citation checking | USED | Đối chiếu claim với câu gốc và trang trong `citations.md` và ở review vòng 1; user vẫn tự tra |
+| Drafting assistance | USED | Danh sách F1 (soạn bản thảo tiếng Việt) |
+| Revision assistance | USED | Danh sách F1 (review); review 3 vòng, kiểm nhất quán |
+| Editing assistance | USED | Đi kèm việc soạn: mỗi câu một dòng, thuật ngữ theo glossary |
+| Analysis assistance | USED | Danh sách F1 (code `qcd/`, test, chạy và tổng hợp thực nghiệm) |
+| Visual / artwork / media | USED | Lịch sử commit: `8441aa3` (Hình 1), `f91b4b6` (Hình 2), `2d8b805` (Hình 3, script); không dùng mô hình sinh ảnh |
+| Peer review simulation | NOT USED tính tới 2026-10-24 | `academic-paper-reviewer` dùng ở Task 16; khi đó cập nhật 11 |
+| Other / unclassified | NOT USED | User xác nhận không có công cụ AI khác |
+
+- `external_use_inventory_confirmed`: KNOWN(none), theo câu trả lời "duyệt" ngày 2026-10-24 cho lượt trình đã nêu trước cách hiểu này.
+- **Bảng G10:** không có `ai_used`, có loại USED, nên rơi vào dòng 4: render đầy đủ theo anchor.
+- **Các trường của IEEE:**
+  - dòng 1, tên hệ AI: 11:5. Bằng chứng: 141/141 commit có dòng "Co-Authored-By: Claude Opus 5.5". Model của các subagent không được ghi riêng, nên câu viết "chủ yếu là";
+  - dòng 5–6 (cặp bắt buộc, G8): mỗi gạch đầu dòng ở 11:8–13 nêu phần bài bị ảnh hưởng kèm mức độ dùng;
+  - dòng 16: code và hình gộp vào cùng một khai báo;
+  - dòng 15 (ngoại lệ copyediting): không áp dụng, vì việc dùng AI ở đây là nội dung chính.
+- **Câu ngoài anchor:** 11:15 (tác giả chịu trách nhiệm toàn bộ nội dung; công cụ AI không đứng tên tác giả) lấy theo chính sách arXiv và Springer (`venue-check.md` §2, §3); anchor IEEE không có trường này.
+- **Vị trí** (bỏ khỏi tệp, ghi ở đây): Springer đặt ở Methods; IEEE đặt ở Acknowledgments ("acknowledgments section of any article submitted to an IEEE publication"); Elsevier đặt ở mục khai báo AI riêng. Bản v1 để ở chương 11; chốt ở Task 18 hoặc P7.
+
+### Vòng 1 — Đúng/sai, có bằng chứng
+
+| Tệp, dòng | Ý | Căn cứ | Kết quả |
+|---|---|---|---|
+| 10:3–4 | Bài toán, M1 | Chương 01, mục 1.2, 1.3; chương 05; claim "49 feature" | Khớp |
+| 10:5 | L4: 0,276 và 0,072; không gọi LLM; báo động muộn | E1 (claim); chương 05, mục 5.1; K5 | Khớp |
+| 10:7–8 | RQ2; B3 thiếu kênh g | E1 `test`, α = 0,1 (B1, B2, B3 có p Holm < 0,05; B0, B4 là 0,08998); chương 09, dòng 38–39 | Khớp |
+| 10:10–12 | RQ1; A4 | E1 `test`: A1–A3 không có ý nghĩa ở cả hai mức (đã kiểm ở Task 13); A4 có claim | Khớp |
+| 10:14–15 | RQ3 | Chương 07, dòng 55–60; chương 08, K4; báo cáo P4 (cách (b) là trung bình) | Khớp; phần "vì vậy" giới hạn trong bốn scaffold |
+| 10:17–18 | Độ trễ | K5 (claim); E2 (claim); chương 08, mục 8.5 | Khớp |
+| 10:20 | Ba giới hạn | Chương 09, dòng 22, 46, 52; chương 04, mục 4.1 | Khớp |
+| 10:24–27 | Hướng tiếp theo | Design §1 (ngoài phạm vi); plan tổng thể P5; chương 09, dòng 28, 46, 53 | Khớp |
+| 00:3–6 | Bối cảnh, bài toán, detector, thiết kế đánh giá | Chương 01, mục 1.1–1.3; chương 04, mục 4.5 | Khớp |
+| 00:7–11 | Kết quả | Cùng claim với chương 01; chương 07, 08 | Khớp |
+| 00:12 | T3(a) | Chương 03, Bảng 11 (dòng 111, 112, 115) và dòng 46; chương 09, dòng 28 | Khớp |
+| 00:14 | Từ khóa | Glossary ("phát hiện thay đổi nhanh nhất", "split conformal") | Khớp |
+| 11:5–15 | Khai báo AI | Bản ghi mode `disclosure` ở trên; chương 06, dòng 49–53 (B1 port, B3 qua adapter, B4 cài lại) | Khớp |
+| 11:19–22 | Dữ liệu | Data card §1, dòng 20; báo cáo P0 (ngày 2026-10-20), dòng 8, 199, 232; #11 | Khớp; số 404 → báo cáo P0, dòng 232 |
+| 11:26 | Ba phương án code | Design §9 | Khớp |
+| — | Trích dẫn | Không có khóa mới; thêm "10" vào 3 dòng, "11" vào 2 dòng; tất cả "chưa xác minh" (39 dòng) | Đúng |
+| — | Số tự chạy hay minh họa | Số lấy từ E1, E2 và báo cáo P4; không có số minh họa | Đúng |
+
+### Vòng 2 — Thẩm định
+
+- **Đủ yêu cầu của outline 00, 10, 11 và brief Task 14:**
+  - ba tệp; `STRICT` lỗi 0;
+  - giới hạn đã tra kèm ngày truy cập (plan, mục 1);
+  - khai báo AI soạn bằng mode `disclosure`;
+  - dữ liệu; code ghi "chờ GVHD"; tài trợ và xung đột lợi ích ghi "chờ user".
+- **Nhất quán giữa 00, 01 và 10:** dùng chung mẫu claim và câu K. Câu B3 có ở 01 và 10 nhưng không có ở 00 (vòng 3, câu 2).
+- **Nhất quán với quyết định:**
+  - #11: nhãn Failure as a Process chỉ công bố số tổng hợp;
+  - #21: không có số mới;
+  - #23: 00, dòng 4 viết τ "do người gán của CodeTraceBench", không ngụ ý chỉ CodeTraceBench có loại nhãn này;
+  - design §8, điểm 4 và 6.
+- **Có phương án đơn giản hơn không:** để cắt 00, có thể bỏ hẳn câu về độ trễ tính toán (bước cắt 2 của plan). Chỉ cần cắt một phần T2 là đủ, nên câu này được giữ.
+
+### Vòng 3 — Phản biện
+
+1. **"Câu 'ngưỡng cần được hiệu chỉnh lại' có vượt dữ liệu không?"** Câu chỉ phát biểu trên bốn scaffold của CodeTraceBench (L2(a), user đã chọn). Mô hình của RQ3 được train trên ít dữ liệu hơn (mục 9.3), nhưng điều rút ra chỉ nói về ngưỡng, không nói về tỷ lệ phát hiện.
+2. **"Tóm tắt nói M1 có khác biệt có ý nghĩa với ba baseline, nhưng không nhắc B3 thiếu kênh g."** Bị bỏ vì giới hạn 300 từ; câu này có ở 01, dòng 59 và 10, dòng 8. Nêu cho user ở checkpoint sau C7.
+3. **"Tóm tắt không có caveat về phần chặn ±c của A4."** 00, dòng 9 chỉ so M1 với biến thể, không quy hiệu cho việc cộng dồn.
+4. **"Khai báo AI có đủ không?"**
+   - Mọi loại USED đều có phần bài bị ảnh hưởng và mức độ dùng.
+   - Model của subagent không được ghi riêng, nên câu viết "chủ yếu là".
+   - `academic-paper-reviewer` ở Task 16 sẽ thêm một loại USED; khi đó phải cập nhật 11.
+5. **"Bản Anh của tóm tắt có viết tắt chưa định nghĩa không?"** Bản nháp đã viết đầy đủ LLM, PFA, gradient-boosted trees, cumulative sum. Ở P7, viết α, τ bằng TeX vì trường abstract của arXiv chỉ nhận ASCII.
+6. **Grep C6:** 2 hit (00:4, 10:3), đều là thuật ngữ "step `incorrect` đầu tiên"; không còn hit nào khác.
+7. **Câu "nghe xuôi tai nhưng chưa có bằng chứng":** 11:10 ("tác giả tự tra mọi trích dẫn trước khi nộp") là việc bắt buộc của design §8, điểm 1, chưa xảy ra. Task 20, bước 1 kiểm điều này trước khi đăng.
+
+### Đã sửa
+
+- 00: bản đầu dài 373 từ. Đã gọn câu chữ (lần một còn 335 từ), rồi cắt T2 một phần: bỏ Δ và hai p Holm của A4, cùng hai claim tương ứng; đổi hai mẫu claim theo câu đã gọn. Kết quả: 299 từ.
+- 00: bản Anh nháp đầu có 263 từ, vượt 250; bản gọn có 237 từ. Bản Việt không phải đổi.
+- 10: bản đầu dài 493 từ (+23%); gọn câu giới hạn và câu RQ3, còn 478 từ.
+- 11:
+  - bỏ comment HTML ghi vị trí khai báo (chuyển vào mục trên) và câu dư ở mục tác giả: từ 505 còn 412 từ;
+  - dòng 8 sửa "viết code của … các baseline" thành "port hoặc cài lại các baseline, riêng B3 là adapter cho code gốc", theo chương 06, dòng 49–53;
+  - dòng 9 sửa "mọi số trong bài" thành "mọi số liệu thực nghiệm", vì bài còn có số của pre-registration và số "theo tác giả" (vòng 1).
+
+### Giới hạn còn lại
+
+- 11 còn bốn chỗ chờ: tài trợ và xung đột lợi ích (chờ user); code và tác giả (chờ GVHD). Task 20 phải kiểm không còn chỗ "[Chờ" nào trước khi đăng.
+- 00 không có câu về B3 (vòng 3, câu 2).
+- Bản Anh nháp của 00 chỉ còn dư 5 từ so với giới hạn 250 của EMSE.
+
+### Việc cho chương khác
+
+- Task 16: sau khi chạy `academic-paper-reviewer`, thêm loại "Peer review simulation" vào 11, dòng 13.
+- Task 18: chốt vị trí khai báo AI theo tạp chí; điền mục code và tác giả.
+- P7 (bản Anh): tóm tắt tối đa 250 từ và 1.920 ký tự ASCII, định nghĩa đủ viết tắt; nếu GVHD chọn tạp chí khác EMSE thì kiểm lại giới hạn.
+
+### Ý kiến user (checkpoint sau C7 của Task 14; điền tiếp ở C3 của task sau hoặc ở Task 16)
+- 2026-10-24 (checkpoint sau C7 của Task 14), nguyên văn: "duyệt".
+- Ghi nhận: giữ nguyên ba tệp như bản trình (lượt trình đã nói trước cách hiểu này). 00 giữ bản cắt T2 về phía (b), tức bỏ Δ và p Holm của A4, và không thêm câu về việc B3 thiếu kênh content-grounding. 10 giữ cụm "(PFA trung bình 0,072–0,097)" ở dòng 14. 11 giữ khai báo AI như bản trình, gồm cụm "chủ yếu là `Claude Opus 5.5`". User chưa gửi thông tin tài trợ và xung đột lợi ích, nên hai mục này vẫn là "[Chờ user.]"; mục code và đóng góp của tác giả vẫn chờ GVHD.

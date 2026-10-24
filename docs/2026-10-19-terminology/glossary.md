@@ -113,3 +113,10 @@ Quy ước: giữ thuật ngữ tiếng Anh, lần đầu xuất hiện trong m�
 | Construct validity | — | tính hợp lệ cấu trúc (construct validity) | Đại lượng đo có đúng khái niệm cần đo không: τ, phát hiện, báo động giả, tín hiệu đầu vào (mục 9.2) |
 | External validity | — | tính hợp lệ ngoại tại (external validity) | Kết quả có khái quát ra ngoài dữ liệu và thiết lập của bài không (mục 9.3) |
 | Conclusion validity | — | tính hợp lệ của kết luận (conclusion validity) | Suy luận thống kê có đứng được không (mục 9.4) |
+| Declarations | — | khai báo | Phần cuối của bài: dùng AI, dữ liệu, code, tài trợ, xung đột lợi ích, đóng góp của tác giả, đạo đức (chương 11); Springer gọi chung là Declarations |
+| Funding | — | tài trợ | Nguồn kinh phí của nghiên cứu (chương 11) |
+| Competing interests | — | xung đột lợi ích | Lợi ích trực tiếp hay gián tiếp liên quan tới bài (chương 11) |
+| Data availability | — | khai báo dữ liệu | Cách truy cập dữ liệu mà kết quả của bài dựa vào (chương 11) |
+| Code availability | — | khai báo code | Cách truy cập code mà kết quả của bài dựa vào (chương 11) |
+| Author contributions | — | đóng góp của tác giả | Phần việc của từng tác giả (chương 11) |
+| Ethics approval | — | phê duyệt đạo đức | Phê duyệt của hội đồng đạo đức khi nghiên cứu có người hay động vật tham gia (chương 11) |
