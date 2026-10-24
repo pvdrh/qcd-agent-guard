@@ -210,6 +210,60 @@ def test_committed_tables_match_regenerated(monkeypatch, mt):
         assert (ROOT / "manuscript" / "tables" / f"{name}.md").read_text(encoding="utf-8") == md, name
 
 
+def test_one_returns_the_single_matching_row_and_rejects_duplicates(mt):
+    t = pd.DataFrame({"section": ["a", "a", "b"], "alpha": [0.1, 0.05, None], "mean": [1.0, 2.0, 3.0]})
+    assert mt.one(t, section="a", alpha=0.1)["mean"] == 1.0
+    assert mt.one(t, section="b", alpha=None)["mean"] == 3.0
+    assert mt.one(t, section="c") is None
+    with pytest.raises(ValueError, match="2 hàng"):
+        mt.one(t, section="a")
+
+
+def test_grid_puts_each_row_value_under_its_column(mt):
+    t = pd.DataFrame({"method": ["M1", "M1", "B0"], "metric": ["x", "y", "x"], "mean": [0.1, 0.2, 0.3],
+                      "sd": [0.01, 0.02, 0.03], "lo": [0.0] * 3, "hi": [0.5] * 3})
+    md = mt.grid(t, "T", [("M1", dict(method="M1")), ("B0", dict(method="B0"))], [("x", dict(metric="x")), ("y", dict(metric="y"))])
+    assert md.startswith("### T\n")
+    assert "| M1 | 0.100 ± 0.010 [0.000; 0.500] | 0.200 ± 0.020 [0.000; 0.500] |" in md
+    assert "| B0 | 0.300 ± 0.030 [0.000; 0.500] | — |" in md
+
+
+def _cell(md, row, col):
+    """Ô (hàng, cột) ở bảng con đầu tiên có cả hàng và cột đó."""
+    for block in md.split("### ")[1:]:
+        lines = [l for l in block.splitlines() if l.startswith("|")]
+        head = [c.strip() for c in lines[0].strip("|").split("|")]
+        for l in lines[2:]:
+            cells = [c.strip() for c in l.strip("|").split("|")]
+            if cells[0] == row and col in head:
+                return cells[head.index(col)]
+    raise KeyError((row, col))
+
+
+def test_appendix_tables_put_values_checked_in_chapters_07_08_under_their_labels(monkeypatch, mt):
+    """Số đã đối chiếu ở chương 07, 08 phải nằm đúng hàng, đúng cột: bắt lỗi nhãn lệch bộ lọc."""
+    monkeypatch.chdir(ROOT)
+    tabs = mt.appendix_tables(mt.E1_DIR)
+    assert _cell(tabs["pl-do-nhay-5"], "M1, α = 0,1", "5a: B0 không thể báo động").endswith("[0,146; 0,215]")
+    assert _cell(tabs["pl-do-nhay-5"], "M1, α = 0,1", "5b: T > 49").endswith("[0,361; 0,485]")
+    assert _cell(tabs["pl-do-nhay-7"], "M1, α = 0,1", "phát hiện").endswith("[0,232; 0,341]")
+    assert _cell(tabs["pl-do-nhay-7"], "B0, α = 0,1", "phát hiện").endswith("[0,187; 0,281]")
+    assert _cell(tabs["pl-do-nhay-9-vi-tri"], "M1, α = 0,1", "(0; 0,1]").startswith("0,000")
+    for m in ("M1", "M2", "B0", "B1", "B2", "B3", "B4"):  # mục 8.1: phát hiện-trong-3 là 0,014–0,020 ở α = 0,1
+        assert 0.014 <= float(_cell(tabs["pl-phat-hien-trong-d"], f"{m}, α = 0,1", "d = 3").split()[0].replace(",", ".")) <= 0.020, m
+
+
+def test_appendix_cells_hold_only_numbers_of_the_p4_appendix(monkeypatch, mt):
+    """Ô dữ liệu (bỏ cột nhãn, bỏ dòng tiêu đề) chỉ chứa số có trong phụ lục P4, vì cùng sinh từ hàng E1 bằng cùng hàm fmt."""
+    monkeypatch.chdir(ROOT)
+    p4 = set(mt.numbers(open(mt.P4_APPX, encoding="utf-8").read(), vi=False))
+    for name, md in mt.appendix_tables(mt.E1_DIR).items():
+        lines = md.splitlines()
+        rows = [l for i, l in enumerate(lines) if l.startswith("| ") and not (i + 1 < len(lines) and lines[i + 1].startswith("|---"))]
+        cells = "\n".join("| " + " | ".join(r.strip("|").split("|")[1:]) + " |" for r in rows)
+        assert set(mt.numbers(cells, vi=True)) <= p4, name
+
+
 def test_fig3_data_reads_pooled_pfa_and_detection_for_every_method_and_alpha(tmp_path, mf):
     rows = [{"section": "metric", "scope": "all", "method": k, "alpha": a, "metric": met, "mean": 0.1 + i / 100, "lo": 0.05, "hi": 0.2}
             for i, k in enumerate(mf.METHODS) for a in (0.1, 0.05) for met in ("pfa_task", "detect")]

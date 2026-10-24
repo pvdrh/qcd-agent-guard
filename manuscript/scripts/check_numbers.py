@@ -25,6 +25,7 @@ TEXT = [  # design §5.2; các tài liệu pre-registration thêm khi lập plan
     "docs/2026-10-22-p4-results/phu-luc.md",
     "docs/2026-10-22-p4-results/llm-reference.md",
     "docs/2026-10-20-p1-data-pipeline/data-card.md",
+    "docs/2026-10-21-p2-design/design.md",
     "docs/2026-10-20-p0-probe/preregistration-part-a.md",
     "docs/2026-10-20-p1-data-pipeline/preregistration-part-a-amendment-1.md",
     "docs/2026-10-21-p2-design/preregistration-part-b.md",
