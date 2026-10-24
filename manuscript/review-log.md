@@ -872,3 +872,102 @@ Mọi số có claim (41 dòng); bảng dưới đối chiếu phần chữ.
 ### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)
 - 2026-10-24 (C3 của chương 01), nguyên văn: "duyệt".
 - Ghi nhận: user duyệt plan chương 01 với phương án (a) cho cả D1–D6, không nhận xét gì về chương 09. Chương 09 giữ nguyên bản commit `371cbf2`. Câu hỏi có xếp việc B3 thiếu kênh g thành sai lệch (thêm một dòng vào Bảng 4) hay không chưa được trả lời; để lại cho Task 16, như lượt trình đã nói.
+
+## Chương 01 — Mở đầu (2026-10-24)
+
+- Plan: `plans/2026-10-23-arxiv-ch01-mo-dau.md`, duyệt 2026-10-24 (user trả lời "duyệt", tức phương án (a) cho cả D1–D6). Commit: xem `git log` của commit "docs(manuscript): chương 01 — Mở đầu".
+- C4: D6(a), nên không đọc thêm. 14 claim viết trước khi viết chương (tổng 194); `check_numbers.py` lỗi 0 trước khi có chương, tức mỗi claim lọc ra đúng 1 hàng hoặc có nguyên văn trong tệp nguồn.
+- `check_numbers.py`: lỗi 0 trên 19 tệp. Chương thuộc `STRICT`, nên mọi số từ 10 trở lên và mọi số thập phân đều đã ghim bằng claim; số nguyên dưới 10 kiểm tay ở vòng 1.
+- Độ dài (`wc -w`): 1.548 từ (đích 1.400, +11%, trong mức ±20% của outline; ngưỡng dừng 1.960). Không cần cắt.
+
+### Câu D so với phương án (a) đã duyệt
+
+| Câu | Dòng | Bản trong chương |
+|---|---|---|
+| D1 | 45–46 | Đúng (a); thêm trích dẫn `[@rahman2026traverse, tr. 7, 11]` sau "Traverse" |
+| D2 | 47–48 | (a), đổi một cụm theo glossary: "một xấp xỉ log tỷ số hợp lý" thành "một xấp xỉ của tỷ số log-likelihood (LLR)" |
+| D3 | 49–50 | Đúng (a) |
+| D4 | 43–50 | (a): ba ý |
+| D5 | 54–70 | (a): RQ2, RQ1, RQ3, độ trễ phát hiện và độ trễ tính toán, dùng lại câu K1–K5 của chương 08. Thêm câu về B3 (dòng 59), cụm "tính trung bình qua các lần rút" (dòng 66) và câu trỏ sang giới hạn (dòng 70); xem mục "Đã sửa" |
+| D6 | 7–8, 10–12 | (a): chỉ Failure as a Process, CodeTracer, Traverse |
+
+### Vòng 1 — Đúng/sai, có bằng chứng
+
+| Dòng | Ý trong chương | Căn cứ | Kết quả |
+|---|---|---|---|
+| 5–6 | Step là hành động kèm observation; kết cục chỉ biết khi run kết thúc | Chương 04, mục 4.1 | Khớp; dòng 6 là suy luận trực tiếp từ định nghĩa |
+| 7–8 | Lỗi quyết định có trung vị ở step thực thi thứ 7; tác giả kết luận cần ngăn hoặc phát hiện sớm | Ghi chú 2607.09510, dòng 157 và 153 (tr. 5) | Khớp; ghi "theo tác giả". Số 7 dưới 10, script không kiểm, đã kiểm tay |
+| 10–13 | CodeTracer, Traverse làm việc sau khi run kết thúc và dùng LLM; Traverse nêu online là hướng mở | Ghi chú 2604.11641, dòng 18, 38 (tr. 7, 11); ghi chú 2609.17930, dòng 30, 69 (tr. 9–11, 19); chương 03, dòng 10, 18, 36 | Khớp |
+| 15–19 | Ba yêu cầu; quan hệ với QCD | Chương 02, mục 2.1; chương 04, mục 4.1, 4.5 | Ba yêu cầu là lựa chọn thiết kế, không phải khẳng định thực nghiệm |
+| 23–30 | Định nghĩa bài toán: τ, F⁺, S, PFA theo trọng số task, endpoint chính, đảm bảo biên, bổ đề phân vị mẫu, phát lại | Chương 04, mục 4.1–4.5; chương 05, mục 5.4; chương 09, dòng 60–61 | Khớp. "Lần đầu vượt ngưỡng" là cách nói giản lược của phép so thứ tự từ điển (s_k, U) > (h, u_h) ở mục 4.3 |
+| 32–39 | RQ1–RQ3, độ trễ tính toán, RQ4 | Phần B §7; chương 06, mục 6.7, 6.8 | Khớp |
+| 45–46 | D1 | #23; chương 03, dòng 125–129; README ghi chú §6 | Khớp |
+| 47–48 | D2 | Chương 05, mục 5.1, 5.2, 5.6; README ghi chú §6, điểm (b) | Khớp |
+| 49–50 | D3 | Chương 06, mục 6.3, 6.4, 6.9; chương 07, mục 7.3, 7.7 | Khớp |
+| 54–55 | Quy ước số; cỡ mẫu | Chương 07, dòng 3–5, 18 (claim) | Khớp |
+| 57–59 | RQ2; B3 thiếu kênh g | E1 `test`, α = 0,1: Δ dương ở cả năm baseline; p Holm của B1, B2, B3 là 0,00005, 0,00020, 0,00984; của B0 và B4 là 0,08998 (claim). Chương 09, dòng 38–39 | Khớp |
+| 61–63 | RQ1 | E1 `test`: p Holm của A1, A2, A3 là 0,05684, 0,05049, 0,05684 ở α = 0,05 và 1,00000 ở α = 0,1; A4 có claim | Khớp. A2 ở α = 0,05 sát ngưỡng (0,05049) nhưng không nhỏ hơn 0,05 |
+| 65–66 | RQ3 | Chương 07, dòng 55–60; báo cáo P4, mục RQ3: số của cách (b) là trung bình ± độ lệch chuẩn qua 100 cặp (seed, lần rút). Ba trong bốn scaffold đích: Terminus2 0,319, mini-SWE-agent 0,146, OpenHands 0,012 ở α = 0,1 | Khớp |
+| 68–69 | Độ trễ phát hiện; độ trễ tính toán | Chương 08, dòng 22–23 (K5, claim); E2 (claim); chương 08, dòng 72 | Khớp |
+| 70 | Hai giới hạn | Chương 09, dòng 28, 53 | Khớp |
+| 74–79 | Cấu trúc bài; chuyển sang chương 02 | Outline (mục 02–10, Phụ lục); chương 02, mục 2.1–2.3 | Khớp |
+| — | Số nguyên dưới 10 | 4 scaffold, 5 baseline, 5 seed (chương 06, 07); step thứ 7 (Failure as a Process, tr. 5); phát hiện-trong-3 (chương 04, mục 4.4) | Khớp |
+| — | Trích dẫn | 3 khóa, đều có trong `refs.bib` và `citations.md`; thêm "01" vào 3 dòng; cả 3 "chưa xác minh" (39 dòng) | Đúng |
+| — | Số tự chạy hay minh họa | Số của bài lấy từ E1, E2, báo cáo P4 và Phần B; số của Failure as a Process ghi "theo tác giả". Không có số minh họa | Đúng |
+
+### Vòng 2 — Thẩm định
+
+- **Đủ yêu cầu của outline 01 và brief Task 13:**
+  - năm mục;
+  - `STRICT`, lỗi 0;
+  - câu đóng góp theo (a) user đã chốt;
+  - số của 1.4 đều có claim.
+  - Brief viết rằng 1.4 chỉ nhắc lại số đã có ở chương 07, nhưng D5(a) đã duyệt dùng thêm hai số của mục 8.1 (0,014–0,020 và 15,0), lấy từ cùng E1 và báo cáo P4. Câu dẫn ở dòng 54 ghi nguồn là "chương 07 và mục 8.1".
+- **Nhất quán với các quyết định:**
+  - #21: không có số mới, không phân tích mới.
+  - #23: D1 nêu Traverse và ba loại nhãn của các công trình online.
+  - `novelty-scan.md` §5: không dùng claim nào trong năm claim không còn an toàn.
+    - Không gọi LLM chỉ được nêu như lựa chọn thiết kế (dòng 17, 47), không nói là mới.
+    - Không có câu "đầu tiên" nào về CUSUM hay conformal.
+    - Chi phí ms chỉ là kết quả ở 1.4, không phải đóng góp (D2(a) không có số p95).
+    - Không có câu "chưa ai xét chuyển scaffold".
+  - Chương 08: câu K. Chương 09: dòng 38–39 (B3) và 60–61 (đảm bảo biên, bổ đề phân vị mẫu).
+- **Có phương án đơn giản hơn không:** D5(b) ngắn hơn khoảng 150 từ, nhưng user đã chọn (a); độ dài vẫn dưới ngưỡng dừng.
+
+### Vòng 3 — Phản biện
+
+1. **"Đóng góp 1 chỉ là đặt bài toán trên một bộ dữ liệu có sẵn?"**
+   - D1 nêu tổ hợp và điểm khác so với Traverse và các công trình online, trong phạm vi khảo sát.
+   - Giới hạn đã nêu ở mục 9.2: độ tin cậy của τ chưa được đo, và τ chưa được đối chiếu với nhãn của Traverse.
+2. **"Dòng 58 nói M1 có khác biệt có ý nghĩa với B3, nhưng B3 chạy thiếu kênh g?"** Bản đầu không nhắc điều này; đã thêm dòng 59, theo chương 09.
+3. **"Không gọi LLM có phải điểm mới không?"** Chương không nói vậy. Dubey và Cho et al. cũng không gọi LLM (Bảng 11, chương 03); điểm khác được nêu là kênh artifact code (dòng 48).
+4. **Mâu thuẫn với chương khác:**
+   - Dòng 66 thêm "tính trung bình qua các lần rút". Chương 07, 08 chỉ viết "PFA nằm trong khoảng", nên đây là cách viết chính xác hơn, không mâu thuẫn.
+   - Bản đầu của dòng 77 viết phụ lục có "định nghĩa đủ của các feature". Chương 05, dòng 23 có hứa điều này, nhưng outline phụ lục chưa liệt kê. Dòng 77 đổi theo mục đích phụ lục ghi trong outline (xem "Việc cho chương khác").
+5. **Câu "nghe xuôi tai nhưng chưa có bằng chứng":**
+   - Dòng 13 suy ra từ dòng 10–12 và chương 03, dòng 36: cả hai công trình đọc cả trajectory sau khi run kết thúc.
+   - Dòng 17 ("đủ rẻ") là yêu cầu thiết kế; số đo nằm ở dòng 69.
+6. **Grep C6:** 3 hit (dòng 24, 45, 46). Cả ba đều là thuật ngữ: "step `incorrect` đầu tiên" (τ) và "nhãn lỗi đầu tiên" (nhãn first error của Traverse), không phải claim về thứ tự công bố. Không còn hit nào khác.
+
+### Đã sửa
+
+- Dòng 29: thêm "là đảm bảo biên (mục 4.3)", cho khớp chương 04 và chương 09.
+- Dòng 54: câu dẫn ghi nguồn là "chương 07 và mục 8.1" (vòng 2).
+- Dòng 59: thêm câu B3 thiếu kênh content-grounding, theo chương 09, dòng 38–39 (vòng 3, câu 2).
+- Dòng 66: thêm "tính trung bình qua các lần rút" (báo cáo P4: số của cách (b) là trung bình qua 100 cặp).
+- Dòng 77: đổi nội dung phụ lục theo outline (vòng 3, câu 4).
+
+### Giới hạn còn lại
+
+- Ba citation của chương đều "chưa xác minh"; user tra trước khi nộp (CLAUDE.md §1).
+- D2 dùng "tỷ số log-likelihood (LLR)" theo glossary, thay cho "log tỷ số hợp lý" trong bản (a). Nếu user muốn giữ chữ của (a), cần sửa cả glossary.
+- Dòng 59 là câu thêm ngoài D5(a). User có thể bỏ ở checkpoint C3 của Task 14.
+
+### Việc cho chương khác
+
+- 09 (Task 16): dòng 33 viết "log tỷ số hợp lý"; glossary và chương 02, dòng 14 dùng "tỷ số log-likelihood (LLR)". Nên thống nhất theo glossary.
+- 08 (Task 16): dòng 9 (K1) chưa nhắc B3 thiếu kênh g. Cân nhắc thêm một vế trỏ sang mục 9.2, như chương 01, dòng 59.
+- Phụ lục (Task 15): chương 05, dòng 23 hứa "định nghĩa đủ từng feature nêu ở phụ lục"; dòng 49 hứa quy tắc tách step theo scaffold. Outline phụ lục chưa liệt kê hai nội dung này, nên plan phụ lục cần thêm. Khi đó có thể viết lại chương 01, dòng 77.
+- 00 tóm tắt, 10 kết luận (Task 14): dùng cùng mẫu claim với chương 01 cho các số trùng; câu đóng góp lấy theo D1–D3 đã chốt.
+
+### Ý kiến user (điền ở checkpoint C3 của chương sau, hoặc ở Task 16)

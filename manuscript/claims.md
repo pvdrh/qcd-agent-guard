@@ -191,3 +191,17 @@ Mỗi dòng ghim một chuỗi số của bản thảo vào đúng một hàng n
 | 09-tinh-hop-le.md | docs/2026-10-22-p4-results/report.md |  | 10 ô |
 | 09-tinh-hop-le.md | docs/2026-10-22-p4-results/report.md |  | 9/56 ô |
 | 09-tinh-hop-le.md | docs/2026-10-23-related-work-v2/2608.15242-longrca-bench.md |  | khớp chính xác 40,3% |
+| 01-mo-dau.md | docs/2026-10-21-p2-design/preregistration-part-b.md |  | 49 feature |
+| 01-mo-dau.md | docs/2026-10-22-p4-results/report.md |  | CI 95% bootstrap theo cụm task |
+| 01-mo-dau.md | docs/2026-10-22-p4-results/report.md |  | p Holm < 0,05 |
+| 01-mo-dau.md | docs/2026-10-22-p4-results/report.md |  | 1.214 run S (502 task) và 1.012 run F⁺ (271 task) |
+| 01-mo-dau.md | e1 | section=metric; method=M1; metric=pfa_task; scope=all; alpha=0.1 | PFA theo trọng số task {mean} [{lo}; {hi}] |
+| 01-mo-dau.md | e1 | section=metric; method=M1; metric=detect; scope=all; alpha=0.1 | tỷ lệ phát hiện {mean} [{lo}; {hi}] |
+| 01-mo-dau.md | e1 | section=test; ref=B0; alpha=0.1 | (p Holm = {p_holm:5} với cả hai) |
+| 01-mo-dau.md | e1 | section=test; ref=B4; alpha=0.1 | = {p_holm:5} với cả hai |
+| 01-mo-dau.md | e1 | section=test; ref=A4; alpha=0.05 | Δ = {mean} [{lo}; {hi}], p Holm = {p_holm:5} |
+| 01-mo-dau.md | e1 | section=test; ref=A4; alpha=0.1 | thì không (p Holm = {p_holm:5}) |
+| 01-mo-dau.md | docs/2026-10-22-p4-results/report.md |  | 0,072–0,097 |
+| 01-mo-dau.md | docs/2026-10-22-p4-results/report.md |  | 0,014–0,020 |
+| 01-mo-dau.md | e1 | section=metric; method=M1; metric=edd_median; scope=all; alpha=0.1 | của M1 là {mean:1} step |
+| 01-mo-dau.md | e2 | section=time_ms; scope=all; metric=total_p95 | p95 {value:2} ms mỗi step |
