@@ -6,7 +6,7 @@ Chương này định nghĩa dữ liệu, điểm thay đổi, quy tắc báo đ
 
 Dữ liệu là split `full` của CodeTraceBench [@li2026codetracer].
 Một run là một lần một agent (scaffold cùng model) giải một task, ứng với một trajectory duy nhất của manifest (Phần A §1; amendment 1 của Phần A).
-Mỗi run thuộc một trong 4 scaffold (mini-SWE-agent, SWE-agent, Terminus2, OpenHands) và một trong hai nhóm task, SWE hoặc TB (TerminalBench).
+Mỗi run thuộc một trong 4 scaffold (mini-SWE-agent và SWE-agent [@yang2024sweagent], Terminus2 [@merrill2026terminalbench], OpenHands [@wang2025openhands]) và một trong hai nhóm task, SWE hoặc TB (TerminalBench).
 Step là một hành động của agent kèm observation môi trường trả về; các step đánh số 1, …, T, với T là số step của run (cách tách step theo scaffold: mục 5.2).
 Chỉ dùng run aligned, tức run có số step tái dựng từ artifact bằng trường `step_count` của manifest, vì chỉ số step trong nhãn là vị trí trên chuỗi step này (Phần A §2).
 
@@ -15,7 +15,7 @@ Detector làm việc online: thống kê tại step k chỉ dùng step 1, …, k
 
 ## 4.2 Điểm thay đổi τ và quần thể
 
-CodeTraceBench chia mỗi trajectory thành các stage có thứ tự và gán nhãn cho step, gồm `incorrect` và `unuseful` [@li2026codetracer].
+CodeTraceBench chia mỗi trajectory thành các stage có thứ tự và gán nhãn cho step, gồm `incorrect` và `unuseful` [@li2026codetracer, tr. 6, 11].
 Điểm thay đổi là τ = min(`incorrect_step_ids`) trên mọi stage, tức step đầu tiên bị gán `incorrect`; nhãn `unuseful` không được tính (Phần A §3).
 Đây là định nghĩa vận hành của bài, không phải "error-critical step" của CodeTracer, vốn là "the earliest decision that triggers the downstream cascade" [@li2026codetracer, tr. 14].
 Manifest không có trường ghi error-critical step, và bài CodeTracer không nói step này trùng với step `incorrect` đầu tiên.

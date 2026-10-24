@@ -1346,3 +1346,120 @@ Việc Task 16 nhận từ các chương trước: thay "bảng ở phụ lục"
 | Phụ lục | 2.796 | 2.974 |
 
 Các chương 02, 04, 05, 11 tăng dưới 100 từ. Phần tăng chủ yếu là số đã đăng ký đưa lên thân bài và các giới hạn mới. Chương 10 vượt ngưỡng dừng 560 của plan Task 14, phụ lục vượt ngưỡng 2.800 của plan Task 15; cả hai do sửa theo review, nêu ở checkpoint bước 4.
+
+## Kiểm trích dẫn (Task 17, 2026-10-24)
+
+- **Báo cáo:**
+  - `docs/2026-10-24-arxiv-review/citation-check.md`, commit `ca9f83a`;
+  - bốn báo cáo nhóm trong `citation-check/`.
+- **Kết quả kiểm:**
+  - 39 khóa khớp đủ ba phía: bài, `refs.bib`, `citations.md`.
+  - Không tài liệu nào không tồn tại, bị rút hay có đính chính.
+  - 180 vị trí trích: 166 ủng hộ, 13 một phần, 1 lệch trang.
+  - Phát hiện theo mức: 4 Nặng, 44 Vừa, 70 Nhẹ.
+  - Claude tìm thêm 3 tên chưa có trích dẫn.
+- **Bước 2 sửa:**
+  - 39 chỗ trong 02, 03, 04, 05, 06, 08, 09, 11 và phụ lục;
+  - `refs.bib`: thêm `primaryclass` cho 24 mục, cập nhật bản đã đăng hoặc trang của 7 mục, thêm 3 mục mới;
+  - `citations.md`: 32 dòng sửa hoặc bổ sung, 3 dòng mới.
+
+### Vòng 1 — Đúng/sai, có bằng chứng
+
+1. **Bốn phát hiện Nặng.** Claude tự đối chiếu cả bốn với bản HTML trên arXiv của tài liệu, không chỉ dựa vào báo cáo nhóm.
+   - **03:54, E-valuator:**
+     - Abstract viết "remains valid at every step of an agent’s trajectory".
+     - Bản HTML v2 viết rằng Ville cho ngưỡng không cần dữ liệu hiệu chỉnh "when (M_t) is an exact e-process".
+     - Ghi chú đọc dòng 87 (tr. 7): "when the density ratios are estimated, false alarm rate control may not hold".
+     - Câu mới nói đảm bảo phủ mọi step, và giải thích vì sao ngưỡng Ville chỉ dùng ở baseline.
+   - **03:93, 03:96, Dubey:**
+     - §5.1 (HTML v1) viết "imported with no change to the monitors … AUROC 0.745 … detects only 0.048", rồi mới đến câu trích "Ranking transfers…".
+     - Kết quả chuyển model (AUROC 0,527) nằm ở đoạn "Two structural findings" và ở giới hạn (1), tr. 12.
+     - Câu mới tách hai kết quả. Câu kết của 3.3 nay nói ở thiết lập chéo framework, EarlyEval và Dubey đều không hiệu chỉnh lại.
+   - **03:108, AgentForesight:** ghi chú đọc dòng 94 và 129 có câu "1.03 s/call on a single H200" (Table 7, tr. 24). Câu mới thêm AgentForesight, kèm số đo trên GPU.
+2. **Các câu mới đưa vào bản thảo hoặc `citations.md`,** đối chiếu với ghi chú đọc hoặc bản HTML trên arXiv:
+
+   | Tài liệu | Câu | Nơi đối chiếu |
+   |---|---|---|
+   | Failure as a Process | t_lock "empirically unrecoverable" | Ghi chú dòng 57 |
+   | Fail-Fast | "evaluation-fold predictions" | Ghi chú dòng 68 |
+   | Fail-Fast | "persistent pin of the latest patch-producing step" | Ghi chú dòng 42 |
+   | Traverse | "first mistake but not every step" | Ghi chú dòng 110 |
+   | AgentStop | SimpleQA, FRAMES | Ghi chú dòng 25 |
+   | AgentForesight | AutoGen, MetaGPT, Smolagents | Ghi chú dòng 24 |
+   | Angelopoulos và Bates | "with any one fixed calibration set …" | Bản HTML v6 |
+   | CURA | "replayed on the calibration successes" (Table 12), "totals reproduce Table 12" (Table 18) | Bản HTML v1 |
+   | StopLoss | "truncates each action (reasoning plus commands) to 700 characters" | Bản HTML v1 |
+   | PrefixGuard | "covering 17 distinct agent implementations" | Ghi chú dòng 37 |
+
+3. **Failure as a Process.**
+   - Repo nhãn trả 404 ngày 2026-10-24, ở cả API lẫn web.
+   - README ở commit `ea0a3af` trong bản lưu cục bộ, dòng 34, ghi nguyên văn "`t_commit` = $t_{lock}$ (failure lock-in) · `t_surface` = $t_{obs}$ (first observable)". Vì vậy PL:220 bỏ cụm "chưa đối chiếu nguyên văn", còn 08:58 ghi rõ phép ánh xạ là của README.
+   - Ngày 2026-10-20 trong câu licence ở chương 11 theo báo cáo P0, dòng 199: GitHub API trả `license: null`.
+4. **Ba trích dẫn mới.**
+   - **Metadata:** lấy từ BibTeX của proceedings.iclr.cc, Crossref (DOI 10.52202/079017-1601 phân giải được) và API arXiv. Ba DOI 10.48550 đều phân giải được.
+   - **Cách dùng:** chỉ trích tên. Bài viết không mô tả nội dung của chúng.
+5. **Không có số mới từ `results/`.** `check_numbers.py` báo lỗi 0 trên 39 tệp, 221 claim; citation chưa xác minh tăng từ 39 lên 42. Các số mới trong 03 đều là số của tài liệu, kèm khóa:
+   - 0,527 và 1,03 s;
+   - 17 agent;
+   - phép phát lại trên tập hiệu chỉnh của CURA.
+
+### Vòng 2 — Thẩm định
+
+1. **Không sửa nào đụng tới kết luận hay số của bài.** Bốn phát hiện Nặng chỉ là câu mô tả công trình liên quan.
+   - Câu định vị RQ3 (03:97) vẫn đúng: không công trình nào trong phạm vi khảo sát chuyển chéo scaffold chỉ bằng hiệu chỉnh lại ngưỡng.
+   - Câu mới về Dubey còn cho thấy một tiền lệ cùng chiều với RQ3 (a): khi monitor giữ nguyên, thứ hạng chuyển được nhưng điểm vận hành thì không. Bài không thêm câu diễn giải nào từ điểm này.
+2. **Câu mới ở 03:107 định nghĩa cột "Online hay offline" theo thiết kế của phương pháp.** Có câu này thì Doomed được ghi "Online", nhất quán với các dòng khác của Bảng 1.
+3. **Ba trích dẫn mới:** việc thêm có thể đảo ngược. Báo cáo §7 để user quyết ở bước 3.
+4. **Locator theo bản khác với bản ghi trong `refs.bib`:**
+   - `lei2018` chuyển sang số mục.
+   - `angelopoulos2023`, `fan2026agentprocessbench`, `volkhonskiy2017` ghi rõ trang hoặc số mục theo bản nào, trong note hoặc comment của `refs.bib` và trong `citations.md`.
+   - `volkhonskiy2017` giữ "tr.": PDF trên PMLR tự đánh số 1–22 như bản arXiv.
+
+### Vòng 3 — Phản biện
+
+1. **Hội đồng có thể hỏi vì sao bản trước mô tả sai bốn chỗ.**
+   - Ba chỗ do ghép hai câu của nguồn thành một ý: Dubey tr. 5, E-valuator tr. 1 và tr. 5.
+   - Một chỗ do `citations.md` ghi sai rằng ghi chú đọc không có câu gốc (AgentForesight).
+   - Lượt kiểm này bắt được cả bốn, và mọi câu sửa đều có câu gốc kèm trang. Cột "Bài viết nói gì" nay ghi cả những ô phủ định của Bảng 1, để user tra ở bước 3.
+2. **Giả định chưa kiểm:**
+   - Trang ACM của AgentProcessBench (dl.acm.org trả 403).
+   - Cách đánh số mục của bản Foundations and Trends (Angelopoulos và Bates).
+   - Trang bản in của Lei et al. (tandfonline trả 403).
+   - JSTOR của Holm (1979).
+
+   Cả bốn đều ghi trong `refs.bib` hoặc `citations.md` và để user tra.
+3. **Mâu thuẫn giữa các chương:**
+   - Không chương nào khác dựa vào ý "Dubey fit lại readout" hay "E-valuator không anytime-valid". Đã grep "chéo scaffold", "readout", "anytime".
+   - Câu về thời gian tính chỉ có ở 03:108.
+4. **Câu "nghe xuôi nhưng chưa có bằng chứng":**
+   - "Nhiều khả năng gồm cả fit lại readout" (03:94) là suy luận, nay ghi rõ là suy luận ở cả bản thảo lẫn `citations.md`.
+   - Câu ở 06:56 nói tác giả yêu cầu "run khỏe riêng cho từng deployment". Câu gốc: "need a healthy null per deployment" (tr. 11) và "The healthy null must be collected under the exact serving distribution" (tr. 12). Bài không đặt cách dịch mới cho "serving distribution".
+
+### Đã sửa
+
+Kết quả từng phát hiện ở mục "Kết quả xử lý (bước 2)" của báo cáo `citation-check.md`.
+
+### Giới hạn còn lại
+
+Để user quyết ở bước 3:
+- danh sách tác giả `li2026codetracer`: 16 hay 17 người;
+- URL JSTOR của `holm1979`;
+- cách tách họ của `cho2026` và `wang2025openhands`;
+- ba trích dẫn mới.
+
+Đề xuất Nhẹ không làm ở bước này:
+- 02:22, ghi rằng abstract của Neural CUSUM nêu bảo đảm cho cả ARL và EDD;
+- trích Holm ở 01:56, vì chương 01 là tệp STRICT và 06:131 đã trích;
+- `address` cho `vovk2005`; `isbn` cho hai mục ACM.
+
+### Việc cho chương khác
+
+- **Task 18:**
+  - khai báo dataset `nebius/SWE-agent-trajectories` ở chương 11;
+  - trích dataset CodeTraceBench trong danh mục tài liệu, nếu tạp chí đòi.
+- **Task 19:**
+  - trường `note` viết tiếng Việt trong `refs.bib`;
+  - cách style của `sn-jnl` in `eprint`;
+  - mục riêng cho PrefixGuard v1.
+
+### Ý kiến user (thu ở Task 17, bước 3)

@@ -55,7 +55,7 @@ Executable Prefix Values lấy mốc là step quyết định, nơi xác suất 
 Kết quả phụ thuộc định nghĩa điểm thay đổi.
 Độ nhạy 7 thay τ bằng τ′ = t_err trên 632 run thất bại (F⁺ và F⁰; 84 task) của phần TB ghép được với Failure as a Process.
 Với τ′ = t_err, ở α = 0,1, M1 phát hiện 0,285 [0,232; 0,341] số run thất bại, so với 0,233 [0,187; 0,281] của B0 (chỉ mô tả).
-Cũng ở α = 0,1, tỷ lệ run thất bại có báo động trước t_commit, mốc ứng với t_lock, là 0,090 với M1, so với 0,070 của B0, 0,120 của B2 và 0,139 của B4 (Bảng A17).
+Cũng ở α = 0,1, tỷ lệ run thất bại có báo động trước t_commit, trường mà README của repo tác giả cho là ứng với t_lock (phụ lục E), là 0,090 với M1, so với 0,070 của B0, 0,120 của B2 và 0,139 của B4 (Bảng A17).
 Chỉ số step của hai nguồn chỉ được kiểm khớp nội dung ở OpenHands (chương 09).
 
 ## 8.4 Số LLM đã công bố

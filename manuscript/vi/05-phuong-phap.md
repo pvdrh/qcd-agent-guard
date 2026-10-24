@@ -88,7 +88,7 @@ Thứ hai, theo bổ đề phân vị mẫu [@lei2018, eq. (2)], nếu cặp c�
 
 - Mô hình chỉ học trên các fold train, tách khỏi fold hiệu chỉnh và fold test; fold được chia bằng hash của tên task, nên việc một task rơi vào fold hiệu chỉnh hay fold test được coi như một phép chia ngẫu nhiên (mục 6.2).
 - Tập hiệu chỉnh có mỗi task một run, còn run mới là một run S lấy ngẫu nhiên từ một task lấy ngẫu nhiên; vì vậy đại lượng được đảm bảo là PFA theo trọng số task (mục 4.3).
-- Đảm bảo là biên: xác suất lấy trên cả phép rút tập hiệu chỉnh lẫn run mới, không phải cho một tập hiệu chỉnh cố định [@lei2018, Remark 3].
+- Đảm bảo là biên: xác suất lấy trên cả phép rút tập hiệu chỉnh lẫn run mới, không phải cho một tập hiệu chỉnh cố định [@lei2018, Remark 3; @angelopoulos2023, §3.2].
 
 Nếu dùng mọi run S, các run cùng task gom cụm và không exchangeable với một run của task mới; cách này chỉ dùng cho phân tích độ nhạy (Phần B §8).
 Exchangeability không kiểm định được trên dữ liệu; giới hạn này bàn ở mục 9.4.

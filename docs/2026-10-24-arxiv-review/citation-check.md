@@ -241,3 +241,42 @@ Retraction Watch được tra gián tiếp qua Crossref, vì Crossref đã tích
   - dịch hoặc chuyển thành comment các trường `note` viết tiếng Việt;
   - kiểm style `.bst` của `sn-jnl` có in `eprint`, `archiveprefix` không; nếu không, thêm `howpublished = {arXiv:<id>}`;
   - quyết có tách mục riêng cho PrefixGuard v1 hay không.
+
+## Kết quả xử lý (bước 2)
+
+Mọi sửa nằm trong commit "docs(manuscript): sửa trích dẫn theo báo cáo kiểm (Task 17, bước 2)". Sau khi sửa:
+- `check_numbers.py` báo lỗi 0 trên 39 tệp, 221 claim, citation chưa xác minh 42;
+- grep C6 chỉ thấy "lỗi đầu tiên" (thuật ngữ) và "chứng minh" (nghĩa toán học);
+- review 3 vòng ghi ở `manuscript/review-log.md`, mục "Kiểm trích dẫn".
+
+| Phát hiện | Kết quả | Chỗ sửa |
+|---|---|---|
+| N1, E-valuator | Đã sửa | 03:54 viết lại thành hai câu; `citations.md` (4), (5) |
+| N2, N3, Dubey | Đã sửa | 03:93 tách hai kết quả; 03:94 ghi rõ là suy luận; câu kết 3.3 ở 03:96; `citations.md` (4), thêm (7)–(9) |
+| N4, AgentForesight | Đã sửa | 03:108; `citations.md` (4), (5) |
+| 03:16, Traverse | Đã sửa | Nhãn từng step chỉ ở hai phần đầu; `citations.md` (1), thêm (10)–(12) |
+| 03:73, SWE-PRM | Đã sửa | 03:73; `citations.md` (2) |
+| 03:89, Fail-Fast | Đã sửa | 03:89 ghi cả tr. 1 và tr. 3; `citations.md` (4), thêm (6) |
+| 03:118, PrefixGuard | Đã sửa | Ô thành "17 agent (v2)"; `citations.md` (5) |
+| 03:121, Doomed | Đã sửa | Ô thành "Online", và 03:107 thêm định nghĩa cột; `citations.md` (4) |
+| 06:56, B3 | Đã sửa | Tách "fit one-class như tác giả" khỏi "gộp bốn scaffold", kèm tr. 11–12 |
+| 08:58, t_commit | Đã sửa | Ghi phép ánh xạ là của README, kèm trỏ phụ lục E; `citations.md` (3) |
+| PL:220 và 11:22–23, repo Failure as a Process | Đã sửa | PL:220 dẫn README ở commit `ea0a3af`; chương 11 ghi repo trả 404 ngày 2026-10-24 và ngày kiểm licence; `citations.md` (6), (7) |
+| 05:91, Lei et al. | Đã sửa | Thêm `[@angelopoulos2023, §3.2]`; `citations.md` thêm mục cho chương 05 ở cả hai dòng |
+| 02:15, Moustakides | Đã sửa | Locator "Lemma 2–3 và Theorem 1, tr. 1381–1383"; 02:13 tách câu dạng nhân; `citations.md` (2), (3), thêm (4), (5) |
+| 02:30, Lei et al., lệch trang | Đã sửa | 02:27, 02:30, 02:32 dùng số mục (§2, §2.2); `refs.bib` (comment) và `citations.md` |
+| Locator theo bản khác | Đã sửa | `angelopoulos2023` thêm note trong `refs.bib`; `fan2026agentprocessbench` ghi trong comment và cột "Tài liệu"; `volkhonskiy2017` giữ "tr." (PDF trên PMLR đánh số 1–22) và ghi rõ |
+| `volkhonskiy2017`, `wu2023scusum` | Đã sửa | Chuyển sang bản đăng ở PMLR 60 và PMLR 206 |
+| `pham2026agentstop`, `fan2026agentprocessbench` | Đã sửa | Thêm trang, publisher, address |
+| `ke2017`, `page1954`, `cho2026` | Đã sửa | booktitle và volume; `number = {1--2}`; note ghi tên workshop đầy đủ |
+| `primaryclass` | Đã sửa | 24 mục arXiv, cộng mục `wu2023scusum` viết lại |
+| `citations.md` thiếu hay sai | Đã sửa | 32 dòng (mục 3.4 và các đề xuất Nhẹ về căn cứ) |
+| `page1954`, cột "Chương" | Đã sửa | Thêm 06; thêm mục cho chương 05 và 06 |
+| Tên chưa có trích dẫn (mục 3.6) | Đã sửa, chờ user duyệt ở bước 3 | Thêm `jimenez2024swebench`, `merrill2026terminalbench` (02:52, 04:9) và `yang2024sweagent` (04:9); trích thêm `wang2025openhands` ở 04:9 |
+| Khóa thiếu ở câu nêu tên | Đã sửa | 02:66 (Traverse); 03:83 (Neural CUSUM, Volkhonskiy et al.); 03:137 (Fail-Fast, StopLoss); 06:121 (Clopper–Pearson) |
+| Locator và câu chữ, mức Nhẹ | Đã sửa | 02:15 Lorden "đoạn ngay trước"; 02:31 "§1, Theorem 1"; 03:18 thêm tr. 14; 04:18 thêm tr. 6, 11; 03:46 FPR của CURA đo trên tập hiệu chỉnh; 03:145 "họ SWE-bench"; 09:24 "các cặp người gán"; 09:47 "trong bốn corpus có kênh này"; PL:117, PL:127–128 |
+| `holm1979`, URL | Chờ user | JSTOR chặn công cụ. `citations.md` ghi URL ứng viên `https://www.jstor.org/stable/4615733` để user mở; `refs.bib` chưa thêm |
+| `li2026codetracer`, 16 hay 17 tác giả | Chờ user | Bước 3 |
+| Cách ghi tên ở `cho2026`, `wang2025openhands` | Chờ user | `citations.md` ghi đủ các cách ghi của từng nguồn |
+| Không làm | Ghi nhận | 02:22 (Neural CUSUM, abstract và tr. 11); trích Holm ở 01:56; `address` của `vovk2005`; `isbn` của mục ACM |
+| Để Task 18, Task 19 | Ghi nhận | Mục 7 |

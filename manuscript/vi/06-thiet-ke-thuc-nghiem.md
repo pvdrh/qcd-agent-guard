@@ -53,7 +53,8 @@ Lý do chọn từng baseline (Bảng 4):
 - B0 kiểm độ dài run: một phương pháp không hơn B0 có thể chỉ phản ánh việc run F⁺ dài hơn.
 - B1 là luật phát hiện vòng lặp có sẵn trong harness OpenHands, port từ commit `18365e0` [@wang2025openhands], bỏ hai luật không áp dụng được cho chuỗi step.
 - B2 là CUSUM cổ điển [@page1954] trên một tín hiệu lỗi, học từ τ như M1.
-- B3 là monitor online có code công bố: code gốc của Dubey ở commit `d756e2d` [@dubey2026] chạy qua adapter, fit one-class trên run S của cả bốn scaffold như thiết kế của tác giả, với kênh e+m hoặc e+m+x.
+- B3 là monitor online có code công bố: code gốc của Dubey ở commit `d756e2d` [@dubey2026] chạy qua adapter, với kênh e+m hoặc e+m+x.
+  B3 được fit one-class trên run S như thiết kế của tác giả, nhưng gộp cả bốn scaffold, trong khi tác giả yêu cầu thu run khỏe riêng cho từng deployment [@dubey2026, tr. 11–12].
   B3 không dùng kênh token-surprisal, vì trace không có log-prob, và không dùng kênh content-grounding g, có trong code nhưng không thuộc không gian tune đã đăng ký (phụ lục B.2; mục 9.2).
   Ngưỡng gốc, phân vị 1 − β của điểm max trên các episode khỏe [@dubey2026, tr. 4], được thay bằng ngưỡng conformal chung.
 - B4 là heuristic tỷ lệ chu trình (cycle rate) trên chuỗi activity, cài lại theo mô tả monitor máy trạng thái hữu hạn (FSM) của Cho et al. [@cho2026], vì bài gốc không công bố code và không cho công thức cycle rate.
@@ -118,7 +119,7 @@ Metric được báo ở phạm vi gộp, 4 scaffold, SWE/TB, tập con `verifie
 Mọi metric tính cho từng seed, rồi báo trung bình ± độ lệch chuẩn qua 5 seed.
 CI 95% là CI của trung bình 5 seed, tính bằng bootstrap percentile theo cụm task, 10.000 lần: mỗi lần rút lại các task, tính metric ở từng seed trên run của các task được rút, rồi lấy trung bình.
 Run mà phương pháp gặp lỗi, kể cả khi thống kê có giá trị NaN, được tính là có báo động nếu là run S và là bỏ lỡ nếu là run F⁺; run F⁰ lỗi được đếm riêng (Phần B §9; amendment 1 E2).
-Quy tắc cho metric không xác định, CI Clopper–Pearson của PFA theo run, và cách đối chiếu PFA với α theo từng ô (amendment 2 E1, E8) nêu ở phụ lục C (Bảng A4, A5); mục 7.1 dùng chúng khi đọc PFA.
+Quy tắc cho metric không xác định, CI Clopper–Pearson [@clopper1934] của PFA theo run, và cách đối chiếu PFA với α theo từng ô (amendment 2 E1, E8) nêu ở phụ lục C (Bảng A4, A5); mục 7.1 dùng chúng khi đọc PFA.
 
 Phần B §8 đăng ký trước mười phân tích độ nhạy, liệt kê ở phụ lục E cùng kết quả; mục 7.1, mục 8.2 và mục 8.3 nêu các độ nhạy 3, 5, 6, 7, 8 và 9.
 Một trong số đó dùng nhãn của Failure as a Process [@zhao2026faap]; nhãn này chỉ dùng để đánh giá và chỉ có ở phần TB ghép được (#11).

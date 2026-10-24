@@ -114,7 +114,7 @@ Hai action giống nhau khi có cùng khóa action, còn bản gốc so thêm `t
 Observation lỗi của luật 2 theo `ErrorObservation` của bản gốc: step rejected, hoặc output python kết thúc bằng cùng một trong 3 thông báo SyntaxError; lỗi editor không tính (#14).
 B1 dùng s_k = max(r1_k/4, r2_k/3, r4_k/6), với r1, r2, r4 là độ dài phần đuôi thỏa luật tương ứng, nên s_k ≥ 1 khi và chỉ khi có luật kích hoạt.
 
-**B2** là CUSUM Bernoulli [@page1954] trên x_k = `p_err`, với ℓ_k = x_k log(p1/p0) + (1 − x_k) log((1 − p1)/(1 − p0)) và δ = 0; step có `p_err` trống cho gia số 0.
+**B2** là CUSUM [@page1954] trên dãy Bernoulli x_k = `p_err`, với ℓ_k = x_k log(p1/p0) + (1 − x_k) log((1 − p1)/(1 − p0)) và δ = 0; step có `p_err` trống cho gia số 0.
 p0 là tỷ lệ lỗi trước thay đổi trên tập train; p1 là ước lượng hợp lý cực đại (MLE) trên các step sau thay đổi, hoặc r·p0 với r ∈ {1,25; 1,5; 2; 3; 4}, chặn trên ở 0,95.
 Hai tham số được ước lượng gộp hoặc theo scaffold, vì `p_err` dựa trên exit code ở OpenHands và mini-SWE-agent nhưng dựa trên mẫu lỗi ở SWE-agent và Terminus2.
 
@@ -124,8 +124,8 @@ Theo tác giả, kênh e là embedding hash 32 chiều của văn bản; kênh m
 Monitor được fit one-class trên run S của tập train, giữ split nội bộ 85/15 của tác giả, và thống kê là max qua các kênh của điểm CUSUM từng step.
 B3 thiếu token-surprisal, log latency và kênh content-grounding g của telemetry đầy đủ [@dubey2026, tr. 4]; mục 9.2 bàn hệ quả.
 
-**B4** là heuristic tỷ lệ chu trình, cài lại theo mô tả monitor FSM cycle-rate của Cho et al. [@cho2026], với 6 ký hiệu activity do bài đặt: edit (step edit, lệnh shell ghi file), search (`search_*`, `find_file`, `grep`, `rg`, `find`, `ag`, `ack`), navigate (các step view còn lại, `cat`, `head`, `tail`, `less`, `nl`, `ls`, `tree`, `pwd`, `git` với `diff`, `status`, `log`, `show`), submit (finish, `submit` và lệnh submit của mini-SWE-agent), assistant (think, rejected, other), execute (lệnh còn lại).
-Gọi u_k là số ký hiệu phân biệt trong step 1, …, k, và L_k là độ dài chuỗi cùng ký hiệu liên tiếp kết thúc ở k; thống kê là s_k = 1[k ≥ w] · max(cycle_k · 1[u_k ≥ u_min], 1 − 1/L_k), với cycle_k = 1 − u_k/k là công thức của bài.
+**B4** là heuristic tỷ lệ chu trình, cài lại theo mô tả monitor FSM cycle-rate của Cho et al. [@cho2026], với 6 ký hiệu activity do bài này đặt: edit (step edit, lệnh shell ghi file), search (`search_*`, `find_file`, `grep`, `rg`, `find`, `ag`, `ack`), navigate (các step view còn lại, `cat`, `head`, `tail`, `less`, `nl`, `ls`, `tree`, `pwd`, `git` với `diff`, `status`, `log`, `show`), submit (finish, `submit` và lệnh submit của mini-SWE-agent), assistant (think, rejected, other), execute (lệnh còn lại).
+Gọi u_k là số ký hiệu phân biệt trong step 1, …, k, và L_k là độ dài chuỗi cùng ký hiệu liên tiếp kết thúc ở k; thống kê là s_k = 1[k ≥ w] · max(cycle_k · 1[u_k ≥ u_min], 1 − 1/L_k), với cycle_k = 1 − u_k/k là công thức do bài này đặt, vì bài gốc không cho công thức.
 w = ⌈0,1 × độ dài trung bình của trace train⌉, theo giai đoạn khởi động của bài gốc [@cho2026, tr. 36]; u_min ∈ {2, …, 6} được chọn riêng cho từng scaffold (#14).
 Ở ngưỡng 0,778 của bài gốc [@cho2026, tr. 8] và với k ≥ w, s_k > 0,778 khi và chỉ khi cycle_k > 0,778 với u_k ≥ u_min, hoặc L_k ≥ 5.
 Vì u_k ≤ 6, cycle_k tiến tới 1 khi k tăng, nên theo công thức, B4 gần với một bộ đếm step; B0 là đối chứng cho tính chất này.
@@ -217,7 +217,7 @@ Bảng A15. Độ nhạy 5 ([pl-do-nhay-5.md](../tables/pl-do-nhay-5.md)).
 Bảng A16. Độ nhạy 6 ([pl-do-nhay-6.md](../tables/pl-do-nhay-6.md)).
 
 **Độ nhạy 7** thay τ bằng τ′ = t_err trên 632 run thất bại (F⁺ và F⁰; 84 task) của phần TB ghép được với Failure as a Process [@zhao2026faap], và chỉ báo số tổng hợp (#11).
-Theo README của repo tác giả, chưa đối chiếu nguyên văn, trường `t_commit` ứng với t_lock và `t_surface` ứng với t_obs; sàn quan sát được t_surface − t_err có trung vị 5 step, trung bình 10,719 và IQR 10,250 trên 488 run có cả hai trường.
+Theo README của repo tác giả ở commit `ea0a3af`, trường `t_commit` ứng với t_lock và `t_surface` ứng với t_obs; sàn quan sát được t_surface − t_err có trung vị 5 step, trung bình 10,719 và IQR 10,250 trên 488 run có cả hai trường.
 Phần ghép gồm 226 run thất bại ở OpenHands, 208 ở Terminus2 và 198 ở mini-SWE-agent; báo trước t_commit là tỷ lệ run có a < t_commit trên cả 632 run, và thời gian báo trước là t_commit − a trên các run đó.
 
 Bảng A17. Độ nhạy 7; cột cuối là tỷ lệ phát hiện theo τ′ trên riêng run F⁰ ([pl-do-nhay-7.md](../tables/pl-do-nhay-7.md)).

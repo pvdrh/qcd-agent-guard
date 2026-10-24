@@ -19,8 +19,8 @@ Tác giả chịu trách nhiệm toàn bộ nội dung của bài; công cụ AI
 
 Bài dùng split `full` của CodeTraceBench [@li2026codetracer] trên Hugging Face (`NJU-LINK/CodeTraceBench`, revision `aa213b84ffb6690fc37ca15766d6ca174ec36d4d`).
 Card của bộ dữ liệu ghi licence MIT, nhưng tệp LICENSE trả lỗi 404 khi kiểm ngày 2026-10-20.
-Nhãn của Failure as a Process [@zhao2026faap] lấy từ repo `xz-Sean/cli_trajectory_analysis` (commit `ea0a3af`).
-Repo này không có licence, nên nhãn chỉ dùng để đánh giá, không được phân phối lại, và bài chỉ báo số tổng hợp (#11).
+Nhãn của Failure as a Process [@zhao2026faap] lấy từ repo `xz-Sean/cli_trajectory_analysis` (commit `ea0a3af`), nơi bài gốc ghi là chỗ lưu dữ liệu; ngày 2026-10-24, repo này trả lỗi 404.
+Khi kiểm ngày 2026-10-20, repo không có licence, nên nhãn chỉ dùng để đánh giá, không được phân phối lại, và bài chỉ báo số tổng hợp (#11).
 
 ## Khai báo code
 

@@ -21,7 +21,7 @@ Mỗi mục nêu đe dọa, cách bài đã giảm nếu có, và phần còn l�
 Đe dọa ở đây là các đại lượng không đo đúng khái niệm cần đo.
 
 - τ là định nghĩa vận hành (mục 4.2), và độ tin cậy của nó chưa được đo: theo tác giả CodeTracer, 15% trajectory được gán đôi, với κ = 0,73 trên nhãn error-critical step [@li2026codetracer, tr. 3]; 13/33 nhóm dòng manifest cùng nội dung trajectory được gán khác nhau (mục 6.1).
-  Theo tác giả LongRCA Bench, trên một bộ nhãn theo step khác, hai người gán chỉ khớp chính xác 40,3% về step [@zhang2026longrca, tr. 4]; bài không đo độ khớp này cho τ.
+  Theo tác giả LongRCA Bench, trên một bộ nhãn theo step khác, các cặp người gán chỉ khớp chính xác 40,3% về step [@zhang2026longrca, tr. 4]; bài không đo độ khớp này cho τ.
   Các công trình khác đặt mốc lỗi khác: t_err của Failure as a Process không nhất thiết là lỗi đầu tiên [@zhao2026faap, tr. 4], và Traverse chỉ coi một step là lỗi khi step đó "sends the task away from any path that could still solve it" [@rahman2026traverse, tr. 7], vế mà định nghĩa `incorrect` trong prompt của CodeTracer không có (mục 2.3).
   Bài chưa đối chiếu τ với nhãn của Traverse, vì bộ dữ liệu này chưa có link công bố khi viết bài.
   Theo Executable Prefix Values, nhãn lỗi đầu tiên, do LLM hay do một người gán, nhiều khi không trùng step mà xác suất thành công giảm [@shen2026prefixvalues, tr. 1, 5]; bài không đo độ lệch này cho τ.
@@ -44,7 +44,7 @@ Mỗi mục nêu đe dọa, cách bài đã giảm nếu có, và phần còn l�
   Các feature khoảng cách bị chặn ở 50, lớn hơn trung vị độ dài run, nên vẫn mang một phần thông tin thời gian (mục 5.2); độ nhạy 5a chỉ nhìn vế F⁺, và độ nhạy 6 chưa có đối chứng tại một τ giả (mục 8.2).
 - B4 là bản cài lại và lệch số công bố; phép đối chiếu không có tiêu chí đạt, vì bài gốc thiếu công thức và bảng ánh xạ lệnh [@cho2026] (mục 6.3).
   B3 chạy code gốc của Dubey nhưng thiếu ba thành phần của telemetry đầy đủ: token-surprisal, log latency và kênh content-grounding g [@dubey2026, tr. 4].
-  Theo tác giả, bỏ token-surprisal không đổi AUROC (+0,000), latency bị loại khỏi cấu hình phát hành, còn kênh g nâng tỷ lệ phát hiện lỗi nội dung, gộp các corpus, từ 0,28 lên 0,59 [@dubey2026, tr. 1, 5, 12]; vì vậy B3 có thể yếu hơn cấu hình mạnh nhất của tác giả.
+  Theo tác giả, bỏ token-surprisal trong bốn corpus có kênh này không đổi AUROC (+0,000), latency bị loại khỏi cấu hình phát hành, còn kênh g nâng tỷ lệ phát hiện lỗi nội dung, gộp các corpus, từ 0,28 lên 0,59 [@dubey2026, tr. 1, 5, 12]; vì vậy B3 có thể yếu hơn cấu hình mạnh nhất của tác giả.
   Kênh g có trong code đã ghim nhưng không thuộc không gian tune đã đăng ký (phụ lục B.2).
   B3 được fit gộp trên run S của bốn scaffold; ở mini-SWE-agent, tỷ lệ phát hiện của B3 thấp hơn B0, và nguyên nhân chưa được tìm (mục 7.1).
 - Feature được đo trên dữ liệu thiếu: không có exit code ở SWE-agent và Terminus2, không có toàn văn file sau khi sửa, và 12 feature để trống ở mini-SWE-agent (mục 5.2); quy tắc ảnh chụp màn hình của Terminus2 còn bỏ sót một phần lỗi mới (#15).
