@@ -1105,3 +1105,72 @@ Mọi số có claim (41 dòng); bảng dưới đối chiếu phần chữ.
 - Ghi nhận: giữ nguyên ba tệp như bản trình (lượt trình đã nói trước cách hiểu này). 00 giữ bản cắt T2 về phía (b), tức bỏ Δ và p Holm của A4, và không thêm câu về việc B3 thiếu kênh content-grounding. 10 giữ cụm "(PFA trung bình 0,072–0,097)" ở dòng 14. 11 giữ khai báo AI như bản trình, gồm cụm "chủ yếu là `Claude Opus 5.5`". User chưa gửi thông tin tài trợ và xung đột lợi ích, nên hai mục này vẫn là "[Chờ user.]"; mục code và đóng góp của tác giả vẫn chờ GVHD.
 - 2026-10-24 (C3 của Task 15, plan phụ lục), nguyên văn: "duyệt theo đề xuất nhé".
 - Ghi nhận: chọn (a) cho P1 (phụ lục chỉ chứa bảng gọn, trỏ tới phụ lục P4 cho các hàng còn lại; đóng gói quyết ở Task 19) và (a) cho P2 (đáp ứng đủ các lời hứa của chương 05–06 trong phụ lục). Không có nhận xét thêm về 00, 10, 11.
+
+## Phụ lục (2026-10-24)
+
+- Plan: `plans/2026-10-24-arxiv-phu-luc.md`, duyệt 2026-10-24 (user trả lời "duyệt theo đề xuất nhé": P1 (a), P2 (a)). Commit: C4 `d022cb5`; sửa nhãn cột `6deed54`; C9 xem `git log` của commit "docs(manuscript): phụ lục".
+- C4: 15 bảng `pl-*.md` sinh từ E1; 4 test mới RED → GREEN; nhãn cột `detect_terr_f0` của plan sai nghĩa, đã sửa (ledger, ruling của Task 15).
+- `check_numbers.py`: lỗi 0 trên 38 tệp; 6 claim mới (tổng 217). Phụ lục không thuộc `STRICT`; các số cần kiểm tay của phụ lục được đối chiếu ở vòng 1.
+- Độ dài (lệnh đo của plan: bỏ các dòng bảng rồi `wc -w`): văn xuôi 2.796 từ (đích 2.000, +40%; ngưỡng dừng 2.800), trong đó 377 từ là 20 chú thích bảng; ba bảng viết tay A1–A3 có 1.502 từ (plan ước 1.500).
+  - Bản đầu dài 4.441 từ. Đã áp bước cắt 1 (B.1 chỉ giữ phần Bảng 3 chưa có, bỏ B0) và bước cắt 2 (mỗi phân tích độ nhạy còn một hoặc hai câu); bước cắt 3 không áp dụng, vì Bảng A1 không có cột "Ghi chú". Phần còn lại là gọn câu chữ và bỏ chi tiết cài đặt đã có ở thiết kế P2 (giới hạn ký tự, công thức đếm của từng framework test).
+
+### Vòng 1 — Đúng/sai, có bằng chứng
+
+| Mục kiểm | Căn cứ | Kết quả |
+|---|---|---|
+| 18 chỗ thân bài hứa (grep "phụ lục") | 01:77 → D, E; 05:23 → A.2, Bảng A2; 05:41 → A.3; 05:49 → A.1, Bảng A1; 05:119 (phụ lục Phần B) → B.2, dòng 136; 06:35 → B.1; 06:67 → B.2, Bảng A3; 06:95 → C, Bảng A7; 06:105 → C, Bảng A6; 06:111 → C, Bảng A4, A5; 06:113 và 08:5 → E; 06:177 → F, Bảng A20 (thư viện, mục `dubey_*`, 11 run kèm commit); 07:34 → Bảng A8; 07:39 → Bảng A4; 07:75 → Bảng A12; 07:103 → D, dòng 195. 06:170 nói về phụ lục của báo cáo P4 | Đủ |
+| Số cần kiểm tay của phụ lục | Data card §3 (dòng 26: 269/30.811, 0,87%, 91, 104, 0,21%); thiết kế P2 §2.1–§2.4, §4 (200, 20, 50, 10, 150, 0,9, 1,25, 1,5, 0,95, 100, 85/15, 0,1, 0,778); phụ lục Phần B (Bảng A3); Phần B §5 (913; E1 section `f1` có `n_runs` = 913); chương 07 dòng 36 (15 run F⁺); ghi chú đọc Dubey (32 chiều); Bảng A20 (11 run) | Khớp |
+| Số có claim | E1: q1 = 24, q2 = 49 (`sens5b`); 632 run, 84 task (`faap`, `detect_terr`); sàn quan sát được: trung vị 5, trung bình 10,719, IQR 10,250 trên 488 run; báo cáo P4 dòng 77: 0,193 | Khớp |
+| Định nghĩa feature so với code | Test `test_appendix_lists_every_feature_and_every_fragment_unsafe_ruff_code` pass (49 tên; 8 mã), và fail trên bản sao thiếu `a_revert` hay thừa `F403`. Đối chiếu các mục "sửa sau review" của thiết kế P2: `action_key` (`qcd/textops.py:286`) khớp; `error_signature` (`qcd/textops.py:261`) thay mỗi dãy chữ số bằng 0, đã sửa câu; `r_path_task` (`qcd/features.py:108–113`) khớp; `git log a18de8c..640e55b` trên bốn tệp feature và baseline rỗng | Khớp sau khi sửa |
+| Định nghĩa baseline so với code | B1 (`qcd/baselines.py:18–46`): ba luật, observation lỗi, s_k; B2 (`:56–65`): p0, p1, chặn 0,95; B4 (`:68–110`): ký hiệu, w, s_k. Ký hiệu submit thiếu định nghĩa ở bản đầu, đã thêm | Khớp sau khi sửa |
+| Nhãn của bảng sinh so với code | `detect_terr_f0` (`qcd/p4_eval.py:431`) là phát hiện theo τ′ trên F⁰, đã sửa nhãn; `f0_alarm` (`:244`) là báo động trên F⁰; F1 (`:255–265`) khớp dòng 170–172; hiệu EDD ghép cặp là a của M1 trừ a của baseline (`:249`), khớp dòng 190 | Khớp sau khi sửa |
+| #11 (G3) | `pl-do-nhay-7.md` chỉ có hàng phương pháp × α ở phạm vi gộp; section `faap` của E1 không có cột định danh run, chỉ có 4 phạm vi; văn xuôi chỉ có số tổng hợp | Đạt |
+| Trích dẫn | 7 khóa (`wang2025openhands`, `page1954`, `dubey2026`, `cho2026`, `zhao2026faap`, `clopper1934`, `ruff`), đều có trong `refs.bib` và `citations.md`, đều "chưa xác minh"; thêm "PL" và mục "Phụ lục" vào cột "Bài viết nói gì". Trang: Dubey tr. 4 (Table 1); Cho tr. 8 và tr. 36 (ghi chú đọc, dòng 38, 45) | Đúng |
+| Overclaim | Không có câu so sánh phương pháp. "B4 gần với một bộ đếm step" ghi là tính chất của công thức (dòng 131); "giá trị âm nghĩa là M1 báo động sớm hơn" là định nghĩa của hiệu (dòng 190) | Không có |
+| Số tự chạy hay minh họa | Số lấy từ E1, data card, thiết kế P2, Phần B và báo cáo P4; không có số minh họa | Đúng |
+
+### Vòng 2 — Thẩm định
+
+1. **Cách đơn giản hơn:** chỉ giữ bảng và trỏ sang thiết kế P2 cho mục A, B, tức P2 (b); user đã chọn (a). Văn xuôi dài hơn đích vì 20 chú thích bảng (377 từ) và danh sách định nghĩa chung của A.2, đều phục vụ các lời hứa của chương 05–06; phần độ nhạy đã ở mức một hoặc hai câu mỗi mục.
+2. **§5 của CLAUDE.md:** tiêu chí xong đạt: test tên feature và mã ruff pass; mọi lời hứa có mục; `check_numbers` lỗi 0. Không điểm dừng nào kích hoạt: mọi bảng sinh được; không định nghĩa nào lệch code tới mức làm sai một câu của chương 05 hay 06; văn xuôi 2.796 < 2.800.
+3. **Phương pháp luận:** không metric mới, không run mới. Sửa nhãn cột là sửa trình bày, chỉ đổi một dòng tiêu đề của `pl-do-nhay-7.md`, không đổi số. Quy tắc chọn phạm vi cố định trong plan, trước khi sinh bảng.
+4. **Nhất quán với quyết định đã chốt:** #11 (chỉ số tổng hợp của Failure as a Process); #14, #15 (B1 theo bản gốc, khóa action của think, u_min theo scaffold, quy tắc màn hình Terminus2); #20 (run E1); #21.
+
+### Vòng 3 — Phản biện
+
+1. **"Định nghĩa trong phụ lục có đủ để cài lại không?"** Phụ lục tóm tắt; regex chính xác (mẫu lỗi editor, phân loại `t_fw` và `t_adhoc`, dạng dòng tổng kết của từng framework) chỉ có trong code và thiết kế P2. Nếu repo không công khai, người đọc không cài lại đúng từng ký tự; giới hạn này phụ thuộc quyết định khai báo code ở Task 18.
+2. **Giả định chưa kiểm chứng:**
+   - Ánh xạ `t_commit` ↔ t_lock và `t_surface` ↔ t_obs theo README của repo Failure as a Process, chưa đối chiếu nguyên văn; dòng 220 ghi rõ.
+   - Quy tắc chọn kênh e+m của Dubey lấy từ code của tác giả, không từ bài; `citations.md` ghi rõ.
+   - Edge case: ô "không xác định" (8 ô ở Bảng A11, 2 ô ở Bảng A19) và ô không có CI (ví dụ SWE-agent với B0 ở Bảng A11) được giải thích bằng quy tắc ở dòng 157–158 và dòng 191.
+3. **Mâu thuẫn với chương khác:**
+   - 05:41 gọi phép thử ruff là "probe", trong khi dòng "Probe" của glossary là bộ phân loại đọc trạng thái ẩn của LLM. Phụ lục dùng "phép thử", glossary thêm dòng "Ruff fragment probe"; Task 16 sửa 05:41 cho khớp.
+   - 07:34 và 07:75 viết "bảng ở phụ lục"; Task 16 thay bằng Bảng A8, Bảng A12.
+   - Bảng 3 (06:43) "Max qua kênh của CUSUM trên ESN" khớp B.1; 05:42 "12 feature" khớp 12 dấu †; 05:44 "7 framework test" khớp dòng 89.
+4. **Chỗ "nghe xuôi tai":**
+   - "e chỉ phụ thuộc scaffold và α" (dòng 165) suy từ định nghĩa, vì r và n chỉ phụ thuộc α và tập hiệu chỉnh; section `pfa_expected` của E1 không có chiều phương pháp.
+   - "ví dụ với tên định nghĩa ở phần file không thấy" (dòng 95) là minh họa, khớp việc mã F821 (tên chưa định nghĩa) nằm trong danh sách (Phần B, dòng 247); không phải số đo.
+5. **Grep C6:** 2 hit "đầu tiên" (dòng 27, 39), theo nghĩa thủ tục ("mẫu khớp đầu tiên", "chương trình chạy đầu tiên").
+
+### Đã sửa
+
+- Bản đầu 4.441 từ, còn 2.796 (xem trên).
+- Khi cắt, ba chỗ mất độ chính xác đã được khôi phục: định nghĩa token của `r_path_task` (đưa vào ô của Bảng A2); danh sách mẫu lỗi thực thi và danh sách ký hiệu activity của B4; phạm vi "của các run được giữ" của số episode Terminus2.
+- Chữ ký lỗi: "mỗi dãy chữ số thay bằng 0", theo code; sửa cả dòng glossary vừa thêm.
+- Nhãn cột `detect_terr_f0` của Bảng A17 (commit `6deed54`).
+- `citations.md`, dòng `page1954`: "(1987) Chương 02" sửa thành "(2) Chương 02", lỗi đánh số có từ trước.
+- Glossary thêm 12 dòng: sàn quan sát được, tam phân vị, phép thử ruff trên đoạn code, chữ ký lỗi, trạng thái trừu tượng, ký hiệu activity, ESN, MLE, condensation, one-hot, dedent, embedding hash.
+
+### Giới hạn còn lại
+
+- Văn xuôi 2.796 từ, sát ngưỡng dừng 2.800.
+- Phụ lục trỏ tới phụ lục của báo cáo P4 trong repo (P1 (a)); nếu repo không công khai, người đọc không xem được các hàng còn lại. Việc này quyết ở Task 18 (khai báo code) và Task 19 (đóng gói).
+- Mẫu lỗi editor chỉ được tóm tắt; danh sách đủ ở thiết kế P2 §2.1 và trong code.
+
+### Việc cho chương khác
+
+- Task 16: thay "bảng ở phụ lục" và "nêu ở phụ lục" bằng số Bảng A cụ thể (07:34 → A8; 07:39 → A4; 07:75 → A12; 06:95 → A7; 06:105 → A6; 06:111 → A4, A5; 06:177 → A20); sửa "probe" ở 05:41 theo glossary; đánh số lại bảng thân bài (G6 của plan phụ lục).
+- Task 17: user tra 7 citation, gồm các mục "Phụ lục" mới.
+- Task 18, 19: trạng thái công khai của repo và cách đóng gói phụ lục báo cáo P4.
+
+### Ý kiến user (thu ở Task 16, bước 4)

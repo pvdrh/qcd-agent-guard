@@ -264,6 +264,19 @@ def test_appendix_cells_hold_only_numbers_of_the_p4_appendix(monkeypatch, mt):
         assert set(mt.numbers(cells, vi=True)) <= p4, name
 
 
+def test_appendix_lists_every_feature_and_every_fragment_unsafe_ruff_code():
+    """Mục A.2 của phụ lục liệt kê đủ 49 feature của code (p_kind_* tính là 9); mục A.3 liệt kê đúng các mã của FRAGMENT_UNSAFE."""
+    import re
+    from qcd.features import FEATURES, KINDS
+    from qcd.textops import FRAGMENT_UNSAFE
+    text = (ROOT / "manuscript" / "vi" / "phu-luc.md").read_text(encoding="utf-8")
+    a2 = text.split("### A.2", 1)[1].split("\n### ", 1)[0]
+    a3 = text.split("### A.3", 1)[1].split("\n## ", 1)[0]
+    names = set(re.findall(r"`([prat]_[a-z0-9_]+)`", a2)) | ({f"p_kind_{k}" for k in KINDS} if "`p_kind_*`" in a2 else set())
+    assert names == set(FEATURES)
+    assert set(re.findall(r"`(F\d{3}|invalid-syntax)`", a3)) == set(FRAGMENT_UNSAFE)
+
+
 def test_fig3_data_reads_pooled_pfa_and_detection_for_every_method_and_alpha(tmp_path, mf):
     rows = [{"section": "metric", "scope": "all", "method": k, "alpha": a, "metric": met, "mean": 0.1 + i / 100, "lo": 0.05, "hi": 0.2}
             for i, k in enumerate(mf.METHODS) for a in (0.1, 0.05) for met in ("pfa_task", "detect")]

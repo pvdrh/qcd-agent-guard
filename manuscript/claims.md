@@ -222,3 +222,9 @@ Mỗi dòng ghim một chuỗi số của bản thảo vào đúng một hàng n
 | 00-tom-tat.md | e1 | section=test; ref=B4; alpha=0.1 | = {p_holm:5} với cả hai |
 | 00-tom-tat.md | docs/2026-10-22-p4-results/report.md |  | 0,072–0,097 |
 | 00-tom-tat.md | e2 | section=time_ms; scope=all; metric=total_p95 | p95 {value:2} ms mỗi step |
+| phu-luc.md | e1 | section=sens5b; method=M1; scope=all; alpha=0.1; metric=detect_T_low | tam phân vị q1 = {q1:i}, q2 = {q2:i} |
+| phu-luc.md | e1 | section=faap; method=M1; scope=all; alpha=0.1; metric=detect_terr | {n_runs:i} run thất bại (F⁺ và F⁰; {n_tasks:i} task) |
+| phu-luc.md | e1 | section=faap; scope=all; metric=floor_median | trung vị {mean:i} step |
+| phu-luc.md | e1 | section=faap; scope=all; metric=floor_mean | trung bình {mean} |
+| phu-luc.md | e1 | section=faap; scope=all; metric=floor_iqr | IQR {mean} trên {n_runs:i} run |
+| phu-luc.md | docs/2026-10-22-p4-results/report.md |  | 0,193 |

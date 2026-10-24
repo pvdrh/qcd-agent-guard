@@ -120,3 +120,15 @@ Quy ước: giữ thuật ngữ tiếng Anh, lần đầu xuất hiện trong m�
 | Code availability | — | khai báo code | Cách truy cập code mà kết quả của bài dựa vào (chương 11) |
 | Author contributions | — | đóng góp của tác giả | Phần việc của từng tác giả (chương 11) |
 | Ethics approval | — | phê duyệt đạo đức | Phê duyệt của hội đồng đạo đức khi nghiên cứu có người hay động vật tham gia (chương 11) |
+| Observable floor | — | sàn quan sát được | t_surface − t_err trên run thất bại ghép được với Failure as a Process và có cả hai trường; không phụ thuộc phương pháp, dùng để đặt độ trễ theo τ′ vào bối cảnh (độ nhạy 7; thiết kế P4, P4-D13) |
+| Tertile | q1, q2 | tam phân vị | Hai ngưỡng độ dài tính một lần trên mọi run F⁺ được giữ; ba nhóm là T ≤ q1, q1 < T ≤ q2, T > q2 (độ nhạy 5b; amendment 2 E5.4) |
+| Ruff fragment probe | — | phép thử ruff trên đoạn code | Phép thử không dùng nhãn, chọn các mã ruff không tin được trên đoạn code (thiết kế P2 §2.4; phụ lục A.3). Khác với probe đọc trạng thái ẩn của LLM ở dòng "Probe" |
+| Error signature | — | chữ ký lỗi | Dòng cuối của observation khớp mẫu lỗi (với traceback là dòng exception), mỗi dãy chữ số thay bằng 0, cắt còn 200 ký tự; dùng để đếm lỗi lặp (thiết kế P2 §2.1) |
+| Abstract state | — | trạng thái trừu tượng | `kind` cộng đầu lệnh: chương trình chạy đầu tiên với shell, python, input; basename của path với edit, view. Dùng cho tỷ lệ chu trình của kênh process (thiết kế P2 §2.1) |
+| Activity symbol | — | ký hiệu activity | Một trong 6 nhóm mà B4 gán cho mỗi step: edit, search, navigate, submit, assistant, execute (thiết kế P2 §4.4) |
+| Echo state network | ESN | giữ nguyên "ESN" | Mạng hồi quy có reservoir cố định, chỉ học lớp đọc; là lõi monitor của Dubey (B3) |
+| Maximum likelihood estimate | MLE | ước lượng hợp lý cực đại (MLE) | Dùng cho p1 của B2: tỷ lệ lỗi trên các step sau thay đổi của tập train (thiết kế P2 §4.2) |
+| Condensation (OpenHands) | — | giữ nguyên "condensation" | Loại sự kiện của OpenHands mà luật 5 của StuckDetector dựa vào; chuỗi step của đề tài không có loại sự kiện này (thiết kế P2 §4.1) |
+| One-hot | — | one-hot | Mã hóa một biến phân loại thành các cờ 0/1, mỗi giá trị một cờ (`p_kind_*`; kênh m của Dubey) |
+| Dedent | — | dedent | Bỏ phần thụt lề chung của mọi dòng trước khi chạy ruff trên đoạn code (`textwrap.dedent`; thiết kế P2 §2.4) |
+| Hash embedding | — | embedding hash | Theo Dubey (arXiv 2608.02464), chưa xác minh: vector tất định từ các char-3-gram được băm, không dùng model; là kênh e của B3 |
