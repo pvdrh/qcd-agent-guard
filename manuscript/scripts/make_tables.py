@@ -213,7 +213,7 @@ def appendix_tables(ev):
                               by_method(SENS, section="faap", **gop),
                               by_metric({"detect_terr": "phát hiện", "premature_terr": "báo sớm", "edd_terr_median": "trung vị độ trễ",
                                          "before_tcommit": "báo trước t_commit", "lead_median": "trung vị thời gian báo trước",
-                                         "detect_terr_f0": "báo động trên F⁰"}))],
+                                         "detect_terr_f0": "phát hiện trên F⁰"}))],
         "pl-do-nhay-9-vi-tri": [grid(t, f"Độ nhạy 9: phân bố a/T trên run {p} có báo động, phạm vi gộp",
                                      by_method(SENS, section="position", **gop),
                                      by_metric({f"{k}_bin{i}": f"({(i - 1) / 10:g}; {i / 10:g}]" for i in range(1, 11)}))
