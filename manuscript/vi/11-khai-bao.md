@@ -2,15 +2,16 @@
 
 ## Khai báo dùng AI
 
-Đề tài dùng Claude Code của Anthropic, với các model Claude, chủ yếu là `Claude Opus 5.5`.
+Bài dùng Claude Code của Anthropic, với các model Claude, chủ yếu là `Claude Opus 5.5`.
 Các phần của bài có nội dung do AI sinh, và mức độ dùng, như sau:
 
 - Code và thực nghiệm (chương 05–07): Claude viết code của detector; port hoặc cài lại các baseline, riêng B3 là adapter cho code gốc của tác giả; viết test, script chạy thực nghiệm và script sinh bảng, hình; rồi chạy các run.
-  Pre-registration, thiết kế thực nghiệm và các quyết định do tác giả duyệt; mọi số liệu thực nghiệm trong bài lấy từ các run đã lưu và được đối chiếu với nguồn bằng script.
+  Claude soạn bản nháp pre-registration, thiết kế thực nghiệm và các phương án cần quyết định; tác giả chọn phương án và duyệt từng văn bản; mọi số liệu thực nghiệm trong bài lấy từ các run đã lưu và được đối chiếu với nguồn bằng script.
 - Công trình liên quan (chương 02, 03): Claude đọc toàn văn các công trình được trích và lập ghi chú kèm câu gốc, số trang; tác giả tự tra mọi trích dẫn trước khi nộp.
 - Toàn bộ bản thảo, gồm tóm tắt: Claude soạn bản tiếng Việt theo plan từng chương do tác giả duyệt; câu chữ của đóng góp, thảo luận và kết luận do tác giả chốt.
 - Hình 1–3: Claude vẽ hai sơ đồ và viết script vẽ Hình 3 từ kết quả run; không dùng mô hình sinh ảnh.
-- Review: Claude tự review từng chương và kiểm tính nhất quán giữa các chương.
+- Review: Claude tự review từng chương và kiểm tính nhất quán giữa các chương; một lượt review độc lập toàn bài dùng skill `academic-paper-reviewer` của Claude Code, với năm vai reviewer chạy trong các context riêng, và tác giả quyết định cách xử lý từng phát hiện.
+  Bài chưa qua lượt kiểm độc lập của người cho code ngưỡng conformal và code metric.
 
 Tác giả chịu trách nhiệm toàn bộ nội dung của bài; công cụ AI không đứng tên tác giả.
 
@@ -23,7 +24,7 @@ Repo này không có licence, nên nhãn chỉ dùng để đánh giá, không �
 
 ## Khai báo code
 
-**[Chờ GVHD.]** Ba phương án đang xét: mở repo hiện tại của đề tài; tách một repo công khai chỉ gồm code, script và kết quả run; hoặc cung cấp theo yêu cầu.
+**[Chờ GVHD.]** Ba phương án đang xét: mở repo hiện tại của dự án; tách một repo công khai chỉ gồm code, script và kết quả run; hoặc cung cấp theo yêu cầu.
 
 ## Tài trợ
 

@@ -1,6 +1,9 @@
 # 6. Thiết kế thực nghiệm
 
 Chương này mô tả thiết kế đã đăng ký trước, gồm Phần A, Phần B và các amendment, cùng mọi sai lệch so với thiết kế đó (mục 6.9).
+Các giai đoạn của dự án được gọi tắt: P0 thăm dò dữ liệu; P1 dựng pipeline dữ liệu; P2 cài feature, detector và baseline; P3 tune và train trên các fold ngoài fold test; P4 đánh giá trên fold test.
+Run đánh giá chính của P4 là run E1, run đo độ trễ tính toán là run E2; ký hiệu E1–E10 đứng sau tên một amendment là mục của amendment đó, không phải run.
+Ký hiệu #n là quyết định số n trong sổ quyết định của dự án, lưu cùng các văn bản pre-registration.
 
 ## 6.1 Dữ liệu và bộ lọc
 
@@ -12,11 +15,13 @@ Bộ lọc theo Phần A §5 và amendment 1 của Phần A:
 - loại 106 run Terminus2 có `solved` không xác định;
 - trajectory trùng nội dung chỉ giữ một run; nhóm trùng mang τ hoặc quần thể khác nhau bị loại cả nhóm.
 
-Có 13/33 nhóm trùng được gán τ hoặc quần thể khác nhau giữa các bản, một bằng chứng về nhiễu nhãn (mục 9.2).
+Có 13/33 nhóm dòng manifest cùng nội dung trajectory được gán τ hoặc quần thể khác nhau giữa các dòng, một bằng chứng về nhiễu nhãn (mục 9.2).
 Số dòng manifest vi phạm τ ≤ `step_count` là 0 (run mô tả `p1-describe-arxiv`, quyết định #22), nên bộ lọc này không loại run nào.
-Còn lại 2.765 run được giữ (S 1.214, F⁺ 1.012, F⁰ 539); Bảng 2 cho số run và số task theo phạm vi.
+Theo data card của P1 (§4), 2.939/3.316 dòng manifest cho run aligned; số còn lại gồm 137 run lệch số step, 215 run không đọc được trajectory và 25 run không có artifact.
+Bộ lọc tiếp theo loại 106 run có `solved` không xác định, 32 run trùng và 36 run thuộc nhóm trùng mâu thuẫn.
+Còn lại 2.765 run được giữ (S 1.214, F⁺ 1.012, F⁰ 539); Bảng 3 cho số run và số task theo phạm vi.
 
-Bảng 2. Số run (số task) theo phạm vi và quần thể, sau bộ lọc; sinh từ E1 bằng `make_tables.py` ([bang-du-lieu.md](../tables/bang-du-lieu.md)).
+Bảng 3. Số run (số task) theo phạm vi và quần thể, sau bộ lọc; sinh từ E1 bằng `make_tables.py` ([bang-du-lieu.md](../tables/bang-du-lieu.md)).
 
 Run F⁺ dài hơn run S: trung vị số step của run F⁺ là 34, của run S là 25; phân vị 90 lần lượt là 113,9 và 52 (run `p1-describe-arxiv`).
 Tập con `verified` theo tiêu chí của tác giả (ít nhất 20 step, tỷ lệ stage lỗi không quá 0,3) còn S 488, F⁺ 205, F⁰ 220 (Phần A §7).
@@ -32,7 +37,7 @@ Quy tắc theo tên task bỏ sót trường hợp một task mang hai tên; rev
 
 ## 6.3 Baseline và tune
 
-Bảng 3. Các baseline (định nghĩa đủ ở phụ lục).
+Bảng 4. Các baseline (định nghĩa đủ ở phụ lục B.1).
 
 | ID | Phương pháp | Thống kê theo step | Dữ liệu train | Tham số tune |
 |---|---|---|---|---|
@@ -40,17 +45,19 @@ Bảng 3. Các baseline (định nghĩa đủ ở phụ lục).
 | B1 | StuckDetector của OpenHands, hiệu chỉnh | max(r1/4, r2/3, r4/6) theo ba luật lặp | — | — |
 | B1′ | StuckDetector, nguyên bản | Báo động khi một luật kích hoạt; không kiểm soát α | — | — |
 | B2 | CUSUM Bernoulli | CUSUM trên cờ lỗi `p_err` | Step của run S, F⁺, dùng τ | p1; gộp hay theo scaffold (12 cấu hình) |
-| B3 | Dubey | Max qua kênh của CUSUM trên ESN | Chỉ run S | Kênh, ESN, tham số CUSUM |
-| B4 | FSM cycle-rate | max(cycle rate có cổng, 1 − 1/L_k) | Độ dài trace train | u_min theo scaffold |
+| B3 | Dubey | Max qua kênh của CUSUM trên echo state network (ESN) | Chỉ run S | Kênh, ESN, tham số CUSUM |
+| B4 | Heuristic tỷ lệ chu trình theo Cho et al. | max(cycle rate có cổng, 1 − 1/L_k) | Độ dài trace train | u_min theo scaffold |
 
-Lý do chọn từng baseline (Bảng 3):
+Lý do chọn từng baseline (Bảng 4):
 
 - B0 kiểm độ dài run: một phương pháp không hơn B0 có thể chỉ phản ánh việc run F⁺ dài hơn.
 - B1 là luật phát hiện vòng lặp có sẵn trong harness OpenHands, port từ commit `18365e0` [@wang2025openhands], bỏ hai luật không áp dụng được cho chuỗi step.
 - B2 là CUSUM cổ điển [@page1954] trên một tín hiệu lỗi, học từ τ như M1.
-- B3 là monitor online có code công bố: code gốc của Dubey ở commit `d756e2d` [@dubey2026] chạy qua adapter, fit one-class trên run S như thiết kế của tác giả, chỉ dùng các kênh không cần log-prob.
+- B3 là monitor online có code công bố: code gốc của Dubey ở commit `d756e2d` [@dubey2026] chạy qua adapter, fit one-class trên run S của cả bốn scaffold như thiết kế của tác giả, với kênh e+m hoặc e+m+x.
+  B3 không dùng kênh token-surprisal, vì trace không có log-prob, và không dùng kênh content-grounding g, có trong code nhưng không thuộc không gian tune đã đăng ký (phụ lục B.2; mục 9.2).
   Ngưỡng gốc, phân vị 1 − β của điểm max trên các episode khỏe [@dubey2026, tr. 4], được thay bằng ngưỡng conformal chung.
-- B4 cài lại monitor FSM cycle-rate của Cho et al. [@cho2026], vì bài gốc không công bố code và không cho công thức cycle rate; công thức dùng ở đây là của đề tài.
+- B4 là heuristic tỷ lệ chu trình (cycle rate) trên chuỗi activity, cài lại theo mô tả monitor máy trạng thái hữu hạn (FSM) của Cho et al. [@cho2026], vì bài gốc không công bố code và không cho công thức cycle rate.
+  Công thức dùng ở đây là của bài, nên B4 không phải bản sao của monitor gốc.
 
 B4 được đối chiếu trên `nebius/SWE-agent-trajectories` [@nebius2024swetraj]: ở cùng ngưỡng, recall thấp hơn số công bố 5,9–22,8 điểm %, còn precision cao hơn ở 4/5 ngưỡng (#15).
 Số công bố là theo tác giả; phép đối chiếu không có tiêu chí đạt hay không, vì bài gốc thiếu bảng ánh xạ lệnh và công thức (mục 9.2).
@@ -59,12 +66,13 @@ Mọi phương pháp, trừ B1′, dùng cùng thủ tục tune và cùng tập 
 
 - random search chọn tối đa 30 cấu hình cho mỗi phương pháp, với seed 0; cấu hình mặc định (của LightGBM với M1, của tác giả với B3) luôn có mặt;
 - mục tiêu tune là tỷ lệ phát hiện trên fold validation, với ngưỡng trong mẫu theo scaffold (cặp nhỏ thứ ⌈0,9·n⌉ của mọi run S trong fold đó), trung bình qua 3 inner fold; hòa thì chọn cấu hình đứng trước;
+- tune chỉ làm ở α = 0,1 và trên mọi run S, còn đánh giá đặt ngưỡng trên một run mỗi task; cấu hình đã chọn được dùng cho cả hai mức α;
 - B4 chọn u_min riêng cho từng scaffold.
 
 Ở mỗi outer fold, mô hình cuối được train lại trên 3 fold train với cấu hình đã chọn, cho 5 seed (0–4).
 Seed điều khiển yếu tố ngẫu nhiên của mô hình, việc rút một run mỗi task khi hiệu chỉnh, và số U.
 B0, B1 không có tham số và B4 chỉ có u_min, nên ba baseline này dùng ít ngân sách tune hơn M1; đó là do định nghĩa của chúng, không do thủ tục.
-Không gian tham số của từng phương pháp nêu ở phụ lục.
+Không gian tham số của từng phương pháp nêu ở Bảng A3, và cấu hình đã chọn ở từng outer fold nêu ở Bảng A21.
 
 P3 có hai điểm dừng đăng ký trước (Phần B §9; amendment 1 E1): (i) cận dưới CI của PFA theo trọng số task trên nửa đo của fold hiệu chỉnh vượt α; (ii) mục tiêu tune của M1 không lớn hơn max(B0, B1).
 Ở seed 0, seed dùng để quyết định theo amendment 1, không điểm dừng nào kích hoạt (#17; mục 9.1).
@@ -91,9 +99,11 @@ Với fold test k và scaffold đích t:
 - fold k là fold test, chỉ gồm run của t.
 
 Như vậy task của tập hiệu chỉnh không trùng task mà mô hình nguồn đã thấy.
+RQ3 đo việc chuyển mô hình và ngưỡng sang scaffold đích khi đã có adapter viết tay cho scaffold đó; quy tắc tách step của cả bốn scaffold được viết khi đã thấy định dạng của chúng (mục 5.2).
 Ngưỡng được đặt theo hai cách: (a) từ run S của 3 scaffold nguồn, gộp lại; (b) từ n task của t rút ngẫu nhiên trong tập hiệu chỉnh, với n ∈ {20, 50, 100, 200, 500}.
-Cách (b) chỉ dùng n mà cả 5 fold đều đủ task; danh sách n của từng scaffold nêu ở phụ lục (amendment 2 E6).
+Cách (b) chỉ dùng n mà cả 5 fold đều đủ task; danh sách n của từng scaffold nêu ở Bảng A7 (amendment 2 E6).
 Với mỗi n, mỗi seed rút 20 lần; kết quả báo trung bình ± độ lệch chuẩn qua 100 cặp (seed, lần rút).
+Ở cách (b), PFA trên scaffold đích được đảm bảo theo cấu trúc, vì ngưỡng đặt trên run S của chính scaffold đó (mục 5.4).
 Metric là PFA theo trọng số task và tỷ lệ phát hiện trên run của t ở fold test, gộp 5 fold.
 
 ## 6.6 Metric và phân tích phụ
@@ -102,15 +112,15 @@ Metric chính được định nghĩa ở chương 04; mục này nêu metric ph
 
 - EDD ghép cặp: so M1 với từng baseline, ở mỗi seed lấy trung vị của hiệu độ trễ trên các run mà cả hai cùng phát hiện.
 - Trên run phát hiện: tỷ lệ báo động rơi vào step cuối (a = T), và số step còn lại T − a.
-- F1 theo README của CodeTraceBench, với tập dự đoán là {τ̂}, chỉ cho bốn detector có τ̂ (phụ lục).
+- F1 theo README của CodeTraceBench, với tập dự đoán là {τ̂}, chỉ cho bốn detector có τ̂ (phụ lục C, Bảng A6).
 
 Metric được báo ở phạm vi gộp, 4 scaffold, SWE/TB, tập con `verified` và phạm vi G3; kiểm định chỉ làm ở phạm vi gộp, riêng A1 ở phạm vi G3.
 Mọi metric tính cho từng seed, rồi báo trung bình ± độ lệch chuẩn qua 5 seed.
 CI 95% là CI của trung bình 5 seed, tính bằng bootstrap percentile theo cụm task, 10.000 lần: mỗi lần rút lại các task, tính metric ở từng seed trên run của các task được rút, rồi lấy trung bình.
 Run mà phương pháp gặp lỗi, kể cả khi thống kê có giá trị NaN, được tính là có báo động nếu là run S và là bỏ lỡ nếu là run F⁺; run F⁰ lỗi được đếm riêng (Phần B §9; amendment 1 E2).
-Quy tắc cho metric không xác định, CI Clopper–Pearson của PFA theo run, và cách đối chiếu PFA với α theo từng ô (amendment 2 E1, E8) nêu ở phụ lục; mục 7.1 dùng chúng khi đọc PFA.
+Quy tắc cho metric không xác định, CI Clopper–Pearson của PFA theo run, và cách đối chiếu PFA với α theo từng ô (amendment 2 E1, E8) nêu ở phụ lục C (Bảng A4, A5); mục 7.1 dùng chúng khi đọc PFA.
 
-Phần B §8 đăng ký trước mười phân tích độ nhạy, liệt kê ở phụ lục cùng kết quả và được bàn ở mục 8.2, mục 8.3.
+Phần B §8 đăng ký trước mười phân tích độ nhạy, liệt kê ở phụ lục E cùng kết quả; mục 7.1, mục 8.2 và mục 8.3 nêu các độ nhạy 3, 5, 6, 7, 8 và 9.
 Một trong số đó dùng nhãn của Failure as a Process [@zhao2026faap]; nhãn này chỉ dùng để đánh giá và chỉ có ở phần TB ghép được (#11).
 
 Amendment 2 đăng ký thêm một phân tích mô tả: so tỷ lệ phát hiện khi PFA được đặt khớp nhau, với ngưỡng oracle đặt trên run S của chính fold test (E10).
@@ -135,32 +145,33 @@ M1 so với B2 là so bộ chấm điểm nhiều feature với CUSUM trên mộ
 M2, PFA, EDD và định vị chỉ được mô tả, không kiểm định.
 Mọi kiểm định có điều kiện theo các fold và mô hình đã chọn (mục 9.4).
 
-## 6.8 Đo độ trễ
+## 6.8 Đo độ trễ tính toán
 
-Độ trễ chỉ đo cho M1, phương pháp sẽ được đóng gói: mỗi run được giữ được phát lại một lần bằng M1 seed 0 của outer fold chứa run đó (amendment 2 E7).
+Độ trễ tính toán chỉ đo cho M1, phương pháp sẽ được đóng gói: mỗi run được giữ được phát lại một lần bằng M1 seed 0 của outer fold chứa run đó (amendment 2 E7).
 Thời gian một step gồm cập nhật feature (kể cả ruff), chấm điểm bằng `gbdt.py` và cập nhật ℓ_k, W_k, đo bằng `time.perf_counter`; kết quả báo p50, p95 và p99, gộp và theo scaffold.
 Với mini-SWE-agent, các feature suy ra từ nội dung sửa được tính rồi mới để trống, như khi dựng bảng feature, nên thời gian đo gồm cả phần ruff của chúng.
 Phép tự kiểm cho thấy W_k phát lại khớp thống kê của M1 trong lần train cuối trên mọi step, với sai số tuyệt đối lớn nhất bằng 0, và ruff không lần nào trả về giá trị rỗng (run E2).
-Đây là độ trễ của phép phát lại trên một laptop (mục 6.10), không phải của plugin chạy trong hook; RQ4 thuộc bản sau của bài (mục 9.3).
+Đây là độ trễ tính toán của phép phát lại trên một laptop (mục 6.10), không phải của plugin chạy trong hook; RQ4 thuộc bản sau của bài (mục 9.3).
 
 ## 6.9 Pre-registration và sai lệch
 
+Các văn bản đăng ký là pre-registration nội bộ: mốc thời gian là commit git trong repo của dự án, không phải một sổ đăng ký bên ngoài.
 Mốc thời gian của các văn bản đăng ký:
 
-- Phần A commit `1241f2a` ngày 2026-10-20, trước khi đếm số liệu P0; amendment 1 của Phần A commit `069d3e0` cùng ngày, trước khi có feature.
+- Phần A commit `1241f2a` ngày 2026-10-20, trước khi đếm số liệu P0, giai đoạn chỉ đếm số run theo quần thể, kiểm các điều kiện dữ liệu đã đăng ký và ghép với nhãn Failure as a Process, không train mô hình nào; amendment 1 của Phần A commit `069d3e0` cùng ngày, trước khi có feature.
 - Phần B chốt ở `36dbd4c` ngày 2026-10-21, trước mọi metric tính theo nhãn, với code ghim `a18de8c`; amendment 1 của Phần B chốt ở `7199213` cùng ngày, trước P3.
 - Amendment 2 chốt ở `a53163a` ngày 2026-10-22, sau P3 và trước P4.
 - Fold test được mở lần đầu ở run đánh giá E1, ngày 2026-10-22.
 
-Bảng 4 liệt kê mọi sai lệch so với các văn bản này, theo thứ tự thời gian.
+Bảng 5 liệt kê mọi sai lệch so với các văn bản này, theo thứ tự thời gian.
 Không có amendment 3, và M1 không bị sửa sau khi thấy kết quả trên fold test (amendment 2 E9).
 
-Bảng 4. Các sai lệch so với pre-registration.
+Bảng 5. Các sai lệch so với pre-registration.
 
 | # | Sai lệch | Nguồn | Lúc xảy ra | Xếp loại |
 |---|---|---|---|---|
 | 1 | Loại run có `solved` không xác định; gộp trajectory trùng, loại nhóm trùng mâu thuẫn; cải tiến adapter | Amendment 1 của Phần A; #12 | P1, trước P2 | Amendment trước khi có feature, mô hình hay kết quả |
-| 2 | Bổ sung chi tiết cài đặt và sửa sau code review; B1 theo bản gốc, khóa action của `think`, u_min của B4 theo scaffold (#14); quy tắc ảnh chụp màn hình Terminus2, giữ B4 trong họ chính (#15) | Phần B, "Thay đổi so với bản nháp" | Trước khi chốt Phần B; không nhìn nhãn | Thay đổi bản nháp mà Phần B §10 cho phép; #14, #15 do user quyết |
+| 2 | Bổ sung chi tiết cài đặt và sửa sau code review; B1 theo bản gốc, khóa action của `think`, u_min của B4 theo scaffold (#14); quy tắc ảnh chụp màn hình Terminus2, giữ B4 trong họ chính (#15) | Phần B, "Thay đổi so với bản nháp" | Trước khi chốt Phần B; không nhìn nhãn | Thay đổi bản nháp mà Phần B §10 cho phép; #14, #15 do tác giả quyết định |
 | 3 | Code B3 sửa sau mốc ghim: runner chạy theo lô, chỉ bắt lỗi chấm dự kiến | Commit `79e574d`, `4783aee`; amendment 1 E2 | Trước P3 | Chi tiết cài đặt; có test lô bằng lẻ |
 | 4 | Làm rõ điểm dừng (i); quy tắc run lỗi và cấu hình lỗi; đính chính một câu lý do của B4 | Amendment 1 của Phần B; #16 | Trước P3 | Amendment trước khi có metric theo nhãn |
 | 5 | Mười ô baseline có PFA điểm > α trên nửa đo được ghi nhận, không debug | #17 | Sau P3, trước P4 | Không đổi thủ tục (mục 9.4) |
@@ -169,9 +180,10 @@ Bảng 4. Các sai lệch so với pre-registration.
 | 8 | Sửa theo code review của P4: đếm ô h = 0, cờ A20, đếm a = T, ghi phiên bản thư viện | Commit `69a5f11`; báo cáo P4 §1.3 | Trước các run P4 | Cài đặt theo thiết kế P4 |
 | 9 | Thêm giá trị từng seed của hai section vào phụ lục báo cáo | Commit `3ae69f9`; #19 | Sau E1 | Lỗi code theo amendment 2 E9.1; không chạy lại E1, không số nào đổi |
 | 10 | Mục "các ô có số thuận chiều hơn M1": tiêu chí chọn sau khi thấy E1 | #19; báo cáo P4 §7 | Sau E1 | Phần trình bày, không phải phân tích mới (mục 7.7) |
-| 11 | Run mô tả `p1-describe-arxiv`: số run vi phạm τ ≤ `step_count`, độ dài run | #22 | Sau E1, khi viết bản thảo | Số mô tả dữ liệu mà Phần A §5 yêu cầu; không đọc kết quả của phương pháp nào |
+| 11 | RQ4, độ trễ mỗi tool call khi M1 chạy như plugin, để cho bản sau | #21 | Sau E1, khi chốt phạm vi bản arXiv v1 | Phạm vi báo cáo; không đổi thủ tục hay số nào |
+| 12 | Run mô tả `p1-describe-arxiv`: số run vi phạm τ ≤ `step_count`, độ dài run | #22 | Sau E1, khi viết bản thảo | Số mô tả dữ liệu mà Phần A §5 yêu cầu; không đọc kết quả của phương pháp nào |
 
 ## 6.10 Môi trường
 
-Mọi run chạy trên một laptop i5-8300H, 16 GB RAM, Windows 10, với Python 3.10.0, LightGBM 4.6.0 và ruff 0.15.12 (`env.txt` của các run; báo cáo P4 §1.1).
-Mọi run dùng cho số liệu có `code_dirty: false`; phiên bản đủ của các thư viện, môi trường riêng của B3, và danh sách run kèm commit nêu ở phụ lục.
+Mọi run chạy trên một laptop i5-8300H, 16 GB RAM, Windows 10, với Python 3.10.0, LightGBM 4.6.0 và ruff 0.15.12 (tên CPU và RAM theo báo cáo P4 §1.1; phiên bản theo `env.txt` của các run, Bảng A20).
+Mọi run dùng cho số liệu có `code_dirty: false`; phiên bản đủ của các thư viện, môi trường riêng của B3, và danh sách run kèm commit nêu ở Bảng A20.

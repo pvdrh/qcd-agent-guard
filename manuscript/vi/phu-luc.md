@@ -1,7 +1,7 @@
 # Phụ lục
 
 Phụ lục gồm sáu mục: dữ liệu và feature (A), baseline và tune (B), quy tắc tính metric (C), bảng bổ sung của RQ2 (D), mười phân tích độ nhạy (E), môi trường và các run (F).
-Bảng A1–A3 viết tay; các bảng khác sinh từ run E1 bằng `make_tables.py`, mỗi ô ghi trung bình ± độ lệch chuẩn qua 5 seed và CI 95% (mục 6.6), α = 0,1 trước α = 0,05.
+Bảng A1–A3 viết tay; các bảng khác sinh bằng `make_tables.py`, từ run E1 trừ Bảng A21 (từ các run tune), và ô của bảng sinh từ E1 ghi trung bình ± độ lệch chuẩn qua 5 seed và CI 95% (mục 6.6), α = 0,1 trước α = 0,05.
 Bảng giữ phạm vi gộp, trừ khi cách đọc cần từng scaffold; các hàng khác, gồm giá trị từng seed, nằm ở phụ lục của báo cáo P4 (`docs/2026-10-22-p4-results/phu-luc.md`).
 Phụ lục không thêm diễn giải; phần đọc kết quả nằm ở chương 07 và 08.
 
@@ -101,7 +101,7 @@ Kết quả ở `results/p2-ruff-fragments/20261021-103733_seed0` cho 8 mã khô
 
 ### B.1 Baseline
 
-Mục này bổ sung phần định nghĩa mà Bảng 3 (mục 6.3) chưa có (thiết kế P2 §4; #14, #15).
+Mục này bổ sung phần định nghĩa mà Bảng 4 (mục 6.3) chưa có (thiết kế P2 §4; #14, #15).
 
 **B1 và B1′** port từ `openhands/controller/stuck.py` ở commit `18365e0` [@wang2025openhands], bản V0, xét toàn bộ lịch sử run, gồm ba luật:
 
@@ -109,7 +109,7 @@ Mục này bổ sung phần định nghĩa mà Bảng 3 (mục 6.3) chưa có (t
 - luật 2: 3 action cuối giống nhau và 3 observation cuối đều là lỗi;
 - luật 4: mẫu xen kẽ trên 6 step.
 
-Luật 3 và luật 5 cần message action hay bước condensation, mà chuỗi step không có.
+Luật 3 và luật 5 cần message action hay sự kiện condensation, mà chuỗi step không có.
 Hai action giống nhau khi có cùng khóa action, còn bản gốc so thêm `thought`; observation shell so theo (lệnh, exit code), hoặc theo (lệnh, observation) khi không có exit code (#14).
 Observation lỗi của luật 2 theo `ErrorObservation` của bản gốc: step rejected, hoặc output python kết thúc bằng cùng một trong 3 thông báo SyntaxError; lỗi editor không tính (#14).
 B1 dùng s_k = max(r1_k/4, r2_k/3, r4_k/6), với r1, r2, r4 là độ dài phần đuôi thỏa luật tương ứng, nên s_k ≥ 1 khi và chỉ khi có luật kích hoạt.
@@ -124,15 +124,15 @@ Theo tác giả, kênh e là embedding hash 32 chiều của văn bản; kênh m
 Monitor được fit one-class trên run S của tập train, giữ split nội bộ 85/15 của tác giả, và thống kê là max qua các kênh của điểm CUSUM từng step.
 B3 thiếu token-surprisal, log latency và kênh content-grounding g của telemetry đầy đủ [@dubey2026, tr. 4]; mục 9.2 bàn hệ quả.
 
-**B4** cài lại monitor FSM cycle-rate của Cho et al. [@cho2026], với 6 ký hiệu activity do đề tài đặt: edit (step edit, lệnh shell ghi file), search (`search_*`, `find_file`, `grep`, `rg`, `find`, `ag`, `ack`), navigate (các step view còn lại, `cat`, `head`, `tail`, `less`, `nl`, `ls`, `tree`, `pwd`, `git` với `diff`, `status`, `log`, `show`), submit (finish, `submit` và lệnh submit của mini-SWE-agent), assistant (think, rejected, other), execute (lệnh còn lại).
-Gọi u_k là số ký hiệu phân biệt trong step 1, …, k, và L_k là độ dài chuỗi cùng ký hiệu liên tiếp kết thúc ở k; thống kê là s_k = 1[k ≥ w] · max(cycle_k · 1[u_k ≥ u_min], 1 − 1/L_k), với cycle_k = 1 − u_k/k là công thức của đề tài.
+**B4** là heuristic tỷ lệ chu trình, cài lại theo mô tả monitor FSM cycle-rate của Cho et al. [@cho2026], với 6 ký hiệu activity do bài đặt: edit (step edit, lệnh shell ghi file), search (`search_*`, `find_file`, `grep`, `rg`, `find`, `ag`, `ack`), navigate (các step view còn lại, `cat`, `head`, `tail`, `less`, `nl`, `ls`, `tree`, `pwd`, `git` với `diff`, `status`, `log`, `show`), submit (finish, `submit` và lệnh submit của mini-SWE-agent), assistant (think, rejected, other), execute (lệnh còn lại).
+Gọi u_k là số ký hiệu phân biệt trong step 1, …, k, và L_k là độ dài chuỗi cùng ký hiệu liên tiếp kết thúc ở k; thống kê là s_k = 1[k ≥ w] · max(cycle_k · 1[u_k ≥ u_min], 1 − 1/L_k), với cycle_k = 1 − u_k/k là công thức của bài.
 w = ⌈0,1 × độ dài trung bình của trace train⌉, theo giai đoạn khởi động của bài gốc [@cho2026, tr. 36]; u_min ∈ {2, …, 6} được chọn riêng cho từng scaffold (#14).
-Ở ngưỡng 0,778 của bài gốc [@cho2026, tr. 8], s_k > 0,778 khi và chỉ khi cycle_k > 0,778 với u_k ≥ u_min, hoặc L_k ≥ 5.
+Ở ngưỡng 0,778 của bài gốc [@cho2026, tr. 8] và với k ≥ w, s_k > 0,778 khi và chỉ khi cycle_k > 0,778 với u_k ≥ u_min, hoặc L_k ≥ 5.
 Vì u_k ≤ 6, cycle_k tiến tới 1 khi k tăng, nên theo công thức, B4 gần với một bộ đếm step; B0 là đối chứng cho tính chất này.
 
 ### B.2 Không gian tham số
 
-Bảng A3 chép phụ lục của Phần B.
+Bảng A3 chép phụ lục của Phần B; cấu hình đã chọn ở từng outer fold nằm ở Bảng A21 (mục F).
 M2 thay giá trị thiếu bằng trung vị kèm cờ thiếu, rồi chuẩn hóa feature; mọi bước này fit trên tập train.
 
 Bảng A3. Không gian tham số của từng phương pháp (Phần B, phụ lục).
@@ -165,7 +165,7 @@ Bảng A4. PFA theo run kèm CI Clopper–Pearson, theo scaffold, phương pháp
 Mỗi ô kèm kỳ vọng tham chiếu e, là trung bình qua 5 outer fold của 1 − r/(n+1), bằng 0 khi h = +∞, với trọng số là số task test có run S; e chỉ phụ thuộc scaffold và α.
 Ô bị gắn cờ "vượt α ngoài nhiễu lấy mẫu test" khi cận dưới CI của PFA theo trọng số task lớn hơn α; CI này có điều kiện theo 5 tập hiệu chỉnh cố định, nên cờ không kiểm định đảm bảo biên.
 
-Bảng A5. Kỳ vọng tham chiếu e theo scaffold ([pl-pfa-ky-vong.md](../tables/pl-pfa-ky-vong.md)).
+Bảng A5. Kỳ vọng tham chiếu e theo scaffold, và chín ô có PFA điểm lớn hơn α nhưng cận dưới CI không lớn hơn α ([pl-pfa-ky-vong.md](../tables/pl-pfa-ky-vong.md)).
 
 **F1 theo README** tính trên 913 run của tập con `verified`, theo code trong README của CodeTraceBench, với P = {τ̂} khi có báo động, kể cả báo sớm, và P = ∅ khi không có báo động hoặc run lỗi.
 Vì vậy F1 của một run bằng 2/(|G| + 1) khi τ̂ ∈ G và bằng 0 khi ngược lại; giá trị báo là trung bình qua các run.
@@ -218,12 +218,13 @@ Bảng A16. Độ nhạy 6 ([pl-do-nhay-6.md](../tables/pl-do-nhay-6.md)).
 
 **Độ nhạy 7** thay τ bằng τ′ = t_err trên 632 run thất bại (F⁺ và F⁰; 84 task) của phần TB ghép được với Failure as a Process [@zhao2026faap], và chỉ báo số tổng hợp (#11).
 Theo README của repo tác giả, chưa đối chiếu nguyên văn, trường `t_commit` ứng với t_lock và `t_surface` ứng với t_obs; sàn quan sát được t_surface − t_err có trung vị 5 step, trung bình 10,719 và IQR 10,250 trên 488 run có cả hai trường.
+Phần ghép gồm 226 run thất bại ở OpenHands, 208 ở Terminus2 và 198 ở mini-SWE-agent; báo trước t_commit là tỷ lệ run có a < t_commit trên cả 632 run, và thời gian báo trước là t_commit − a trên các run đó.
 
 Bảng A17. Độ nhạy 7; cột cuối là tỷ lệ phát hiện theo τ′ trên riêng run F⁰ ([pl-do-nhay-7.md](../tables/pl-do-nhay-7.md)).
 
-**Độ nhạy 8**, biến thể M1k, nằm ở Bảng 7 (mục 7.2).
+**Độ nhạy 8**, biến thể M1k, nằm ở Bảng 8 (mục 7.2).
 
-**Độ nhạy 9** báo phân bố a/T theo 10 khoảng đều (Bảng A18), và metric của F⁺ ở nhóm τ = 1 và τ > 1 cùng tỷ lệ báo sớm của M1 và A3 (Bảng A19); cờ A20 không kích hoạt, vì tỷ lệ báo sớm / (báo sớm + phát hiện) của M1 ở α = 0,1 là 0,193 (amendment 2 E5.8; báo cáo P4 §1.4).
+**Độ nhạy 9** báo phân bố a/T theo 10 khoảng đều (Bảng A18), và metric của F⁺ ở nhóm τ = 1 và τ > 1 cùng tỷ lệ báo sớm của M1 và A3 (Bảng A19); tỷ lệ báo sớm / (báo sớm + phát hiện) của M1 ở α = 0,1 là 0,193, dưới ngưỡng 0,5 mà amendment 2 E5.8 đặt để gắn cờ (báo cáo P4 §1.4).
 
 Bảng A18. Độ nhạy 9: phân bố a/T trên run S và run F⁺ có báo động ([pl-do-nhay-9-vi-tri.md](../tables/pl-do-nhay-9-vi-tri.md)).
 
@@ -236,3 +237,9 @@ Bảng A19. Độ nhạy 9: nhóm τ = 1 và nhóm τ > 1; báo sớm của M1 v
 Bảng A20 liệt kê môi trường của run E1 theo `env.txt` và `params.json`, trong đó các mục `dubey_*` là môi trường riêng của B3, và 11 run nguồn của số liệu trong bài, đều có `code_dirty: false`, kèm commit code.
 
 Bảng A20. Môi trường của E1 và các run nguồn ([pl-moi-truong.md](../tables/pl-moi-truong.md)).
+
+Hai run `p3-b3-timing` trong Bảng A20 đo thời gian và bộ nhớ khi chạy B3 ở P3, để lập kế hoạch tính toán; thân bài không dẫn số nào từ hai run này.
+
+Bảng A21 cho cấu hình được chọn ở từng outer fold, theo `selected` và `configs` trong `params.json` của hai run tune của P3 và run tune ablation của P4.
+
+Bảng A21. Cấu hình đã chọn ở từng outer fold ([pl-cau-hinh.md](../tables/pl-cau-hinh.md)).

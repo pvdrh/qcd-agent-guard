@@ -19,7 +19,7 @@ Quy ước: giữ thuật ngữ tiếng Anh, lần đầu xuất hiện trong m�
 | Tool call | — | tool call (lời gọi công cụ) | |
 | Decisive error | t_err | lỗi quyết định | Theo Failure as a Process (2607.09510) — chưa xác minh |
 | Lock-in | t_lock | điểm không cứu được | Theo Failure as a Process (2607.09510) — chưa xác minh |
-| Lead time | — | thời gian báo trước | Khoảng cách từ lúc báo động đến t_lock |
+| Lead time | — | thời gian báo trước | Khoảng cách từ lúc báo động đến t_lock. Dữ liệu của Failure as a Process ghi mốc này ở trường `t_commit` (theo README của repo tác giả, chưa đối chiếu nguyên văn), nên các bảng của bài dùng tên t_commit |
 | Conformal calibration | — | hiệu chỉnh conformal | |
 | Calibration bank | — | tập hiệu chỉnh | Run S của một scaffold trong fold hiệu chỉnh, mỗi task rút 1 run; dùng để đặt ngưỡng (Phần B §3) |
 | Pushback | — | phản đối của user | Theo SWE-chat (2604.20779) |
@@ -106,7 +106,7 @@ Quy ước: giữ thuật ngữ tiếng Anh, lần đầu xuất hiện trong m�
 | Conformal martingale | S_n | conformal martingale | Martingale dựng từ p-value conformal qua betting function; theo bất đẳng thức Ville, P(∃n: S_n ≥ C) ≤ 1/C dưới mọi phân phối exchangeable (Volkhonskiy et al. 2017) — chưa xác minh |
 | Operating point | — | điểm vận hành | Cặp (PFA, tỷ lệ phát hiện) mà một ngưỡng tạo ra; trong bài, ngưỡng đặt theo α (mục 8.5) |
 | Sensitivity analysis | — | phân tích độ nhạy | Mười phân tích đăng ký trước ở Phần B §8, gọi theo số thứ tự (ví dụ độ nhạy 5a); kết quả ở phụ lục, bàn ở mục 8.2, 8.3 |
-| Latency | — | độ trễ tính toán | Thời gian tính mỗi step của detector, đo bằng phát lại (mục 6.8, 7.6); chương 07 gọi tắt là độ trễ. Khác độ trễ phát hiện a − τ |
+| Latency | — | độ trễ tính toán | Thời gian tính mỗi step của detector, đo bằng phát lại (mục 6.8, 7.6). Luôn viết đủ "độ trễ tính toán"; "độ trễ" không kèm định ngữ là độ trễ phát hiện a − τ |
 | Prefix monitor | — | prefix monitor | Monitor chỉ đọc t step đầu của trajectory và trả lời ở từng điểm cắt; ở Failure as a Process là một LLM (mục 3.1, 8.4) |
 | Threats to validity | — | mối đe dọa tới tính hợp lệ | Các yếu tố có thể làm kết quả sai lệch hoặc không khái quát được; chương 09 xếp theo bốn loại ở bốn dòng dưới |
 | Internal validity | — | tính hợp lệ nội tại (internal validity) | Chênh lệch đo được đến từ phương pháp hay từ cách tiến hành thực nghiệm (mục 9.1) |
@@ -132,3 +132,21 @@ Quy ước: giữ thuật ngữ tiếng Anh, lần đầu xuất hiện trong m�
 | One-hot | — | one-hot | Mã hóa một biến phân loại thành các cờ 0/1, mỗi giá trị một cờ (`p_kind_*`; kênh m của Dubey) |
 | Dedent | — | dedent | Bỏ phần thụt lề chung của mọi dòng trước khi chạy ruff trên đoạn code (`textwrap.dedent`; thiết kế P2 §2.4) |
 | Hash embedding | — | embedding hash | Theo Dubey (arXiv 2608.02464), chưa xác minh: vector tất định từ các char-3-gram được băm, không dùng model; là kênh e của B3 |
+| Detection delay | a − τ | độ trễ phát hiện; gọi tắt "độ trễ" | Số step từ τ tới báo động trên run phát hiện; khác độ trễ tính toán (mục 4.4) |
+| Step-level annotation | — | nhãn theo step | Nhãn `incorrect`, `unuseful` mà CodeTraceBench gán cho từng step; khác "nhãn step" y dùng để train (mục 2.3) |
+| Pooled scope | — | phạm vi gộp | Mọi run của 4 scaffold; endpoint chính đo ở phạm vi này (mục 4.5) |
+| Recalibration | — | hiệu chỉnh lại | Đặt lại ngưỡng split conformal trên run S của scaffold đích, không train lại mô hình (RQ3, mục 6.5) |
+| Adapter | — | adapter | Code đổi trajectory của một scaffold, hay đầu vào của một baseline, sang định dạng mà pipeline dùng (phụ lục A.1, B.1) |
+| Episode (Terminus2) | — | episode | Một lượt của Terminus2: một response chứa một lô lệnh, cùng màn hình trả về sau lô đó (phụ lục A.1) |
+| Content grounding (Dubey) | g | kênh content-grounding | Theo Dubey (arXiv 2608.02464), chưa xác minh: 9 chiều về mức bám nội dung, thêm ở bản v4 của monitor; B3 không dùng (mục 9.2) |
+| Token surprisal (Dubey) | u | token-surprisal | Theo Dubey, chưa xác minh: các đại lượng tính từ log-prob token của LLM agent; B3 không dùng vì trace không có log-prob |
+| Telemetry | — | telemetry | Các tín hiệu mà monitor đọc từ mỗi bước của agent; ở Dubey gồm embedding văn bản, token-surprisal, hành động, latency và cờ lỗi |
+| Gate (Doomed from the Start) | — | cổng | Điểm quyết định dừng hay chạy tiếp ở một vòng đầu của episode (mục 3.2) |
+| Lint | — | lint | Phân tích tĩnh mã nguồn để tìm lỗi cú pháp, lỗi logic đơn giản và mẫu không an toàn; ở bài là ruff với nhóm luật E9, F, S (mục 5.2) |
+| Finite-state machine | FSM | máy trạng thái hữu hạn (FSM) | Ở Cho et al.: dựng từ trace, mỗi trạng thái ứng với một activity; B4 dùng tỷ lệ chu trình trên chuỗi activity (mục 6.3) |
+| Warm-up | w | giai đoạn khởi động | Số step đầu mà B4 chưa báo động: w = ⌈0,1 × độ dài trung bình của trace train⌉ (phụ lục B.1) |
+| In-sample threshold | — | ngưỡng trong mẫu | Ngưỡng dùng khi tune: cặp nhỏ thứ ⌈0,9·n⌉ của mọi run S trong fold validation, không có đảm bảo (mục 6.3) |
+| Gradient-boosted decision trees | GBDT | GBDT (cây quyết định tăng cường gradient) | Bộ chấm điểm của M1, cài bằng LightGBM (mục 5.3) |
+| Detector | — | detector | Thủ tục online gồm thống kê theo step và ngưỡng, cho báo động đầu tiên a (mục 4.3) |
+| Error-critical step | — | error-critical step | Theo CodeTracer: "the earliest decision that triggers the downstream cascade"; khác τ của bài (mục 4.2) |
+| Interquartile range | IQR | khoảng tứ phân vị (IQR) | Hiệu giữa phân vị 75 và phân vị 25 |

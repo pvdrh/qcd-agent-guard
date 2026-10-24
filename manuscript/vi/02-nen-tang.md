@@ -7,7 +7,7 @@ Mỗi kết quả lý thuyết được nêu kèm điều kiện của nó trong
 
 Bài toán phát hiện thay đổi nhanh nhất (QCD) cổ điển xét một dãy quan sát độc lập X_1, X_2, …: các quan sát trước thời điểm thay đổi m có mật độ f₀, từ quan sát thứ m trở đi có mật độ f₁; f₀ và f₁ đã biết, còn m chưa biết [@lorden1971, tr. 1897; @moustakides1986, tr. 1379].
 Với quy tắc phát hiện là một thời điểm dừng N (stopping time) [@moustakides1986, tr. 1379], Lorden đo độ trễ theo trường hợp xấu nhất, Ē₁N = sup_m ess sup E_m[(N − m + 1)⁺ | X_1, …, X_{m−1}], tức lấy cận trên cả theo m lẫn theo các quan sát trước m [@lorden1971, eq. (1), tr. 1897].
-Báo động giả được kiểm soát bằng ràng buộc E₀N ≥ γ, với E₀ là kỳ vọng khi không có thay đổi; E₀N chính là ARL₀ [@lorden1971, tr. 1897–1898].
+Báo động giả được kiểm soát bằng ràng buộc E₀N ≥ γ, với E₀ là kỳ vọng khi không có thay đổi; E₀N chính là độ dài chạy trung bình khi không có thay đổi, ARL₀ [@lorden1971, tr. 1897–1898].
 Bài toán tối ưu là tìm N có Ē₁N nhỏ nhất trong các thời điểm dừng thỏa ràng buộc này [@moustakides1986, tr. 1379]; gọi infimum đó là n(γ).
 
 Thủ tục CUSUM của Page [@page1954] dùng thống kê T_n = max(0, T_{n−1} + log[f₁(X_n)/f₀(X_n)]) và báo động lần đầu T_n vượt một ngưỡng [@lorden1971, eq. (2)–(3), tr. 1897–1898; @moustakides1986, eq. (4)–(5), tr. 1380].
@@ -62,7 +62,7 @@ Bài lấy τ là step `incorrect` đầu tiên của run; đây là định ngh
 Nhãn có các giới hạn sau, bàn ở mục 9.2.
 Tác giả CodeTracer nêu rằng các nhãn "incorrect", "unuseful" và "error critical" vẫn phụ thuộc cách hiểu của người gán, nhất là với trajectory dài [@li2026codetracer, tr. 11].
 Hệ số κ nói trên đo trên nhãn error-critical step, không đo trên τ.
-Số trajectory giữa bài CodeTracer và card lệch nhau, và 13/33 nhóm trajectory trùng được gán τ hoặc quần thể khác nhau giữa các bản (mục 6.1).
+Số trajectory giữa bài CodeTracer và card lệch nhau, và 13/33 nhóm dòng manifest có cùng nội dung trajectory được gán τ hoặc quần thể khác nhau giữa các dòng (mục 6.1).
 Bộ Traverse có nhãn lỗi đầu tiên do hai người gán độc lập, trên một tập trajectory lấy một phần từ CodeTracer (mục 3.1); bài chưa đối chiếu τ với nhãn này.
 
 Cả ba nền tảng đã xuất hiện trong giám sát agent (mục 3.2): CURA dùng CUSUM [@kumar2026cura, tr. 4], PrefixGuard v2 dùng split conformal trên giá trị lớn nhất của run thành công [@huang2026prefixguard, v2, tr. 18–19], và E-valuator ước tỷ số mật độ bằng bộ phân loại [@sadhuka2025evaluator, tr. 6].

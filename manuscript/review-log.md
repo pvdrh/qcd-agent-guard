@@ -1247,3 +1247,99 @@ Việc Task 16 nhận từ các chương trước mà báo cáo không nêu: tha
 ### Trạng thái
 
 - 2026-10-24: dừng ở bước 2, hỏi user Q1–Q3 trước khi sửa.
+- 2026-10-24: user chọn (a) cho cả ba câu (AskUserQuestion): Q1 giữ phạm vi v1 (không run mới, không metric mới trên fold test, không amendment 3; các phân tích reviewer đề nghị ghi thành giới hạn ở chương 09 và hướng tiếp theo ở chương 10); Q2 giữ cấu trúc ba đóng góp, nêu rõ kết quả âm ở 1.3, tóm tắt và kết luận, đưa số đã đăng ký từ phụ lục lên thân bài, bỏ "nhanh nhất" khỏi từ khóa; Q3 không xếp kênh g của B3 thành sai lệch, giữ ở giới hạn 9.2.
+
+### Kết quả xử lý (bước 2)
+
+Commit: `3567e0a` (code: bảng cấu hình đã chọn, chín ô PFA, escape dấu |) và commit "docs(manuscript): review độc lập toàn bài và các sửa đổi" (các chương, glossary, claim, citation). Sau các sửa: `check_numbers.py` lỗi 0 trên 39 tệp, 221 claim; grep C6 chỉ còn "đầu tiên" (thuật ngữ) và "chứng minh" theo nghĩa toán học (02:15) hay phủ định (08:42).
+
+| ID | Kết quả | Chỗ sửa |
+|---|---|---|
+| F01 | Đã sửa phần mô tả; phần cần phân tích mới ghi thành giới hạn (Q1 (a)) | 7.1 (số theo scaffold của Bảng A8, hai mức α), 8.1, 1.4, 10, tóm tắt; 06 nêu B3 fit gộp bốn scaffold; 9.2 nêu nguyên nhân B3 thấp ở mini-SWE-agent chưa được tìm; 10 thêm vào hướng tiếp theo |
+| F02 | Đã sửa | 7.1 (`verified`, SWE), 8.2 (nhóm T > 49), 7.7, 1.3, 1.4, 10; tóm tắt nêu ưu thế với B3 không có trên `verified` |
+| F03 | Đã sửa phần mô tả; phần theo backbone, theo scaffold × nhóm task, hiệu chỉnh theo nhóm ghi thành giới hạn | 4.3, 7.1, 8.1, 9.3, 9.4 (kèm tiền lệ của CURA), 1.2, 1.4, 10, tóm tắt |
+| F04 | Đã sửa | 7.3 (thêm số của SWE-agent và mini-SWE-agent ở α = 0,05, việc của Task 11), 8.1, 1.4, 10, tóm tắt; bỏ cụm "quanh α" |
+| F05 | Đã sửa theo Q2 (a); metric mới không làm | 1.3 (kết quả âm ở đóng góp 2), 8.1 (M1 ở đầu dưới của phát hiện-trong-3), 8.3 (báo trước t_commit của M1, B0, B2, B4), 8.5 (đoạn hàm ý: không phân biệt được với B0; M1 báo sớm hơn B0 trên run cả hai cùng phát hiện; hành động sau báo động chưa được đánh giá); từ khóa bỏ "phát hiện thay đổi nhanh nhất" |
+| F06 | Đã sửa phần câu chữ; công bố bản lưu trữ có DOI để Task 18 | 06 mở đầu (định nghĩa P0–P4, run E1, E2, ký hiệu #n), 6.9 ("pre-registration nội bộ"), 1.3 |
+| F07 | Đã sửa phần câu chữ; dịch τ và kiểm nội dung step τ ghi thành giới hạn | 9.2 |
+| F08 | Đã sửa | Bảng A21 mới (`pl-cau-hinh.md`); 5.3, 6.3, 7.2, 8.1, 9.2, 1.4, 10 ghi "ở hai outer fold" |
+| F09 | Đã sửa | Tóm tắt bỏ câu A4 (để giữ 300 từ); 1.4, 7.2, 8.1, 10 giữ kèm caveat |
+| F10 | Đã sửa | 5.2, 9.2 |
+| F11 | Đã sửa | 8.2 |
+| F12 | Đã sửa | 1.1 (EarlyEval, Fail-Fast, StopLoss), 3.2 (k* đối chiếu người trên 150 trajectory), Bảng 1, 3.5 (láng giềng gần nhất) |
+| F13 | Đã sửa | 1.3, 3.5 |
+| F14 | Đã sửa | Bảng 1 thêm Schirmer et al.; 16 công trình |
+| F15 | Đã sửa phần câu chữ; phân bố theo từng lần hiệu chỉnh trên fold test ghi thành giới hạn | 7.3, 8.1, 9.4, 1.4, 10, tóm tắt ("trung bình") |
+| F16 | Đã sửa | 6.1 (luồng lọc theo data card §4) |
+| F17 | Đã sửa | Bảng A5 thêm bảng con chín ô (khớp báo cáo P4), 7.1 |
+| F18 | Đã sửa | 6.3, 9.1 |
+| F19 | Đã sửa | 6.9 |
+| F20 | Đã sửa | Phụ lục E (số run ghép theo scaffold, định nghĩa hai cột về t_commit), 8.3 |
+| F21 | Đã sửa phần bàn; τ giả ghi thành giới hạn | 8.2, 9.2, 10 |
+| F22 | Đã sửa phần câu chữ; biến thể train bằng nhãn kết cục run ghi thành giới hạn (đã có trong hướng tiếp theo) | 9.2 (gồm số 35% của P0, kèm quần thể), 1.4, 10, tóm tắt |
+| F23 | Đã sửa | 3.5, 6.5, 7.3, 8.1, 10 |
+| F24 | Đã sửa | 9.3 |
+| F25 | Đã sửa | Bảng 5 thêm dòng 11 (RQ4); 9.5 |
+| F26 | Đã sửa | 3 (mở đầu): cách quét, cách đếm 23 công trình |
+| F27 | Đã sửa phần câu chữ; báo động trên run S theo tầng độ dài ghi thành giới hạn | 8.2, 9.2, 10 |
+| F28 | Đã sửa | 9.2 |
+| F29 | Đã sửa phần câu chữ; PFA khớp nhau cho RQ1 ghi thành giới hạn | 7.2, 8.1, 9.2 |
+| F30 | Đã sửa | Tóm tắt, 1.4 |
+| F31 | Đã sửa | 7.4 |
+| F32 | Đã sửa | Bảng 4, 6.3, phụ lục B.1, tóm tắt ("heuristic tỷ lệ chu trình") |
+| F33 | Đã sửa | 6.5, 9.3, 10 |
+| F34 | Đã sửa phần câu chữ; đo lại có tách ruff ghi thành giới hạn | 7.6, 9.3 |
+| F35 | Đã sửa | 11 (Claude soạn, tác giả duyệt; lượt review độc lập; chưa có người kiểm độc lập code ngưỡng và metric) |
+| R01 | Để Task 17 | User tra citation |
+| R02 | Để Task 18 | Tiêu đề, sau khi chốt cách đóng khung |
+| R03 | Để Task 18, Task 20 | Các chỗ "[Chờ" |
+| R04 | Để Task 18 | Licence của dữ liệu |
+| R05 | Để Task 19 | Nhúng bảng khi dựng bản đăng |
+| T01 | Đã sửa | 9.2 |
+| T02 | Đã sửa | Glossary ("độ trễ phát hiện", "độ trễ tính toán"); 4.4, 6.8, 7.6 và mở đầu chương 07 |
+| T03 | Đã sửa | Chương 03 (29 chỗ "bước" thành "step", giữ "bước suy luận", "bước tự sửa" của Kim et al.), 8.3, 9.2 |
+| T04 | Đã sửa | Glossary ("nhãn theo step"); 1.3, 3.1, 3.5, 9.2 |
+| T05 | Đã sửa | Glossary thêm 18 dòng |
+| T06 | Đã sửa | 2.1 (ARL₀), 4.4 (IQR), 5.1 (GBDT), Bảng 4 (ESN, FSM) |
+| T07 | Đã sửa | Glossary (Lead time ghi tên trường t_commit); 3.1 ("điểm không cứu được") |
+| T08 | Đã sửa | 3.1, 3.3 |
+| T09 | Đã sửa | 5.2 ("phép thử"), 8.4 ("prefix") |
+| T10 | Đã sửa | 5.3 |
+| V01 | Đã sửa | 3.1 |
+| V02 | Đã sửa | 4 (mở đầu), 6.3, phụ lục B.1, 11 |
+| V03 | Đã sửa | Bảng 5 |
+| V04 | Đã sửa | Tóm tắt |
+| V05 | Đã sửa một phần | 4.5 ("Chương 05" thay "Mục 5"); giữ cách gọi "chương 0X" theo tên tệp ở mọi chỗ khác |
+| V06 | Đã sửa | 2.3, 6.1, 9.2 |
+| C01 | Đã sửa | Đánh số lại bảng thân bài theo thứ tự đọc: Bảng 11 cũ thành Bảng 1, Bảng 1–10 cũ thành Bảng 2–11, Bảng 12 giữ nguyên; `citations.md` theo số mới |
+| C02 | Đã sửa | 5 (mở đầu) trỏ Bảng A20 |
+| C03 | Giữ nguyên vì ghi chú con có câu gốc "0.006 ms/step" (tr. 8); dòng tóm tắt "mỗi trace" của README lệch | — |
+| C04 | Đã sửa | 8.3 gọi tên hai mốc của Executable Prefix Values (step quyết định, điểm không quay lại) |
+| C05 | Đã sửa | 6.10 |
+| C06 | Đã sửa | Phụ lục B.1 thêm k ≥ w |
+| C07 | Đã sửa | `bang-dinh-vi.md` (Bảng A12) escape dấu \|; test mới |
+| C08 | Đã sửa | 6.6 nêu đúng các độ nhạy được bàn (3, 5, 6, 7, 8, 9) |
+| C09 | Đã sửa | 1.4, 8.1, 10 |
+| C10 | Đã sửa | Tóm tắt ("phạm vi gộp") |
+| C11 | Đã sửa | Phụ lục E bỏ tên "cờ A20" |
+| C12 | Đã sửa phần lệch thật; giữ nguyên miền của PrefixGuard vì ghi chú con có SkillsBench (coding) ở v1 tr. 6 | 3.1 (Traverse), 3.2 (CURA, Doomed, StopLoss), 3.3 (Dubey) |
+| C13 | Đã sửa | Phụ lục F: hai run `p3-b3-timing` đo thời gian và bộ nhớ của B3 ở P3 để lập kế hoạch tính toán; thân bài không dẫn số nào từ chúng |
+| C14 | Đã sửa | Tóm tắt ("khi phát lại"), 8.1 ("trung bình") |
+
+Việc Task 16 nhận từ các chương trước: thay "bảng ở phụ lục", "nêu ở phụ lục" bằng số Bảng A hoặc mục phụ lục (5.1, 5.2, 5.7, 6.3, 6.5, 6.6, 6.10, 7.1, 7.5); trỏ từ 3.2 sang 2.1, 2.2; câu 06:51 về kênh của B3 (Q3 (a)); "Peer review simulation" ở 11.
+
+### Độ dài sau khi sửa (văn xuôi, `wc -w`, không tính dòng bảng)
+
+| Tệp | Trước | Sau |
+|---|---|---|
+| 00 | 299 (không tính tiêu đề, từ khóa) | 298 |
+| 01 | 1.548 | 1.806 |
+| 03 | 2.543 | 2.925 |
+| 06 | 2.363 | 2.790 |
+| 07 | 1.915 | 2.555 |
+| 08 | 1.258 | 1.755 |
+| 09 | 1.648 | 2.310 |
+| 10 | 478 | 650 |
+| Phụ lục | 2.796 | 2.974 |
+
+Các chương 02, 04, 05, 11 tăng dưới 100 từ. Phần tăng chủ yếu là số đã đăng ký đưa lên thân bài và các giới hạn mới. Chương 10 vượt ngưỡng dừng 560 của plan Task 14, phụ lục vượt ngưỡng 2.800 của plan Task 15; cả hai do sửa theo review, nêu ở checkpoint bước 4.

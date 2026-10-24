@@ -1,13 +1,13 @@
 # 5. Phương pháp
 
-Chương này mô tả detector đề xuất M1 đủ để cài lại; commit của code dùng cho mọi kết quả nêu ở mục 6.9.
+Chương này mô tả detector đề xuất M1 đủ để cài lại; commit của code dùng cho từng run nêu ở phụ lục F (Bảng A20).
 
 ## 5.1 Tổng quan
 
 Tại mỗi step k, M1 làm năm việc (Hình 2; Phần B §1, §3):
 
 1. tính 49 feature từ step 1, …, k;
-2. bộ chấm điểm GBDT cho margin_k;
+2. bộ chấm điểm GBDT (gradient-boosted decision trees) cho margin_k;
 3. đổi margin_k thành ℓ_k, một xấp xỉ của LLR;
 4. cập nhật thống kê CUSUM W_k;
 5. so cặp (W_k, U) với ngưỡng (h, u_h) của scaffold.
@@ -20,9 +20,9 @@ Khi đánh giá, feature được tính bằng chính hàm cập nhật online, 
 
 ## 5.2 Feature ba kênh
 
-Mỗi step có 49 feature, chia thành ba kênh (Bảng 1); định nghĩa đủ từng feature nêu ở phụ lục.
+Mỗi step có 49 feature, chia thành ba kênh (Bảng 2); định nghĩa đủ từng feature nêu ở phụ lục A.2 (Bảng A2).
 
-Bảng 1. Các nhóm feature theo kênh.
+Bảng 2. Các nhóm feature theo kênh.
 
 | Kênh | Nhóm | Số feature | Tín hiệu chính |
 |---|---|---|---|
@@ -35,10 +35,11 @@ Không có bộ đếm cộng dồn từ đầu run.
 Các bộ đếm chỉ tính trong cửa sổ tối đa 20 step, hoặc trên chuỗi step liên tiếp kết thúc ở k và đặt lại khi chuỗi bị ngắt; khoảng cách tới một sự kiện trước đó bị chặn ở 50; feature tính từ đầu run chỉ là cờ 0/1.
 Lý do: bộ đếm cộng dồn tăng theo k nên đóng vai trò đồng hồ, mà run F⁺ thường dài hơn run S (mục 6.1); một đồng hồ vì vậy cũng tách được hai nhóm mà không nhận ra thay đổi nào.
 Vì cùng lý do, chỉ số step k không phải là feature; biến thể M1k thêm k chỉ để mô tả (mục 6.4).
+Tuy vậy, ngưỡng chặn 50 lớn hơn trung vị độ dài run (mục 6.1), nên trên phần lớn run các feature khoảng cách vẫn tăng theo k, tức vẫn mang một phần thông tin thời gian (mục 9.2).
 
 Nhóm A-edit lấy thao tác sửa file từ tham số của tool sửa file và từ lệnh shell, như heredoc hay `sed -i`.
 Với nội dung mới của file `.py`, ruff 0.15.12 [@ruff] đếm lỗi cú pháp và lỗi thuộc hai nhóm luật F và S.
-Nhiều thao tác sửa chỉ chứa một đoạn của file; với đoạn code, chỉ đếm các mã lỗi ít báo sai khi tách khỏi file, chọn trước bằng một probe trên nội dung step, không dùng nhãn (phụ lục).
+Nhiều thao tác sửa chỉ chứa một đoạn của file; với đoạn code, chỉ đếm các mã lỗi ít báo sai khi tách khỏi file, chọn trước bằng một phép thử trên nội dung step, không dùng nhãn (phụ lục A.3).
 Ở mini-SWE-agent, tỷ lệ thao tác ghi file `.py` tái dựng được nội dung không đạt ngưỡng đã đăng ký (Phần A §9), nên 12 feature suy ra từ nội dung sửa được để trống; các feature dựa trên việc có sửa file vẫn được giữ.
 
 Nhóm A-test nhận ra lần chạy test và đọc kết quả từ dòng tổng kết của 7 framework test, hoặc từ exit code khi không có dòng tổng kết.
@@ -46,7 +47,7 @@ Kênh process mô tả hành vi của agent: loại step; lỗi theo exit code h
 Kênh bám yêu cầu đo mức trùng token giữa action, hoặc lời giải thích của agent, và mô tả task.
 Feature không xác định được ở một step để trống (NaN), và LightGBM xử lý trực tiếp giá trị thiếu.
 
-Mỗi scaffold ghi trajectory theo định dạng riêng; quy tắc tách step của từng scaffold nêu ở phụ lục.
+Mỗi scaffold ghi trajectory theo định dạng riêng; quy tắc tách step của từng scaffold nêu ở phụ lục A.1 (Bảng A1).
 Hai quy tắc khác xuất phát từ cách Terminus2 ghi trajectory.
 Thứ nhất, Terminus2 gửi cả lô lệnh của một episode trong một lần, nên màn hình sau episode chỉ được gắn vào lệnh cuối của lô; gắn vào các lệnh trước sẽ cho feature của step k thấy output của các step sau.
 Thứ hai, khi observation là ảnh chụp toàn màn hình, mọi phép tìm mẫu chỉ chạy trên phần output mới, để lỗi cũ còn trên màn hình không bị đếm lại.
@@ -68,8 +69,8 @@ Vế phải là LLR của một step, cũng là gia số của CUSUM cổ điể
 Thống kê là CUSUM của ℓ_k [@page1954]: W_0 = 0, W_k = max(0, W_{k−1} + ℓ_k − δ), và s_k = W_k (Phần B §3).
 Chặn ±c giới hạn ảnh hưởng của một step lên thống kê; c = ∞ nghĩa là không chặn.
 Drift δ được trừ ở mỗi step, nên W_k chỉ tăng khi ℓ_k > δ.
-Hai tham số c ∈ {3, ∞} và δ ∈ {0; 0,5; 1} được tune cùng tham số của GBDT (mục 6.3).
-Thống kê có giá trị NaN được tính là run lỗi (mục 6.6).
+Hai tham số c ∈ {3, ∞} và δ ∈ {0; 0,5; 1} được tune cùng tham số của GBDT (mục 6.3); cấu hình đã chọn ở từng outer fold nêu ở Bảng A21.
+Run có thống kê bằng NaN được tính là run mà phương pháp gặp lỗi (mục 6.6).
 
 ## 5.4 Ngưỡng split conformal theo scaffold
 
@@ -116,4 +117,4 @@ Cả 25 model (5 seed × 5 outer fold) đều đạt: chênh lệch margin lớn
 ## 5.7 Biến thể M2
 
 M2 giống M1, chỉ khác bộ chấm điểm: logistic regression có phạt L2, với margin_k là giá trị hàm quyết định tuyến tính; M2 chỉ được mô tả, không đưa vào kiểm định (Phần B §1).
-Giá trị thiếu được thay bằng trung vị kèm cờ thiếu và feature được chuẩn hóa, mọi bước biến đổi đều fit trên tập train (Phần B, phụ lục).
+Giá trị thiếu được thay bằng trung vị kèm cờ thiếu và feature được chuẩn hóa, mọi bước biến đổi đều fit trên tập train (Phần B, phụ lục; phụ lục B.2).

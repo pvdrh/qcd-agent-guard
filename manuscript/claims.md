@@ -94,11 +94,11 @@ Mỗi dòng ghim một chuỗi số của bản thảo vào đúng một hàng n
 | 07-ket-qua.md | e1 | section=test; ref=A3; alpha=0.05 | A3 ({p_holm:5}) |
 | 07-ket-qua.md | e1 | section=rq3a; scope=Terminus2; metric=pfa_task; alpha=0.1 | là {mean} [{lo}; {hi}] |
 | 07-ket-qua.md | e1 | section=rq3a; scope=Terminus2; metric=pfa_task; alpha=0.05 | và {mean} [{lo}; {hi}] ở |
-| 07-ket-qua.md | e1 | section=rq3a; scope=mini-SWE-agent; metric=pfa_task; alpha=0.1 | là {mean} [{lo}; {hi}]. |
+| 07-ket-qua.md | e1 | section=rq3a; scope=mini-SWE-agent; metric=pfa_task; alpha=0.1 | là {mean} [{lo}; {hi}] ở |
 | 07-ket-qua.md | e1 | section=rq3a; scope=OpenHands; metric=pfa_task; alpha=0.1 | PFA là {mean} ở |
 | 07-ket-qua.md | e1 | section=rq3a; scope=OpenHands; metric=pfa_task; alpha=0.05 | và {mean} ở |
 | 07-ket-qua.md | e1 | section=rq3a; scope=OpenHands; metric=detect; alpha=0.1 | phát hiện {mean} |
-| 07-ket-qua.md | e1 | section=rq3a; scope=OpenHands; metric=detect; alpha=0.05 | và {mean}. |
+| 07-ket-qua.md | e1 | section=rq3a; scope=OpenHands; metric=detect; alpha=0.05 | và {mean}, |
 | 07-ket-qua.md | docs/2026-10-22-p4-design/preregistration-part-b-amendment-2.md |  | 100 cặp (seed, lần rút) |
 | 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 0,072–0,097 |
 | 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 0,031–0,051 |
@@ -119,7 +119,7 @@ Mỗi dòng ghim một chuỗi số của bản thảo vào đúng một hàng n
 | 07-ket-qua.md | docs/2026-10-22-p4-results/report.md |  | 5,4% |
 | 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/2604.11641-codetracer.md |  | 15% trajectory |
 | 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/2604.11641-codetracer.md |  | κ = 0,73 trên nhãn error-critical step |
-| 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/README.md |  | κ = 0,73 về bước |
+| 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/README.md |  | κ = 0,73 |
 | 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/2608.15242-longrca-bench.md |  | 310 cặp |
 | 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/2608.15242-longrca-bench.md |  | khớp chính xác 40,3% |
 | 03-cong-trinh-lien-quan.md | docs/2026-10-23-related-work-v2/README.md |  | κ = 0,767 |
@@ -152,7 +152,7 @@ Mỗi dòng ghim một chuỗi số của bản thảo vào đúng một hàng n
 | 08-thao-luan.md | e1 | section=metric; method=M1; metric=detect; scope=all; alpha=0.1 | {mean} của M1 |
 | 08-thao-luan.md | e1 | section=metric; method=M1k; metric=pfa_task; scope=all; alpha=0.1 | PFA theo trọng số task {mean} so với |
 | 08-thao-luan.md | e1 | section=metric; method=M1; metric=pfa_task; scope=all; alpha=0.1 | {mean} (chỉ mô tả) |
-| 08-thao-luan.md | e1 | section=sens5a; method=M1; metric=detect_b0_silent; scope=all; alpha=0.1 | vẫn phát hiện {mean} [{lo}; {hi}] |
+| 08-thao-luan.md | e1 | section=sens5a; method=M1; metric=detect_b0_silent; scope=all; alpha=0.1 | phát hiện {mean} [{lo}; {hi}] (độ nhạy 5a) |
 | 08-thao-luan.md | e1 | section=test; ref=A3; alpha=0.1 | (p Holm = {p_holm:5} ở α = 0,1) |
 | 08-thao-luan.md | e1 | section=metric; method=M1; metric=premature; scope=all; alpha=0.1 | ({mean} [{lo}; {hi}] với M1 |
 | 08-thao-luan.md | e1 | section=metric; method=A3; metric=premature; scope=all; alpha=0.1 | {mean} [{lo}; {hi}] với A3 |
@@ -228,3 +228,7 @@ Mỗi dòng ghim một chuỗi số của bản thảo vào đúng một hàng n
 | phu-luc.md | e1 | section=faap; scope=all; metric=floor_mean | trung bình {mean} |
 | phu-luc.md | e1 | section=faap; scope=all; metric=floor_iqr | IQR {mean} trên {n_runs:i} run |
 | phu-luc.md | docs/2026-10-22-p4-results/report.md |  | 0,193 |
+| 00-tom-tat.md | e1 | section=metric; method=M1; metric=pfa_task; scope=TB; alpha=0.1 | PFA của M1 là {mean}. |
+| 01-mo-dau.md | e1 | section=metric; method=M1; metric=pfa_task; scope=TB; alpha=0.1 | PFA theo trọng số task của M1 là {mean} [{lo}; {hi}] |
+| 10-ket-luan.md | e1 | section=metric; method=M1; metric=pfa_task; scope=TB; alpha=0.1 | task TB, PFA của M1 là {mean} |
+| 09-tinh-hop-le.md | docs/2026-10-20-p0-probe/report.md |  | 35% |

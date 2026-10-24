@@ -1,6 +1,6 @@
 # 4. Bài toán
 
-Chương này định nghĩa dữ liệu, điểm thay đổi, quy tắc báo động và metric, theo pre-registration của đề tài: Phần A (dữ liệu), Phần B (thủ tục đánh giá) và các amendment (mục 6.9).
+Chương này định nghĩa dữ liệu, điểm thay đổi, quy tắc báo động và metric, theo pre-registration của bài: Phần A (dữ liệu), Phần B (thủ tục đánh giá) và các amendment (mục 6.9).
 
 ## 4.1 Run, step và tính online
 
@@ -47,6 +47,7 @@ Với mỗi task t có run S, gọi n_t là số run S và A_t là số run S c�
 PFA theo run là Σ_t A_t / Σ_t n_t, và PFA theo trọng số task là (1/m) Σ_t A_t / n_t (Phần B §5).
 Đại lượng được đảm bảo không vượt α là PFA theo trọng số task, theo nghĩa sau: lấy ngẫu nhiên một task chưa dùng khi huấn luyện hay hiệu chỉnh, rồi một run S của task đó; xác suất run này có báo động, tính cả trên phép rút tập hiệu chỉnh, không vượt α.
 Đây là đảm bảo biên, đặt cho từng scaffold, với điều kiện nêu ở mục 5.4; ở phạm vi gộp, theo SWE/TB và trên tập con `verified`, PFA chỉ có ý nghĩa mô tả.
+Vì xác suất lấy trên hỗn hợp task của scaffold, đảm bảo không áp cho từng nhóm task con: PFA trên một nhóm task có thể lệch xa α (mục 7.1, mục 9.4).
 PFA theo run được báo cáo kèm nhưng không có đảm bảo; trong đại lượng này, task có nhiều run S chiếm tỷ trọng lớn hơn.
 PFA trên S0 là metric phụ.
 
@@ -64,7 +65,7 @@ Báo sớm không tính vào PFA, vốn chỉ đo trên run S; tỷ lệ báo s�
 ![Hình 1. Sơ đồ minh họa, không chứa số liệu: kết cục của báo động đầu tiên a trên một run S và ba run F⁺. Đoạn đậm là các step từ τ tới T.](../figures/hinh-ket-cuc.svg)
 
 Phát hiện-trong-d là tỷ lệ run F⁺ có τ ≤ a ≤ τ + d, với d ∈ {0, 1, 3, 5, 10}; mẫu số là mọi run F⁺.
-Trên run phát hiện, độ trễ là a − τ, báo bằng trung vị, trung bình và IQR.
+Trên run phát hiện, độ trễ phát hiện, gọi tắt là độ trễ, là a − τ, báo bằng trung vị, trung bình và khoảng tứ phân vị (IQR).
 Phần B gọi đại lượng này là EDD, nhưng ở đây đó là phân bố thực nghiệm trên các run phát hiện, không phải độ trễ kỳ vọng của QCD cổ điển (mục 2.1).
 Định vị chỉ tính cho các detector dạng CUSUM (M1, M2, B2, B3), vì chỉ chúng có ước lượng τ̂ (mục 5.5).
 Trên run phát hiện, định vị gồm tỷ lệ τ̂ ∈ G và tỷ lệ |τ̂ − τ| ≤ 0, 1, 3.
@@ -78,4 +79,4 @@ Endpoint chính không phạt độ trễ: mọi báo động từ τ tới T đ
 Các phương pháp được so ở cùng α danh nghĩa, trong khi PFA thực đạt có thể khác nhau; mục 7.4 so tỷ lệ phát hiện khi PFA được đặt khớp nhau, ở dạng mô tả.
 
 Khác với QCD cổ điển (mục 2.1), run ở đây hữu hạn; ràng buộc đặt trên xác suất có báo động trong một run S thay vì trên ARL₀; và τ định nghĩa bằng nhãn, không giả định đã biết phân phối của step trước và sau τ.
-Mục 5 mô tả một thống kê s_k và cách đặt ngưỡng (h, u_h) thỏa ràng buộc trên.
+Chương 05 mô tả một thống kê s_k và cách đặt ngưỡng (h, u_h) thỏa ràng buộc trên.
