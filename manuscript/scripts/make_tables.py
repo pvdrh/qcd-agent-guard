@@ -84,7 +84,7 @@ def _labels(md):
     lines = md.split("\n")
     for i in range(len(lines) - 1):
         if lines[i + 1].startswith("|---"):
-            lines[i] = re.sub(r"[A-Za-z_][\w']*", lambda m: VI.get(m.group(), m.group()), lines[i])
+            lines[i] = re.sub(r"[A-Za-z_][\w']*", lambda m: VI.get(m.group(), m.group()).replace("|", "\\|"), lines[i])
     md = re.sub(r"RQ(\d) alpha=", r"RQ\1, α = ", "\n".join(lines))
     return md.replace("| all |", "| gộp |").replace("B1'", "B1′")
 
@@ -182,7 +182,11 @@ def appendix_tables(ev):
                        [(f"{s}: {m}", dict(scope=s, method=m)) for s in AGENTS for m in RQ2],
                        [(f"seed {i}", dict(section="cp", alpha=a, seed=i)) for i in range(5)], "Scaffold: phương pháp") for a in ALPHAS],
         "pl-pfa-ky-vong": [grid(t, "Kỳ vọng tham chiếu e của PFA theo trọng số task", [(s, dict(scope=s)) for s in AGENTS],
-                                [(f"α = {a}", dict(section="pfa_expected", alpha=a)) for a in ALPHAS], "Scaffold")],
+                                [(f"α = {a}", dict(section="pfa_expected", alpha=a)) for a in ALPHAS], "Scaffold"),
+                           grid(t, "Các ô có PFA điểm lớn hơn α, cận dưới CI không lớn hơn α",
+                                [(f"{m}, {s}, α = {a}", dict(method=m, scope=s, alpha=a)) for a in ALPHAS for s in AGENTS for m in SENS
+                                 if (r := one(t, section="metric", metric="pfa_task", method=m, scope=s, alpha=a))["mean"] > a >= r["lo"]],
+                                [("PFA theo trọng số task", dict(section="metric", metric="pfa_task"))], "Phương pháp, scaffold, α")],
         "pl-f1": [grid(t, "F1 theo README trên tập con `verified`", by_method(("M1", "M2", "B2", "B3"), section="f1"), by_metric({"f1": "F1"})),
                   grid(t, "Hai trần của F1", [("trần đăng ký", dict(metric="ceiling_nonempty")), ("trần chặt", dict(metric="ceiling_single_step"))],
                        [("giá trị", dict(section="f1", method=None))], "Trần")],
@@ -242,10 +246,40 @@ def env_table(ev, run_globs):
             + R.table(["Run", "Commit code"], [[f"`{r}`", f"`{q['code_commit'][:7]}`"] for r, q in runs.items() if q.get("code_dirty") is False]))
 
 
+TUNES = ("results/p3-tune/20261021-223406_seed0", "results/p3-tune/20261022-000540_seed0", "results/p4-ablate-tune/20261022-134500_seed0")
+
+
+def config_table(tune_dirs):
+    """Cấu hình được chọn ở mỗi outer fold, theo `selected` và `configs` trong params.json của các run tune (P3; ablation của P4)."""
+    R, sel, cfg = _load(RENDER), {}, {}
+    for d in tune_dirs:
+        p = json.load(open(pathlib.Path(d) / "params.json", encoding="utf-8"))
+        for m, s in p["selected"].items():
+            sel[m], cfg[m] = s, p["configs"] if isinstance(p["configs"], list) else p["configs"][m]  # ablation: một danh sách chung
+    v = lambda x: "∞" if x == float("inf") else str(x)
+    pick = lambda m, o: cfg[m][sel[m][str(o)]]
+    rows5 = lambda ms, f: [[f"{m}, outer {o}", *f(pick(m, o))] for m in ms for o in range(5)]
+    gbdt = ("num_leaves", "learning_rate", "n_estimators", "min_child_samples", "feature_fraction", "bagging_fraction", "lambda_l2")
+    head = "Phương pháp, outer fold"
+    parts = [
+        ("các biến thể dùng LightGBM", [head, "c", "δ", *(f"`{k}`" for k in gbdt)],
+         rows5(("M1", "A1", "A2", "A3", "A1e", "A1t", "M1k"), lambda c: [v(c["c"]), v(c["delta"]), *(v(c[k]) for k in gbdt)])),
+        ("M2", [head, "C", "δ", "c"], rows5(("M2",), lambda c: [v(c["C"]), v(c["delta"]), v(c["c"])])),
+        ("B2", [head, "p1", "Ước lượng"], rows5(("B2",), lambda c: ["MLE" if c["rule"] == "mle" else f"{v(c['rule'])} × p0",
+                                                                     "gộp" if c["scope"] == "pooled" else "theo scaffold"])),
+        ("B3", [head, "Kênh", "K", "reservoir", "leak", "spectral radius", "`cusum_k`"],
+         rows5(("B3",), lambda c: ["+".join(c["channels"]), *(v(c[k]) for k in ("K", "reservoir_size", "leak_rate", "spectral_radius", "cusum_k"))])),
+        ("u_min của B4 theo scaffold", [head, *AGENTS], [[f"B4, outer {o}", *(v(cfg["B4"][sel["B4"][str(o)][s]]["u_min"]) for s in AGENTS)]
+                                                         for o in range(5)]),
+    ]
+    src = "Nguồn: " + ", ".join(f"`{d}/params.json`" for d in tune_dirs) + ".\n\n"
+    return vi_text("\n".join(f"### Cấu hình đã chọn: {title}\n\n{src}" + R.table(h, rows) for title, h, rows in parts))
+
+
 def all_tables():
     return {"bang-du-lieu": data_table(E1), **{FILES[n]: md for n, md in paper_tables(E1_DIR, E2_DIR).items()},
             "bang-thuan-chieu": favourable_list(E1_DIR), **appendix_tables(E1_DIR),
-            "pl-moi-truong": env_table(E1_DIR, _load(CHECK).RUNS)}
+            "pl-moi-truong": env_table(E1_DIR, _load(CHECK).RUNS), "pl-cau-hinh": config_table(TUNES)}
 
 
 def main():

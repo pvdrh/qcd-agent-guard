@@ -264,6 +264,37 @@ def test_appendix_cells_hold_only_numbers_of_the_p4_appendix(monkeypatch, mt):
         assert set(mt.numbers(cells, vi=True)) <= p4, name
 
 
+def test_generated_tables_keep_one_cell_per_header_column(monkeypatch, mt):
+    """Mọi dòng của mỗi bảng sinh có đúng số ô của dòng tiêu đề; dấu | trong nhãn (|τ̂ − τ|) phải được escape."""
+    import re
+    monkeypatch.chdir(ROOT)
+    for name, md in mt.all_tables().items():
+        for block in md.split("### "):
+            rows = [re.split(r"(?<!\\)\|", l.strip())[1:-1] for l in block.splitlines() if l.startswith("|")]
+            assert all(len(r) == len(rows[0]) for r in rows), name
+
+
+def test_config_table_reads_the_configuration_selected_at_each_outer_fold(monkeypatch, mt):
+    """Cấu hình đã chọn lấy từ selected và configs của params.json các run tune (P3, ablation P4)."""
+    monkeypatch.chdir(ROOT)
+    md = mt.config_table(mt.TUNES)
+    assert [_cell(md, f"M1, outer {o}", "c") for o in range(5)] == ["3", "∞", "∞", "3", "∞"]
+    assert {_cell(md, f"M1, outer {o}", "δ") for o in range(5)} == {"0"}
+    assert _cell(md, "B3, outer 2", "Kênh") == "e+m" and _cell(md, "B3, outer 0", "Kênh") == "e+m+x"
+    assert (_cell(md, "B4, outer 0", "Terminus2"), _cell(md, "B4, outer 0", "OpenHands")) == ("2", "4")
+    assert _cell(md, "B2, outer 2", "p1") == "MLE" and _cell(md, "B2, outer 0", "Ước lượng") == "theo scaffold"
+    assert _cell(md, "A3, outer 1", "c") in ("3", "∞")
+
+
+def test_cells_with_point_pfa_above_alpha_are_the_nine_of_the_p4_report(monkeypatch, mt):
+    """Bảng con "PFA điểm > α" của Bảng A5 gồm đúng 9 ô mà báo cáo P4 liệt kê (M1, M2, B0–B4 × 4 scaffold × 2 mức α)."""
+    monkeypatch.chdir(ROOT)
+    md = mt.appendix_tables(mt.E1_DIR)["pl-pfa-ky-vong"].split("### ")[2]
+    rows = [l for l in md.splitlines() if l.startswith("| ") and "---" not in l][1:]
+    assert len(rows) == 9
+    assert _cell("### " + md, "M1, Terminus2, α = 0,05", "PFA theo trọng số task").endswith("[0,024; 0,093]")
+
+
 def test_appendix_lists_every_feature_and_every_fragment_unsafe_ruff_code():
     """Mục A.2 của phụ lục liệt kê đủ 49 feature của code (p_kind_* tính là 9); mục A.3 liệt kê đúng các mã của FRAGMENT_UNSAFE."""
     import re
