@@ -380,3 +380,91 @@ def regress(rows, e1, methods):
         bad += [f"{r['section']} {r['method']} {r['scope']} {r['alpha']} {r['metric']} {col}" for col in ("mean", "lo", "hi", *(f"s{i}" for i in range(5)))
                 if not same(r.get(col), hit.iloc[0][col])]
     return len(todo), bad
+
+
+E1 = p3.ROOT / "results" / "p4-eval" / "20261022-201757_seed0"
+
+
+def evaluate(p3_final, final_run, e1_run=E1, processed=p3.PROCESSED, results_root=p3.ROOT / "results"):
+    """E3 (design §3 bước 6): một run ghi mọi section x1–x5 sau khi tự kiểm ngưỡng và hồi quy với E1; không in metric nào."""
+    import pandas as pd
+    started, start = p3._now(), p3._git_state()
+    _, runs = p4_eval.load_runs(processed)
+    R = p4_eval.Runs(runs)
+    P, F = p4_eval._params(p3_final), p4_eval._params(final_run)
+    if F.get("methods") != [OUT_ID]:
+        raise SystemExit(f"{final_run}: không phải run final của amendment 3")
+    paths = {"p3": p4_eval.pred_path(p3_final, P), "final": p4_eval.pred_path(final_run, F)}
+    preds = {**p3.read_preds(paths["p3"]), **p3.read_preds(paths["final"])}
+
+    check, TH = {}, {}  # F1.2: ngưỡng tính lại khớp ngưỡng đã ghi
+    for run, ms in ((p3_final, P["methods"]), (final_run, [OUT_ID])):
+        got, want = p4_eval.thresholds(preds, runs, ms), p4_eval.recorded_thresholds(run)
+        bad = sum(got.get(key) != v for key, v in want.items()) + len(set(got) ^ set(want))
+        check[str(run)] = {"cells": len(want), "mismatch": bad}
+        if bad:
+            raise RuntimeError(f"tự kiểm F1.2: {bad}/{len(want)} ô ngưỡng của {run} không tái lập được")
+        TH.update(got)
+
+    OUT = {(m, alpha): [p4_eval.outcomes(R, runs, lambda r, s=s, m=m: preds[(m, s, r["fold"])][r["traj_id"]],
+                                         lambda r, s=s, m=m, alpha=alpha: TH[(m, s, r["fold"], r["agent"], alpha)][0], s) for s in p3.SEEDS]
+           for m in X_METHODS for alpha in p3.ALPHAS}
+    e1 = pd.read_csv(pathlib.Path(e1_run) / "table.csv", low_memory=False)
+    q = e1[(e1.section == "sens5b") & (e1.method == "M1") & (e1.scope == "all") & (e1.metric == "detect_T_low")].iloc[0]
+    fp = R.pop == "F+"
+    keep6 = fp & (R.tau >= 6) & (R.T >= R.tau + 4)
+    rho = float(np.median(R.tau[keep6] / R.T[keep6]))  # F4.3: trung vị chính xác
+    ell = ell_fn({**P["selected"], **F["selected"]}, {**p4_eval.fit_params(p3_final), **p4_eval.fit_params(final_run)},
+                 {**p4_eval.read_lists(paths["p3"], "margins", ("M1", "M2")), **p4_eval.read_lists(paths["final"], "margins", (OUT_ID,))})
+
+    rows = (x1_section(R, OUT, q["q1"], q["q2"], X_METHODS) + x2_section(R, preds, X_METHODS) + x3_section(R, ell, rho, ELL)
+            + x4_section(R, OUT, X_METHODS) + x5_section(R, OUT))
+    n_reg, reg_bad = regress(rows, e1, tuple(m for m in X_METHODS if m != OUT_ID))
+    if n_reg == 0:
+        raise RuntimeError("tự kiểm hồi quy DoD 4: không so được hàng E1 nào")
+    if reg_bad:
+        raise RuntimeError(f"tự kiểm hồi quy DoD 4: {len(reg_bad)}/{n_reg} hàng không khớp E1, ví dụ {reg_bad[0]}")
+
+    params = {"inputs": {"p3_final": str(p3_final), "final": str(final_run), "e1": str(e1_run)},
+              "inputs_sha256": {"runs.parquet": p3.sha256(os.path.join(processed, "runs.parquet")), "e1_table": p3.sha256(pathlib.Path(e1_run) / "table.csv"),
+                                **{k: p3.sha256(v) for k, v in paths.items()}},
+              "input_commits": {k: {"commit": prm["code_commit"], "code_dirty": prm["code_dirty"],
+                                    "diff_stat_to_head": p3._git("diff", "--stat", prm["code_commit"], "HEAD", "--", "qcd")}
+                                for k, prm in (("p3_final", P), ("final", F))},
+              "selfcheck": {"thresholds": check, "regression": {"rows": n_reg, "mismatch": 0}},
+              "methods": list(X_METHODS), "rho": rho, "q1": float(q["q1"]), "q2": float(q["q2"]),
+              "n_sets": {"x3_sens6": int(keep6.sum()), "x3_ii": int((fp & (R.tau >= 16) & (R.T >= R.tau + 4)).sum()),
+                         "x3_i": int(((R.pop == "S") & (R.T >= fake_tau(R.T, rho) + 4)).sum()), "x4_fixed": int((fp & (R.tau >= 4) & (R.tau <= R.T - 3)).sum())},
+              "failed_runs": {f"{m} {pop}": int(sum(o[1][R.pop == pop].sum() for o in OUT[(m, 0.1)])) for m in X_METHODS for pop in ("S", "F+", "F0")},
+              "reps": metrics.REPS}
+    return p3.write_run("p4-amend3-eval", rows, params, started, results_root, start=start)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Amendment 3 (design docs/2026-10-26-amendment-3/design.md).")
+    ap.add_argument("cmd", choices=("tune", "final", "eval"))
+    ap.add_argument("--tune", help="run tune (bắt buộc với final)")
+    ap.add_argument("--p3-final", help="run P3 final (bắt buộc với eval)")
+    ap.add_argument("--final", help="run final của amendment 3 (bắt buộc với eval)")
+    ap.add_argument("--e1", default=str(E1))
+    ap.add_argument("--processed", default=str(p3.PROCESSED))
+    a = ap.parse_args(argv)
+    if (a.cmd == "final") != bool(a.tune) or (a.cmd == "eval") != bool(a.p3_final and a.final) or (a.cmd != "eval" and (a.p3_final or a.final)):
+        ap.error("tune | final --tune <run> | eval --p3-final <run> --final <run> [--e1 <run>]")
+    if p3._git_state()[1]:
+        raise SystemExit("qcd/ có thay đổi chưa commit: commit trước rồi mới chạy (CLAUDE.md §12)")
+    if a.cmd == "eval":
+        print(evaluate(a.p3_final, a.final, a.e1, a.processed))
+        return
+    runs, inputs, work = p3.load(a.processed), p3.input_hashes(a.processed), pathlib.Path(a.processed, "p4")
+    if a.cmd == "tune":
+        print(tune(runs, inputs, work))
+        return
+    res = final(a.tune, runs, inputs, work)
+    print(res)
+    if json.loads((res / "params.json").read_text(encoding="utf-8"))["stop_i_trigger"]:
+        raise SystemExit(p3.EXIT_STOP_I)  # D2: debug lỗi code như amendment 2 E2.4
+
+
+if __name__ == "__main__":
+    main()

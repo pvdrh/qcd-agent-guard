@@ -207,3 +207,54 @@ def test_regress_matches_e1_rows_including_blank_alpha():
     assert amend3.regress(ok, e1, ("M1",)) == (2, [])
     n, err = amend3.regress([{**ok[0], "hi": 0.4 + 1e-6}, ok[1], {**ok[0], "method": "B0"}], e1, ("M1", "B0"))
     assert n == 3 and len(err) == 2  # lệch ở cột hi; B0 không có hàng E1
+
+
+from test_p4_eval import e2e  # noqa: E402,F401 — fixture: P3, ablation, RQ3 và E1 trên dữ liệu tổng hợp (REPS = 200, không B3)
+
+X_NO_B3 = ("M1", "M2", "B0", "B1", "B2", "B4", amend3.OUT_ID)
+
+
+@pytest.fixture(scope="module")
+def am3(e2e, tmp_path_factory):
+    d = tmp_path_factory.mktemp("am3")
+    real = p3.configs
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(p3, "configs", lambda m: real(m)[:2])
+        mp.setattr(amend3, "X_METHODS", X_NO_B3)
+        mp.setattr(metrics, "REPS", 200)  # bằng REPS của E1 trong e2e, để tự kiểm hồi quy so được cả CI
+        inp, work, res = {"x": "1"}, d / "work", d / "res"
+        fin = amend3.final(amend3.tune(e2e["runs"], inp, work, res), e2e["runs"], inp, work, res)
+        ev = amend3.evaluate(e2e["fin"], fin, e2e["ev"], processed=e2e["d"], results_root=res)
+    return {"fin": fin, "ev": ev}
+
+
+def test_eval_writes_x_sections_and_passes_self_checks(am3):
+    tab = pd.read_csv(am3["ev"] / "table.csv")
+    prm = json.loads((am3["ev"] / "params.json").read_text(encoding="utf-8"))
+    assert set(tab.section) == {"x1", "x2", "x3", "x4", "x5", "cp"} and "traj_id" not in tab.columns
+    assert all(v["mismatch"] == 0 for v in prm["selfcheck"]["thresholds"].values())
+    assert prm["selfcheck"]["regression"]["rows"] > 0 and prm["selfcheck"]["regression"]["mismatch"] == 0
+    x2 = tab[(tab.section == "x2") & (tab.scope == "all") & (tab.method == "M1")].set_index("metric")
+    w, a_in, a_out, a_pool = (x2.loc[k, "s0"] for k in ("w_within", "auc_within", "auc_cross", "auc_pooled"))
+    assert a_pool == pytest.approx(w * a_in + (1 - w) * a_out)
+    assert set(tab[tab.section == "x5"].method) == {"M1", amend3.OUT_ID} and 0 < prm["rho"] < 1
+
+
+def test_eval_stops_when_an_e1_row_is_not_reproduced(am3, e2e, tmp_path):
+    bad = tmp_path / "e1-copy"
+    shutil.copytree(e2e["ev"], bad)
+    t = pd.read_csv(bad / "table.csv", dtype=str, keep_default_na=False)
+    i = t.index[(t.section == "sens5b") & (t.method == "M1") & (t["mean"] != "")][0]
+    t.loc[i, "mean"] = repr(float(t.loc[i, "mean"]) + 1e-6)
+    t.to_csv(bad / "table.csv", index=False)
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(amend3, "X_METHODS", X_NO_B3)
+        mp.setattr(metrics, "REPS", 200)
+        with pytest.raises(RuntimeError, match="tự kiểm"):
+            amend3.evaluate(e2e["fin"], am3["fin"], bad, processed=e2e["d"], results_root=tmp_path)
+
+
+def test_main_requires_matching_arguments():
+    for argv in (["final"], ["eval", "--p3-final", "x"], ["tune", "--tune", "x"]):
+        with pytest.raises(SystemExit):
+            amend3.main(argv)
