@@ -21,15 +21,41 @@ from qcd.adapters import Step
 from qcd.features import FEATURES, Tracker
 from qcd import gbdt
 kind, state_path, model_path, fmt = sys.argv[1:5]
-model = marshal.load(open(model_path, "rb")) if fmt == "marshal" else json.load(open(model_path, encoding="utf-8"))
+import math
+def margin_c(trees, x):
+    xs, s = [math.nan if v is None else float(v) for v in x], 0.0
+    for i, F, TH, MS, DL, L, R, LV in trees:
+        while i >= 0:
+            v, mt = xs[F[i]], MS[i]
+            if math.isnan(v) and mt != 2: v = 0.0
+            left = DL[i] if (mt == 1 and abs(v) <= 1e-35) or (mt == 2 and math.isnan(v)) else v <= TH[i]
+            i = L[i] if left else R[i]
+        s += LV[~i]
+    return s
+model = marshal.load(open(model_path, "rb")) if fmt in ("marshal", "compact") else json.load(open(model_path, encoding="utf-8"))
 tr = Tracker.from_dict(json.load(open(state_path, encoding="utf-8")))
 step = {{"edit": Step("edit", "Edit", "", {{"command": "str_replace", "path": "src/m.py", "old_str": "x = 1\n", "new_str": "x = 2\nimport os\n"}}, "", "ok", None, 0),
          "shell": Step("shell", "Bash", "pytest -q", {{}}, "", "1 failed, 3 passed", 1, 0),
          "view": Step("view", "Read", "Read", {{"command": "view", "path": "src/m.py"}}, "", "1\tx = 1\n", None, 0)}}[kind]
 f = tr.update(step)
-gbdt.margin(model, [f[k] for k in FEATURES])
+(margin_c if fmt == "compact" else gbdt.margin)(model, [f[k] for k in FEATURES])
 json.dump(tr.to_dict(), open(state_path + ".out", "w", encoding="utf-8"))
 '''
+
+
+def compact(model):
+    out = []
+    for t in model["tree_info"]:
+        F, TH, MS, DL, L, R, LV = [], [], [], [], [], [], []
+        def walk(n):
+            if "leaf_value" in n:
+                LV.append(float(n["leaf_value"])); return ~(len(LV) - 1)
+            i = len(F); F.append(n["split_feature"]); TH.append(float(n["threshold"])); MS.append({"None": 0, "Zero": 1, "NaN": 2}[n["missing_type"]])
+            DL.append(bool(n["default_left"])); L.append(0); R.append(0)
+            L[i] = walk(n["left_child"]); R[i] = walk(n["right_child"]); return i
+        root = walk(t["tree_structure"])
+        out.append((root, tuple(F), tuple(TH), tuple(MS), tuple(DL), tuple(L), tuple(R), tuple(LV)))
+    return tuple(out)
 
 
 def long_state(path):
@@ -53,13 +79,14 @@ def main(model_json, tmp):
     model = json.load(open(model_json, encoding="utf-8"))
     print(f"json.load model: {(time.perf_counter() - t) * 1000:.1f} ms")
     marshal.dump(model, open(tmp / "model.marshal", "wb"))
+    marshal.dump(compact(model), open(tmp / "model.compact", "wb"))
     long_state(tmp / "state.json")
     forms = {"exec": lambda a: [sys.executable, "-I", str(tmp / "hook.py"), *a],
              "bash": lambda a: [GITBASH, "-c", " ".join(f'"{x}"' for x in [sys.executable.replace("\\", "/"), "-I", str(tmp / "hook.py").replace("\\", "/"), *a])]}
     print("form | kind | model | p50 ms | p95 ms")
     for form, cmd in forms.items():
         for kind in ("edit", "shell", "view"):
-            for fmt, mp in (("json", model_json), ("marshal", str(tmp / "model.marshal"))):
+            for fmt, mp in (("json", model_json), ("marshal", str(tmp / "model.marshal")), ("compact", str(tmp / "model.compact"))):
                 xs = []
                 for _ in range(100):
                     t = time.perf_counter()
