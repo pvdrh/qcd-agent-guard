@@ -196,14 +196,14 @@ Log `--debug` (U12) có dòng cho từng hook, ví dụ `Hook PostToolBatch (pyt
    - Lô không có cờ lỗi. Văn bản `tool_response` trùng tool_result của transcript, nên cờ lỗi suy từ văn bản ở cả hai đường để hai đường khớp nhau.
    - Lô chạy cả trong subagent và có `agent_id`. Hook bỏ các lô này (design mục 5.2).
    - Lô chạy được ở chế độ `-p`.
-   - Phương án dự phòng `PostToolUse` + `PostToolUseFailure` kém hơn, vì hai lý do. Thứ nhất, nó không thấy lỗi kiểm đầu vào và từ chối quyền. Thứ hai, nó cần khóa file khi có call song song.
-2. **Dạng lệnh: exec** (`command` + `args`). p95 của exec thấp hơn Git Bash khoảng 50 ms ở cả 3 loại step (bảng bench), lớn hơn mức 5 ms.
+   - Phương án dự phòng `PostToolUse` + `PostToolUseFailure` kém hơn, vì hai lý do. Thứ nhất, nó không thấy lỗi kiểm đầu vào và từ chối quyền. Thứ hai, đây là suy luận chưa đo: nó cần khóa file khi có call song song, vì mỗi call là một tiến trình hook riêng cùng ghi vào state.
+2. **Dạng lệnh: exec** (`command` + `args`). Với model compact, exec nhanh hơn Git Bash ở cả 3 loại step (bảng bench): p95 thấp hơn 57–65 ms, p50 thấp hơn khoảng 50 ms. Cả hai mức chênh đều lớn hơn ngưỡng 5 ms.
 3. **Python:**
    - `where python` trả `…\Python310\python.exe` trước alias `…\WindowsApps\python.exe`.
    - Hook dạng exec với `command: "python"` chạy được trong phiên: events.jsonl có đủ dòng.
    - Ruff nằm ở `…\Python310\Scripts\ruff.exe`, phiên bản 0.15.12.
    - README plugin phải ghi: cần `python` thật trên PATH, đứng trước alias của Microsoft Store.
-4. **Định dạng model: compact** (tuple theo cây, nạp bằng `marshal`). Nạp mất khoảng 1,4 ms, so với 49 ms của `json.load`, tức là chênh hơn 20 ms. `marshal` của dict JSON thô chậm hơn `json` nên không dùng.
+4. **Định dạng model: compact** (tuple theo cây, nạp bằng `marshal`). Ở dạng exec, p95 của compact thấp hơn `json` từ 46 đến 48 ms ở cả 3 loại step (bảng bench), vượt ngưỡng 20 ms. Riêng bước nạp model: compact mất khoảng 1,4 ms, `json.load` mất khoảng 49 ms. Số 1,4 ms lấy từ một phép phân rã nhanh trong scratchpad, không phải run chính thức. `marshal` của dict JSON thô chậm hơn `json` nên không dùng.
 5. **`continue: false` dừng được agent, và `systemMessage` được hiển thị** dưới dạng thông báo `PostToolBatch says: …`. `additionalContext` tới được model. Vì vậy chế độ strict không cần phương án `PreToolUse`.
 6. **Phiên bản Claude Code: 2.1.283.** Mọi điều trên đều kiểm ở bản này; bản cũ hơn chưa kiểm. `onFailure` của hook cần 2.1.295 trở lên (design) mà máy user chưa có, nhưng không cần dùng vì điểm 5 đạt.
 7. **Log `--debug` không có thời lượng hook (U12).** Với độ trễ của phiên thật:
