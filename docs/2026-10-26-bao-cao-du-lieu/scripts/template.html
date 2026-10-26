@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dữ liệu detector M1</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --paper: #ffffff; --paper-2: #f6f6f4; --ink: #111111; --muted: #555555; --soft: #767676;
+    --rule: rgba(0,0,0,0.12); --accent: #b2182b; --accent-tint: rgba(178,24,43,0.08);
+    --train: #e8eef6; --cal: #fbefd9; --test: #f6dfe2;
+    --font: Arial, Helvetica, sans-serif; --mono: Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --paper: #16171a; --paper-2: #1f2125; --ink: #ececec; --muted: #a9adb3; --soft: #8a8f96;
+    --rule: rgba(255,255,255,0.14); --accent: #ef6b78; --accent-tint: rgba(239,107,120,0.12);
+    --train: #23324a; --cal: #463a22; --test: #4a2a30; } }
+  :root[data-theme="dark"] {
+    --paper: #16171a; --paper-2: #1f2125; --ink: #ececec; --muted: #a9adb3; --soft: #8a8f96;
+    --rule: rgba(255,255,255,0.14); --accent: #ef6b78; --accent-tint: rgba(239,107,120,0.12);
+    --train: #23324a; --cal: #463a22; --test: #4a2a30; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); padding: 2.5rem 16px 4rem; line-height: 1.55; }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  .eyebrow { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
+  h1 { font-size: 1.8rem; font-weight: 400; line-height: 1.15; margin-bottom: .6rem; }
+  h2 { font-size: 1.2rem; font-weight: 700; margin: 2.75rem 0 .75rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+  h3 { font-size: .98rem; font-weight: 700; margin: 1.75rem 0 .5rem; }
+  p, li { font-size: .9rem; max-width: 82ch; }
+  p { margin-bottom: .6rem; }
+  ul { margin: .25rem 0 .75rem 1.1rem; }
+  li { margin-bottom: .25rem; }
+  code { font-family: var(--mono); font-size: .86em; background: var(--paper-2); padding: 0 .25em; border-radius: 3px; }
+  .sub { color: var(--muted); max-width: 78ch; margin-bottom: 1.5rem; }
+  .src { font-size: .76rem; color: var(--soft); margin-top: .35rem; }
+  .note { border-left: 3px solid var(--accent); background: var(--accent-tint); padding: .6rem .85rem; margin: .75rem 0; font-size: .85rem; max-width: 82ch; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; margin: 1rem 0 .5rem; }
+  .kpi { border: 1px solid var(--rule); border-radius: 6px; padding: .75rem .9rem; }
+  .kpi b { display: block; font-size: 1.45rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+  .kpi span { font-size: .74rem; color: var(--muted); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: .75rem 0; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  .card { border: 1px solid var(--rule); border-radius: 6px; padding: .9rem 1rem; }
+  .card h4 { font-size: .85rem; margin-bottom: .4rem; }
+  .card li, .card p { font-size: .84rem; }
+  .scroll { overflow-x: auto; margin: .5rem 0 .25rem; }
+  table { border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: .32rem .6rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  thead th { font-weight: 700; color: var(--muted); border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+  td.n, th.n { text-align: right; }
+  tbody th { font-weight: 400; white-space: nowrap; }
+  tr.sum td, tr.sum th:last-of-type { font-weight: 700; }
+  .feat td:nth-child(3) { min-width: 26ch; } .feat td:nth-child(4) { min-width: 16ch; color: var(--muted); }
+  .grid td { text-align: center; min-width: 5.5rem; font-size: .76rem; }
+  .r-train { background: var(--train); } .r-cal { background: var(--cal); } .r-test { background: var(--test); font-weight: 700; }
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule); padding: .6rem 0; margin: 1rem 0; display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; }
+  .seg { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+  .seg > span { font-size: .72rem; color: var(--muted); margin-right: .2rem; }
+  button { font: inherit; font-size: .78rem; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); border-radius: 4px; padding: .22rem .55rem; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  details { margin: .6rem 0; } summary { cursor: pointer; font-size: .85rem; color: var(--muted); }
+  .pi { font-size: .8rem; color: var(--muted); }
+  .footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .74rem; color: var(--soft); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Báo cáo dữ liệu · tham khảo nội bộ · 2026-10-26</p>
+  <h1>Dữ liệu của detector M1</h1>
+  <p class="sub">Nguồn dữ liệu, đầu vào của mô hình, cách chia train / validation / hiệu chỉnh / test ở mọi kịch bản, và kích thước từng tập theo scaffold. Mọi bảng kích thước sinh từ run <code id="run-path"></code>; số ghi tay đều ghi nguồn.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <h2>1. Nguồn dữ liệu</h2>
+  <p><b>CodeTraceBench</b> là bộ trajectory của coding agent do bài CodeTracer (Li và cộng sự, 2026) xây dựng, lưu trên Hugging Face ở repo <code>NJU-LINK/CodeTraceBench</code>. Dự án ghim revision <code>aa213b84ffb6690fc37ca15766d6ca174ec36d4d</code> và đã đối chiếu checksum cả 3.302 file.</p>
+  <ul>
+    <li><b>Benchmark:</b> họ SWE-bench (ký hiệu SWE) và TerminalBench (TB).</li>
+    <li><b>4 scaffold:</b> OpenHands, SWE-agent, Terminus2, mini-SWE-agent.</li>
+    <li><b>5 backbone:</b> Claude-Sonnet-4 (Thinking), GPT-5, DeepSeek-V3.2 / DeepSeekChat, Kimi-K2, Qwen3-Coder-480B (bảng dưới).</li>
+    <li><b>Nhãn:</b> các tác giả CodeTracer gán nhãn từng step là <code>incorrect</code> hoặc <code>unuseful</code>. Theo tác giả, 15% trajectory được gán đôi độc lập, κ = 0,73 trên nhãn error-critical step.</li>
+    <li><b>Điểm thay đổi τ</b> là step <code>incorrect</code> đầu tiên của run; nhãn <code>unuseful</code> không tính (Phần A §3).</li>
+    <li><b>Quần thể:</b> S = run giải được task; F⁺ = run thất bại, có ít nhất một step <code>incorrect</code>; F⁰ = run thất bại, không có step <code>incorrect</code> nào.</li>
+    <li><b>Lưu trữ:</b> dữ liệu thô ở ổ D: qua junction <code>data/raw</code>, không commit. Tải lại và kiểm checksum: <code>python -I -X utf8 qcd/download.py data/raw/codetracebench</code>.</li>
+  </ul>
+  <div class="note"><b>Cần lưu ý.</b> Card trên Hugging Face ghi license MIT, nhưng file LICENSE của repo trả 404. Nhãn có nhiễu: 13/33 nhóm trajectory trùng nội dung bị gán τ hoặc quần thể khác nhau giữa các bản. 197 run mini-SWE-agent/TB không có file trajectory, phần lớn là run thất bại, nên bộ lọc aligned có thể gây thiên lệch (bản thảo mục 9.2, 9.3).</div>
+
+  <h3>Bộ lọc: từ 3.316 dòng manifest còn 2.765 run</h3>
+  <p>Giữ run có ít nhất 5 step, aligned (đọc được trajectory và số step khớp manifest), và τ ≤ T nếu có τ; loại run Terminus2 có <code>solved</code> không xác định; trajectory trùng nội dung chỉ giữ một run; nhóm trùng mang τ hoặc quần thể khác nhau bị loại cả nhóm.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Scaffold / benchmark</th><th class="n">Run</th><th class="n">aligned</th><th class="n">lệch số step</th><th class="n">parse_error</th><th class="n">no_artifact</th><th class="n">solved null</th><th class="n">trùng</th><th class="n">mâu thuẫn</th><th class="n">Giữ</th><th class="n">S</th><th class="n">F⁺</th><th class="n">F⁰</th></tr></thead>
+    <tbody>
+      <tr><th>OpenHands / SWE</th><td class="n">328</td><td class="n">317</td><td class="n">0</td><td class="n">11</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">317</td><td class="n">226</td><td class="n">33</td><td class="n">58</td></tr>
+      <tr><th>OpenHands / TB</th><td class="n">914</td><td class="n">818</td><td class="n">70</td><td class="n">1</td><td class="n">25</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">818</td><td class="n">311</td><td class="n">340</td><td class="n">167</td></tr>
+      <tr><th>SWE-agent / SWE</th><td class="n">127</td><td class="n">122</td><td class="n">5</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">122</td><td class="n">94</td><td class="n">15</td><td class="n">13</td></tr>
+      <tr><th>Terminus2 / TB</th><td class="n">923</td><td class="n">914</td><td class="n">3</td><td class="n">6</td><td class="n">0</td><td class="n">106</td><td class="n">0</td><td class="n">0</td><td class="n">808</td><td class="n">306</td><td class="n">286</td><td class="n">216</td></tr>
+      <tr><th>mini-SWE-agent / SWE</th><td class="n">191</td><td class="n">185</td><td class="n">6</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">185</td><td class="n">139</td><td class="n">42</td><td class="n">4</td></tr>
+      <tr><th>mini-SWE-agent / TB</th><td class="n">833</td><td class="n">583</td><td class="n">53</td><td class="n">197</td><td class="n">0</td><td class="n">0</td><td class="n">32</td><td class="n">36</td><td class="n">515</td><td class="n">138</td><td class="n">296</td><td class="n">81</td></tr>
+      <tr class="sum"><th>Tổng</th><td class="n">3.316</td><td class="n">2.939</td><td class="n">137</td><td class="n">215</td><td class="n">25</td><td class="n">106</td><td class="n">32</td><td class="n">36</td><td class="n">2.765</td><td class="n">1.214</td><td class="n">1.012</td><td class="n">539</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">Nguồn: data card P1 §2 (<code>docs/2026-10-20-p1-data-pipeline/data-card.md</code>), run <code>results/p1-pipeline/20261020-230601_seed0</code>. Tập con <code>verified</code> theo tiêu chí của tác giả còn S 488, F⁺ 205, F⁰ 220.</p>
+
+  <h3>Theo backbone (run được giữ)</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Backbone</th><th class="n">S</th><th class="n">F⁺</th><th class="n">F⁰</th></tr></thead>
+    <tbody>
+      <tr><th>Anthropic/Claude-Sonnet-4-20250514-Thinking</th><td class="n">174</td><td class="n">187</td><td class="n">107</td></tr>
+      <tr><th>OpenAI/GPT-5</th><td class="n">577</td><td class="n">164</td><td class="n">149</td></tr>
+      <tr><th>DeepSeek/DeepSeek-V3.2 + DeepSeek/DeepSeekChat</th><td class="n">192 + 4</td><td class="n">169 + 29</td><td class="n">112 + 2</td></tr>
+      <tr><th>Moonshot/Kimi-K2-250905</th><td class="n">148</td><td class="n">259</td><td class="n">88</td></tr>
+      <tr><th>Qwen/Qwen3-Coder-480B-A35B-Instruct</th><td class="n">119</td><td class="n">204</td><td class="n">81</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">Nguồn: data card P1 §4. Tên backbone không phải đầu vào của mô hình.</p>
+
+  <h2>2. Đầu vào của mô hình</h2>
+  <p>Đơn vị dữ liệu là <b>step</b>. Bộ đọc của từng scaffold đưa trajectory về một chuỗi step chung (phụ lục A.1). Mỗi step có loại <code>kind</code> (9 giá trị: shell, input, edit, view, python, think, finish, rejected, other), action, observation, lời giải thích <code>message</code>, và exit code nếu scaffold ghi. Mô tả task trích từ prompt đầu tiên của trajectory, đã bỏ template của scaffold.</p>
+  <p>Tại step <i>k</i>, M1 nhận một vector <b>49 feature</b>, tính chỉ từ step 1..<i>k</i> và mô tả task, nên chạy được online. Không feature nào cộng dồn từ đầu run: bộ đếm chỉ tính trong cửa sổ tối đa 20 step hoặc trên chuỗi step liên tiếp kết thúc ở <i>k</i>; khoảng cách tới một sự kiện trước đó bị chặn ở 50. Feature không xác định được để trống (NaN), LightGBM xử lý trực tiếp.</p>
+  <div class="two">
+    <div class="card"><h4>Không đưa vào mô hình</h4><ul>
+      <li>Chỉ số step <i>k</i> (biến thể M1k thêm <i>k</i> chỉ để mô tả).</li>
+      <li>Tên scaffold, tên tool gốc (làm lộ scaffold), backbone, benchmark.</li>
+      <li>Nhãn <code>incorrect</code>/<code>unuseful</code>, τ, <code>solved</code>: chỉ dùng để tạo nhãn train và để đánh giá.</li>
+    </ul></div>
+    <div class="card"><h4>Nhãn train và đầu ra</h4><ul>
+      <li>M1: y<sub>k</sub> = 1 nếu run thuộc F⁺ và <i>k</i> ≥ τ, ngược lại 0; run F⁰ không vào train. π = tỷ lệ step y = 1 trong tập train.</li>
+      <li>M1-out (X5): y<sub>k</sub> = 1 ở mọi step của run F⁺ và F⁰, 0 ở run S.</li>
+      <li>Đầu ra: p<sub>k</sub> → ℓ<sub>k</sub> = clip(logit p<sub>k</sub> − logit π, −c, c) → CUSUM W<sub>k</sub> → báo động khi vượt ngưỡng (xem <code>docs/2026-10-26-kien-truc-m1/kien-truc-m1.html</code>).</li>
+      <li>Baseline B0–B4 dùng đầu vào riêng (phụ lục B.1).</li>
+    </ul></div>
+  </div>
+
+  <h3>49 feature theo kênh</h3>
+  <p>Dấu † đánh dấu 12 feature suy ra từ nội dung sửa; ở mini-SWE-agent chúng luôn để trống, vì tỷ lệ thao tác ghi file <code>.py</code> tái dựng được nội dung là 0,825, dưới ngưỡng 0,90 đã đăng ký. Ký hiệu lp(x) = log(1 + x). Lỗi lint đếm bằng ruff 0.15.12 với nhóm mã E9, F, S.</p>
+  <div class="seg" id="chips"></div>
+  <div class="scroll"><table class="feat"><thead><tr><th>Kênh</th><th>Feature</th><th>Định nghĩa</th><th>Thiếu (NaN) khi</th></tr></thead><tbody id="feat-body"></tbody></table></div>
+  <details><summary>Định nghĩa chung (khóa action, mẫu lỗi, file test, …)</summary><ul id="feat-defs"></ul></details>
+  <p class="src">Nguồn: Bảng A2, phụ lục A.2 của bản thảo (<code>manuscript/vi/phu-luc.md</code>), nhúng nguyên văn khi dựng trang; danh sách cột trong code ở <code>qcd/features.py</code>.</p>
+
+  <h2>3. Cách chia dữ liệu và kích thước từng tập</h2>
+  <p>Mỗi task thuộc đúng một fold: fold(task) = sha256(<code>task_name</code>) mod 5. Mọi run của một task, kể cả run của scaffold khác, nằm cùng fold, nên không task nào vừa ở train vừa ở test. Review dữ liệu thấy 1 task mang hai tên, quy tắc này bỏ sót trường hợp đó (bản thảo mục 9.3).</p>
+  <p>Không có một bộ train / test cố định. Vai trò của 5 fold xoay vòng theo <b>outer fold</b> <i>k</i> = 0..4; mỗi run được dự đoán đúng một lần (mỗi seed) bởi mô hình của outer fold có fold test chứa run đó, và metric tính trên dự đoán gộp của 5 fold. Có hai nghĩa của "validation": <b>validation của inner CV</b> (để tune tham số) và <b>tập hiệu chỉnh</b> (để đặt ngưỡng conformal).</p>
+
+  <div class="bar">
+    <div class="seg" id="seg-metric"><span>Đại lượng</span></div>
+    <div class="seg" id="seg-scope"><span>Scaffold</span></div>
+  </div>
+  <p class="src">Ở phạm vi "Gộp", số task là số task khác nhau (một task có thể được nhiều scaffold chạy), nên nhỏ hơn tổng theo scaffold. "Số step y = 1" theo nhãn của kịch bản đó; ngoài tập train, đại lượng này chỉ để mô tả. Dòng "Tất cả" là tổng các quần thể có trong tập.</p>
+
+  <h3>3.0 Năm fold</h3>
+  <div class="scroll" id="t-folds"></div>
+
+  <h3>3.1 Kịch bản chính — RQ1, RQ2 (M1, M2, B0–B4, các biến thể ablation)</h3>
+  <div class="scroll" id="g-main"></div>
+  <ul>
+    <li><b>Train:</b> 3 fold còn lại, chỉ run S ∪ F⁺; run F⁰ trong các fold này không dùng. Một mô hình LightGBM chung cho cả 4 scaffold; 5 outer fold × 5 seed = 25 mô hình M1.</li>
+    <li><b>Hiệu chỉnh:</b> fold (<i>k</i>+1) mod 5, chỉ run S. Với từng scaffold, mỗi task rút 1 run theo seed, nên số task của scaffold trong tập này chính là n của ngưỡng conformal (h, u<sub>h</sub>) ở mỗi α ∈ {0,05; 0,1}.</li>
+    <li><b>Test:</b> fold <i>k</i>, mọi quần thể; F⁰ chỉ dùng để báo tỷ lệ run có báo động.</li>
+    <li>Cùng cách chia cho M2, B0–B4 và các biến thể A1, A2, A3, A1e, A1t, M1k. B3 chỉ train trên run S của fold train; B2 ước p<sub>0</sub>, p<sub>1</sub> trên step của tập train; B4 lấy warm-up từ độ dài run train; B0, B1 không train. Mười phân tích độ nhạy (phụ lục E) đổi cách hiệu chỉnh hoặc phạm vi trên cùng các tập này, ví dụ hiệu chỉnh trên mọi run S (độ nhạy 1) hay gộp mọi scaffold (độ nhạy 2).</li>
+  </ul>
+  <div class="scroll" id="t-main"></div>
+  <p class="pi" id="pi-main"></p>
+
+  <h3>3.2 Inner CV để tune (kịch bản chính)</h3>
+  <p>Trong 3 fold train của outer <i>k</i>, lần lượt để riêng từng fold làm validation và fit trên 2 fold kia: 5 × 3 = 15 split, nhưng chỉ có 10 cặp fold fit khác nhau nên mỗi cấu hình fit 10 lần. Mục tiêu tune là tỷ lệ phát hiện trên run F⁺ của fold validation, với ngưỡng trong mẫu theo scaffold là cặp nhỏ thứ ⌈0,9·n⌉ trên run S của chính fold validation; cấu hình chọn theo trung bình 3 split. M1 và B3 thử mặc định cộng 29 cấu hình rút ngẫu nhiên; M2, B2, B4 chạy hết lưới.</p>
+  <div class="scroll" id="t-inner"></div>
+
+  <h3>3.3 Hai nửa fold hiệu chỉnh — điểm dừng (i) ở P3</h3>
+  <p>Chỉ dùng để quyết định có dừng ở P3 hay không, không phải kết quả. Các task có run S trong fold hiệu chỉnh được sắp theo tên, xáo bằng seed cố định rồi chia đôi: nửa đầu đặt ngưỡng, nửa sau đo PFA.</p>
+  <div class="scroll" id="t-stop"></div>
+
+  <h3>3.4 RQ3 — leave-one-scaffold-out (chỉ M1)</h3>
+  <div class="scroll" id="g-rq3"></div>
+  <ul>
+    <li>Với fold test <i>k</i> và scaffold đích <i>t</i>: fold (<i>k</i>+3) và (<i>k</i>+4) mod 5 dùng để train và tune, chỉ trên run S ∪ F⁺ của 3 scaffold nguồn; inner CV 2 fold theo cả hai chiều.</li>
+    <li>Fold (<i>k</i>+1) và (<i>k</i>+2) mod 5 là tập hiệu chỉnh, chỉ run S. Ngưỡng đặt theo hai cách: (a) từ run S của 3 scaffold nguồn gộp lại, mỗi task một run; (b) từ n task của <i>t</i> rút ngẫu nhiên, n ∈ {20, 50, 100, 200, 500}, chỉ dùng n mà cả 5 fold đều đủ task, 20 lần rút mỗi seed.</li>
+    <li>Fold <i>k</i> là fold test, chỉ gồm run của <i>t</i>. Task của tập hiệu chỉnh không trùng task mà mô hình nguồn đã thấy.</li>
+  </ul>
+  <p class="src">Bộ chọn scaffold ở đây lọc theo scaffold bên trong từng tập; tập train và hiệu chỉnh nguồn không bao giờ chứa scaffold đích.</p>
+  <div class="scroll" id="t-rq3"></div>
+  <details><summary>Inner CV của RQ3 (2 split cho mỗi cặp outer × đích)</summary><div class="scroll" id="t-rq3-inner"></div></details>
+
+  <h3>3.5 X5 — biến thể M1-out (amendment 3)</h3>
+  <p>Cùng 5 fold và cùng vai trò như kịch bản chính, khác ở nhãn và tập train: train gồm cả F⁰, y = 1 ở mọi step của run thất bại, và mục tiêu tune là tỷ lệ run thất bại có báo động; mô hình không đọc τ. Tập hiệu chỉnh và test trùng kịch bản chính (mục 3.1).</p>
+  <div class="scroll" id="t-x5"></div>
+  <p class="pi" id="pi-x5"></p>
+  <details><summary>Inner CV của X5</summary><div class="scroll" id="t-x5-inner"></div></details>
+
+  <h3>3.6 Các phân tích không có tập riêng</h3>
+  <ul>
+    <li><b>X1–X4</b> (amendment 3) tính lại trên dự đoán fold test của kịch bản chính (run E1): X1 báo động theo tầng độ dài, X2 AUROC trong nhóm (scaffold, task), X3 đối chứng cho độ nhạy 6, X4 dịch τ khi đánh giá.</li>
+    <li><b>Độ trễ tính toán (E2):</b> mỗi run được giữ được phát lại một lần bằng M1 seed 0 của outer fold chứa run đó, tức run luôn nằm trong fold test của mô hình phát lại nó.</li>
+  </ul>
+
+  <p class="footer" id="footer"></p>
+</div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const R = D.rows.map(a => Object.fromEntries(D.columns.map((c, i) => [c, a[i]])));
+const nf = new Intl.NumberFormat('vi-VN');
+const nf3 = new Intl.NumberFormat('vi-VN', {minimumFractionDigits: 3, maximumFractionDigits: 3});
+const st = {metric: 'runs', scope: 'all'};
+const METRICS = {runs: 'Số run', tasks: 'Số task', steps: 'Số step', pos_steps: 'Số step y = 1'};
+const SCOPES = {all: 'Gộp', OpenHands: 'OpenHands', 'SWE-agent': 'SWE-agent', Terminus2: 'Terminus2', 'mini-SWE-agent': 'mini-SWE-agent'};
+const L = {fold: 'Fold', train: 'Train', cal: 'Hiệu chỉnh', test: 'Test', fit: 'Fit', val: 'Validation', cal_half: 'Nửa đặt ngưỡng',
+  measure_half: 'Nửa đo PFA', src_cal: 'Hiệu chỉnh nguồn', tgt_cal: 'Hiệu chỉnh đích', all: 'Tất cả', S: 'S', 'F+': 'F⁺', F0: 'F⁰'};
+const DIM = {role: 'Tập', pop: 'Quần thể', outer: 'Outer', split: 'Fold validation', target: 'Scaffold đích'};
+const lab = (d, v) => d === 'split' ? 'fold ' + v.slice(3) : d === 'outer' ? v : (L[v] ?? v);
+const match = (r, f) => Object.entries(f).every(([k, v]) => Array.isArray(v) ? v.includes(r[k]) : r[k] === v);
+function uniq(rs, dims) {
+  const m = new Map();
+  for (const r of rs) { const k = dims.map(d => r[d]).join('|'); if (!m.has(k)) m.set(k, dims.map(d => r[d])); }
+  return [...m.values()];
+}
+const TABLES = [];
+function pivot(el, f, rows, cols, opt = {}) {
+  TABLES.push(() => {
+    const base = R.filter(r => r.scaffold === 'all' && match(r, f));
+    const rk = uniq(base, rows), ck = uniq(base, cols);
+    const cur = new Map(R.filter(r => r.scaffold === st.scope && match(r, f)).map(r => [[...rows, ...cols].map(d => r[d]).join('|'), r[st.metric]]));
+    const head = c => opt.colLabel ? opt.colLabel(c) : c.map((v, i) => cols[i] === 'outer' ? 'Outer ' + v : lab(cols[i], v)).join(' · ');
+    let h = '<table><thead><tr>' + rows.map(d => `<th>${DIM[d]}</th>`).join('') + ck.map(c => `<th class="n">${head(c)}</th>`).join('')
+      + (opt.total ? '<th class="n">Tổng</th>' : '') + '</tr></thead><tbody>';
+    let prev = [];
+    for (const k of rk) {
+      const vals = ck.map(c => cur.get([...k, ...c].join('|')));
+      h += `<tr${k[k.length - 1] === 'all' ? ' class="sum"' : ''}>`
+        + k.map((v, i) => `<th scope="row">${k.slice(0, i + 1).join('|') === prev.slice(0, i + 1).join('|') ? '' : lab(rows[i], v)}</th>`).join('')
+        + vals.map(v => `<td class="n">${v == null ? '—' : nf.format(v)}</td>`).join('')
+        + (opt.total ? `<td class="n">${nf.format(vals.reduce((a, b) => a + (b ?? 0), 0))}</td>` : '') + '</tr>';
+      prev = k;
+    }
+    document.getElementById(el).innerHTML = h + '</tbody></table>';
+  });
+}
+function piLine(el, scenario, text) {
+  const xs = R.filter(r => r.scenario === scenario && r.role === 'train' && r.scaffold === 'all' && r.pop === 'all');
+  document.getElementById(el).textContent = text + xs.map(r => `outer ${r.outer} = ${nf3.format(r.pos_steps / r.steps)}`).join(' · ');
+}
+function grid(el, roleOf, names) {
+  let h = '<table class="grid"><thead><tr><th>Outer k</th>' + [0, 1, 2, 3, 4].map(f => `<th>Fold ${f}</th>`).join('') + '</tr></thead><tbody>';
+  for (let k = 0; k < 5; k++) h += `<tr><th>${k}</th>` + [0, 1, 2, 3, 4].map(f => { const r = roleOf(k, f); return `<td class="r-${r}">${names[r]}</td>`; }).join('') + '</tr>';
+  document.getElementById(el).innerHTML = h + '</tbody></table>';
+}
+function seg(el, opts, key) {
+  const box = document.getElementById(el);
+  for (const [v, t] of Object.entries(opts)) {
+    const b = document.createElement('button');
+    b.textContent = t; b.setAttribute('aria-pressed', String(st[key] === v));
+    b.onclick = () => { st[key] = v; box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); TABLES.forEach(fn => fn()); };
+    box.appendChild(b);
+  }
+}
+
+// KPI
+const F = R.filter(r => r.scenario === 'folds' && r.scaffold === 'all');
+const sum = (p, m) => F.filter(r => r.pop === p).reduce((a, r) => a + r[m], 0);
+document.getElementById('kpis').innerHTML = [[nf.format(sum('all', 'runs')), 'run được giữ'], [nf.format(sum('all', 'tasks')), 'task'],
+  [nf.format(sum('all', 'steps')), 'step'], [`${nf.format(sum('S', 'runs'))} · ${nf.format(sum('F+', 'runs'))} · ${nf.format(sum('F0', 'runs'))}`, 'run S · F⁺ · F⁰'],
+  ['4 · 5', 'scaffold · fold']].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+
+// Feature
+const CH = {P: 'Process', 'A-edit': 'A-edit', 'A-test': 'A-test', R: 'Bám yêu cầu'};
+const nfeat = ch => D.features.filter(r => !ch || r[0] === ch).reduce((a, r) => a + (r[1].includes('*') ? 9 : 1), 0);
+let chan = '';
+function feats() {
+  document.getElementById('feat-body').innerHTML = D.features.filter(r => !chan || r[0] === chan)
+    .map(r => `<tr><td>${CH[r[0]] ?? r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+}
+const chips = document.getElementById('chips');
+for (const [v, t] of [['', 'Tất cả'], ...Object.entries(CH)]) {
+  const b = document.createElement('button');
+  b.textContent = `${t} (${nfeat(v)})`; b.setAttribute('aria-pressed', String(v === chan));
+  b.onclick = () => { chan = v; chips.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); feats(); };
+  chips.appendChild(b);
+}
+feats();
+document.getElementById('feat-defs').innerHTML = D.defs.map(x => `<li>${x}</li>`).join('');
+
+// Grids và bảng
+const N = {train: 'Train', cal: 'Hiệu chỉnh', test: 'Test'};
+grid('g-main', (k, f) => f === k ? 'test' : f === (k + 1) % 5 ? 'cal' : 'train', N);
+grid('g-rq3', (k, f) => f === k ? 'test' : (f === (k + 1) % 5 || f === (k + 2) % 5) ? 'cal' : 'train', {train: 'Train + tune', cal: 'Hiệu chỉnh', test: 'Test (đích)'});
+pivot('t-folds', {scenario: 'folds'}, ['pop'], ['outer'], {total: true, colLabel: c => 'Fold ' + c[0]});
+pivot('t-main', {scenario: 'main'}, ['role', 'pop'], ['outer']);
+pivot('t-inner', {scenario: 'main_inner'}, ['outer', 'split'], ['role', 'pop']);
+pivot('t-stop', {scenario: 'stop_i', pop: 'S'}, ['role'], ['outer']);
+pivot('t-rq3', {scenario: 'rq3'}, ['target', 'role', 'pop'], ['outer']);
+pivot('t-rq3-inner', {scenario: 'rq3_inner'}, ['target', 'outer', 'split'], ['role', 'pop']);
+pivot('t-x5', {scenario: 'x5'}, ['role', 'pop'], ['outer']);
+pivot('t-x5-inner', {scenario: 'x5_inner'}, ['outer', 'split'], ['role', 'pop']);
+piLine('pi-main', 'main', 'π (tỷ lệ step y = 1 trong train, gộp 4 scaffold): ');
+piLine('pi-x5', 'x5', 'π của M1-out: ');
+seg('seg-metric', METRICS, 'metric');
+seg('seg-scope', SCOPES, 'scope');
+TABLES.forEach(fn => fn());
+
+document.getElementById('run-path').textContent = 'results/' + D.run;
+document.getElementById('footer').innerHTML = `Bảng kích thước: run <code>results/${D.run}</code> (commit <code>${D.code_commit.slice(0, 7)}</code>, code_dirty = ${D.code_dirty}, xong ${D.finished_at}), sinh bằng <code>docs/2026-10-26-bao-cao-du-lieu/scripts/describe_splits.py</code> từ <code>runs.parquet</code> (sha256 ${D.input_sha256.slice(0, 12)}…); vai trò fold lấy từ <code>qcd/detect.py</code>, <code>qcd/p3.py</code>, <code>qcd/p4.py</code>. Trang dựng bằng <code>scripts/make_report.py</code>. Văn bản theo bản thảo <code>manuscript/vi/</code> (chương 02, 04–06, phụ lục A, E, G) và data card P1.`;
+</script>
+</body>
+</html>

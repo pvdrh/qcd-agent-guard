@@ -1,0 +1,24 @@
+{
+  "input": "data\\processed\\codetracebench-aa213b8\\runs.parquet",
+  "input_sha256": "05b8d175975465be25766b87cc8c1d99b91a12acfca9373977e9463cad52b7de",
+  "report": "docs/2026-10-26-bao-cao-du-lieu",
+  "n_runs": 2765,
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "dubey_python": "3.13.10",
+    "dubey_numpy": "2.4.6",
+    "dubey_scipy": "1.17.1",
+    "dubey_commit": "d756e2d509f7e01967aee43b713112ef29eb89ba",
+    "dubey_threads": "OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1"
+  },
+  "code_commit": "ac85703c5ebca2d5ee3de67eabe85f765dfc32a9",
+  "code_dirty": false,
+  "code_commit_start": "ac85703c5ebca2d5ee3de67eabe85f765dfc32a9",
+  "code_dirty_start": false,
+  "started_at": "2026-10-26T17:40:39",
+  "finished_at": "2026-10-26T17:40:43"
+}
