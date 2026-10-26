@@ -45,3 +45,27 @@ Số thực tế (không phải kết luận), cho §4.7:
 - Điểm dừng 1 (p95 dạng exec, định dạng phát hành): edit 204.9 ms (> 200), shell 167.3, view 163.1; quyết định thuộc controller.
 
 Các điểm 1, 3, 5, 6, 7 của §4.7 chưa có kết luận (cần phiên Claude Code của user).
+
+## Phương án tối ưu (user chọn 2026-10-26: giữ đồng bộ, giữ 49 feature)
+
+Lệnh: như trên, thêm đối số `new` ở cuối (chỉ đo các dòng này). `exec-S` = `python -I -S` (bỏ import site). `compact1` = model compact cộng bước `prelint` (gộp lint của các chuỗi mà `textops.lint_counts` sẽ chạy vào một tiến trình ruff duy nhất, rồi vá `textops.ruff_findings` đọc từ cache). Dòng `compact` đo lại cùng phiên để so sánh. Thời gian chạy khoảng 200 s.
+
+```
+json.load model: 49.9 ms
+parity f1 == f2: True (49 feature)
+form | kind | model | p50 ms | p95 ms
+exec | edit | compact | 196.1 | 219.2
+exec | edit | compact1 | 191.9 | 199.5
+exec | shell | compact | 162.8 | 170.2
+exec | shell | compact1 | 162.1 | 189.0
+exec | view | compact | 154.8 | 166.1
+exec | view | compact1 | 154.3 | 162.2
+exec-S | edit | compact | 180.9 | 195.6
+exec-S | edit | compact1 | 175.3 | 191.0
+exec-S | shell | compact | 146.8 | 151.3
+exec-S | shell | compact1 | 142.7 | 158.6
+exec-S | view | compact | 139.5 | 146.5
+exec-S | view | compact1 | 138.6 | 142.2
+```
+
+Kiểm tra tính đúng (không tính giờ): bước edit của bench, 49 feature tính bằng `ruff_findings` gốc và bằng `prelint` có trùng nhau: `f1 == f2` là True.

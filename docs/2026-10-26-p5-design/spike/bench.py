@@ -12,6 +12,39 @@ import sys
 import time
 
 GITBASH = "C:/Program Files/Git/bin/bash.exe"  # "bash" trên PATH của Python là WSL bash.exe
+PRELINT = r'''
+import os, tempfile, textwrap, subprocess, shutil
+from qcd import textops
+def prelint(step):
+    codes = []
+    for o in textops.edit_ops(step):
+        if o.path.endswith(".py") and o.new is not None and o.mode in ("whole", "fragment"):
+            codes.append(textwrap.dedent(o.new) if o.mode == "fragment" else o.new)
+            if o.old is not None:
+                codes.append(textwrap.dedent(o.old))
+    codes = list(dict.fromkeys(codes))
+    if not codes:
+        return
+    d = tempfile.mkdtemp()
+    try:
+        paths = []
+        for i, c in enumerate(codes):
+            p = os.path.join(d, f"f{i}.py")
+            with open(p, "wb") as fh:
+                fh.write(c.encode("utf-8"))
+            paths.append(p)
+        r = subprocess.run([textops.RUFF, "check", "--isolated", "--no-cache", "--select", "E9,F,S", "--output-format", "json", *paths],
+                           capture_output=True, timeout=10)
+        key = lambda p: os.path.normcase(os.path.abspath(p))
+        by = {key(p): [] for p in paths}
+        for x in json.loads(r.stdout):
+            by[key(x["filename"])].append((x.get("code") or "", x["location"]["row"]))
+        cache = {c: by[key(p)] for c, p in zip(codes, paths)}
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    orig = textops.ruff_findings
+    textops.ruff_findings = lambda code: cache[code] if code in cache else orig(code)
+'''
 REPO = pathlib.Path(__file__).resolve().parents[3]
 HOOK = r'''
 import time; T0 = time.perf_counter()
@@ -32,13 +65,16 @@ def margin_c(trees, x):
             i = L[i] if left else R[i]
         s += LV[~i]
     return s
-model = marshal.load(open(model_path, "rb")) if fmt in ("marshal", "compact") else json.load(open(model_path, encoding="utf-8"))
+model = marshal.load(open(model_path, "rb")) if fmt in ("marshal", "compact", "compact1") else json.load(open(model_path, encoding="utf-8"))
 tr = Tracker.from_dict(json.load(open(state_path, encoding="utf-8")))
 step = {{"edit": Step("edit", "Edit", "", {{"command": "str_replace", "path": "src/m.py", "old_str": "x = 1\n", "new_str": "x = 2\nimport os\n"}}, "", "ok", None, 0),
          "shell": Step("shell", "Bash", "pytest -q", {{}}, "", "1 failed, 3 passed", 1, 0),
          "view": Step("view", "Read", "Read", {{"command": "view", "path": "src/m.py"}}, "", "1\tx = 1\n", None, 0)}}[kind]
+#PRELINT#
+if fmt == "compact1":
+    prelint(step)
 f = tr.update(step)
-(margin_c if fmt == "compact" else gbdt.margin)(model, [f[k] for k in FEATURES])
+(margin_c if fmt in ("compact", "compact1") else gbdt.margin)(model, [f[k] for k in FEATURES])
 json.dump(tr.to_dict(), open(state_path + ".out", "w", encoding="utf-8"))
 '''
 
@@ -71,22 +107,46 @@ def long_state(path):
     path.write_text(json.dumps(tr.to_dict()), encoding="utf-8")
 
 
+def parity(tmp):
+    """Không tính giờ: 49 feature của step edit khi dùng ruff_findings gốc và khi dùng prelint có trùng nhau không."""
+    from qcd.adapters import Step
+    from qcd.features import Tracker
+    from qcd import textops
+    step = Step("edit", "Edit", "", {"command": "str_replace", "path": "src/m.py", "old_str": "x = 1\n", "new_str": "x = 2\nimport os\n"}, "", "ok", None, 0)
+    st = json.load(open(tmp / "state.json", encoding="utf-8"))
+    f1 = Tracker.from_dict(st).update(step)
+    ns = {"json": json}
+    exec(PRELINT, ns)
+    orig = textops.ruff_findings
+    ns["prelint"](step)
+    f2 = Tracker.from_dict(st).update(step)
+    textops.ruff_findings = orig
+    print(f"parity f1 == f2: {f1 == f2} ({len(f1)} feature)")
+
+
 def main(model_json, tmp):
     tmp = pathlib.Path(tmp)
     tmp.mkdir(parents=True, exist_ok=True)
-    (tmp / "hook.py").write_text(HOOK.format(repo=str(REPO)), encoding="utf-8")
+    (tmp / "hook.py").write_text(HOOK.format(repo=str(REPO)).replace("#PRELINT#", PRELINT), encoding="utf-8")
     t = time.perf_counter()
     model = json.load(open(model_json, encoding="utf-8"))
     print(f"json.load model: {(time.perf_counter() - t) * 1000:.1f} ms")
     marshal.dump(model, open(tmp / "model.marshal", "wb"))
     marshal.dump(compact(model), open(tmp / "model.compact", "wb"))
     long_state(tmp / "state.json")
+    new = sys.argv[3:] == ["new"]  # chỉ đo các dòng của phương án tối ưu
     forms = {"exec": lambda a: [sys.executable, "-I", str(tmp / "hook.py"), *a],
+             "exec-S": lambda a: [sys.executable, "-I", "-S", str(tmp / "hook.py"), *a],
              "bash": lambda a: [GITBASH, "-c", " ".join(f'"{x}"' for x in [sys.executable.replace("\\", "/"), "-I", str(tmp / "hook.py").replace("\\", "/"), *a])]}
+    if new:
+        parity(tmp)
     print("form | kind | model | p50 ms | p95 ms")
     for form, cmd in forms.items():
+        if form not in (("exec", "exec-S") if new else ("exec", "bash")):
+            continue
         for kind in ("edit", "shell", "view"):
-            for fmt, mp in (("json", model_json), ("marshal", str(tmp / "model.marshal")), ("compact", str(tmp / "model.compact"))):
+            for fmt, mp in ((("compact", str(tmp / "model.compact")), ("compact1", str(tmp / "model.compact"))) if new else
+                            (("json", model_json), ("marshal", str(tmp / "model.marshal")), ("compact", str(tmp / "model.compact")))):
                 xs = []
                 for _ in range(100):
                     t = time.perf_counter()
@@ -97,4 +157,4 @@ def main(model_json, tmp):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:3])  # thêm đối số thứ ba `new` để chỉ đo phương án tối ưu
