@@ -10,6 +10,7 @@
   - Chuẩn bị arXiv v1: thiết kế ngày 2026-10-23, quyết định #21, `docs/2026-10-22-arxiv-prep/design.md`. Bản v1 gồm RQ1–RQ3, viết tiếng Việt trước, và đi trước P5 cũng như trước bản tiếng Anh đầy đủ của P7. Plan thực thi `plans/2026-10-23-arxiv-v1.md` (duyệt 2026-10-23, thực thi native) gồm cả P6 cho phạm vi RQ1–RQ3.
   - Sửa sau P0: dòng FaaP của RQ2 (P4).
   - Sửa sau thiết kế P2 (#13): A14; mục P2, P3; RQ2 (dòng CodeTracer, B0); RQ3; kiểm định.
+  - P5: thiết kế duyệt 2026-10-26 (#26), `docs/2026-10-26-p5-design/design.md`; plan `plans/2026-10-26-p5-plugin-rq4.md`. P5 làm trước arXiv v1.
 - **Thay thế:** `plans/2026-10-20-research-plan.md` (v1, dùng SWE-chat) — theo decisions #10.
 - **Căn cứ:**
   - Sổ quyết định `docs/2026-10-19-advisor-decisions/decisions.md` (#0–#10).

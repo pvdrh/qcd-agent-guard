@@ -1,10 +1,7 @@
 # Thiết kế P5: plugin Claude Code và RQ4
 
 - **Ngày:** 2026-10-26.
-- **Trạng thái:** CHỜ USER ĐỌC BẢN VIẾT, bản 2.
-  - User đã duyệt từng phần trong phiên brainstorming ngày 2026-10-26: phần plugin, các sửa S1–S8 sau tự review, phần RQ4 và phần các bước.
-  - Bản 1 (commit `c3c9a5b`) đã qua review độc lập: `review-doc-lap.md` cùng thư mục, gồm 3 Critical, 9 Important và 14 Minor. Bản 2 sửa theo mọi phát hiện; mục 11 ghi chỗ sửa của từng phát hiện.
-  - Duyệt bản viết này xong mới lập plan thực thi `plans/2026-10-26-p5-plugin-rq4.md` (CLAUDE.md §5).
+- **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-26 (bản 2; user trả lời "duyệt" sau khi đọc bản sửa theo review độc lập). Plan thực thi: `plans/2026-10-26-p5-plugin-rq4.md` (#26).
 - **Căn cứ:**
   - Quyết định:
     - #0: plugin gồm hook và skill, publish marketplace;

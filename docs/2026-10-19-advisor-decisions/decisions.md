@@ -549,6 +549,32 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 
 ---
 
+## #26 — Làm P5 (plugin, RQ4) trước bản arXiv v1 (2026-10-26)
+
+- **Căn cứ:**
+  - Thiết kế `docs/2026-10-26-p5-design/design.md` (bản 2, commit `0324189`), review độc lập `review-doc-lap.md` cùng thư mục.
+  - #0, #8, #9, #10, #11, #12, #21, #24.
+- **Quyết định** (user chọn qua AskUserQuestion, ngày 2026-10-26):
+  1. Tạm dừng plan arXiv v1 (đang ở Task 17 bước 3) để làm P5 trước. Claude khuyến nghị làm song song và đăng v1 trước.
+  2. Ngưỡng cho Claude Code (A19) hiệu chỉnh trên run Claude Code của bảng xếp hạng Terminal-Bench 2.0 (`ClaudeCode__GLM-4.7`).
+  3. RQ4 đo độ trễ và PFA trên Claude Code, qua amendment 5 của Phần B.
+  4. Repo plugin riêng, private khi phát triển; mở public và nộp form là bước ⏸ riêng.
+  5. Model train lại trên CodeTraceBench, bỏ 89 task có trong TB2.
+  6. Hook đồng bộ; spike đo trước, vượt ngân sách thì hỏi lại.
+  7. Có đo trên phiên dùng thật, chỉ mô tả (theo plan P5, việc 4).
+  8. A12: model chính M1-6 train trên trajectory của cả 6 model nguồn; thêm M1-DS chỉ train trên trajectory của DeepSeek, đánh giá y hệt. User tra điều khoản ở bước mở public rồi chọn bản phát hành. Đây chỉ là lọc dữ liệu train; M1 không gọi API nào.
+- **Thay đổi một phần:**
+  - #8: chế độ strict đổi từ `PreToolUse` sang `continue: false` (dự phòng: `PreToolUse` dạng exec, `onFailure: continue`).
+  - #11/#12 (A12): xử lý theo điểm 8.
+  - #21, #24: thứ tự v1 trước P5 đảo lại.
+- **Phương án đã cân nhắc:** design §3.
+- **Hệ quả:**
+  - Plan thực thi `plans/2026-10-26-p5-plugin-rq4.md`.
+  - Plan arXiv tạm dừng; tiếp tục sau báo cáo P5 bằng một plan riêng cho bản thảo v2.
+  - Trước khi phát hành, user tự tra điều khoản Anthropic và OpenAI (P0 §7).
+
+---
+
 ## Đang chờ quyết định (chưa đánh số)
 
 - **Q5 — Tạp chí cụ thể:** quyết sau, khi có kết quả sơ bộ (user, 2026-10-20). Tạm thời viết plan theo chuẩn tạp chí SE chung.
