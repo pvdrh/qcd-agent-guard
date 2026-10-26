@@ -68,29 +68,65 @@
   #results h3 { font-size: .98rem; margin: 2rem 0 .3rem; } #results h4 { font-size: .86rem; margin: 1rem 0 .2rem; }
   #results p { font-size: .76rem; color: var(--soft); } #results li { font-size: .8rem; }
   a { color: var(--accent); }
+  .gloss { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; font-size: .88rem; max-width: 86ch; margin: .5rem 0 1rem; }
+  .gloss dt { font-weight: 700; }
+  @media (max-width: 560px) { .gloss { grid-template-columns: 1fr; gap: .1rem; } .gloss dd { margin-bottom: .5rem; } }
+  ol { margin: .25rem 0 .75rem 1.3rem; }
+  .four { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .75rem; margin: .75rem 0; }
+  .four > * { min-width: 0; }
+  details.tech { border-left: 2px solid var(--rule); padding-left: .8rem; }
+  details.tech[open] summary { margin-bottom: .4rem; }
   .footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .74rem; color: var(--soft); }
 </style>
 <div class="wrap">
-  <p class="eyebrow">Báo cáo dữ liệu · tham khảo nội bộ · 2026-10-26</p>
+  <p class="eyebrow">Báo cáo dữ liệu · bản dễ đọc · 2026-10-26</p>
   <h1>Dữ liệu của detector M1</h1>
-  <p class="sub">Nguồn dữ liệu, đầu vào của mô hình, cách chia train / validation / hiệu chỉnh / test ở mọi kịch bản, và kích thước từng tập theo scaffold. Mọi bảng kích thước sinh từ run <code id="run-path"></code>; số ghi tay đều ghi nguồn.</p>
+  <p class="sub">Trang này trả lời bốn câu: dữ liệu lấy từ đâu, mô hình nhìn thấy gì ở mỗi bước, dữ liệu được chia thành các tập train / validation / hiệu chỉnh / test ra sao và mỗi tập lớn bao nhiêu, và kết quả chính trên tập test là gì. Phần chi tiết kỹ thuật được thu gọn, bấm vào để mở. Mọi bảng kích thước sinh từ run <code id="run-path"></code>.</p>
   <div class="kpis" id="kpis"></div>
 
-  <h2>1. Nguồn dữ liệu</h2>
-  <p><b>CodeTraceBench</b> là bộ trajectory của coding agent do bài CodeTracer (Li và cộng sự, 2026) xây dựng, lưu trên Hugging Face ở repo <code>NJU-LINK/CodeTraceBench</code>. Dự án ghim revision <code>aa213b84ffb6690fc37ca15766d6ca174ec36d4d</code> và đã đối chiếu checksum cả 3.302 file.</p>
-  <ul>
-    <li><b>Benchmark:</b> họ SWE-bench (ký hiệu SWE) và TerminalBench (TB).</li>
-    <li><b>4 scaffold:</b> OpenHands, SWE-agent, Terminus2, mini-SWE-agent.</li>
-    <li><b>5 backbone:</b> Claude-Sonnet-4 (Thinking), GPT-5, DeepSeek-V3.2 / DeepSeekChat, Kimi-K2, Qwen3-Coder-480B (bảng dưới).</li>
-    <li><b>Nhãn:</b> các tác giả CodeTracer gán nhãn từng step là <code>incorrect</code> hoặc <code>unuseful</code>. Theo tác giả, 15% trajectory được gán đôi độc lập, κ = 0,73 trên nhãn error-critical step.</li>
-    <li><b>Điểm thay đổi τ</b> là step <code>incorrect</code> đầu tiên của run; nhãn <code>unuseful</code> không tính (Phần A §3).</li>
-    <li><b>Quần thể:</b> S = run giải được task; F⁺ = run thất bại, có ít nhất một step <code>incorrect</code>; F⁰ = run thất bại, không có step <code>incorrect</code> nào.</li>
-    <li><b>Lưu trữ:</b> dữ liệu thô ở ổ D: qua junction <code>data/raw</code>, không commit. Tải lại và kiểm checksum: <code>python -I -X utf8 qcd/download.py data/raw/codetracebench</code>.</li>
-  </ul>
-  <div class="note"><b>Cần lưu ý.</b> Card trên Hugging Face ghi license MIT, nhưng file LICENSE của repo trả 404. Nhãn có nhiễu: 13/33 nhóm trajectory trùng nội dung bị gán τ hoặc quần thể khác nhau giữa các bản. 197 run mini-SWE-agent/TB không có file trajectory, phần lớn là run thất bại, nên bộ lọc aligned có thể gây thiên lệch (bản thảo mục 9.2, 9.3).</div>
+  <h2>0. Đọc nhanh</h2>
+  <p>Một <b>coding agent</b> là AI tự giải một bài lập trình qua nhiều bước: chạy lệnh, đọc file, sửa code, chạy test. Có lúc agent đi sai giữa chừng rồi cứ thế làm tiếp. <b>M1</b> là mô hình nhỏ theo dõi agent ở từng bước. Nó <b>báo động</b> khi thấy dấu hiệu agent đã đi sai, càng sớm càng tốt, nhưng không được báo nhầm quá nhiều ở những lần agent làm đúng.</p>
+  <p>Ở mỗi bước, M1 làm ba việc:</p>
+  <ol>
+    <li>Tính <b>49 con số</b> (feature) tóm tắt những gì đã xảy ra tới bước đó.</li>
+    <li>Mô hình LightGBM đọc 49 con số và cho một <b>điểm</b>: bước này giống giai đoạn "đã đi sai" tới mức nào.</li>
+    <li>Điểm được <b>cộng dồn</b> qua các bước (CUSUM). Khi tổng vượt <b>ngưỡng</b> thì báo động. Ngưỡng được đặt trước trên một tập riêng (tập hiệu chỉnh), sao cho tỷ lệ báo động nhầm không vượt mức α chọn trước (0,05 hoặc 0,1).</li>
+  </ol>
+  <h3>Từ cần biết</h3>
+  <dl class="gloss">
+    <dt>Task</dt><dd>Một bài toán agent phải giải, ví dụ sửa một lỗi trong một repo. Một task có thể được giải nhiều lần, bởi nhiều agent khác nhau.</dd>
+    <dt>Run</dt><dd>Một lần agent giải một task, từ đầu tới cuối. Báo động được đếm theo run.</dd>
+    <dt>Step</dt><dd>Một bước trong run: một hành động của agent cùng kết quả mà môi trường trả về. Đánh số 1, 2, …, T.</dd>
+    <dt>Scaffold</dt><dd>Chương trình điều khiển agent quanh LLM. Dữ liệu có 4 scaffold: OpenHands, SWE-agent, Terminus2, mini-SWE-agent.</dd>
+    <dt>S, F⁺, F⁰</dt><dd>Ba nhóm run. <b>S</b>: agent giải được task. <b>F⁺</b>: thất bại và có step bị gán nhãn sai (<code>incorrect</code>). <b>F⁰</b>: thất bại nhưng không step nào bị gán nhãn sai.</dd>
+    <dt>τ (điểm thay đổi)</dt><dd>Step đầu tiên bị gán nhãn sai của một run F⁺. Trước τ coi là "chưa sai", từ τ trở đi coi là "đã sai".</dd>
+    <dt>Phát hiện, báo sớm, báo động giả</dt><dd>Trên run F⁺: báo động ở τ hoặc sau τ là <b>phát hiện</b>, trước τ là <b>báo sớm</b>. Trên run S, mọi báo động đều là <b>báo động giả</b>.</dd>
+    <dt>PFA</dt><dd>Tỷ lệ báo động giả, đo trên run S.</dd>
+    <dt>Train, validation, hiệu chỉnh, test</dt><dd><b>Train</b> để mô hình học. <b>Validation</b> để chọn tham số. <b>Hiệu chỉnh</b> để đặt ngưỡng báo động. <b>Test</b> để chấm điểm cuối cùng; tập test không được dùng vào ba việc trên.</dd>
+    <dt>Fold</dt><dd>Một trong 5 phần bằng nhau của dữ liệu, chia theo task. Mọi run của cùng một task nằm cùng một fold.</dd>
+    <dt>Seed</dt><dd>Số khởi tạo ngẫu nhiên. Mỗi thí nghiệm chạy 5 seed (0–4) rồi lấy trung bình, để kết quả không phụ thuộc may rủi của một lần chạy.</dd>
+  </dl>
 
-  <h3>Bộ lọc: từ 3.316 dòng manifest còn 2.765 run</h3>
-  <p>Giữ run có ít nhất 5 step, aligned (đọc được trajectory và số step khớp manifest), và τ ≤ T nếu có τ; loại run Terminus2 có <code>solved</code> không xác định; trajectory trùng nội dung chỉ giữ một run; nhóm trùng mang τ hoặc quần thể khác nhau bị loại cả nhóm.</p>
+  <h2>1. Nguồn dữ liệu</h2>
+  <p>Dữ liệu là <b>CodeTraceBench</b>: tập các run của coding agent đã được người gán nhãn từng step. Bộ này do nhóm tác giả bài CodeTracer (Li và cộng sự, 2026; trích dẫn chưa được user tra theo CLAUDE.md §1) công bố trên Hugging Face. Đề tài không tự chạy agent và không tự gán nhãn: mọi nhãn là của nhóm tác giả.</p>
+  <ul>
+    <li><b>Bài toán</b> lấy từ hai benchmark: họ SWE-bench (sửa lỗi trong repo Python, ký hiệu SWE) và TerminalBench (việc trên dòng lệnh, ký hiệu TB).</li>
+    <li><b>Agent</b> chạy bằng 4 scaffold và 5 LLM (gọi là backbone, xem bảng dưới).</li>
+    <li><b>Nhãn từng step:</b> step có thể bị gán <code>incorrect</code> (sai) hoặc <code>unuseful</code> (vô ích). Đề tài chỉ dùng <code>incorrect</code> để xác định τ.</li>
+    <li><b>Kết quả của run</b> (giải được hay không) dùng để chia run thành S và F.</li>
+  </ul>
+  <div class="note"><b>Hạn chế cần biết.</b> Nhãn có nhiễu: trong 33 nhóm run có trajectory giống hệt nhau, 13 nhóm bị gán τ hoặc nhóm run khác nhau giữa các bản. Theo tác giả CodeTracer, 15% trajectory được gán nhãn hai lần độc lập với độ đồng thuận κ = 0,73, nhưng hệ số này đo trên nhãn "error-critical step" của họ, không đo trên τ, nên độ tin cậy của τ chưa được đo. 197 run mini-SWE-agent/TB không đọc được trajectory, phần lớn là run thất bại, nên việc bỏ chúng có thể làm lệch dữ liệu. Card trên Hugging Face ghi license MIT, nhưng file LICENSE của repo trả về lỗi 404 (bản thảo mục 9.2, 9.3).</div>
+  <details class="tech"><summary>Chi tiết kỹ thuật: phiên bản, lưu trữ, tải lại</summary>
+    <ul>
+      <li>Repo Hugging Face <code>NJU-LINK/CodeTraceBench</code>, ghim revision <code>aa213b84ffb6690fc37ca15766d6ca174ec36d4d</code>; đã đối chiếu checksum cả 3.302 file.</li>
+      <li>τ là step <code>incorrect</code> đầu tiên của run; nhãn <code>unuseful</code> không tính (Phần A §3).</li>
+      <li>Dữ liệu thô ở ổ D: qua junction <code>data/raw</code>, không commit. Tải lại và kiểm checksum: <code>python -I -X utf8 qcd/download.py data/raw/codetracebench</code>.</li>
+    </ul>
+  </details>
+
+  <h3>Bộ lọc: từ 3.316 run ban đầu còn 2.765 run</h3>
+  <p>Một run bị bỏ khi: ngắn hơn 5 step; không đọc được trajectory, hoặc đọc được nhưng số step lệch với danh sách gốc (manifest); có τ nằm ngoài run; không biết run có thành công hay không (một số run Terminus2); hoặc trùng hệt một run khác (chỉ giữ một bản). Nhóm run trùng mà các bản mang nhãn mâu thuẫn bị bỏ cả nhóm.</p>
+  <p class="src">Cột của bảng: <b>aligned</b> = đọc được và số step khớp manifest; <b>lệch số step</b>, <b>parse_error</b> (file trajectory hỏng hoặc thiếu), <b>no_artifact</b> (không có thư mục dữ liệu của run) là ba lý do không aligned; <b>solved null</b> = không biết kết quả; <b>trùng</b>, <b>mâu thuẫn</b> như trên; <b>Giữ</b> = số run được dùng.</p>
   <div class="scroll"><table>
     <thead><tr><th>Scaffold / benchmark</th><th class="n">Run</th><th class="n">aligned</th><th class="n">lệch số step</th><th class="n">parse_error</th><th class="n">no_artifact</th><th class="n">solved null</th><th class="n">trùng</th><th class="n">mâu thuẫn</th><th class="n">Giữ</th><th class="n">S</th><th class="n">F⁺</th><th class="n">F⁰</th></tr></thead>
     <tbody>
@@ -118,102 +154,148 @@
   </table></div>
   <p class="src">Nguồn: data card P1 §4. Tên backbone không phải đầu vào của mô hình.</p>
 
-  <h2>2. Đầu vào của mô hình</h2>
-  <p>Đơn vị dữ liệu là <b>step</b>. Bộ đọc của từng scaffold đưa trajectory về một chuỗi step chung (phụ lục A.1). Mỗi step có loại <code>kind</code> (9 giá trị: shell, input, edit, view, python, think, finish, rejected, other), action, observation, lời giải thích <code>message</code>, và exit code nếu scaffold ghi. Mô tả task trích từ prompt đầu tiên của trajectory, đã bỏ template của scaffold.</p>
-  <p>Tại step <i>k</i>, M1 nhận một vector <b>49 feature</b>, tính chỉ từ step 1..<i>k</i> và mô tả task, nên chạy được online. Không feature nào cộng dồn từ đầu run: bộ đếm chỉ tính trong cửa sổ tối đa 20 step hoặc trên chuỗi step liên tiếp kết thúc ở <i>k</i>; khoảng cách tới một sự kiện trước đó bị chặn ở 50. Feature không xác định được để trống (NaN), LightGBM xử lý trực tiếp.</p>
+  <h2>2. Mô hình nhìn thấy gì ở mỗi bước</h2>
+  <p>Mỗi scaffold ghi trajectory theo định dạng riêng, nên trước tiên mọi run được đổi về một chuỗi step chung. Mỗi step gồm: loại hành động (chạy shell, sửa file, xem file, …), lệnh, kết quả trả về, lời giải thích của agent, và exit code nếu có.</p>
+  <p>Tại step <i>k</i>, M1 nhận <b>49 feature</b>: 49 con số tính từ step 1 tới <i>k</i> và mô tả task. M1 không nhìn các step sau <i>k</i>, nên dùng được ngay khi agent đang chạy. Mỗi feature chỉ nhìn một đoạn gần đây (tối đa 20 step), không cộng dồn từ đầu run; việc cộng dồn do CUSUM làm. Feature nào không tính được thì để trống, LightGBM tự xử lý ô trống.</p>
+  <div class="four">
+    <div class="card"><h4>Process · 18 feature</h4><p>Agent đang làm gì: loại step, lệnh có lỗi không, lỗi hay lệnh có lặp lại không, agent có đi vòng quanh không, lệnh và kết quả dài bao nhiêu.</p></div>
+    <div class="card"><h4>A-edit · 19 feature</h4><p>Code agent vừa sửa: sửa bao nhiêu file, phần code mới có lỗi cú pháp hay lỗi lint (ruff) không, có sửa đi sửa lại một file không, có xóa assert hay thêm skip trong file test không.</p></div>
+    <div class="card"><h4>A-test · 8 feature</h4><p>Kết quả chạy test: step có chạy test không, bao nhiêu test pass hay fail, test từng pass nay có fail không, đã bao lâu chưa có lần pass.</p></div>
+    <div class="card"><h4>Bám yêu cầu · 4 feature</h4><p>Hành động có liên quan tới đề bài không: tỷ lệ từ trùng với mô tả task, file đang thao tác có được nhắc trong mô tả task không.</p></div>
+  </div>
+  <details class="tech"><summary>Chi tiết kỹ thuật: chuỗi step chung</summary>
+    <ul>
+      <li>Bộ đọc của từng scaffold đưa trajectory về chuỗi step chung (phụ lục A.1). Mỗi step có <code>kind</code> (9 giá trị: shell, input, edit, view, python, think, finish, rejected, other), action, observation, <code>message</code>, và exit code nếu scaffold ghi.</li>
+      <li>Mô tả task trích từ prompt đầu tiên của trajectory, đã bỏ template của scaffold.</li>
+      <li>Bộ đếm chỉ tính trong cửa sổ tối đa 20 step hoặc trên chuỗi step liên tiếp kết thúc ở <i>k</i>; khoảng cách tới một sự kiện trước đó bị chặn ở 50. Feature không xác định được ghi NaN.</li>
+    </ul>
+  </details>
   <div class="two">
     <div class="card"><h4>Không đưa vào mô hình</h4><ul>
-      <li>Chỉ số step <i>k</i> (biến thể M1k thêm <i>k</i> chỉ để mô tả).</li>
-      <li>Tên scaffold, tên tool gốc (làm lộ scaffold), backbone, benchmark.</li>
-      <li>Nhãn <code>incorrect</code>/<code>unuseful</code>, τ, <code>solved</code>: chỉ dùng để tạo nhãn train và để đánh giá.</li>
+      <li>Số thứ tự step <i>k</i> (biến thể M1k thêm <i>k</i> chỉ để mô tả).</li>
+      <li>Tên scaffold, tên tool gốc (vì làm lộ scaffold), LLM, benchmark. Tuy vậy scaffold vẫn đoán được một phần từ feature khác, như loại step hay mẫu ô trống (thiết kế P2, <code>docs/2026-10-21-p2-design/design.md</code>).</li>
+      <li>Nhãn <code>incorrect</code>/<code>unuseful</code>, τ và kết quả run: chỉ dùng để tạo nhãn khi train và để chấm điểm.</li>
     </ul></div>
-    <div class="card"><h4>Nhãn train và đầu ra</h4><ul>
-      <li>M1: y<sub>k</sub> = 1 nếu run thuộc F⁺ và <i>k</i> ≥ τ, ngược lại 0; run F⁰ không vào train. π = tỷ lệ step y = 1 trong tập train.</li>
-      <li>M1-out (X5): y<sub>k</sub> = 1 ở mọi step của run F⁺ và F⁰, 0 ở run S.</li>
-      <li>Đầu ra: p<sub>k</sub> → ℓ<sub>k</sub> = clip(logit p<sub>k</sub> − logit π, −c, c) → CUSUM W<sub>k</sub> → báo động khi vượt ngưỡng (xem <code>docs/2026-10-26-kien-truc-m1/kien-truc-m1.html</code>).</li>
+    <div class="card"><h4>Nhãn khi train và đầu ra</h4><ul>
+      <li>Nhãn của M1: step của run F⁺ từ τ trở đi là 1, mọi step khác là 0. Run F⁰ không dùng để train vì không biết nó bắt đầu sai từ đâu. π = tỷ lệ step có nhãn 1 trong tập train (mục 3.1).</li>
+      <li>Đầu ra: xác suất p<sub>k</sub> → điểm ℓ<sub>k</sub> = clip(logit p<sub>k</sub> − logit π, −c, c) → tổng cộng dồn W<sub>k</sub> → báo động khi vượt ngưỡng (sơ đồ ở <code>docs/2026-10-26-kien-truc-m1/kien-truc-m1.html</code>).</li>
+      <li>Biến thể M1-out (X5): mọi step của run thất bại (F⁺ và F⁰) là 1, run S là 0.</li>
       <li>Baseline B0–B4 dùng đầu vào riêng (phụ lục B.1).</li>
     </ul></div>
   </div>
 
-  <h3>49 feature theo kênh</h3>
-  <p>Dấu † đánh dấu 12 feature suy ra từ nội dung sửa; ở mini-SWE-agent chúng luôn để trống, vì tỷ lệ thao tác ghi file <code>.py</code> tái dựng được nội dung là 0,825, dưới ngưỡng 0,90 đã đăng ký. Ký hiệu lp(x) = log(1 + x). Lỗi lint đếm bằng ruff 0.15.12 với nhóm mã E9, F, S.</p>
+  <h3>Bảng đủ 49 feature</h3>
+  <p>Bấm nút để lọc theo kênh. Dấu † đánh dấu 12 feature cần đọc lại nội dung code agent ghi ra; ở mini-SWE-agent chỉ đọc lại được 82,5% thao tác ghi file <code>.py</code>, dưới ngưỡng 90% đặt trước, nên các feature này luôn để trống ở scaffold đó. Ký hiệu lp(x) = log(1 + x). Lỗi lint đếm bằng ruff 0.15.12 với nhóm mã E9, F, S.</p>
   <div class="seg" id="chips"></div>
   <div class="scroll"><table class="feat"><thead><tr><th>Kênh</th><th>Feature</th><th>Định nghĩa</th><th>Thiếu (NaN) khi</th></tr></thead><tbody id="feat-body"></tbody></table></div>
   <details><summary>Định nghĩa chung (khóa action, mẫu lỗi, file test, …)</summary><ul id="feat-defs"></ul></details>
   <p class="src">Nguồn: Bảng A2, phụ lục A.2 của bản thảo (<code>manuscript/vi/phu-luc.md</code>), nhúng nguyên văn khi dựng trang; danh sách cột trong code ở <code>qcd/features.py</code>.</p>
 
-  <h2>3. Cách chia dữ liệu và kích thước từng tập</h2>
-  <p>Mỗi task thuộc đúng một fold: fold(task) = sha256(<code>task_name</code>) mod 5. Mọi run của một task, kể cả run của scaffold khác, nằm cùng fold, nên không task nào vừa ở train vừa ở test. Review dữ liệu thấy 1 task mang hai tên, quy tắc này bỏ sót trường hợp đó (bản thảo mục 9.3).</p>
-  <p>Không có một bộ train / test cố định. Vai trò của 5 fold xoay vòng theo <b>outer fold</b> <i>k</i> = 0..4; mỗi run được dự đoán đúng một lần (mỗi seed) bởi mô hình của outer fold có fold test chứa run đó, và metric tính trên dự đoán gộp của 5 fold. Có hai nghĩa của "validation": <b>validation của inner CV</b> (để tune tham số) và <b>tập hiệu chỉnh</b> (để đặt ngưỡng conformal).</p>
+  <h2>3. Chia dữ liệu: train, validation, hiệu chỉnh, test</h2>
+  <p><b>Vì sao phải chia.</b> Nếu chấm mô hình trên chính dữ liệu nó đã học thì điểm sẽ đẹp một cách giả tạo. Vì vậy dữ liệu được chia thành các phần, mỗi phần chỉ làm một việc: train để học, validation để chọn tham số, hiệu chỉnh để đặt ngưỡng, test để chấm điểm.</p>
+  <p><b>Chia theo task, không theo run.</b> Mọi run của cùng một task, kể cả run của scaffold khác, luôn nằm cùng một fold. Nhờ vậy mô hình không bao giờ được học trên một task rồi lại được chấm trên chính task đó. Cách gán cố định: fold(task) = sha256(<code>task_name</code>) mod 5. Hạn chế: có 1 task mang hai tên, quy tắc này không bắt được trường hợp đó (bản thảo mục 9.3).</p>
+  <p><b>Xoay vòng 5 lần.</b> Không có một tập test cố định. Ở lần thứ <i>k</i> (gọi là outer fold <i>k</i>, <i>k</i> = 0..4), fold <i>k</i> làm test, fold kế tiếp làm hiệu chỉnh, 3 fold còn lại làm train. Sau 5 lần, mỗi run được chấm đúng một lần (ở mỗi seed), và kết quả cuối gộp từ cả 5 lần.</p>
+  <p><b>Đừng nhầm hai loại "validation".</b> Validation của inner CV dùng để chọn tham số và nằm bên trong 3 fold train (mục 3.2). Tập hiệu chỉnh dùng để đặt ngưỡng báo động và là một fold riêng (mục 3.1).</p>
 
   <div class="bar">
     <div class="seg" id="seg-metric"><span>Đại lượng</span></div>
     <div class="seg" id="seg-scope"><span>Scaffold</span></div>
   </div>
-  <p class="src">Ở phạm vi "Gộp", số task là số task khác nhau (một task có thể được nhiều scaffold chạy), nên nhỏ hơn tổng theo scaffold. "Số step y = 1" theo nhãn của kịch bản đó; ngoài tập train, đại lượng này chỉ để mô tả. Dòng "Tất cả" là tổng các quần thể có trong tập.</p>
+  <p class="src">Hai nút trên đổi đại lượng và scaffold cho mọi bảng bên dưới. Ở phạm vi "Gộp", số task là số task khác nhau (một task có thể được nhiều scaffold chạy), nên nhỏ hơn tổng theo scaffold. "Số step y = 1" là số step mang nhãn 1 theo cách gán nhãn của kịch bản đó; ngoài tập train, con số này chỉ để mô tả. Dòng "Tất cả" là tổng các nhóm run có trong tập.</p>
 
   <h3>3.0 Năm fold</h3>
+  <p>Kích thước của từng fold trước khi gán vai trò.</p>
   <div class="scroll" id="t-folds"></div>
 
-  <h3>3.1 Kịch bản chính — RQ1, RQ2 (M1, M2, B0–B4, các biến thể ablation)</h3>
+  <h3>3.1 Kịch bản chính (RQ1, RQ2)</h3>
+  <p>Dùng cho M1, M2, các baseline B0–B4 và các biến thể ablation. Bảng màu dưới đây: mỗi hàng là một lần xoay, mỗi cột là một fold, ô ghi vai trò của fold ở lần xoay đó.</p>
   <div class="scroll" id="g-main"></div>
   <ul>
-    <li><b>Train:</b> 3 fold còn lại, chỉ run S ∪ F⁺; run F⁰ trong các fold này không dùng. Một mô hình LightGBM chung cho cả 4 scaffold; 5 outer fold × 5 seed = 25 mô hình M1.</li>
-    <li><b>Hiệu chỉnh:</b> fold (<i>k</i>+1) mod 5, chỉ run S. Với từng scaffold, mỗi task rút 1 run theo seed, nên số task của scaffold trong tập này chính là n của ngưỡng conformal (h, u<sub>h</sub>) ở mỗi α ∈ {0,05; 0,1}.</li>
-    <li><b>Test:</b> fold <i>k</i>, mọi quần thể; F⁰ chỉ dùng để báo tỷ lệ run có báo động.</li>
-    <li>Cùng cách chia cho M2, B0–B4 và các biến thể A1, A2, A3, A1e, A1t, M1k. B3 chỉ train trên run S của fold train; B2 ước p<sub>0</sub>, p<sub>1</sub> trên step của tập train; B4 lấy warm-up từ độ dài run train; B0, B1 không train. Mười phân tích độ nhạy (phụ lục E) đổi cách hiệu chỉnh hoặc phạm vi trên cùng các tập này, ví dụ hiệu chỉnh trên mọi run S (độ nhạy 1) hay gộp mọi scaffold (độ nhạy 2).</li>
+    <li><b>Train</b> (3 fold): chỉ run S và F⁺. Một mô hình chung cho cả 4 scaffold. 5 lần xoay × 5 seed = 25 mô hình M1.</li>
+    <li><b>Hiệu chỉnh</b> (1 fold, fold kế sau fold test): chỉ run S, vì ngưỡng được đặt để giới hạn báo động giả trên run thành công. Mỗi scaffold có ngưỡng riêng. Mỗi task chỉ lấy 1 run (rút ngẫu nhiên theo seed), nên số task của một scaffold trong tập này là cỡ mẫu dùng để đặt ngưỡng của scaffold đó.</li>
+    <li><b>Test</b> (1 fold): mọi run. Run F⁰ chỉ dùng để báo tỷ lệ run có báo động.</li>
   </ul>
+  <details class="tech"><summary>Chi tiết kỹ thuật: baseline, biến thể, độ nhạy</summary>
+    <ul>
+      <li>Hiệu chỉnh là fold (<i>k</i>+1) mod 5; số task là n của ngưỡng conformal (h, u<sub>h</sub>) ở mỗi α ∈ {0,05; 0,1}.</li>
+      <li>Cùng cách chia cho M2, B0–B4 và các biến thể A1, A2, A3, A1e, A1t, M1k. B3 chỉ train trên run S của fold train; B2 ước p<sub>0</sub>, p<sub>1</sub> trên step của tập train; B4 lấy warm-up từ độ dài run train; B0, B1 không train.</li>
+      <li>Mười phân tích độ nhạy (phụ lục E) đổi cách hiệu chỉnh hoặc phạm vi trên cùng các tập này, ví dụ hiệu chỉnh trên mọi run S (độ nhạy 1) hay gộp mọi scaffold (độ nhạy 2).</li>
+    </ul>
+  </details>
   <div class="scroll" id="t-main"></div>
   <p class="pi" id="pi-main"></p>
 
-  <h3>3.2 Inner CV để tune (kịch bản chính)</h3>
-  <p>Trong 3 fold train của outer <i>k</i>, lần lượt để riêng từng fold làm validation và fit trên 2 fold kia: 5 × 3 = 15 split, nhưng chỉ có 10 cặp fold fit khác nhau nên mỗi cấu hình fit 10 lần. Mục tiêu tune là tỷ lệ phát hiện trên run F⁺ của fold validation, với ngưỡng trong mẫu theo scaffold là cặp nhỏ thứ ⌈0,9·n⌉ trên run S của chính fold validation; cấu hình chọn theo trung bình 3 split. M1 và B3 thử mặc định cộng 29 cấu hình rút ngẫu nhiên; M2, B2, B4 chạy hết lưới.</p>
+  <h3>3.2 Validation để chọn tham số (inner CV)</h3>
+  <p>Mô hình có nhiều tham số phải chọn (số cây, tốc độ học, …). Để chọn mà không chạm vào tập hiệu chỉnh và tập test, 3 fold train được chia nhỏ thêm: lần lượt lấy 1 fold làm validation, fit trên 2 fold còn lại. Mỗi cấu hình tham số được chấm bằng tỷ lệ phát hiện trên run F⁺ của fold validation; chọn cấu hình có điểm trung bình cao nhất qua 3 lần.</p>
+  <details class="tech"><summary>Chi tiết kỹ thuật: số split, ngưỡng khi tune, số cấu hình</summary>
+    <ul>
+      <li>5 outer × 3 = 15 split, nhưng chỉ có 10 cặp fold fit khác nhau, nên mỗi cấu hình fit 10 lần.</li>
+      <li>Khi tune, ngưỡng là ngưỡng trong mẫu theo scaffold: cặp nhỏ thứ ⌈0,9·n⌉ trên mọi run S của chính fold validation.</li>
+      <li>M1 và B3 thử cấu hình mặc định cộng 29 cấu hình rút ngẫu nhiên; M2 (24 cấu hình), B2 (12) và B4 (5 giá trị cho mỗi scaffold) chạy hết lưới (phụ lục, Bảng A3).</li>
+    </ul>
+  </details>
   <div class="scroll" id="t-inner"></div>
 
-  <h3>3.3 Hai nửa fold hiệu chỉnh — điểm dừng (i) ở P3</h3>
-  <p>Chỉ dùng để quyết định có dừng ở P3 hay không, không phải kết quả. Các task có run S trong fold hiệu chỉnh được sắp theo tên, xáo bằng seed cố định rồi chia đôi: nửa đầu đặt ngưỡng, nửa sau đo PFA.</p>
+  <h3>3.3 Kiểm tra giữa chừng ở P3 (điểm dừng (i))</h3>
+  <p>Chỉ dùng để quyết định có phải dừng lại sửa ở bước P3 hay không, trước khi mở tập test; không phải kết quả của bài. Fold hiệu chỉnh được chia đôi theo task: nửa đầu đặt ngưỡng, nửa sau kiểm tra báo động giả có vượt mức cho phép không.</p>
+  <p class="src">Cách chia đôi: các task có run S trong fold hiệu chỉnh được sắp theo tên, xáo bằng seed cố định rồi chia đôi.</p>
   <div class="scroll" id="t-stop"></div>
 
-  <h3>3.4 RQ3 — leave-one-scaffold-out (chỉ M1)</h3>
+  <h3>3.4 RQ3: dùng cho scaffold chưa gặp (chỉ M1)</h3>
+  <p>Câu hỏi: mô hình học trên 3 scaffold có dùng được cho scaffold thứ tư mà nó chưa gặp không (leave-one-scaffold-out)? Mỗi lần để riêng 1 scaffold làm <b>đích</b>, train trên 3 scaffold còn lại (<b>nguồn</b>), rồi test trên scaffold đích.</p>
   <div class="scroll" id="g-rq3"></div>
   <ul>
-    <li>Với fold test <i>k</i> và scaffold đích <i>t</i>: fold (<i>k</i>+3) và (<i>k</i>+4) mod 5 dùng để train và tune, chỉ trên run S ∪ F⁺ của 3 scaffold nguồn; inner CV 2 fold theo cả hai chiều.</li>
-    <li>Fold (<i>k</i>+1) và (<i>k</i>+2) mod 5 là tập hiệu chỉnh, chỉ run S. Ngưỡng đặt theo hai cách: (a) từ run S của 3 scaffold nguồn gộp lại, mỗi task một run; (b) từ n task của <i>t</i> rút ngẫu nhiên, n ∈ {20, 50, 100, 200, 500}, chỉ dùng n mà cả 5 fold đều đủ task, 20 lần rút mỗi seed.</li>
-    <li>Fold <i>k</i> là fold test, chỉ gồm run của <i>t</i>. Task của tập hiệu chỉnh không trùng task mà mô hình nguồn đã thấy.</li>
+    <li><b>Train và tune</b> (2 fold): run S và F⁺ của 3 scaffold nguồn.</li>
+    <li><b>Hiệu chỉnh</b> (2 fold): chỉ run S. Ngưỡng đặt theo hai cách: (a) từ run S của 3 scaffold nguồn; (b) từ n task của scaffold đích, n ∈ {20, 50, 100, 200, 500}, giả lập trường hợp đã có một ít run thành công của scaffold mới.</li>
+    <li><b>Test</b> (1 fold): chỉ run của scaffold đích.</li>
   </ul>
-  <p class="src">Bộ chọn scaffold ở đây lọc theo scaffold bên trong từng tập; tập train và hiệu chỉnh nguồn không bao giờ chứa scaffold đích.</p>
+  <details class="tech"><summary>Chi tiết kỹ thuật: vị trí fold, cách rút</summary>
+    <ul>
+      <li>Với fold test <i>k</i> và scaffold đích <i>t</i>: fold (<i>k</i>+3) và (<i>k</i>+4) mod 5 để train và tune, inner CV 2 fold theo cả hai chiều; fold (<i>k</i>+1) và (<i>k</i>+2) mod 5 là tập hiệu chỉnh.</li>
+      <li>Cách (a): gộp run S của 3 scaffold nguồn, mỗi task một run. Cách (b): chỉ dùng n mà cả 5 fold đều đủ task, 20 lần rút mỗi seed.</li>
+      <li>Task của tập hiệu chỉnh không trùng task mà mô hình nguồn đã thấy. Bộ chọn scaffold ở đây lọc theo scaffold bên trong từng tập; tập train và hiệu chỉnh nguồn không bao giờ chứa scaffold đích.</li>
+    </ul>
+  </details>
   <div class="scroll" id="t-rq3"></div>
   <details><summary>Inner CV của RQ3 (2 split cho mỗi cặp outer × đích)</summary><div class="scroll" id="t-rq3-inner"></div></details>
 
-  <h3>3.5 X5 — biến thể M1-out (amendment 3)</h3>
-  <p>Cùng 5 fold và cùng vai trò như kịch bản chính, khác ở nhãn và tập train: train gồm cả F⁰, y = 1 ở mọi step của run thất bại, và mục tiêu tune là tỷ lệ run thất bại có báo động; mô hình không đọc τ. Tập hiệu chỉnh và test trùng kịch bản chính (mục 3.1).</p>
+  <h3>3.5 X5: biến thể M1-out</h3>
+  <p>M1-out là biến thể thêm sau (amendment 3): phân tích khám phá, đăng ký sau khi đã mở tập test, không kiểm định. M1-out không dùng τ: mọi step của run thất bại mang nhãn 1. Vì vậy tập train có thêm run F⁰, và tham số được chọn theo tỷ lệ run thất bại có báo động. Tập hiệu chỉnh và tập test giống kịch bản chính (mục 3.1).</p>
   <div class="scroll" id="t-x5"></div>
   <p class="pi" id="pi-x5"></p>
   <details><summary>Inner CV của X5</summary><div class="scroll" id="t-x5-inner"></div></details>
 
   <h3>3.6 Các phân tích không có tập riêng</h3>
   <ul>
-    <li><b>X1–X4</b> (amendment 3) tính lại trên dự đoán fold test của kịch bản chính (run E1): X1 báo động theo tầng độ dài, X2 AUROC trong nhóm (scaffold, task), X3 đối chứng cho độ nhạy 6, X4 dịch τ khi đánh giá.</li>
-    <li><b>Độ trễ tính toán (E2):</b> mỗi run được giữ được phát lại một lần bằng M1 seed 0 của outer fold chứa run đó, tức run luôn nằm trong fold test của mô hình phát lại nó.</li>
+    <li><b>X1–X4</b> (amendment 3; khám phá, đăng ký sau khi đã mở tập test, không kiểm định) tính lại trên dự đoán tập test của kịch bản chính (run E1): X1 báo động theo nhóm độ dài run, X2 AUROC trong cùng nhóm (scaffold, task), X3 đối chứng cho độ nhạy 6, X4 dịch τ khi chấm điểm.</li>
+    <li><b>Độ trễ tính toán (E2):</b> thời gian M1 cần cho mỗi step. Mỗi run được phát lại một lần bằng M1 seed 0 của lần xoay có run đó trong tập test, nên mô hình chưa từng học trên run nó phát lại.</li>
   </ul>
 
-  <h2>4. Kết quả chính trên fold test (chương 07)</h2>
+  <h2>4. Kết quả chính trên tập test (chương 07)</h2>
   <div class="note"><b>Báo cáo đầy đủ:</b> <a href="https://claude.ai/artifact/1iS7NGWSJEcnAJcK6v1EsM">Báo cáo số liệu P4</a> (đã duyệt 2026-10-22, quyết định #20), gồm bảng chính, phụ lục giá trị từng seed và bảng số LLM đã công bố. Kết quả X1–X5 nằm ở báo cáo amendment 3 (<code>docs/2026-10-26-amendment-3/report.md</code>).</div>
-  <p>Mọi số đo trên fold test: kịch bản chính (mục 3.1) cho RQ1, RQ2, PFA khớp nhau và X1–X2; kịch bản RQ3 (mục 3.4) cho bảng RQ3; phát lại mọi run cho độ trễ. Ô dạng <code>a ± b [c; d]</code> là trung bình ± độ lệch chuẩn qua 5 seed và CI 95% bootstrap theo cụm task. "Khác biệt có ý nghĩa" chỉ dùng khi p Holm &lt; 0,05. Các bảng chép nguyên văn từ <code>manuscript/tables/</code>, sinh bằng <code>make_tables.py</code> từ run E1, E2, E3 (dòng "Nguồn" dưới mỗi bảng); trang không thêm diễn giải.</p>
+  <p>Mọi số dưới đây đo trên tập test. Bảng RQ1, RQ2, "PFA khớp nhau" và X1–X2 dùng kịch bản chính (mục 3.1); bảng RQ3 dùng mục 3.4; bảng độ trễ tính toán dùng phép phát lại ở mục 3.6. Các bảng chép nguyên văn từ <code>manuscript/tables/</code> (dòng "Nguồn" dưới mỗi bảng ghi run gốc). Trang chỉ chép số, không diễn giải; kết luận thuộc về người viết.</p>
+  <h3>Cách đọc bảng</h3>
+  <ul>
+    <li><b>Một ô <code>a ± b [c; d]</code>:</b> a là trung bình qua 5 seed, b là độ lệch chuẩn giữa 5 seed, [c; d] là khoảng tin cậy 95% (bootstrap theo cụm task), trừ khi bảng ghi khác. Ví dụ, cách (b) của RQ3 lấy trung bình ± độ lệch chuẩn qua 100 cặp (seed, lần rút).</li>
+    <li><b>Đọc phát hiện cùng PFA:</b> phương pháp báo động nhiều hơn sẽ phát hiện nhiều hơn nhưng cũng báo nhầm nhiều hơn, nên tỷ lệ phát hiện luôn phải đọc cùng PFA. Vì PFA đạt được khác nhau giữa các phương pháp, bảng "PFA khớp nhau" so tỷ lệ phát hiện khi các phương pháp được đặt về cùng một mức PFA.</li>
+    <li><b>Δ &gt; 0</b> nghĩa là M1 có tỷ lệ phát hiện cao hơn phương pháp được so. Chỉ gọi là "khác biệt có ý nghĩa" khi p sau hiệu chỉnh Holm &lt; 0,05; khoảng tin cậy không chứa 0 chưa đủ để gọi như vậy.</li>
+    <li><b>X1–X2</b> (bảng cuối) là phân tích khám phá của amendment 3, đăng ký sau khi đã mở tập test, không kiểm định.</li>
+  </ul>
   <div class="two">
     <div class="card"><h4>Metric</h4><ul>
-      <li><b>PFA theo run:</b> tỷ lệ run S có báo động (mọi báo động trên run S là báo động giả).</li>
-      <li><b>PFA theo trọng số task:</b> trung bình qua task của tỷ lệ run S có báo động; đại lượng có đảm bảo ≤ α theo từng scaffold.</li>
+      <li><b>PFA theo run:</b> trong các run S, phần có báo động (mọi báo động trên run S là báo động giả).</li>
+      <li><b>PFA theo trọng số task:</b> tính PFA trong từng task rồi lấy trung bình qua các task, để task có nhiều run không lấn át. Ngưỡng conformal đảm bảo đại lượng này ≤ α cho từng scaffold, tính trung bình qua các lần rút tập hiệu chỉnh.</li>
       <li><b>Phát hiện / báo sớm / bỏ lỡ:</b> trên run F⁺, báo động đầu tiên a ≥ τ / a &lt; τ / không báo động; ba tỷ lệ cộng lại bằng 1.</li>
-      <li><b>Trung vị độ trễ:</b> trung vị a − τ trên các run phát hiện (EDD).</li>
-      <li><b>Δ:</b> hiệu tỷ lệ phát hiện M1 − phương pháp so sánh; kiểm định hoán vị đổi dấu ở mức task, Holm trong từng họ.</li>
-      <li><b>α:</b> mức PFA đặt ngưỡng; <b>β:</b> mức PFA của ngưỡng oracle trên chính fold test, chỉ mô tả.</li>
+      <li><b>Trung vị độ trễ:</b> trung vị của a − τ trên các run được phát hiện (EDD).</li>
+      <li><b>Δ:</b> tỷ lệ phát hiện của M1 trừ của phương pháp được so; p từ kiểm định hoán vị đổi dấu ở mức task, hiệu chỉnh Holm trong từng họ kiểm định.</li>
+      <li><b>α:</b> mức PFA cho phép khi đặt ngưỡng (0,05 hoặc 0,1). <b>β:</b> mức PFA của ngưỡng oracle, đặt trên chính tập test; chỉ để mô tả, không dùng được khi triển khai thật.</li>
     </ul></div>
     <div class="card"><h4>Phương pháp</h4><ul>
-      <li><b>M1:</b> đề xuất (LightGBM + CUSUM + ngưỡng conformal). <b>M2:</b> như M1 nhưng chấm điểm bằng logistic regression, chỉ mô tả.</li>
-      <li><b>B0</b> đếm step; <b>B1</b> StuckDetector của OpenHands, hiệu chỉnh; <b>B1′</b> StuckDetector nguyên bản, không kiểm soát α; <b>B2</b> CUSUM Bernoulli trên cờ lỗi; <b>B3</b> Dubey (CUSUM trên ESN); <b>B4</b> heuristic tỷ lệ chu trình theo Cho et al.</li>
-      <li><b>RQ1:</b> A1 bỏ kênh artifact code (so trên G3), A2 bỏ process, A3 bỏ bám yêu cầu, A4 bỏ phần cộng dồn; A1e, A1t, M1k chỉ mô tả.</li>
-      <li><b>G3:</b> OpenHands, SWE-agent, Terminus2 (bỏ mini-SWE-agent).</li>
+      <li><b>M1:</b> đề xuất của bài: LightGBM chấm điểm từng step → CUSUM → ngưỡng conformal. <b>M2:</b> như M1 nhưng thay LightGBM bằng logistic regression, chỉ để mô tả.</li>
+      <li><b>B0:</b> báo động khi số step vượt ngưỡng. <b>B1:</b> StuckDetector của OpenHands (luật phát hiện agent lặp lại), ngưỡng hiệu chỉnh như M1. <b>B1′:</b> StuckDetector nguyên bản, không kiểm soát α.</li>
+      <li><b>B2:</b> CUSUM trên cờ lỗi của từng step. <b>B3:</b> monitor của Dubey (CUSUM trên mạng ESN). <b>B4:</b> heuristic tỷ lệ chu trình theo Cho et al., cài lại vì bài gốc không công bố code. Trích dẫn của B3, B4 chưa được user tra.</li>
+      <li><b>Ablation (RQ1):</b> A1 bỏ kênh A-edit và A-test (so trên G3), A2 bỏ kênh process, A3 bỏ kênh bám yêu cầu, A4 bỏ phần cộng dồn của CUSUM. A1e, A1t, M1k chỉ để mô tả.</li>
+      <li><b>G3:</b> OpenHands, SWE-agent, Terminus2, ba scaffold đọc lại được nội dung code (bỏ mini-SWE-agent).</li>
     </ul></div>
   </div>
   <div id="results"><h3>Bảng 6. RQ2 ở phạm vi gộp, hai mức α; M2 và B1′ chỉ mô tả</h3><h4>RQ2, phạm vi gộp, α = 0,1</h4>
