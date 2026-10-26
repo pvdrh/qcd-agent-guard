@@ -1,6 +1,6 @@
 # Pre-registration — Phần B, bổ sung 3 (amendment 3)
 
-- **Trạng thái:** BẢN NHÁP ngày 2026-10-26, đã sửa sau review vòng 3 (`design.md` §10). Bản này chờ user duyệt cùng thiết kế (`design.md` cùng thư mục; quyết định #24). Bản chốt được commit riêng, trước run T1 của thiết kế.
+- **Trạng thái:** ĐÃ CHỐT ngày 2026-10-26. User duyệt cùng thiết kế (`design.md` cùng thư mục, quyết định #24), sau khi bản nháp đã sửa theo review vòng 3 (`design.md` §10). X5 chỉ mô tả (user chọn). Từ đây mọi thay đổi trước run đánh giá ghi thành mục "Làm rõ trước E3" ở cuối file, trong commit riêng; sau run đánh giá thì theo mục "Sau run đánh giá".
 - **Bổ sung cho:**
   - Phần B, bản chốt `docs/2026-10-21-p2-design/preregistration-part-b.md` (commit `36dbd4c`);
   - amendment 1 `docs/2026-10-21-p3-design/preregistration-part-b-amendment-1.md`;
