@@ -344,3 +344,33 @@ def test_tune_and_final_end_to_end(runs, tmp_path, two_configs, monkeypatch):
     preds, fold = p3.read_preds(prm["outputs"] + "/predictions.parquet"), {r["traj_id"]: r["fold"] for r in runs}
     poisoned = {key: {t: [math.nan] if fold[t] == key[2] else v for t, v in d.items()} for key, d in preds.items()}
     assert p3.tables(poisoned, runs) == p3.tables(preds, runs)  # thống kê fold test thành NaN: ngưỡng, điểm dừng (i) không đổi (D13)
+
+
+def test_tune_block_default_call_equals_explicit_defaults(runs, two_configs):
+    """Amendment 3, design §8 test 3 (U1): thêm pops và obj không đổi lời gọi cũ."""
+    pair, ks = sorted(p3.splits().items())[0]
+    strip = lambda out: {**out, "seconds": None, "rows": [{**r, "block_seconds": None} for r in out["rows"]]}
+    for m in ("B0", "M1"):
+        assert strip(p3.tune_block(m, runs, pair, ks)) == strip(p3.tune_block(m, runs, pair, ks, pops=("S", "F+"), obj=p3.objective))
+
+
+def test_tune_block_passes_pops_to_fit_validation_and_scoring(runs, two_configs, monkeypatch):
+    """Design §2.1: F⁰ phải có ở cả tập fit, tập validation và tập chấm; tripwire duyệt mọi quần thể trong pops."""
+    orun = [{**r, "y": np.full(len(r["X"]), float(r["pop"] != "S"))} for r in runs]
+    seen, real = {"val": set(), "fit": set(), "score": set()}, p3.method_stats
+
+    def spy(method, cfgs, train, score, *a, **kw):
+        seen["fit"] |= {r["pop"] for r in train}
+        seen["score"] |= {r["pop"] for r in score}
+        return real(method, cfgs, train, score, *a, **kw)
+
+    def obj(val, stats, outer, agent=None):
+        seen["val"] |= {r["pop"] for r in val}
+        assert all(r["traj_id"] in stats for r in val)
+        return 0.25
+
+    monkeypatch.setattr(p3, "method_stats", spy)
+    pair, ks = sorted(p3.splits().items())[0]
+    out = p3.tune_block("M1", orun, pair, ks, pops=("S", "F+", "F0"), obj=obj)
+    assert seen == {k: {"S", "F+", "F0"} for k in seen}
+    assert set(out["failed_runs"]) == {"S", "F+", "F0"} and {r["objective"] for r in out["rows"]} == {0.25}

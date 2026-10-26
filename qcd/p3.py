@@ -304,19 +304,23 @@ def tripwire(method, role, stats):
     return failed
 
 
-def tune_block(method, runs, pair, ks):
-    """Khối (phương pháp, cặp fold train) của tune: fit trên cặp, chấm các fold validation dùng cặp → hàng bảng tune."""
+def tune_block(method, runs, pair, ks, pops=("S", "F+"), obj=None):
+    """Khối (phương pháp, cặp fold train) của tune: fit trên cặp, chấm các fold validation dùng cặp → hàng bảng tune.
+
+    pops: quần thể dùng để fit, validate và chấm; obj: hàm mục tiêu, mặc định `objective` (amendment 3 F6, design §2.1).
+    """
+    obj = obj or objective
     t0 = time.perf_counter()
     cfgs = configs(method)
-    vals = {(k, v): pick(runs, (v,)) for k, v in ks}
-    score = [r for v in sorted({v for _, v in ks}) for r in pick(runs, (v,))]
-    res = method_stats(method, cfgs, pick(runs, pair), score)
-    rows, failed, errors = [], {"S": set(), "F+": set()}, 0
+    vals = {(k, v): pick(runs, (v,), pops) for k, v in ks}
+    score = [r for v in sorted({v for _, v in ks}) for r in pick(runs, (v,), pops)]
+    res = method_stats(method, cfgs, pick(runs, pair, pops), score)
+    rows, failed, errors = [], {p: set() for p in pops}, 0
     for i in range(len(cfgs)):
         out = res[(i, 0)]
         errors += "error" in out
         if "error" not in out:
-            for pop in ("S", "F+"):
+            for pop in pops:
                 sub = {r["traj_id"]: out["stats"][r["traj_id"]] for r in score if r["pop"] == pop}
                 tripwire(method, f"validation {pop}", sub)
                 failed[pop] |= {t for t, v in sub.items() if v is None}  # D8: đếm run, không đếm lặp theo cấu hình
@@ -324,7 +328,7 @@ def tune_block(method, runs, pair, ks):
             for a in (AGENTS if method == "B4" else ("",)):
                 sub = [r for r in val if not a or r["agent"] == a]
                 rows.append({"method": method, "outer": k, "val_fold": v, "config_id": i, "scaffold": a,
-                             "objective": 0.0 if "error" in out else objective(val, out["stats"], k, a or None),  # amendment 1 E2.4
+                             "objective": 0.0 if "error" in out else obj(val, out["stats"], k, a or None),  # amendment 1 E2.4
                              "n_S": sum(r["pop"] == "S" for r in sub), "n_F+": sum(r["pop"] == "F+" for r in sub),
                              "fit_error": out.get("error", "")})
     fits = [res[(i, 0)].get("fit", {}) for i in range(len(cfgs))]
