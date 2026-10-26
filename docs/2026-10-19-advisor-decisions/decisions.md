@@ -545,6 +545,7 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 - **Hệ quả:**
   - Plan amendment 3, Task 9: thêm việc áp amendment 4; mọi phần còn lại theo danh sách sửa ở báo cáo mục 9, với phương án A.
   - Amendment 4 là cách đọc sau khi đã thấy số; bài nêu điều này ở mục 6.9 và 9.5.
+  - Amendment 4 chốt ở commit `a20619f` ngày 2026-10-26, sau khi user duyệt ở ⏸ D4.
 
 ---
 

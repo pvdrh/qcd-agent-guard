@@ -172,7 +172,7 @@ Mốc thời gian của các văn bản đăng ký:
 - Amendment 2 chốt ở `a53163a` ngày 2026-10-22, sau P3 và trước P4.
 - Fold test được mở lần đầu ở run đánh giá E1, ngày 2026-10-22.
 - Amendment 3 chốt ở `4c7adb3` ngày 2026-10-26, sau E1 và sau khi bản Việt được duyệt, trước mọi run của nó; run đánh giá của amendment này là E3.
-- Amendment 4, viết sau E3 cùng ngày, chỉ thêm một cách đọc cho X2, đăng ký sau khi đã thấy số.
+- Amendment 4, viết sau E3 và chốt ở `a20619f` cùng ngày (2026-10-26), chỉ thêm một cách đọc cho X2, đăng ký sau khi đã thấy số.
 
 Bảng 5 liệt kê mọi sai lệch so với các văn bản này, theo thứ tự thời gian.
 M1 không bị sửa sau khi thấy kết quả trên fold test (amendment 2 E9); amendment 3 chỉ thêm phân tích khám phá, và amendment 4 chỉ thêm một cách đọc.
@@ -195,7 +195,7 @@ Bảng 5. Các sai lệch so với pre-registration.
 | 12 | Run mô tả `p1-describe-arxiv`: số run vi phạm τ ≤ `step_count`, độ dài run | #22 | Sau E1, khi viết bản thảo | Số mô tả dữ liệu mà Phần A §5 yêu cầu; không đọc kết quả của phương pháp nào |
 | 13 | Amendment 3: bốn phân tích mô tả X1–X4 và một biến thể hậu nghiệm M1-out (X5) | Amendment 3; #24 | Sau E1; đã thấy mọi kết quả E1, E2 và bản Việt | Phân tích khám phá, đăng ký sau khi mở fold test; không kiểm định, không đổi số nào đã có |
 | 14 | Danh sách các ô X có số thuận chiều hơn M1: mở rộng tiêu chí của mục 7.7 sang metric X, chọn sau khi thấy E3 | Báo cáo amendment 3, mục 8; #25 | Sau E3 | Phần trình bày, không phải phân tích mới (mục 7.8) |
-| 15 | Amendment 4: cách đọc G1 khi A_ngắn nhỏ hơn 0,5, với CI không chứa 0,5 | Amendment 4; #25 | Sau E3; đã thấy X1–X5 | Cách đọc đăng ký sau khi đã thấy số; không thêm phân tích, không đổi số nào |
+| 15 | Amendment 4: cách đọc G1 khi A_ngắn nhỏ hơn 0,5, với CI không chứa 0,5 | Amendment 4 (chốt ở `a20619f`); #25 | Sau E3; đã thấy X1–X5 | Cách đọc đăng ký sau khi đã thấy số; không thêm phân tích, không đổi số nào |
 
 ## 6.10 Môi trường
 
