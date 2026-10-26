@@ -33,6 +33,9 @@ Nguồn: `results/p4-eval/20261022-201757_seed0/env.txt`, `results/p4-eval/20261
 | `results/p3-tune/20261022-000540_seed0` | `97ba6ab` |
 | `results/p4-ablate-final/20261022-135006_seed0` | `c359d68` |
 | `results/p4-ablate-tune/20261022-134500_seed0` | `69a5f11` |
+| `results/p4-amend3-eval/20261026-113849_seed0` | `8d9f7ed` |
+| `results/p4-amend3-final/20261026-113626_seed0` | `65962c6` |
+| `results/p4-amend3-tune/20261026-113502_seed0` | `65962c6` |
 | `results/p4-eval/20261022-201757_seed0` | `640e55b` |
 | `results/p4-latency/20261022-202514_seed0` | `017f62b` |
 | `results/p4-rq3/20261022-140716_seed0` | `f838dfa` |

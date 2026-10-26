@@ -37,7 +37,8 @@ RUNS = ("results/p[34]-*/*/", "results/p1-describe-arxiv/*/")  # chỉ lấy run
 TABLES = {"e1": "results/p4-eval/20261022-201757_seed0/table.csv",
           "e2": "results/p4-latency/20261022-202514_seed0/table.csv",
           "p3": "results/p3-final/20261022-003359_seed0/table.csv",
-          "d6": "results/p1-describe-arxiv/20261023-134848_seed0/table.csv"}
+          "d6": "results/p1-describe-arxiv/20261023-134848_seed0/table.csv",
+          "am3": "results/p4-amend3-eval/20261026-113849_seed0/table.csv"}
 STRICT = {"00-tom-tat.md", "01-mo-dau.md", "10-ket-luan.md"}  # mọi số phải có claim
 ALLOW = {}  # số không có trong nguồn → lý do; thêm khi viết chương
 

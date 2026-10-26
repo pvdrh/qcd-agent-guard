@@ -276,9 +276,63 @@ def config_table(tune_dirs):
     return vi_text("\n".join(f"### Cấu hình đã chọn: {title}\n\n{src}" + R.table(h, rows) for title, h, rows in parts))
 
 
+AM3_DIR = "results/p4-amend3-eval/20261026-113849_seed0"  # run E3 của amendment 3 (plan 2026-10-26-amendment-3, Task 7)
+X_METHODS = ("M1", "M2", "B0", "B1", "B2", "B3", "B4", "M1out")
+X_TIERS = (("low", "tầng thấp"), ("mid", "tầng giữa"), ("high", "tầng cao"))
+
+
+def amend3_tables(ev):
+    """Bảng của amendment 3 (X1–X5) từ table.csv của run E3 → {tên tệp: Markdown kiểu Việt}; M1out ghi là M1-out."""
+    t = pd.read_csv(pathlib.Path(ev) / "table.csv", low_memory=False)
+    gop, x2s = dict(scope="all"), (("all", "gộp"), ("OpenHands", "OpenHands"), ("Terminus2", "Terminus2"), ("mini-SWE-agent", "mini-SWE-agent"))
+    vi_scope = lambda s: "gộp" if s == "all" else s
+    sgn = lambda x: str(x).replace("-", "−")  # vi_text chỉ đổi dấu trừ của số thập phân
+    auc = {"auc_within": "A_trong", "auc_cross": "A_ngoài", "auc_pooled": "A_gộp", "w_within": "w", "auc_short": "A_ngắn"}
+    h3 = {"sens6": "độ nhạy 6", "h_true": "H_thật", "h_fake": "H_giả", "d": "D", "s_fake": "τ giả trên S"}
+    x4m = {"detect": "phát hiện", "premature": "báo sớm", "detect_within_3": "phát hiện-trong-3", "edd_median": "trung vị độ trễ"}
+    x5m = {"pfa_task": "PFA theo trọng số task", "detect": "phát hiện", "premature": "báo sớm", "missed": "bỏ lỡ", "edd_median": "trung vị độ trễ",
+           "f0_alarm": "báo động trên F⁰"}
+    tabs = {
+        "pl-x1": [grid(t, "X1: báo động theo tầng độ dài, phạm vi gộp", by_method(X_METHODS, section="x1", **gop),
+                       [(f"{tl}: {ml}", dict(metric=f"{mm}_T_{tk}")) for tk, tl in X_TIERS
+                        for mm, ml in (("pfa_run", "PFA trên S"), ("f_alarm", "báo động trên F⁺"), ("delta", "Δ"))]),
+                  grid(t, "X1: trung vị T theo quần thể và tầng, phạm vi gộp", [(tl, dict(tier=tk)) for tk, tl in X_TIERS],
+                       [(lab, dict(section="x1", method=None, metric="median_T", pop=p, **gop)) for p, lab in (("S", "S"), ("F+", "F⁺"), ("F0", "F⁰"))],
+                       "Tầng")],
+        "pl-x2": [grid(t, "X2: AUROC trong nhóm (scaffold, task), phạm vi gộp", [(m, dict(method=m)) for m in X_METHODS],
+                       [(lab, dict(section="x2", metric=k, alpha=None, **gop)) for k, lab in auc.items()]),
+                  grid(t, "X2: AUROC theo scaffold", [(f"{lab}: {m}", dict(scope=s, method=m)) for s, lab in x2s[1:] for m in X_METHODS],
+                       [(lab, dict(section="x2", metric=k, alpha=None)) for k, lab in auc.items()], "Scaffold: phương pháp")],
+        "pl-x3": [grid(t, "X3: đối chứng cho độ nhạy 6", [(f"{vi_scope(s)}: {m}", dict(scope=s, method=m)) for s in ("all", *AGENTS) for m in ("M1", "M2", "M1out")],
+                       [(lab, dict(section="x3", metric=k, alpha=None)) for k, lab in h3.items()], "Phạm vi: phương pháp"),
+                  *(grid(t, f"X3: trung bình ℓ theo k − τ, phạm vi gộp ({sgn(lo)} đến {sgn(hi)})", [(m, dict(method=m)) for m in ("M1", "M2", "M1out")],
+                         [(sgn(f"{j:+d}" if j else "0"), dict(section="x3", metric=f"prof_{j}", alpha=None, **gop)) for j in range(lo, hi + 1)])
+                    for lo, hi in ((-15, -6), (-5, 4)))],
+        "pl-x4": [grid(t, f"X4: {ml} khi dịch τ đi d step, phạm vi gộp", by_method(X_METHODS, section="x4", **gop),
+                       [(f"d = {sgn(d)}", dict(metric=f"{mm}_d{d}")) for d in (-3, -2, -1, 0, 1, 2, 3)]) for mm, ml in x4m.items()]
+                 + [grid(t, "X4: hiệu tỷ lệ phát hiện M1 − B0 khi dịch τ, phạm vi gộp", [(f"α = {a}", dict(alpha=a)) for a in ALPHAS],
+                         [(f"d = {sgn(d)}", dict(section="x4", method="M1", ref="B0", metric=f"delta_detect_d{d}", **gop)) for d in (-3, -2, -1, 0, 1, 2, 3)], "α")],
+        "pl-x5": [grid(t, "X5: M1-out", [(f"{vi_scope(s)}, α = {a}", dict(scope=s, alpha=a)) for a in ALPHAS for s in ("all", *AGENTS)],
+                       [(lab, dict(section="x5", method="M1out", metric=k)) for k, lab in x5m.items()], "Phạm vi, α"),
+                  grid(t, "X5: báo động trên run thất bại (F⁺ ∪ F⁰), hiệu phát hiện và hiệu độ trễ so với M1-out",
+                       [(f"{vi_scope(s)}, α = {a}", dict(scope=s, alpha=a)) for a in ALPHAS for s in ("all", *AGENTS)],
+                       [("M1: báo động trên run thất bại", dict(section="x5", method="M1", metric="fail_alarm")),
+                        ("M1-out: báo động trên run thất bại", dict(section="x5", method="M1out", metric="fail_alarm")),
+                        ("Δ phát hiện M1 − M1-out", dict(section="x5", method="M1", metric="delta_detect", ref="M1out")),
+                        ("trung vị hiệu độ trễ M1 − M1-out", dict(section="x5", method="M1", metric="edd_diff_median", ref="M1out"))], "Phạm vi, α")],
+        "bang-x": [grid(t, "Bảng 13. Phân tích khám phá X1–X2, phạm vi gộp", [(m, dict(method=m)) for m in X_METHODS],
+                        [("X1, α = 0,1: Δ tầng thấp", dict(section="x1", alpha=0.1, metric="delta_T_low", **gop)),
+                         ("X1, α = 0,1: Δ tầng giữa", dict(section="x1", alpha=0.1, metric="delta_T_mid", **gop)),
+                         ("X2: A_trong", dict(section="x2", alpha=None, metric="auc_within", **gop)),
+                         ("X2: A_ngắn", dict(section="x2", alpha=None, metric="auc_short", **gop))])],
+    }
+    src = f"Nguồn: `{ev}/table.csv`.\n\n"
+    return {k: vi_text(re.sub(r"(### [^\n]*\n\n)", lambda m: m.group(1) + src, "\n".join(v))).replace("M1out", "M1-out") for k, v in tabs.items()}
+
+
 def all_tables():
     return {"bang-du-lieu": data_table(E1), **{FILES[n]: md for n, md in paper_tables(E1_DIR, E2_DIR).items()},
-            "bang-thuan-chieu": favourable_list(E1_DIR), **appendix_tables(E1_DIR),
+            "bang-thuan-chieu": favourable_list(E1_DIR), **appendix_tables(E1_DIR), **amend3_tables(AM3_DIR),
             "pl-moi-truong": env_table(E1_DIR, _load(CHECK).RUNS), "pl-cau-hinh": config_table(TUNES)}
 
 

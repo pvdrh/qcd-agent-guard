@@ -253,6 +253,20 @@ def test_appendix_tables_put_values_checked_in_chapters_07_08_under_their_labels
         assert 0.014 <= float(_cell(tabs["pl-phat-hien-trong-d"], f"{m}, α = 0,1", "d = 3").split()[0].replace(",", ".")) <= 0.020, m
 
 
+def test_amend3_tables_put_values_under_their_labels(monkeypatch, mt):
+    """Ô của bảng X lấy đúng hàng của run E3: bắt lỗi nhãn lệch bộ lọc."""
+    monkeypatch.chdir(ROOT)
+    tabs = mt.amend3_tables(mt.AM3_DIR)
+    t = pd.read_csv(pathlib.Path(mt.AM3_DIR) / "table.csv", low_memory=False)
+    fmt = lambda **kw: mt.vi_text(mt._load(mt.RENDER).fmt(mt.one(t, **kw)))
+    assert _cell(tabs["pl-x2"], "M1", "A_trong") == fmt(section="x2", method="M1", scope="all", alpha=None, metric="auc_within")
+    assert _cell(tabs["pl-x1"], "M1, α = 0,1", "tầng thấp: Δ") == fmt(section="x1", method="M1", scope="all", alpha=0.1, metric="delta_T_low")
+    assert _cell(tabs["pl-x3"], "gộp: M1-out", "D") == fmt(section="x3", method="M1out", scope="all", alpha=None, metric="d")
+    assert _cell(tabs["pl-x4"], "M1, α = 0,1", "d = −3") == fmt(section="x4", method="M1", scope="all", alpha=0.1, metric="detect_d-3")
+    assert _cell(tabs["pl-x5"], "gộp, α = 0,1", "báo động trên F⁰") == fmt(section="x5", method="M1out", scope="all", alpha=0.1, metric="f0_alarm")
+    assert set(tabs) == {"pl-x1", "pl-x2", "pl-x3", "pl-x4", "pl-x5", "bang-x"}
+
+
 def test_appendix_cells_hold_only_numbers_of_the_p4_appendix(monkeypatch, mt):
     """Ô dữ liệu (bỏ cột nhãn, bỏ dòng tiêu đề) chỉ chứa số có trong phụ lục P4, vì cùng sinh từ hàng E1 bằng cùng hàm fmt."""
     monkeypatch.chdir(ROOT)
