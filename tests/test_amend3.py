@@ -69,3 +69,124 @@ def test_tune_and_final_train_on_all_populations_and_write_predictions(runs, tmp
     assert {"threshold", "stop_i", "fit"} <= set(tab.section) and len(tab[(tab.section == "fit") & (tab.param == "pi")]) == 25
     with pytest.raises(SystemExit, match="không phải run tune"):
         amend3.final(t2, runs, inp, tmp_path / "work", tmp_path / "res")
+
+
+@pytest.fixture
+def few_reps(monkeypatch):
+    monkeypatch.setattr(metrics, "REPS", 50)
+
+
+def _R(rows):
+    """rows: (traj_id, scaffold, task, fold, pop, tau, T) → p4_eval.Runs."""
+    return p4_eval.Runs([{"traj_id": t, "agent": a, "task_name": k, "fold": f, "pop": p, "tau": tau, "T": T, "bench": "TB",
+                          "verified": False, "G": frozenset()} for t, a, k, f, p, tau, T in rows])
+
+
+def _O(a, fail):
+    """OUT của một phương pháp × α: 5 seed giống nhau."""
+    a, fail = np.array(a), np.array(fail)
+    return [(a, fail, np.zeros_like(a))] * 5
+
+
+def _get(rows, **kw):
+    hit = [r for r in rows if all(r.get(k) == v for k, v in kw.items())]
+    assert len(hit) == 1, (kw, len(hit))
+    return hit[0]
+
+
+def test_x1_tiers_use_shared_task_list_and_count_failed_s_as_alarm(few_reps):
+    R = _R([("s1", "OpenHands", "a", 0, "S", None, 4), ("s2", "OpenHands", "a", 0, "S", None, 4), ("f1", "OpenHands", "a", 0, "F+", 2, 5),
+            ("f2", "OpenHands", "b", 0, "F+", 4, 6), ("s3", "OpenHands", "b", 0, "S", None, 10)])
+    O = _O([1, 0, 3, 2, 0], [False, False, False, False, True])
+    rows = amend3.x1_section(R, {("M", al): O for al in p3.ALPHAS}, 5, 10, ("M",))
+    g = lambda metric: _get(rows, method="M", scope="OpenHands", alpha=0.1, metric=metric)["mean"]
+    assert (g("pfa_run_T_low"), g("f_alarm_T_low"), g("delta_T_low"), g("detect_T_low")) == (0.5, 1.0, 0.5, 1.0)  # T = q1: tầng thấp
+    assert (g("pfa_run_T_mid"), g("f_alarm_T_mid"), g("delta_T_mid"), g("detect_T_mid")) == (1.0, 1.0, 0.0, 0.0)  # T = q2: tầng giữa; S lỗi = báo động
+    assert not [r for r in rows if r["method"] == "M" and r["metric"].endswith("T_high")]  # tầng không có run
+    d, p = (_get(rows, method="M", scope="all", alpha=0.1, metric=m) for m in ("delta_T_low", "pfa_run_T_low"))
+    assert d["n_tasks"] == p["n_tasks"] == 1 and (d["n_S"], d["n_F"]) == (2, 1)
+    assert _get(rows, method="", scope="all", metric="median_T", pop="S", tier="low")["mean"] == 4.0
+
+
+def test_run_scores_use_max_statistic_and_infinities_for_failed_runs():
+    R = _R([("s", "OpenHands", "a", 0, "S", None, 3), ("f", "OpenHands", "a", 0, "F+", 1, 3), ("g", "OpenHands", "a", 0, "F+", 1, 2)])
+    preds = {("M", 0, 0): {"s": None, "f": None, "g": [0.0, 2.5]}}
+    assert amend3.run_scores(R, preds, "M", 0).tolist() == [math.inf, -math.inf, 2.5]
+
+
+def test_x2_parts_match_hand_counts_with_ties_failed_runs_and_bootstrap_weights():
+    M = np.array([5.0, 3.0, 5.0, 1.0, 2.0, math.inf])  # i1, j1, j2 (task a); i2, j3, j4 = S lỗi (task b)
+    T, tix = np.array([10, 8, 12, 3, 20, 2]), np.array([0, 0, 0, 1, 1, 1])
+    cells = [(np.array([0, 3]), np.array([1, 2, 4, 5]))]
+    p = amend3.x2_values(amend3.x2_parts(M, T, tix, cells, np.array([[1.0, 1.0], [2.0, 1.0]])))
+    assert p["auc_within"].tolist() == [1.5 / 4, 3 / 6] and p["auc_cross"].tolist() == [1 / 4, 2 / 8]  # hòa (i1, j2) = ½
+    assert p["auc_short"].tolist() == [0.5 / 2, 1.0 / 3]
+    assert p["auc_pooled"][0] == 2.5 / 8 and p["w_within"][0] == 0.5
+    assert p["auc_pooled"][1] == pytest.approx(p["w_within"][1] * p["auc_within"][1] + (1 - p["w_within"][1]) * p["auc_cross"][1])
+
+
+def test_x2_without_within_pairs_gives_nan_not_error():
+    p = amend3.x2_values(amend3.x2_parts(np.array([1.0, 0.0]), np.array([5, 5]), np.array([0, 1]), [(np.array([0]), np.array([1]))],
+                                         np.ones((1, 2))))
+    assert math.isnan(p["auc_within"][0]) and p["auc_cross"][0] == 1.0 and math.isnan(p["auc_short"][0])
+
+
+def test_h_contrast_is_zero_for_a_linear_trend_and_one_for_a_step_at_tau():
+    lin, step = [float(k) for k in range(1, 31)], [0.0] * 19 + [1.0] * 11  # ℓ_k = k; ℓ_k = 1 từ k = 20
+    assert amend3.h(lin, 20) == amend3.h(lin, 10) == 5.0
+    assert amend3.h(step, 20) == 1.0 and amend3.h(step, 10) == 0.0
+
+
+def test_fake_tau_formula():
+    assert amend3.fake_tau(np.array([20, 10, 9]), 0.4576).tolist() == [9, 6, 6]
+
+
+def test_ell_clips_with_selected_c_and_accepts_infinite_c():
+    ell = amend3.ell_fn({"M": {"0": {"c": 3}, "1": {"c": math.inf}}}, {("M", 0, 0): 0.5, ("M", 1, 0): 0.5},
+                        {("M", 0, 0): {"x": [5.0, -5.0, 1.0]}, ("M", 0, 1): {"y": [5.0]}})
+    assert ell("M", 0, {"fold": 0, "traj_id": "x"}) == [3.0, -3.0, 1.0] and ell("M", 0, {"fold": 1, "traj_id": "y"}) == [5.0]
+
+
+def test_x3_windows_profile_and_kept_sets(few_reps):
+    R = _R([("r1", "OpenHands", "a", 0, "F+", 20, 30), ("r2", "OpenHands", "b", 0, "F+", 8, 12),
+            ("r3", "OpenHands", "c", 0, "S", None, 20), ("r4", "OpenHands", "d", 0, "S", None, 9)])
+    rows = amend3.x3_section(R, lambda m, s, r: [float(k) for k in range(1, r["T"] + 1)], 0.4576, ("M",))
+    g = lambda metric: _get(rows, method="M", scope="all", metric=metric)
+    assert g("sens6")["mean"] == g("h_true")["mean"] == g("h_fake")["mean"] == g("s_fake")["mean"] == 5.0 and g("d")["mean"] == 0.0
+    assert (g("sens6")["n_kept"], g("h_true")["n_kept"], g("s_fake")["n_kept"]) == (2, 1, 1)  # r4: τ̃ = 6, T < τ̃ + 4
+    assert g("prof_-15")["mean"] == 5.0 and g("prof_4")["mean"] == 24.0
+
+
+def test_x4_shifts_tau_on_a_fixed_set_and_keeps_full_d0(few_reps):
+    R = _R([("r1", "OpenHands", "a", 0, "F+", 5, 12), ("r2", "OpenHands", "b", 0, "F+", 2, 10), ("r3", "OpenHands", "c", 0, "F+", 8, 10)])
+    OUT = {(m, al): _O([6, 1, 0], [False] * 3) for m in ("M1", "B0") for al in p3.ALPHAS}
+    rows = amend3.x4_section(R, OUT, ("M1", "B0"))
+    g = lambda metric: _get(rows, method="M1", alpha=0.1, metric=metric)
+    assert g("detect_d-1")["mean"] == 1.0 and g("edd_median_d-1")["mean"] == 2.0 and g("edd_median_d1")["mean"] == 0.0
+    assert g("detect_d2")["mean"] == 0.0 and g("premature_d2")["mean"] == 1.0 and g("detect_d-1")["n_fixed"] == 1  # chỉ r1: 4 ≤ τ ≤ T − 3
+    assert g("detect_d0_full")["mean"] == pytest.approx(1 / 3) and g("premature_d0_full")["mean"] == pytest.approx(1 / 3)
+    assert _get(rows, method="M1", alpha=0.1, metric="delta_detect_d0", ref="B0")["mean"] == 0.0
+
+
+def test_x5_failed_alarm_rate_excludes_failed_f0_and_counts_failed_fplus_as_silent(few_reps):
+    R = _R([("f1", "OpenHands", "a", 0, "F+", 1, 5), ("f2", "OpenHands", "a", 0, "F+", 1, 5), ("g1", "OpenHands", "b", 0, "F0", None, 5),
+            ("g2", "OpenHands", "b", 0, "F0", None, 5), ("s1", "OpenHands", "c", 0, "S", None, 5)])
+    O = _O([2, 0, 3, 0, 0], [False, True, False, True, False])
+    rows = amend3.x5_section(R, {(m, al): O for m in ("M1", amend3.OUT_ID) for al in p3.ALPHAS})
+    assert _get(rows, method=amend3.OUT_ID, scope="all", alpha=0.1, metric="fail_alarm")["mean"] == pytest.approx(2 / 3)
+    assert _get(rows, method=amend3.OUT_ID, scope="all", alpha=0.1, metric="f0_alarm")["mean"] == 1.0
+    assert _get(rows, method="M1", scope="all", alpha=0.1, metric="delta_detect", ref=amend3.OUT_ID)["mean"] == 0.0
+    assert {"pfa_run", "pfa_task", "detect", "premature", "edd_median"} <= {r["metric"] for r in rows if r["method"] == amend3.OUT_ID}
+
+
+def test_regress_matches_e1_rows_including_blank_alpha():
+    s = lambda v: {f"s{i}": v for i in range(5)}
+    e1 = pd.DataFrame([{"section": "sens5b", "method": "M1", "scope": "all", "alpha": 0.1, "metric": "detect_T_low", "mean": 0.25, "lo": 0.1,
+                        "hi": 0.4, **s(0.25)},
+                       {"section": "sens6", "method": "M1", "scope": "all", "alpha": math.nan, "metric": "contrast", "mean": 1.0, "lo": 0.9,
+                        "hi": 1.1, **s(1.0)}])
+    ok = [{"section": "x1", "method": "M1", "scope": "all", "alpha": 0.1, "metric": "detect_T_low", "mean": 0.25, "lo": 0.1, "hi": 0.4, **s(0.25)},
+          {"section": "x3", "method": "M1", "scope": "all", "alpha": None, "metric": "sens6", "mean": 1.0, "lo": 0.9, "hi": 1.1, **s(1.0)}]
+    assert amend3.regress(ok, e1, ("M1",)) == (2, [])
+    n, err = amend3.regress([{**ok[0], "hi": 0.4 + 1e-6}, ok[1], {**ok[0], "method": "B0"}], e1, ("M1", "B0"))
+    assert n == 3 and len(err) == 2  # lệch ở cột hi; B0 không có hàng E1

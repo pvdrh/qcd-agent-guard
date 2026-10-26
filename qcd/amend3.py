@@ -123,3 +123,256 @@ def final(tune_run, runs, inputs, workdir, results_root=p3.ROOT / "results"):
               "h_zero": sum(r["h"] == 0 for r in th),
               "stop_i_trigger": [f"{r['method']} {r['scaffold']} alpha={r['alpha']}" for r in trigger]}
     return p3.write_run("p4-amend3-final", tab + rows, params, started, results_root, start=start)
+
+
+# ---------- X1–X5 (amendment 3 F2–F6) ----------
+
+X_METHODS = ("M1", "M2", "B0", "B1", "B2", "B3", "B4", OUT_ID)
+ELL = ("M1", "M2", OUT_ID)  # phương pháp có ℓ_k (F4.1)
+D_SHIFT = (-3, -2, -1, 0, 1, 2, 3)  # F5.2
+X2_SCOPES = ("all", "OpenHands", "Terminus2", "mini-SWE-agent")  # F3.5: SWE-agent không có nhóm (scaffold, task) hợp lệ
+TIERS = ("low", "mid", "high")
+
+
+def _alarm(R, O):
+    """F1.5, seed × run: báo động khi a > 0; run S lỗi tính là có báo động, run F⁺ hay F⁰ lỗi thì không."""
+    return np.stack([(a > 0) | (f & (R.pop == "S")) for a, f, _ in O])
+
+
+def x1_section(R, OUT, q1, q2, methods):
+    """F2: mỗi tầng (a) PFA theo run trên S, (b) tỷ lệ F⁺ có báo động, (c) Δ = (b) − (a) trên danh sách task chung S ∪ F⁺; (d) phát hiện như 5b."""
+    rows, fp = [], R.pop == "F+"
+    tiers = dict(zip(TIERS, (R.T <= q1, (R.T > q1) & (R.T <= q2), R.T > q2)))
+    for scope in ("all", *p3.AGENTS):
+        sm = R.scope(scope)
+        cf = p4_eval.cell(R, sm & fp)
+        for t, g in tiers.items():
+            c = p4_eval.cell(R, sm & g & ((R.pop == "S") | fp))
+            for pop in ("S", "F+", "F0"):
+                mk = sm & g & (R.pop == pop)
+                if mk.any():
+                    rows.append({"section": "x1", "method": "", "scope": scope, "metric": "median_T", "pop": pop, "tier": t,
+                                 "mean": float(np.median(R.T[mk])), "n_runs": int(mk.sum())})
+            if not c["n"]:
+                continue
+            isS, isF = (R.pop[c["ix"]] == "S").astype(float), fp[c["ix"]].astype(float)
+            ex = dict(c=c, n_S=int(isS.sum()), n_F=int(isF.sum()), q1=float(q1), q2=float(q2))
+            for m in methods:
+                for alpha in p3.ALPHAS:
+                    O = OUT[(m, alpha)]
+                    al = _alarm(R, O)[:, c["ix"]].astype(float)
+                    (ps, bs), (pf, bf) = (metrics.ratio(al * w, np.broadcast_to(w, al.shape), c["idx"], c["n"], c["W"]) for w in (isS, isF))
+                    rows += [p4_eval.row("x1", m, scope, alpha, f"pfa_run_T_{t}", ps, bs, **ex),
+                             p4_eval.row("x1", m, scope, alpha, f"f_alarm_T_{t}", pf, bf, **ex),
+                             p4_eval.row("x1", m, scope, alpha, f"delta_T_{t}", pf - ps, bf - bs, **ex)]
+                    if not cf["n"]:  # phạm vi không có run F⁺: không có hàng phát hiện
+                        continue
+                    a = np.stack([o[0][cf["ix"]] for o in O])
+                    det, gg = (a > 0) & (a >= R.tau[cf["ix"]]), np.broadcast_to(g[cf["ix"]], a.shape)
+                    rows.append(p4_eval.row("x1", m, scope, alpha, f"detect_T_{t}", *metrics.ratio(det & gg, gg, cf["idx"], cf["n"], cf["W"]),
+                                            c=cf, q1=float(q1), q2=float(q2)))
+    return rows
+
+
+def run_scores(R, preds, m, s):
+    """F3.1: M_r = max thống kê theo step của run (dự đoán của outer chứa run); run S lỗi → +∞, run F⁺ hay F⁰ lỗi → −∞."""
+    out = np.empty(len(R.runs))
+    for i, r in enumerate(R.runs):
+        st = preds[(m, s, r["fold"])].get(r["traj_id"])
+        out[i] = (math.inf if r["pop"] == "S" else -math.inf) if st is None else max(st)
+    return out
+
+
+def x2_parts(M, T, tix, cells, Wb):
+    """F3 trên một seed → {wn, wd, cn, cd, sn, sd}: tử và mẫu (theo hàng của Wb) của cặp cùng task (trọng số w_t),
+    khác task (trọng số w_t(i)·w_t(j)) và cùng task có T_F⁺ < T_S (trọng số w_t).
+
+    M, T, tix: theo run (tix: chỉ số task trong danh sách rút); cells: [(chỉ số run F⁺, chỉ số run S)] của từng ô (scaffold, fold);
+    Wb: lần rút × task (hàng đơn vị cho ước lượng điểm).
+    """
+    acc = {k: np.zeros(len(Wb)) for k in ("wn", "wd", "cn", "cd", "sn", "sd")}
+    for F, S in cells:
+        if not len(F) or not len(S):
+            continue
+        C = (M[F][:, None] > M[S][None, :]) + 0.5 * (M[F][:, None] == M[S][None, :])
+        same = (tix[F][:, None] == tix[S][None, :]).astype(float)
+        short = same * (T[F][:, None] < T[S][None, :])
+        wF, wS = Wb[:, tix[F]], Wb[:, tix[S]]
+        acc["wn"] += (wF @ (C * same)).sum(1)
+        acc["wd"] += (wF @ same).sum(1)
+        acc["sn"] += (wF @ (C * short)).sum(1)
+        acc["sd"] += (wF @ short).sum(1)
+        acc["cn"] += ((wF @ (C * (1 - same))) * wS).sum(1)
+        acc["cd"] += ((wF @ (1 - same)) * wS).sum(1)
+    return acc
+
+
+def x2_values(p):
+    """F3.3–F3.4: A_trong, A_ngoài, A_gộp = w·A_trong + (1 − w)·A_ngoài, w, A_ngắn; mẫu số 0 → NaN."""
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return {"auc_within": p["wn"] / p["wd"], "auc_cross": p["cn"] / p["cd"], "auc_pooled": (p["wn"] + p["cn"]) / (p["wd"] + p["cd"]),
+                "w_within": p["wd"] / (p["wd"] + p["cd"]), "auc_short": p["sn"] / p["sd"]}
+
+
+def x2_section(R, preds, methods):
+    """F3: AUROC trong nhóm (scaffold, task) và ngoài nhóm, theo ô (scaffold, fold); CI bootstrap theo task (F3.7)."""
+    rows, fold = [], np.array([r["fold"] for r in R.runs])
+    M = {(m, s): run_scores(R, preds, m, s) for m in methods for s in p3.SEEDS}
+    for scope in X2_SCOPES:
+        sm = R.scope(scope)
+        c = p4_eval.cell(R, sm & np.isin(R.pop, ("S", "F+")))
+        tix = np.full(len(R.runs), -1)
+        tix[c["ix"]] = c["idx"]
+        cells = [tuple(np.flatnonzero(sm & (R.agent == a) & (fold == k) & (R.pop == p)) for p in ("F+", "S")) for a in p3.AGENTS for k in range(5)]
+        unit = np.ones((1, c["n"]))
+        n = x2_parts(np.zeros(len(R.runs)), R.T, tix, cells, unit)
+        counts = {"n_pairs_within": int(n["wd"][0]), "n_pairs_cross": int(n["cd"][0]), "n_pairs_short": int(n["sd"][0])}
+        for m in methods:
+            pts = [x2_values(x2_parts(M[(m, s)], R.T, tix, cells, unit)) for s in p3.SEEDS]
+            boots = [x2_values(x2_parts(M[(m, s)], R.T, tix, cells, c["W"])) for s in p3.SEEDS]
+            rows += [p4_eval.row("x2", m, scope, None, k, np.array([p[k][0] for p in pts]), np.stack([b[k] for b in boots], 1), c=c, **counts)
+                     for k in pts[0]]
+    return rows
+
+
+def h(e, t):
+    """Hiệu của độ nhạy 6 tại t (1-based): trung bình ℓ trên [t, t+4] trừ trên [t−5, t−1]."""
+    return float(np.mean(e[t - 1:t + 4]) - np.mean(e[t - 6:t - 1]))
+
+
+def fake_tau(T, rho):
+    """F4.3: τ̃ = max(6, ⌊ρ·T + ½⌋)."""
+    return np.maximum(6, np.floor(rho * np.asarray(T) + 0.5)).astype(np.int64)
+
+
+def ell_fn(selected, pis, margins):
+    """F4.1: ℓ_k = clip(margin − logit π, ±c), c của cấu hình đã chọn ở outer, π của đúng lần fit (outer, seed); như contrast_section của E1."""
+    def ell(m, s, r):
+        k = r["fold"]
+        lp, c = math.log(pis[(m, k, s)] / (1 - pis[(m, k, s)])), selected[m][str(k)]["c"]
+        return [max(min(x - lp, c), -c) for x in margins[(m, s, k)][r["traj_id"]]]
+    return ell
+
+
+def x3_section(R, ell, rho, methods=ELL):
+    """F4: độ nhạy 6 (tự kiểm), (ii) H_thật, H_giả tại τ − 10 và D trên F⁺ có τ ≥ 16; (i) τ giả trên S; (iii) hồ sơ ℓ theo k − τ."""
+    rows, fp, S = [], R.pop == "F+", R.pop == "S"
+    keep6 = fp & (R.tau >= 6) & (R.T >= R.tau + 4)
+    keep2 = fp & (R.tau >= 16) & (R.T >= R.tau + 4)
+    tt = fake_tau(R.T, rho)
+    keep1 = S & (R.T >= tt + 4)
+    sets = {"sens6": (keep6, fp), "h_true": (keep2, fp), "h_fake": (keep2, fp), "d": (keep2, fp), "s_fake": (keep1, S),
+            **{f"prof_{j}": (keep2, fp) for j in range(-15, 5)}}
+    for m in methods:
+        V = {k: [] for k in sets}
+        for s in p3.SEEDS:
+            v = {k: np.zeros(len(R.runs)) for k in sets}
+            for i in np.flatnonzero(keep6 | keep1):
+                r = R.runs[i]
+                e = ell(m, s, r)
+                if keep1[i]:
+                    v["s_fake"][i] = h(e, int(tt[i]))
+                    continue
+                t = r["tau"]
+                v["sens6"][i] = h(e, t)
+                if keep2[i]:
+                    v["h_true"][i], v["h_fake"][i] = h(e, t), h(e, t - 10)
+                    v["d"][i] = v["h_true"][i] - v["h_fake"][i]
+                    for j in range(-15, 5):
+                        v[f"prof_{j}"][i] = e[t + j - 1]
+            for k in sets:
+                V[k].append(v[k])
+        for scope in ("all", *p3.AGENTS):
+            sm = R.scope(scope)
+            for name, (keep, pop) in sets.items():
+                c = p4_eval.cell(R, sm & pop)
+                if not c["n"]:
+                    continue
+                k_ = np.broadcast_to(keep[c["ix"]], (len(p3.SEEDS), len(c["ix"]))).astype(float)
+                rows.append(p4_eval.row("x3", m, scope, None, name, *metrics.ratio(np.stack([x[c["ix"]] for x in V[name]]) * k_, k_, c["idx"], c["n"], c["W"]),
+                                        c=c, n_kept=int(keep[c["ix"]].sum())))
+    return rows
+
+
+def x4_section(R, OUT, methods):
+    """F5: τ_d = τ + d trên tập cố định 4 ≤ τ ≤ T − 3; d = 0 trên mọi F⁺ (hậu tố _full) để tự kiểm với E1; Δ M1 − B0 như Phần B §6."""
+    rows, fp = [], R.pop == "F+"
+    fixed = fp & (R.tau >= 4) & (R.tau <= R.T - 3)
+    c = p4_eval.cell(R, fp)
+    ix, idx, n, W = c["ix"], c["idx"], c["n"], c["W"]
+    for alpha in p3.ALPHAS:
+        for m in methods:
+            a = np.stack([o[0][ix] for o in OUT[(m, alpha)]])
+            for d in D_SHIFT:
+                for subset, suffix in ((fixed, ""), *(((fp, "_full"),) if d == 0 else ())):
+                    g = np.broadcast_to(subset[ix], a.shape)
+                    td = R.tau[ix] + d
+                    det, pre, one = (a > 0) & (a >= td) & g, (a > 0) & (a < td) & g, g.astype(float)
+                    vals = {"detect": metrics.ratio(det, one, idx, n, W), "premature": metrics.ratio(pre, one, idx, n, W),
+                            "detect_within_3": metrics.ratio(det & (a - td <= 3), one, idx, n, W),
+                            "edd_median": metrics.quantile(a - td, det, idx, W, 50)}
+                    rows += [p4_eval.row("x4", m, "all", alpha, f"{k}_d{d}{suffix}", *v, c=c, n_fixed=int(fixed.sum())) for k, v in vals.items()]
+        if "M1" in methods and "B0" in methods:
+            g = fixed[ix].astype(float)
+            for d in D_SHIFT:
+                fr = {m: np.mean([(o[0] > 0) & (o[0] >= R.tau + d) for o in OUT[(m, alpha)]], axis=0) for m in ("M1", "B0")}
+                rows.append(p4_eval.row("x4", "M1", "all", alpha, f"delta_detect_d{d}", *metrics.ratio(((fr["M1"] - fr["B0"])[ix] * g)[None], g[None], idx, n, W),
+                                        c=c, ref="B0", n_fixed=int(fixed.sum())))
+    return rows
+
+
+def x5_section(R, OUT):
+    """F6.5–F6.6: metric RQ2 của M1-out (trừ định vị, F1), báo động trên F⁰, báo động trên run thất bại (M1, M1-out), EDD ghép cặp và Δ phát hiện so với M1."""
+    rows, fp, f0 = [], R.pop == "F+", R.pop == "F0"
+    for scope in ("all", *p3.AGENTS):
+        sm = R.scope(scope)
+        cs, cf, c0, cb = (p4_eval.cell(R, sm & mk) for mk in (R.pop == "S", fp, f0, fp | f0))
+        for alpha in p3.ALPHAS:
+            O = OUT[(OUT_ID, alpha)]
+            rows += p4_eval.s_rows("x5", OUT_ID, scope, alpha, O, R, cs) if cs["n"] else []
+            rows += p4_eval.f_rows("x5", OUT_ID, scope, alpha, O, R, cf) if cf["n"] else []
+            if c0["n"]:  # F⁰ lỗi bị loại khỏi cả tử và mẫu (amendment 1 E2.3)
+                a, ok = np.stack([o[0][c0["ix"]] for o in O]), ~np.stack([o[1][c0["ix"]] for o in O])
+                rows.append(p4_eval.row("x5", OUT_ID, scope, alpha, "f0_alarm", *metrics.ratio((a > 0) & ok, ok, c0["idx"], c0["n"], c0["W"]), c=c0))
+            if cb["n"]:
+                for m in ("M1", OUT_ID):
+                    a, fl = (np.stack([o[j][cb["ix"]] for o in OUT[(m, alpha)]]) for j in (0, 1))
+                    ok = ~(fl & f0[cb["ix"]])
+                    rows.append(p4_eval.row("x5", m, scope, alpha, "fail_alarm", *metrics.ratio((a > 0) & ok, ok, cb["idx"], cb["n"], cb["W"]), c=cb))
+            if cf["n"]:
+                pairs = list(zip(OUT[("M1", alpha)], O))
+                both = np.stack([((am > 0) & (am >= R.tau) & (ab > 0) & (ab >= R.tau))[cf["ix"]] for (am, _, _), (ab, _, _) in pairs])
+                diff = np.stack([(am - ab)[cf["ix"]] for (am, _, _), (ab, _, _) in pairs])
+                rows.append(p4_eval.row("x5", "M1", scope, alpha, "edd_diff_median", *metrics.quantile(diff, both, cf["idx"], cf["W"], 50), c=cf, ref=OUT_ID))
+                fr = lambda mm: np.mean([(o[0] > 0) & (o[0] >= R.tau) for o in OUT[(mm, alpha)]], axis=0)
+                d = (fr("M1") - fr(OUT_ID))[cf["ix"]]
+                rows.append(p4_eval.row("x5", "M1", scope, alpha, "delta_detect", *metrics.ratio(d[None], np.ones((1, len(d))), cf["idx"], cf["n"], cf["W"]),
+                                        c=cf, ref=OUT_ID))
+    return rows
+
+
+def regress(rows, e1, methods):
+    """DoD 4: hàng tính bằng code mới khớp hàng E1 (mean, lo, hi, s0–s4, làm tròn 9 chữ số); ô α trống khớp alpha None."""
+    import pandas as pd
+    todo = []
+    for r in rows:
+        sec, met = r["section"], r["metric"]
+        if r["method"] not in methods:
+            continue
+        if sec == "x1" and met.startswith("detect_T_"):
+            todo.append((r, "sens5b", met))
+        elif sec == "x4" and met.endswith("_d0_full"):
+            todo.append((r, "metric", met.removesuffix("_d0_full")))
+        elif sec == "x3" and met == "sens6" and r["method"] in ("M1", "M2"):
+            todo.append((r, "sens6", "contrast"))
+    same = lambda x, y: (x is None and pd.isna(y)) or (x is not None and not pd.isna(y) and round(float(x), 9) == round(float(y), 9))
+    bad = []
+    for r, sec, met in todo:
+        al = e1.alpha.isna() if r["alpha"] is None else e1.alpha == r["alpha"]
+        hit = e1[(e1.section == sec) & (e1.metric == met) & (e1.method == r["method"]) & (e1.scope == r["scope"]) & al]
+        if len(hit) != 1:
+            bad.append(f"{r['section']} {r['method']} {r['scope']} {r['alpha']} {r['metric']}: {len(hit)} hàng E1")
+            continue
+        bad += [f"{r['section']} {r['method']} {r['scope']} {r['alpha']} {r['metric']} {col}" for col in ("mean", "lo", "hi", *(f"s{i}" for i in range(5)))
+                if not same(r.get(col), hit.iloc[0][col])]
+    return len(todo), bad
