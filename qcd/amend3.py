@@ -156,7 +156,9 @@ def x1_section(R, OUT, q1, q2, methods):
             if not c["n"]:
                 continue
             isS, isF = (R.pop[c["ix"]] == "S").astype(float), fp[c["ix"]].astype(float)
-            ex = dict(c=c, n_S=int(isS.sum()), n_F=int(isF.sum()), q1=float(q1), q2=float(q2))
+            tk = R.task[c["ix"]]
+            ex = dict(c=c, n_S=int(isS.sum()), n_F=int(isF.sum()), n_tasks_S=len(set(tk[isS.astype(bool)])),
+                      n_tasks_F=len(set(tk[isF.astype(bool)])), q1=float(q1), q2=float(q2))
             for m in methods:
                 for alpha in p3.ALPHAS:
                     O = OUT[(m, alpha)]
@@ -178,7 +180,7 @@ def run_scores(R, preds, m, s):
     """F3.1: M_r = max thống kê theo step của run (dự đoán của outer chứa run); run S lỗi → +∞, run F⁺ hay F⁰ lỗi → −∞."""
     out = np.empty(len(R.runs))
     for i, r in enumerate(R.runs):
-        st = preds[(m, s, r["fold"])].get(r["traj_id"])
+        st = preds[(m, s, r["fold"])][r["traj_id"]]
         out[i] = (math.inf if r["pop"] == "S" else -math.inf) if st is None else max(st)
     return out
 
@@ -270,6 +272,8 @@ def x3_section(R, ell, rho, methods=ELL):
             for i in np.flatnonzero(keep6 | keep1):
                 r = R.runs[i]
                 e = ell(m, s, r)
+                if not np.all(np.isfinite(e)):
+                    raise RuntimeError(f"X3: ℓ không hữu hạn ở run {r['traj_id']} ({m}, seed {s}) — cần mục 'Làm rõ trước E3' trong amendment")
                 if keep1[i]:
                     v["s_fake"][i] = h(e, int(tt[i]))
                     continue
@@ -329,7 +333,7 @@ def x5_section(R, OUT):
         cs, cf, c0, cb = (p4_eval.cell(R, sm & mk) for mk in (R.pop == "S", fp, f0, fp | f0))
         for alpha in p3.ALPHAS:
             O = OUT[(OUT_ID, alpha)]
-            rows += p4_eval.s_rows("x5", OUT_ID, scope, alpha, O, R, cs) if cs["n"] else []
+            rows += p4_eval.s_rows("x5", OUT_ID, scope, alpha, O, R, cs, cp=True) if cs["n"] else []
             rows += p4_eval.f_rows("x5", OUT_ID, scope, alpha, O, R, cf) if cf["n"] else []
             if c0["n"]:  # F⁰ lỗi bị loại khỏi cả tử và mẫu (amendment 1 E2.3)
                 a, ok = np.stack([o[0][c0["ix"]] for o in O]), ~np.stack([o[1][c0["ix"]] for o in O])

@@ -105,6 +105,9 @@ def test_x1_tiers_use_shared_task_list_and_count_failed_s_as_alarm(few_reps):
     assert not [r for r in rows if r["method"] == "M" and r["metric"].endswith("T_high")]  # tầng không có run
     d, p = (_get(rows, method="M", scope="all", alpha=0.1, metric=m) for m in ("delta_T_low", "pfa_run_T_low"))
     assert d["n_tasks"] == p["n_tasks"] == 1 and (d["n_S"], d["n_F"]) == (2, 1)
+    assert (d["n_tasks_S"], d["n_tasks_F"]) == (1, 1)
+    dm = _get(rows, method="M", scope="all", alpha=0.1, metric="delta_T_mid")
+    assert (dm["n_tasks_S"], dm["n_tasks_F"]) == (1, 1)
     assert _get(rows, method="", scope="all", metric="median_T", pop="S", tier="low")["mean"] == 4.0
 
 
@@ -112,6 +115,12 @@ def test_run_scores_use_max_statistic_and_infinities_for_failed_runs():
     R = _R([("s", "OpenHands", "a", 0, "S", None, 3), ("f", "OpenHands", "a", 0, "F+", 1, 3), ("g", "OpenHands", "a", 0, "F+", 1, 2)])
     preds = {("M", 0, 0): {"s": None, "f": None, "g": [0.0, 2.5]}}
     assert amend3.run_scores(R, preds, "M", 0).tolist() == [math.inf, -math.inf, 2.5]
+
+
+def test_run_scores_raise_on_missing_prediction():
+    R = _R([("g", "OpenHands", "a", 0, "F+", 1, 2)])
+    with pytest.raises(KeyError):
+        amend3.run_scores(R, {("M", 0, 0): {}}, "M", 0)
 
 
 def test_x2_parts_match_hand_counts_with_ties_failed_runs_and_bootstrap_weights():
@@ -157,6 +166,12 @@ def test_x3_windows_profile_and_kept_sets(few_reps):
     assert g("prof_-15")["mean"] == 5.0 and g("prof_4")["mean"] == 24.0
 
 
+def test_x3_stops_on_non_finite_ell(few_reps):
+    R = _R([("r1", "OpenHands", "a", 0, "F+", 8, 12)])
+    with pytest.raises(RuntimeError, match="X3"):
+        amend3.x3_section(R, lambda m, s, r: [1.0] * 5 + [math.nan] + [1.0] * 6, 0.4576, ("M",))
+
+
 def test_x4_shifts_tau_on_a_fixed_set_and_keeps_full_d0(few_reps):
     R = _R([("r1", "OpenHands", "a", 0, "F+", 5, 12), ("r2", "OpenHands", "b", 0, "F+", 2, 10), ("r3", "OpenHands", "c", 0, "F+", 8, 10)])
     OUT = {(m, al): _O([6, 1, 0], [False] * 3) for m in ("M1", "B0") for al in p3.ALPHAS}
@@ -177,6 +192,8 @@ def test_x5_failed_alarm_rate_excludes_failed_f0_and_counts_failed_fplus_as_sile
     assert _get(rows, method=amend3.OUT_ID, scope="all", alpha=0.1, metric="f0_alarm")["mean"] == 1.0
     assert _get(rows, method="M1", scope="all", alpha=0.1, metric="delta_detect", ref=amend3.OUT_ID)["mean"] == 0.0
     assert {"pfa_run", "pfa_task", "detect", "premature", "edd_median"} <= {r["metric"] for r in rows if r["method"] == amend3.OUT_ID}
+    cp = [r for r in rows if r["section"] == "cp" and r["method"] == amend3.OUT_ID and r["scope"] == "all" and r["alpha"] == 0.1]
+    assert len(cp) == 5 and sorted(r["seed"] for r in cp) == [0, 1, 2, 3, 4]
 
 
 def test_regress_matches_e1_rows_including_blank_alpha():
