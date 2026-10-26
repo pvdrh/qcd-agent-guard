@@ -1,0 +1,2 @@
+{"name": "qcd-spike", "owner": {"name": "duypv"},
+ "plugins": [{"name": "qcd-spike", "source": "./qcd-spike", "description": "Spike P5: ghi payload hook, không chặn gì"}]}

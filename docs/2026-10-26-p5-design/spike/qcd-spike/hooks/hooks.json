@@ -1,0 +1,6 @@
+{"hooks": {
+  "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "python", "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/dump.py"], "timeout": 30}]}],
+  "PostToolUse": [{"hooks": [{"type": "command", "command": "python", "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/dump.py"], "timeout": 30}]}],
+  "PostToolUseFailure": [{"hooks": [{"type": "command", "command": "python", "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/dump.py"], "timeout": 30}]}],
+  "PostToolBatch": [{"hooks": [{"type": "command", "command": "python", "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/dump.py"], "timeout": 30}]}]
+}}
