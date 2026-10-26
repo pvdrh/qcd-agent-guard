@@ -436,7 +436,7 @@ def evaluate(p3_final, final_run, e1_run=E1, processed=p3.PROCESSED, results_roo
               "n_sets": {"x3_sens6": int(keep6.sum()), "x3_ii": int((fp & (R.tau >= 16) & (R.T >= R.tau + 4)).sum()),
                          "x3_i": int(((R.pop == "S") & (R.T >= fake_tau(R.T, rho) + 4)).sum()), "x4_fixed": int((fp & (R.tau >= 4) & (R.tau <= R.T - 3)).sum())},
               "failed_runs": {f"{m} {pop}": int(sum(o[1][R.pop == pop].sum() for o in OUT[(m, 0.1)])) for m in X_METHODS for pop in ("S", "F+", "F0")},
-              "reps": metrics.REPS}
+              "reps": metrics.REPS, "versions_extra": p4_eval.extra_versions()}
     return p3.write_run("p4-amend3-eval", rows, params, started, results_root, start=start)
 
 

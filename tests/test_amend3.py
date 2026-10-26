@@ -234,6 +234,7 @@ def test_eval_writes_x_sections_and_passes_self_checks(am3):
     assert set(tab.section) == {"x1", "x2", "x3", "x4", "x5", "cp"} and "traj_id" not in tab.columns
     assert all(v["mismatch"] == 0 for v in prm["selfcheck"]["thresholds"].values())
     assert prm["selfcheck"]["regression"]["rows"] > 0 and prm["selfcheck"]["regression"]["mismatch"] == 0
+    assert set(prm["versions_extra"]) == {"scipy", "psutil", "ruff"}
     x2 = tab[(tab.section == "x2") & (tab.scope == "all") & (tab.method == "M1")].set_index("metric")
     w, a_in, a_out, a_pool = (x2.loc[k, "s0"] for k in ("w_within", "auc_within", "auc_cross", "auc_pooled"))
     assert a_pool == pytest.approx(w * a_in + (1 - w) * a_out)
@@ -250,11 +251,12 @@ def test_eval_stops_when_an_e1_row_is_not_reproduced(am3, e2e, tmp_path):
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(amend3, "X_METHODS", X_NO_B3)
         mp.setattr(metrics, "REPS", 200)
-        with pytest.raises(RuntimeError, match="tự kiểm"):
+        with pytest.raises(RuntimeError, match="tự kiểm hồi quy DoD 4"):
             amend3.evaluate(e2e["fin"], am3["fin"], bad, processed=e2e["d"], results_root=tmp_path)
 
 
 def test_main_requires_matching_arguments():
     for argv in (["final"], ["eval", "--p3-final", "x"], ["tune", "--tune", "x"]):
-        with pytest.raises(SystemExit):
+        with pytest.raises(SystemExit) as e:
             amend3.main(argv)
+        assert e.value.code == 2
