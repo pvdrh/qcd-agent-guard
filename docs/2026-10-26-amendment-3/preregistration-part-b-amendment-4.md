@@ -1,6 +1,6 @@
 # Pre-registration — Phần B, bổ sung 4 (amendment 4)
 
-- **Trạng thái:** BẢN NHÁP ngày 2026-10-26. User chọn viết amendment này ở ⏸ D3 của plan `plans/2026-10-26-amendment-3.md` (quyết định #25). Câu chữ được user duyệt cùng bản thảo ở ⏸ D4.
+- **Trạng thái:** ĐÃ CHỐT ngày 2026-10-26. User duyệt câu chữ ở ⏸ D4 của plan `plans/2026-10-26-amendment-3.md` (quyết định #25; nguyên văn ở `manuscript/review-log.md`, mục "Amendment 3"). Đây là cách đọc đăng ký sau khi đã thấy số.
 - **Bổ sung cho:** amendment 3 `preregistration-part-b-amendment-3.md` (cùng thư mục), mục F3.8. Amendment 3 giữ nguyên.
 - **Thời điểm:** sau run đánh giá E3 (`results/p4-amend3-eval/20261026-113849_seed0`) và báo cáo số liệu `report.md` (cùng thư mục).
 - **Đã thấy:** mọi kết quả X1–X5, gồm A_ngắn của mọi phương pháp ở X2. Ở phạm vi gộp, không phương pháp nào có A_ngắn lớn hơn 0,5; với M1, A_ngắn = 0,330 [0,259; 0,406].
