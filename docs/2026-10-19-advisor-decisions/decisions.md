@@ -526,6 +526,28 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 
 ---
 
+## #25 — Định vị sau amendment 3, amendment 4 cho X2, tóm tắt (2026-10-26)
+
+- **Căn cứ:**
+  - Báo cáo số liệu amendment 3 `docs/2026-10-26-amendment-3/report.md` (commit `4ef4604`), mục 9.1.
+  - X3: CI của D chứa 0 ở mọi ô; hiệu tại τ giả trên run S dương.
+  - X5: hiệu tỷ lệ phát hiện M1 − M1-out là 0,013 [−0,008; 0,033] ở α = 0,1 và 0,027 [0,011; 0,043] ở α = 0,05; hiệu này nghiêng về M1 theo cấu tạo (amendment 3 F6.7).
+  - X2: A_ngắn của M1 là 0,330 [0,259; 0,406]; amendment 3 chỉ khai báo cách đọc khi A_ngắn lớn hơn 0,5.
+- **Quyết định** (user chọn qua AskUserQuestion ở ⏸ D3 của plan amendment 3, ngày 2026-10-26; nguyên văn ở `manuscript/review-log.md`, mục "Amendment 3"):
+  1. Định vị A: giữ bài toán phát hiện online τ, giữ đóng góp 1–2 ở mục 1.3. X3 và X5 vào mục 9.2 như giới hạn, bằng đúng câu cách đọc của amendment 3.
+  2. Viết amendment 4 để thêm cách đọc cho trường hợp A_ngắn nhỏ hơn 0,5, ghi rõ "đã thấy X1–X5". Câu chữ của amendment 4 được user duyệt cùng bản thảo ở ⏸ D4.
+  3. Tóm tắt: thêm câu về X3, X5 và cắt khoảng 29 từ ở chỗ khác để giữ ≤ 300 từ; user duyệt câu chữ ở ⏸ D4.
+  4. Duyệt báo cáo số liệu và các điểm mặc định: đánh số bảng theo thứ tự xuất hiện, thêm cấu hình M1-out vào Bảng A21, danh sách ô bất lợi vào mục 7.8 (đoạn ngắn) và phụ lục G (đầy đủ), bảng X1 theo scaffold ở phụ lục.
+- **Phương án đã cân nhắc:**
+  - (1) Định vị B: phát biểu M1 là monitor online cho run hỏng, đánh giá theo mốc τ.
+  - (2) Chỉ nêu số của A_ngắn, không thêm cách đọc (Claude khuyến nghị).
+  - (3) Câu ngắn hơn chỉ nêu X5; hoặc không thêm vào tóm tắt.
+- **Hệ quả:**
+  - Plan amendment 3, Task 9: thêm việc áp amendment 4; mọi phần còn lại theo danh sách sửa ở báo cáo mục 9, với phương án A.
+  - Amendment 4 là cách đọc sau khi đã thấy số; bài nêu điều này ở mục 6.9 và 9.5.
+
+---
+
 ## Đang chờ quyết định (chưa đánh số)
 
 - **Q5 — Tạp chí cụ thể:** quyết sau, khi có kết quả sơ bộ (user, 2026-10-20). Tạm thời viết plan theo chuẩn tạp chí SE chung.

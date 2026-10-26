@@ -1463,3 +1463,16 @@ Kết quả từng phát hiện ở mục "Kết quả xử lý (bước 2)" c�
   - mục riêng cho PrefixGuard v1.
 
 ### Ý kiến user (thu ở Task 17, bước 3)
+
+## Amendment 3 (2026-10-26)
+
+Plan `plans/2026-10-26-amendment-3.md`; báo cáo số liệu `docs/2026-10-26-amendment-3/report.md` (commit `4ef4604`).
+
+### Ý kiến user (thu ở plan amendment 3, D3)
+
+Câu trả lời nguyên văn qua AskUserQuestion ngày 2026-10-26:
+
+- "Bài nên được định vị theo hướng nào sau khi có kết quả X3 và X5?" → "A — giữ bài toán phát hiện τ".
+- "Với X2, A_ngắn = 0,330 (dưới 0,5) nhưng amendment không khai báo cách đọc cho trường hợp này. Xử lý thế nào?" → "Viết amendment 4".
+- "Nếu thêm câu đề xuất, tóm tắt sẽ thành 329 từ, vượt giới hạn 300. Xử lý thế nào?" → "Cắt chỗ khác (Recommended)".
+- "Bạn có duyệt báo cáo số liệu và các điểm mặc định nêu ở trên (đánh số bảng, Bảng A21, vị trí danh sách ô bất lợi, bảng X1 theo scaffold) không?" → "Duyệt".
