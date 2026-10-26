@@ -235,6 +235,7 @@ Bước rẻ đặt trước, có quyền phủ quyết bước đắt: P0 phủ
   - Báo cáo số liệu: `docs/2026-10-22-p4-results/report.md`, kèm `bang-chinh.md`, `phu-luc.md` và `llm-reference.md`.
     - User duyệt ngày 2026-10-22 (#20), tức là đã đạt mốc P4.
     - Bước tiếp theo là chuẩn bị arXiv (#6).
+  - Amendment 3 (#24) xong 2026-10-26: X1–X5 ở `results/p4-amend3-*`, báo cáo `docs/2026-10-26-amendment-3/report.md`, đã vào bản Việt; amendment 4 theo #25; plan arXiv tiếp tục từ Task 17 bước 3.
 
 ### P5 — Plugin và RQ4
 
