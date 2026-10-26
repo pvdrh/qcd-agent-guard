@@ -46,7 +46,7 @@ Các phân tích X1–X5 nhắc ở mục này là khám phá, đăng ký sau kh
   Khả năng phân biệt giữa các run của cùng một task, chỉ số mà Disentangling khuyến nghị [@esfandyaridoulabi2026disentangling, tr. 17], chỉ được đo qua X2: trong một nhóm (scaffold, task), model thay đổi; chỉ có 493 cặp, nên CI rộng; SWE-agent không có nhóm nào.
   Tỷ lệ phát hiện tăng theo độ dài run có thể một phần vì run dài có nhiều step sau τ hơn để thống kê vượt ngưỡng; phân bố vị trí báo động cũng chịu ảnh hưởng của việc cộng dồn.
   Bài chưa tách được phần do tín hiệu và phần do các cơ chế này.
-  Các feature khoảng cách bị chặn ở 50, lớn hơn trung vị độ dài run, nên vẫn mang một phần thông tin thời gian (mục 5.2); X1 chỉ so điểm ước lượng của Δ_tầng, và ở tầng cao vẫn lẫn độ dài (mục 7.8).
+  Các feature khoảng cách bị chặn ở 50, lớn hơn trung vị độ dài run, nên vẫn mang một phần thông tin thời gian (mục 5.2); X1 chỉ so điểm ước lượng của Δ_tầng, độ dài vẫn thay đổi trong mỗi tầng, và ở tầng cao vẫn lẫn độ dài (mục 7.8).
 - B4 là bản cài lại và lệch số công bố; phép đối chiếu không có tiêu chí đạt, vì bài gốc thiếu công thức và bảng ánh xạ lệnh [@cho2026] (mục 6.3).
   B3 chạy code gốc của Dubey nhưng thiếu ba thành phần của telemetry đầy đủ: token-surprisal, log latency và kênh content-grounding g [@dubey2026, tr. 4].
   Theo tác giả, bỏ token-surprisal trong bốn corpus có kênh này không đổi AUROC (+0,000), latency bị loại khỏi cấu hình phát hành, còn kênh g nâng tỷ lệ phát hiện lỗi nội dung, gộp các corpus, từ 0,28 lên 0,59 [@dubey2026, tr. 1, 5, 12]; vì vậy B3 có thể yếu hơn cấu hình mạnh nhất của tác giả.

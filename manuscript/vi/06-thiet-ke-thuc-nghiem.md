@@ -131,7 +131,7 @@ Amendment 3 thêm bốn phân tích mô tả X1–X4 và biến thể hậu nghi
 
 - X1: Δ_tầng = báo động trên F⁺ − PFA trên S, theo tầng độ dài;
 - X2: AUROC trên cặp (F⁺, S) cùng nhóm (scaffold, task) (A_trong), khác task (A_ngoài), và cùng nhóm, run F⁺ ngắn hơn (A_ngắn);
-- X3: D là hiệu ℓ của độ nhạy 6 trừ hiệu ở 10 step trước τ, và τ giả trên S;
+- X3: D = hiệu ℓ (độ nhạy 6) trừ hiệu ở 10 step trước τ; hiệu tại τ giả trên S;
 - X4: dịch τ đi d ∈ {−3, …, 3} step khi đánh giá;
 - X5: train bằng nhãn kết cục run, tune theo mục tiêu không dùng τ.
 

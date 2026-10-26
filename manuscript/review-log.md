@@ -1737,3 +1737,34 @@ User quyết ở ⏸ D4.
 - `check_numbers.py`: `lỗi: 0`; citation chưa xác minh: 42; claim: 260.
 - Số yếu trên các dòng sửa ở vòng này đều là số đã kiểm ở vòng 1: 10, 13, 16, 493, 194, 0,5, 50.
 - pytest: 306 passed, 0 failed (`.superpowers/sdd/2026-10-26-amendment-3/pytest-t9b.txt`).
+
+#### Vòng sửa 2
+
+Re-review xác nhận mọi phát hiện của vòng 1 đã được xử lý. Re-review cũng thấy vài chỗ cắt ngân sách làm mất giới hạn hoặc phạm vi. Xử lý từng chỗ:
+
+| Mục | Phát hiện | Xử lý |
+|---|---|---|
+| 1 | Tóm tắt nêu p95 21,88 ms mà không nói là đo khi phát lại. | Đã khôi phục "khi phát lại," (00:12). Để giữ ≤ 300 từ, cắt 3 từ không mang giới hạn hay phạm vi của số nào: "Ngưỡng mang từ" → "Ngưỡng từ" (00:11); "chỉ đặt theo scaffold" → "chỉ theo scaffold" (00:9); "đến chủ yếu từ" → "chủ yếu từ" (00:8). Tóm tắt có 300 từ. |
+| 2 | Mục 9.2 mất giới hạn "độ dài vẫn thay đổi trong mỗi tầng". | Đã khôi phục (09:49). |
+| 3 | 08:41 đặt "6 trong 16 ô" trong câu chỉ nói α = 0,1, trong khi 16 ô gồm cả hai mức α. | Kiểm trên các hàng `x1` theo scaffold của E3 (`delta_T_low`, `delta_T_mid`; M1 so với B0, làm tròn 3 chữ số): mỗi mức α có 3 trong 8 ô với M1 ≤ B0. Câu sửa thành "theo scaffold, ở α = 0,1, có 3 trong 8 ô mà M1 không lớn hơn B0". Mục 7.8 giữ "6 trong 16 ô", vì câu đó đứng sau câu nói rõ cả hai mức α. |
+| 4 | Định nghĩa X1 thiếu: vế S là PFA theo run, và điểm cắt của tầng. | Đã thêm vào phụ lục G, ngay dưới chú thích Bảng A22 (phu-luc:254): "Ba tầng dùng q1 = 24 và q2 = 49 của độ nhạy 5b; vế S của Δ_tầng (cột "PFA trên S") là PFA theo run, không theo trọng số task." Chú thích này viết tay trong `phu-luc.md`, không sinh bằng script, nên không đổi `make_tables.py` hay test. |
+| 5a | 06:134 "…, và τ giả trên S" đọc không trôi. | Viết lại, giữ nguyên số từ: "- X3: D = hiệu ℓ (độ nhạy 6) trừ hiệu ở 10 step trước τ; hiệu tại τ giả trên S;". Đoạn 6.6 vẫn 120 từ. |
+| 5b | 8.3 dùng d trước khi nói τ dịch đi d step. | Đã khôi phục "dịch τ đi d step:" (08:68). |
+| 5c | 08:44 thiếu "với M1". | Đã khôi phục "với M1", thêm 2 từ. |
+
+Ngân sách cập nhật, chỉ những mục thay đổi so với bảng ở trên:
+
+- tóm tắt: 300 từ;
+- 6.6: 120 từ;
+- 8.2: 487 → 717 (+230, vượt +200);
+- 8.3: +61 (vượt 60 một từ, do "đi d step");
+- 9.2: 1.015 → 1.192 (+177, vượt +150);
+- phụ lục G: 432 từ.
+
+Phần vượt là các giới hạn và phạm vi được khôi phục theo vòng sửa này.
+
+Kiểm lại:
+
+- `check_numbers.py`: `lỗi: 0`, citation chưa xác minh 42, claim 260.
+- Số yếu mới là 24 và 49 ở phu-luc:254, tức q1 và q2 của độ nhạy 5b, trùng hàng `sens5b` của E1.
+- pytest: 306 passed, 0 failed (`.superpowers/sdd/2026-10-26-amendment-3/pytest-t9c.txt`).

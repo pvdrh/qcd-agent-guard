@@ -38,10 +38,10 @@ Một phần tín hiệu của M1 gắn với độ dài run: tỷ lệ phát hi
 Biến thể M1k, thêm chỉ số step k làm feature, phát hiện 0,329 [0,293; 0,366] so với 0,276 của M1, ở PFA theo trọng số task 0,070 so với 0,072 (chỉ mô tả).
 Trên các run F⁺ ngắn tới mức B0 không thể báo động, M1 phát hiện 0,180 [0,146; 0,215] (độ nhạy 5a).
 Phân tích X1 xét cả vế S: ở α = 0,1, phạm vi gộp, Δ_tầng của M1 là 0,062 [0,028; 0,098] ở tầng thấp và 0,267 [0,204; 0,331] ở tầng giữa, so với 0,000 và 0,121 của B0.
-Theo cách đọc, Δ_tầng của M1 cao hơn mức nền của B0 nghĩa là M1 tách run F⁺ khỏi run S trong cùng mức độ dài ở hai tầng này; phép so chỉ dùng điểm ước lượng gộp, và theo scaffold có 6 trong 16 ô mà M1 không lớn hơn B0.
+Theo cách đọc, Δ_tầng của M1 cao hơn mức nền của B0 nghĩa là M1 tách run F⁺ khỏi run S trong cùng mức độ dài ở hai tầng này; phép so chỉ dùng điểm ước lượng gộp, và theo scaffold, ở α = 0,1, có 3 trong 8 ô mà M1 không lớn hơn B0.
 Ở tầng cao, trung vị T của F⁺ lớn hơn của S (82 so với 65), nên vẫn lẫn độ dài.
 Độ nhạy 6 cho thấy ℓ_k của M1 trên [τ, τ + 4] cao hơn trên [τ − 5, τ − 1], với hiệu trung bình 1,024 [0,909; 1,144] ở phạm vi gộp (Bảng A16).
-Đối chứng X3 cho D = 0,075 [−0,064; 0,215], và hiệu tại τ giả trên run S là 0,849 [0,771; 0,925]; theo cách đọc, dữ liệu không tách được thay đổi tại τ khỏi xu hướng của ℓ trong run thất bại, và ℓ có xu hướng tăng theo k ngay cả khi run không thất bại.
+Đối chứng X3 cho D = 0,075 [−0,064; 0,215] với M1, và hiệu tại τ giả trên run S là 0,849 [0,771; 0,925]; theo cách đọc, dữ liệu không tách được thay đổi tại τ khỏi xu hướng của ℓ trong run thất bại, và ℓ có xu hướng tăng theo k ngay cả khi run không thất bại.
 
 Các phân tích đã đăng ký chưa cho biết M1 có dựa vào mô tả task hay không: bỏ kênh bám yêu cầu (A3), kênh duy nhất dùng mô tả task, không làm tỷ lệ phát hiện thay đổi có ý nghĩa (p Holm = 1,00000 ở α = 0,1), và tỷ lệ báo sớm gần như không đổi (0,066 [0,049; 0,084] với M1, 0,062 [0,046; 0,079] với A3; chỉ mô tả), nhưng một kết quả không có ý nghĩa không chứng minh được M1 không dùng tín hiệu này.
 Về vị trí, khi chia a/T thành mười khoảng đều nhau, tỷ lệ báo động của M1 trên run S ở α = 0,1 rơi vào khoảng đầu tiên, (0; 0,1], là 0,000, còn ba khoảng cuối là 0,198, 0,172 và 0,184 (độ nhạy 9); khoảng đầu tiên cũng bằng 0,000 với M2, B0, B2, B3 và B4, nên số này không tách được các cách giải thích.
@@ -65,7 +65,7 @@ Với τ′ = t_err, ở α = 0,1, M1 phát hiện 0,285 [0,232; 0,341] số run
 Cũng ở α = 0,1, tỷ lệ run thất bại có báo động trước t_commit, trường mà README của repo tác giả cho là ứng với t_lock (phụ lục E), là 0,090 với M1, so với 0,070 của B0, 0,120 của B2 và 0,139 của B4 (Bảng A17).
 Chỉ số step của hai nguồn chỉ được kiểm khớp nội dung ở OpenHands (chương 09).
 
-Phân tích khám phá X4, đăng ký sau khi mở fold test, dịch τ: ở α = 0,1, M1 phát hiện 0,303 [0,261; 0,343] khi d = −3 và 0,280 [0,241; 0,319] khi d = +3; CI của hiệu với B0 chứa 0 ở mọi d, và X4 không mô hình hóa nhiễu nhãn ngẫu nhiên (mục 7.8).
+Phân tích khám phá X4, đăng ký sau khi mở fold test, dịch τ đi d step: ở α = 0,1, M1 phát hiện 0,303 [0,261; 0,343] khi d = −3 và 0,280 [0,241; 0,319] khi d = +3; CI của hiệu với B0 chứa 0 ở mọi d, và X4 không mô hình hóa nhiễu nhãn ngẫu nhiên (mục 7.8).
 
 ## 8.4 Số LLM đã công bố
 

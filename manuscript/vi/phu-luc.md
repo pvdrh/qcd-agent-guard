@@ -251,6 +251,8 @@ Bảng sinh từ run E3, `results/p4-amend3-eval/20261026-113849_seed0`; M1-out 
 
 Bảng A22. X1: báo động theo tầng độ dài ở phạm vi gộp, trung vị T theo quần thể và tầng, và Δ_tầng theo scaffold ([pl-x1.md](../tables/pl-x1.md)).
 
+Ba tầng dùng q1 = 24 và q2 = 49 của độ nhạy 5b; vế S của Δ_tầng (cột "PFA trên S") là PFA theo run, không theo trọng số task.
+
 Bảng A23. X2: AUROC trong nhóm (scaffold, task), gộp và theo scaffold ([pl-x2.md](../tables/pl-x2.md)).
 
 Bảng A24. X3: đối chứng cho độ nhạy 6, và trung bình ℓ theo k − τ ([pl-x3.md](../tables/pl-x3.md)).
