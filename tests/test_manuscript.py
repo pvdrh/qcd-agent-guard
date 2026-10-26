@@ -261,6 +261,7 @@ def test_amend3_tables_put_values_under_their_labels(monkeypatch, mt):
     fmt = lambda **kw: mt.vi_text(mt._load(mt.RENDER).fmt(mt.one(t, **kw)))
     assert _cell(tabs["pl-x2"], "M1", "A_trong") == fmt(section="x2", method="M1", scope="all", alpha=None, metric="auc_within")
     assert _cell(tabs["pl-x1"], "M1, α = 0,1", "tầng thấp: Δ") == fmt(section="x1", method="M1", scope="all", alpha=0.1, metric="delta_T_low")
+    assert _cell(tabs["pl-x1"], "OpenHands: M1, α = 0,1", "Δ tầng thấp") == fmt(section="x1", method="M1", scope="OpenHands", alpha=0.1, metric="delta_T_low")
     assert _cell(tabs["pl-x3"], "gộp: M1-out", "D") == fmt(section="x3", method="M1out", scope="all", alpha=None, metric="d")
     assert _cell(tabs["pl-x4"], "M1, α = 0,1", "d = −3") == fmt(section="x4", method="M1", scope="all", alpha=0.1, metric="detect_d-3")
     assert _cell(tabs["pl-x5"], "gộp, α = 0,1", "báo động trên F⁰") == fmt(section="x5", method="M1out", scope="all", alpha=0.1, metric="f0_alarm")

@@ -44,7 +44,7 @@
 
 ## 3. X1 — báo động theo tầng độ dài
 
-**Nhãn:** khám phá, đăng ký sau khi mở fold test. Bảng: `pl-x1.md`. Phạm vi gộp.
+**Nhãn:** khám phá, đăng ký sau khi mở fold test. Bảng: `pl-x1.md`. Mục này dùng phạm vi gộp, trừ đoạn "Theo scaffold" ngay sau câu đọc thứ hai; Δ_tầng theo scaffold nằm ở bảng "X1: Δ_tầng theo scaffold" của `pl-x1.md`.
 
 Tầng dùng q1 = 24, q2 = 49 của độ nhạy 5b. Số run, số task và trung vị T lấy từ `table.csv` của E3 (cột `n_S`, `n_F`, `n_tasks_S`, `n_tasks_F`, `n_tasks`; hàng `median_T`):
 
@@ -80,9 +80,21 @@ Trung vị T của S và F⁺ là 17 và 18 ở tầng thấp, 34 và 35 ở t�
 
 > Δ_tầng của M1 cao hơn của B0 ở hai tầng này nghĩa là M1 tách run F⁺ khỏi run S trong cùng mức độ dài.
 
-Ở cả hai tầng và cả hai mức α, điểm ước lượng Δ_tầng của M1 cao hơn của B0: 0,062 so với 0,000 và 0,267 so với 0,121 khi α = 0,1; 0,019 so với 0,000 và 0,141 so với 0,057 khi α = 0,05.
+Ở cả hai tầng và cả hai mức α, điểm ước lượng Δ_tầng của M1 cao hơn của B0: 0,062 so với 0,000 và 0,267 so với 0,121 khi α = 0,1, còn 0,019 so với 0,000 và 0,141 so với 0,057 khi α = 0,05.
 Theo câu trên, M1 tách run F⁺ khỏi run S trong cùng mức độ dài ở hai tầng này.
-Amendment không định nghĩa CI cho hiệu Δ_tầng của M1 trừ Δ_tầng của B0, nên phép so ở đây chỉ dùng điểm ước lượng. Ở tầng thấp khi α = 0,05, cận dưới CI của M1 là 0,000.
+Amendment không định nghĩa CI cho hiệu Δ_tầng của M1 trừ Δ_tầng của B0, nên phép so ở đây chỉ dùng điểm ước lượng. Ở tầng thấp khi α = 0,05, CI của M1 chứa 0: cận dưới hiện là 0,000 sau khi làm tròn, còn giá trị chưa làm tròn là −0,00018.
+
+Tiền đề của câu đọc này (trung vị T của S và F⁺ gần nhau) và các số ở trên đều là số của phạm vi gộp.
+Theo scaffold, có 6 ô ở tầng thấp hoặc tầng giữa mà điểm ước lượng Δ_tầng của M1 không lớn hơn của B0, làm tròn 3 chữ số. Danh sách sinh bằng script từ các hàng `x1` của E3, kèm số run của từng tầng (cột `n_S`, `n_F`):
+
+- OpenHands, tầng thấp, α = 0,1: M1 −0,003 [−0,048; 0,047], B0 0,000 [0,000; 0,000]; 199 run S, 72 run F⁺
+- SWE-agent, tầng thấp, α = 0,1: M1 −0,036 [−0,113; 0,000], B0 0,000 [0,000; 0,000]; 28 run S, 5 run F⁺
+- SWE-agent, tầng giữa, α = 0,1: M1 −0,064 [−0,138; −0,004], B0 0,000 [0,000; 0,000]; 50 run S, 5 run F⁺
+- SWE-agent, tầng thấp, α = 0,05: M1 −0,036 [−0,113; 0,000], B0 0,000 [0,000; 0,000]; 28 run S, 5 run F⁺
+- SWE-agent, tầng giữa, α = 0,05: M1 −0,040 [−0,102; 0,000], B0 0,000 [0,000; 0,000]; 50 run S, 5 run F⁺
+- Terminus2, tầng thấp, α = 0,05: M1 0,000 [0,000; 0,000], B0 0,000 [0,000; 0,000]; 131 run S, 64 run F⁺
+
+Ở 10 ô còn lại (4 scaffold × 2 tầng × 2 mức α), điểm ước lượng Δ_tầng của M1 lớn hơn của B0. Amendment không khai báo cách đọc riêng cho từng scaffold, nên báo cáo chỉ liệt kê các ô này.
 
 > Ở tầng cao, trung vị T của F⁺ lớn hơn của S (82 so với 65), nên vẫn lẫn độ dài.
 
@@ -254,7 +266,7 @@ Hiệu tỷ lệ phát hiện M1 − M1-out là 0,013 [−0,008; 0,033] khi α =
 
 > Các phép đọc chính của X5: tỷ lệ báo sớm và tỷ lệ báo động trên F⁰ của hai biến thể;
 
-Báo sớm là 0,066 với M1 và 0,079 với M1-out khi α = 0,1; 0,030 và 0,038 khi α = 0,05. Báo động trên F⁰ là 0,210 với M1 và 0,235 với M1-out khi α = 0,1; 0,127 và 0,128 khi α = 0,05. CI ở bảng trên.
+Báo sớm là 0,066 với M1 và 0,079 với M1-out khi α = 0,1, còn 0,030 và 0,038 khi α = 0,05. Báo động trên F⁰ là 0,210 với M1 và 0,235 với M1-out khi α = 0,1, còn 0,127 và 0,128 khi α = 0,05. CI ở bảng trên.
 
 > X3 của M1-out: biến thể không biết τ có cho D > 0 tại τ không;
 
@@ -270,13 +282,15 @@ A_trong là 0,630 [0,577; 0,684] với M1 và 0,650 [0,596; 0,703] với M1-out.
 **Tiêu chí.** Áp đúng tiêu chí của mục 7.7 bản thảo: điểm ước lượng làm tròn 3 chữ số; liệt kê ô mà một phương pháp khác có số thuận chiều hơn M1. Chiều thuận của từng metric X:
 
 - cao hơn là thuận chiều: Δ_tầng (X1); A_trong, A_ngoài, A_gộp, A_ngắn (X2); tỷ lệ phát hiện và phát hiện-trong-d (X4, X5);
-- thấp hơn là thuận chiều: báo sớm và trung vị độ trễ (X4); PFA theo run, PFA theo trọng số task, PFA trên S0, báo sớm, bỏ lỡ, trung vị và trung bình độ trễ (X5);
+- thấp hơn là thuận chiều: PFA trên S theo tầng, tức PFA theo run của từng tầng (X1); báo sớm và trung vị độ trễ (X4); PFA theo run, PFA theo trọng số task, PFA trên S0, báo sớm, bỏ lỡ, trung vị và trung bình độ trễ (X5);
 - EDD ghép cặp M1 − M1-out lớn hơn 0 là bất lợi cho M1, tức M1 có độ trễ lớn hơn trên run mà cả hai cùng phát hiện (X5).
 
 Phạm vi theo mục 7.7: mọi metric trên ở phạm vi gộp; tỷ lệ phát hiện và PFA theo trọng số task theo scaffold (chỉ X5 có cả hai); EDD ghép cặp ở mọi phạm vi.
 Không liệt kê:
 
 - X3, vì đây là phép chẩn đoán, không có chiều thuận;
+- tỷ lệ phát hiện theo tầng của X1, vì đây là độ nhạy 5b đã có ở E1, và mục 7.7 không xét các phân tích độ nhạy;
+- báo động trên F⁺ theo tầng (X1), vì vế này gồm cả báo sớm lẫn phát hiện, nên không có chiều thuận rõ ràng;
 - w, trung vị T, báo động trên F⁰ và báo động trên run thất bại, vì không có chiều thuận rõ ràng (mục 7.7 cũng không xét báo động trên F⁰);
 - X1 và X2 theo scaffold, theo phạm vi của mục 7.7.
 
@@ -291,6 +305,12 @@ X1, phạm vi gộp
 - α = 0,1, Δ tầng cao: M1 0,281; B3 0,331; M1-out 0,325
 - α = 0,05, Δ tầng thấp: M1 0,019; M2 0,033
 - α = 0,05, Δ tầng cao: M1 0,275; M1-out 0,282
+- α = 0,1, PFA trên S, tầng thấp: M1 0,034; M2 0,033; B0 0,000; B2 0,016; B3 0,029; B4 0,027; M1-out 0,030
+- α = 0,1, PFA trên S, tầng giữa: M1 0,095; M2 0,094; B0 0,054; M1-out 0,091
+- α = 0,1, PFA trên S, tầng cao: M1 0,299; B1 0,194; B2 0,284
+- α = 0,05, PFA trên S, tầng thấp: M1 0,011; M2 0,009; B0 0,000; B2 0,003; B4 0,008; M1-out 0,003
+- α = 0,05, PFA trên S, tầng giữa: M1 0,042; B0 0,031; B1 0,034; B4 0,036; M1-out 0,025
+- α = 0,05, PFA trên S, tầng cao: M1 0,188; B1 0,082; B2 0,146
 
 X2, phạm vi gộp
 - A_trong: M1 0,630; M1-out 0,650
@@ -371,29 +391,50 @@ X5, EDD ghép cặp M1 − M1-out lớn hơn 0
 
 Mỗi mục nêu câu bị thay hoặc câu thêm, kèm số. Số dòng theo bản Việt hiện tại. Nhãn "khám phá, đăng ký sau khi mở fold test" đi cùng mọi câu về X. Câu chữ cuối cùng viết ở Task 9, sau khi user duyệt danh sách này.
 
-### 9.1 Định vị đóng góp: hai phương án, user chọn
+### 9.1 Định vị đóng góp: hai câu hỏi, hai phương án
 
-Kết quả X3 và X5 liên quan trực tiếp tới việc M1 phát hiện thay đổi tại τ hay dự đoán run thất bại (thiết kế, pre-mortem 3):
+Hai câu hỏi dưới đây được tách riêng. Mỗi câu hỏi chỉ dùng các câu "Cách đọc" đã khai báo trước, kèm số đầy đủ.
 
-- X3: CI của D chứa 0 ở mọi ô, và hiệu tại τ giả trên run S dương (mục 5).
-- X5: Δ phát hiện M1 − M1-out là 0,013 [−0,008; 0,033] khi α = 0,1. Điểm ước lượng A_trong và A_ngắn của M1 không cao hơn của M1-out (mục 7).
-- X1 theo hướng ngược lại: ở tầng thấp và tầng giữa, Δ_tầng của M1 cao hơn của B0 (mục 3).
+**Câu hỏi 1 — tín hiệu của M1 có chủ yếu đến từ độ dài run không** (thiết kế, pre-mortem 3).
 
-Hai phương án; báo cáo không chọn:
+- X1 ở phạm vi gộp (F2.5): khi α = 0,1, Δ_tầng của M1 là 0,062 [0,028; 0,098] ở tầng thấp và 0,267 [0,204; 0,331] ở tầng giữa, so với 0,000 [0,000; 0,000] và 0,121 [0,079; 0,165] của B0. Khi α = 0,05, các số tương ứng là 0,019 [0,000; 0,039] và 0,141 [0,098; 0,189] với M1, 0,000 [0,000; 0,000] và 0,057 [0,026; 0,090] với B0. Theo F2.5, M1 tách run F⁺ khỏi run S trong cùng mức độ dài ở hai tầng này. Tiền đề và các số này là của phạm vi gộp.
+- X1 theo scaffold: có 6 ô ở tầng thấp hoặc tầng giữa mà điểm ước lượng Δ_tầng của M1 không lớn hơn của B0 (mục 3). Ví dụ, ở OpenHands, tầng thấp, α = 0,1, M1 có −0,003 [−0,048; 0,047] với 72 run F⁺; bốn ô ở SWE-agent có 5 run F⁺ mỗi tầng.
+- X2: A_ngắn của M1 là 0,330 [0,259; 0,406]. Không có cách đọc khai báo trước cho A_ngắn nhỏ hơn 0,5 (F3.8).
 
-- **Phương án A — giữ định vị hiện tại.** Bài toán vẫn là phát hiện online τ (mục 1.3, đóng góp 1–2 giữ nguyên). Kết quả X3 và X5 đi vào mục 9.2 như giới hạn: τ là mốc đánh giá, và các phép chẩn đoán khám phá không cho thấy tín hiệu của M1 đặc thù cho τ. Câu "chưa tách / chưa đo" ở tóm tắt, mục 1.4 và chương 10 được thay bằng số của X3 và X5.
-- **Phương án B — đổi định vị.** Phát biểu M1 là monitor online cho run thất bại, có PFA kiểm soát trên run thành công và được đánh giá theo mốc τ do người gán. Mục 1.3 sửa đóng góp 1 và 2 theo hướng đó. Mục 1.4, chương 10 và tóm tắt đổi câu mở đầu theo đó, và nêu X5 như phép so với biến thể train bằng nhãn kết cục run. Phương án này đổi câu chữ ở nhiều chỗ hơn: chương 01, chương 10, tóm tắt, và có thể cả chương 04.
+**Câu hỏi 2 — M1 phát hiện thay đổi tại τ hay dự đoán run thất bại.** Đây là giới hạn đang mở của bản thảo ở mục 9.2, dòng 30–33.
+
+- X3 (F4.6):
+  - CI của D chứa 0 ở mọi ô; với M1 ở phạm vi gộp, D = 0,075 [−0,064; 0,215]. Theo F4.6, dữ liệu không tách được thay đổi tại τ khỏi xu hướng của ℓ trong run thất bại.
+  - Hiệu tại τ giả trên run S của M1 là 0,849 [0,771; 0,925]. Theo F4.6, ℓ có xu hướng tăng theo k ngay cả khi run không thất bại.
+- X5 (F6.7):
+  - Hiệu tỷ lệ phát hiện M1 − M1-out là 0,013 [−0,008; 0,033] khi α = 0,1 và 0,027 [0,011; 0,043] khi α = 0,05. Theo F6.7, so sánh này nghiêng về M1 theo cấu tạo, nên hiệu không quy riêng được cho nhãn τ.
+  - Báo sớm là 0,066 [0,049; 0,084] với M1 và 0,079 [0,060; 0,100] với M1-out khi α = 0,1, còn 0,030 [0,019; 0,043] và 0,038 [0,025; 0,052] khi α = 0,05.
+  - Báo động trên F⁰ là 0,210 [0,167; 0,257] với M1 và 0,235 [0,188; 0,284] với M1-out khi α = 0,1, còn 0,127 [0,088; 0,172] và 0,128 [0,090; 0,171] khi α = 0,05.
+  - D của M1-out là −0,026 [−0,109; 0,058]; CI chứa 0.
+  - A_trong là 0,630 [0,577; 0,684] với M1 và 0,650 [0,596; 0,703] với M1-out; A_ngắn là 0,330 [0,259; 0,406] và 0,374 [0,301; 0,449]. E3 không có CI cho hiệu A giữa hai biến thể.
+
+**Hai phương án; báo cáo không chọn.** Cả hai chỉ dùng các câu đọc ở trên.
+
+- **Phương án A — giữ định vị hiện tại.**
+  - Bài toán vẫn là phát hiện online τ; đóng góp 1 và 2 của mục 1.3 giữ nguyên.
+  - Các câu "chưa đo / chưa tách" (tóm tắt, mục 1.4, chương 03 dòng 148, mục 9.2 dòng 30–33, chương 10) được thay bằng câu đọc của F4.6 và F6.7, như một giới hạn.
+  - Câu ứng viên cho mục 9.2: "Đối chứng X3 không tách được thay đổi tại τ khỏi xu hướng của ℓ trong run thất bại (D = 0,075 [−0,064; 0,215]). So với biến thể train bằng nhãn kết cục run, hiệu tỷ lệ phát hiện M1 − M1-out là 0,013 [−0,008; 0,033] khi α = 0,1 và 0,027 [0,011; 0,043] khi α = 0,05; so sánh này nghiêng về M1 theo cấu tạo, nên hiệu không quy riêng được cho nhãn τ (mục 7.8)."
+- **Phương án B — đổi định vị.** Bài toán được phát biểu là giám sát online run thất bại, với PFA kiểm soát trên run thành công và thời điểm báo động đánh giá theo τ. Câu ứng viên cho mục 1.3:
+  - Đóng góp 1 (dòng 46), thay câu đầu bằng: "**Bài toán.** Bài xét bài toán giám sát online run của coding agent: báo động trên run thất bại, với PFA theo trọng số task trên run thành công được kiểm soát ở mức α bằng split conformal theo scaffold, và đánh giá thời điểm báo động theo step `incorrect` đầu tiên τ do người gán của CodeTraceBench."
+  - Đóng góp 2 (dòng 48–50), thêm sau câu dòng 50: "Đối chứng tại τ (mục 7.8) không tách được thay đổi tại τ khỏi xu hướng của ℓ trong run thất bại, và hiệu tỷ lệ phát hiện so với biến thể train bằng nhãn kết cục run không quy riêng được cho nhãn τ."
+  - Câu nêu bài toán ở tóm tắt (dòng 4), mục 1.4, chương 10, và có thể cả chương 04, đổi theo đóng góp 1 mới.
 
 ### 9.2 Từng mục
 
 - **Tóm tắt** (dòng 14): thay câu "Bài chưa tách việc phát hiện τ khỏi việc dự đoán run thất bại, và chưa so trực tiếp với monitor dùng đích kết cục run."
-  - Phương án A: "Phân tích khám phá sau khi mở fold test không tách được thay đổi tại τ khỏi xu hướng của điểm, và biến thể train bằng nhãn kết cục run cho hiệu tỷ lệ phát hiện 0,013 [−0,008; 0,033]."
-  - Phương án B: câu mở đầu (dòng 4) đổi theo định vị mới; câu dòng 14 như phương án A.
-  - Tóm tắt đang có 298/300 từ (U7). Câu mới dài hơn câu cũ khoảng 8 từ, nên cần cắt chỗ khác; cần claim cho 0,013 [−0,008; 0,033].
+  - Phương án A: "Phân tích khám phá sau khi mở fold test không tách được thay đổi tại τ khỏi xu hướng của điểm; hiệu tỷ lệ phát hiện M1 − biến thể train bằng nhãn kết cục run là 0,013 [−0,008; 0,033] ở α = 0,1, nghiêng về M1 theo cấu tạo và không quy riêng được cho nhãn τ."
+  - Phương án B: câu nêu bài toán ở dòng 4 (câu mở đầu là dòng 3) đổi theo đóng góp 1 mới; câu dòng 14 như phương án A.
+  - Tóm tắt đang có 298/300 từ (U7). Đếm như U7 (`wc -w` trên dòng 3–14), câu mới có 58 từ so với 27 từ của câu cũ, nên tóm tắt sẽ thành 329 từ và cần cắt 29 từ ở chỗ khác; cần claim cho 0,013 [−0,008; 0,033].
 - **Mục 1.3** (dòng 46–52): chỉ sửa đóng góp 1 (dòng 46–47) và đóng góp 2 (dòng 48–50) nếu chọn phương án B. Với phương án A, chỉ thêm vào cuối đóng góp 3 (dòng 52): "; bốn phân tích khám phá và một biến thể train bằng nhãn kết cục run, đăng ký sau khi mở fold test, được báo riêng (mục 7.8)".
 - **Mục 1.4** (dòng 74): thay vế "và chưa đo giá trị của τ so với nhãn kết cục run, nên chưa tách được việc M1 phát hiện τ khỏi việc dự đoán run thất bại (mục 9.2)". Thêm 1–2 câu, có claim:
-  - X1: Δ_tầng của M1 là 0,062 [0,028; 0,098] ở tầng thấp và 0,267 [0,204; 0,331] ở tầng giữa, so với 0,000 và 0,121 [0,079; 0,165] của B0 (α = 0,1).
-  - X3 và X5: D = 0,075 [−0,064; 0,215]; Δ phát hiện M1 − M1-out 0,013 [−0,008; 0,033].
+  - X1: ở phạm vi gộp, α = 0,1, Δ_tầng của M1 là 0,062 [0,028; 0,098] ở tầng thấp và 0,267 [0,204; 0,331] ở tầng giữa, so với 0,000 và 0,121 [0,079; 0,165] của B0; theo scaffold có 6 ô đi ngược (mục 3).
+  - X3: D = 0,075 [−0,064; 0,215], kèm câu đọc F4.6.
+  - X5: hiệu tỷ lệ phát hiện M1 − M1-out là 0,013 [−0,008; 0,033] ở α = 0,1 và 0,027 [0,011; 0,043] ở α = 0,05; theo F6.7, so sánh này nghiêng về M1 theo cấu tạo, nên hiệu không quy riêng được cho nhãn τ.
 - **Mục 6.6** (sau dòng 128): thêm một đoạn ≤ 120 từ. Amendment 3, chốt ở `4c7adb3` ngày 2026-10-26, sau khi mở fold test, đăng ký thêm năm phân tích khám phá, không kiểm định:
   - X1: báo động trên S và F⁺ theo tầng độ dài (Δ_tầng);
   - X2: AUROC trong nhóm (scaffold, task), kèm A_ngắn;
@@ -404,32 +445,41 @@ Hai phương án; báo cáo không chọn:
   - dòng 160–165: thêm một gạch "Amendment 3 chốt ở `4c7adb3` ngày 2026-10-26, sau E1 và sau khi bản Việt được duyệt, trước mọi run của nó".
   - dòng 168: thay "Không có amendment 3, và M1 không bị sửa…" bằng "M1 không bị sửa sau khi thấy kết quả trên fold test (amendment 2 E9); amendment 3 chỉ thêm phân tích khám phá".
   - Bảng 5: thêm dòng 13: "Amendment 3: bốn phân tích mô tả X1–X4 và biến thể M1-out (X5) | Amendment 3; #24 | Sau E1; đã thấy mọi kết quả E1, E2 và bản Việt | Phân tích khám phá, đăng ký sau khi mở fold test; không kiểm định, không đổi số nào đã có".
+  - Bảng 5: thêm dòng 14, theo tiền lệ của dòng 10 (#19): "Danh sách các ô X có số thuận chiều hơn M1: mở rộng tiêu chí của mục 7.7 sang metric X, chọn sau khi thấy E3 | Báo cáo amendment 3, mục 8 | Sau E3 | Phần trình bày, không phải phân tích mới (mục 7.8)".
 - **Mục 7.8 (mới), "Phân tích khám phá sau khi mở fold test":** ≤ 700 từ, mỗi X một đoạn, dùng đúng câu "Cách đọc" như mục 3–7 của báo cáo này. Số chính:
   - X1: Δ_tầng ở mục 3 cho M1 và B0;
   - X2: A_trong, A_ngoài, A_ngắn của M1;
   - X3: D và hiệu tại τ giả trên S;
   - X4: tỷ lệ phát hiện ở d = −3 và d = +3, và Δ M1 − B0;
-  - X5: Δ phát hiện, báo sớm và báo động trên F⁰.
+  - X5: Δ phát hiện ở cả hai mức α kèm câu F6.7, báo sớm và báo động trên F⁰.
+
+  Danh sách ở mục 8 của báo cáo này đi vào bản thảo theo cách của mục 7.7: một đoạn ngắn cuối mục 7.8 nêu tiêu chí, chiều thuận và các nhóm ô; danh sách đầy đủ ở phụ lục, mục G. Cần thêm một tệp sinh bằng `make_tables.py` ở Task 9, như `bang-thuan-chieu.md`.
 
   Bảng 13 là `bang-x.md`. Có hai cách đánh số; user chọn, rồi ghi vào ledger ở Task 9:
   - giữ "Bảng 13" dù mục 7.8 đứng trước Bảng 12 của mục 8.4;
   - đổi `bang-x` thành Bảng 12 và bảng của mục 8.4 thành Bảng 13; cách này sửa tiêu đề trong `make_tables.py` và `08-thao-luan.md`.
 - **Mục 8.2:**
-  - dòng 39: thay câu "Phân tích này chỉ nhìn vế F⁺: … chưa tách được tín hiệu khỏi độ dài run (mục 9.2)" bằng kết quả X1. Ở α = 0,1, Δ_tầng của M1 là 0,062 [0,028; 0,098] và 0,267 [0,204; 0,331] so với 0,000 và 0,121 [0,079; 0,165] của B0; kèm câu F2.5 và giới hạn ở tầng cao.
+  - dòng 39: thay câu "Phân tích này chỉ nhìn vế F⁺: … chưa tách được tín hiệu khỏi độ dài run (mục 9.2)" bằng kết quả X1. Ở phạm vi gộp, α = 0,1, Δ_tầng của M1 là 0,062 [0,028; 0,098] và 0,267 [0,204; 0,331] so với 0,000 và 0,121 [0,079; 0,165] của B0. Kèm câu F2.5, giới hạn ở tầng cao, và 6 ô theo scaffold đi ngược (mục 3).
   - dòng 40: thay vế "tuy vậy, một xu hướng tăng theo k cũng cho hiệu dương, và bài chưa có đối chứng tại một τ giả" bằng X3: D = 0,075 [−0,064; 0,215], hiệu tại τ giả trên S 0,849 [0,771; 0,925], kèm hai câu F4.6.
   - dòng 44: thay câu "Tuy vậy, bài không đo khả năng phân biệt giữa các run của cùng một task…" bằng X2: A_trong 0,630 [0,577; 0,684], A_ngoài 0,738 [0,708; 0,769], A_ngắn 0,330 [0,259; 0,406] trên 194 cặp.
   - dòng 45: giữ câu về Disentangling và thêm rằng X2 dùng nhóm (scaffold, task), không phải (model, task).
 - **Mục 8.3** (cuối mục, ≤ 60 từ): thêm X4. Trên 839 run F⁺, ở α = 0,1, tỷ lệ phát hiện của M1 là 0,303 [0,261; 0,343] khi d = −3 và 0,280 [0,241; 0,319] khi d = +3. Hiệu với B0 có CI chứa 0 ở mọi d.
 - **Mục 9.2:**
-  - dòng 29: thay vế "bài chưa có phân tích độ nhạy với τ dịch đi vài step" bằng X4: báo sớm của M1 từ 0,054 tới 0,077, phát hiện-trong-3 từ 0,015 tới 0,034 khi d đi từ −3 tới +3 (α = 0,1). Kèm giới hạn F5.6: không mô hình hóa nhiễu nhãn ngẫu nhiên, không train lại.
-  - dòng 33: thay vế "và một biến thể cùng pipeline train bằng nhãn kết cục run chưa được chạy" bằng X5: Δ phát hiện 0,013 [−0,008; 0,033] (α = 0,1). Kèm giới hạn: so sánh này nghiêng về M1 theo cấu tạo, và hiệu gộp tác động của nhãn train với mục tiêu tune (F6.7; thiết kế §4).
+  - dòng 29: thay vế "bài chưa có phân tích độ nhạy với τ dịch đi vài step" bằng X4, ở α = 0,1, khi d đi từ −3 tới +3:
+    - báo sớm của M1 từ 0,054 [0,037; 0,072] tới 0,077 [0,058; 0,097];
+    - phát hiện-trong-3 từ 0,015 [0,009; 0,022] tới 0,034 [0,024; 0,045].
+
+    Kèm giới hạn F5.6: không mô hình hóa nhiễu nhãn ngẫu nhiên, không train lại.
+  - dòng 30: thay câu "Bài chưa đo giá trị của nhãn τ so với nhãn kết cục run (mục 3.5)." bằng "Giá trị của nhãn τ so với nhãn kết cục run chỉ được xét qua một biến thể khám phá, M1-out (mục 7.8)."
+  - dòng 33: thay vế "và một biến thể cùng pipeline train bằng nhãn kết cục run chưa được chạy" bằng X5: hiệu tỷ lệ phát hiện M1 − M1-out là 0,013 [−0,008; 0,033] ở α = 0,1 và 0,027 [0,011; 0,043] ở α = 0,05. Kèm giới hạn: so sánh này nghiêng về M1 theo cấu tạo, nên hiệu không quy riêng được cho nhãn τ; hiệu còn gộp tác động của nhãn train với mục tiêu tune (F6.7; thiết kế §4).
   - dòng 41 và 44: thay "bài không đo khả năng phân biệt giữa các run của cùng một task" và "độ nhạy 5a chỉ nhìn vế F⁺, và độ nhạy 6 chưa có đối chứng tại một τ giả" bằng dẫn chiếu tới X1–X3 (mục 7.8). Thêm giới hạn:
     - X2: model thay đổi trong nhóm, 493 cặp, SWE-agent không có nhóm (U5, F3.8);
     - X3 (ii): không phân biệt được "nhảy tại τ" với "xu hướng tăng tốc gần τ" (thiết kế §10).
-- **Mục 9.5** (dòng 86–87): bỏ "không có amendment 3". "Bốn thay đổi … bốn dòng cuối" thành "Năm thay đổi … năm dòng cuối", thêm "và amendment 3 (X1–X5), phân tích khám phá đăng ký sau khi mở fold test (#24)".
+- **Chương 03** (dòng 148): thay "Bài chưa đo giá trị của nhãn τ so với nhãn kết cục run: mọi phương pháp trong bài đều được đánh giá theo τ." bằng "Mọi phương pháp trong bài đều được đánh giá theo τ; giá trị của nhãn τ so với nhãn kết cục run chỉ được xét qua biến thể khám phá M1-out, và hiệu tỷ lệ phát hiện không quy riêng được cho nhãn τ (mục 7.8)."
+- **Mục 9.5** (dòng 86–87): bỏ "không có amendment 3". "Bốn thay đổi … bốn dòng cuối" thành "Sáu thay đổi … sáu dòng cuối", thêm "amendment 3 (X1–X5), phân tích khám phá đăng ký sau khi mở fold test (#24); và việc mở rộng tiêu chí của mục 7.7 sang metric X, chọn sau khi thấy E3, chỉ là phần trình bày" (dòng 13 và 14 của Bảng 5).
 - **Chương 10:**
   - dòng 23: thay câu "Bài cũng chưa tách được việc M1 phát hiện thay đổi tại τ khỏi việc dự đoán run thất bại." bằng một câu có claim theo phương án đã chọn, với số X3 và X5 như ở mục 1.4.
-  - dòng 28: bỏ việc "so với detector train bằng nhãn kết cục run", vì X5 đã làm.
+  - dòng 28: không bỏ hướng này. Thay "so với detector train bằng nhãn kết cục run, để đo giá trị của nhãn τ" bằng "tách tác động của nhãn train khỏi tác động của mục tiêu tune khi so với detector train bằng nhãn kết cục run, vì hiệu ở X5 không quy riêng được cho nhãn τ (F6.7)". Biến thể M1-out-τtune (thiết kế §4) chưa được chạy.
   - dòng 29: bỏ "dịch τ, đối chứng tại τ giả, báo động trên run S theo tầng độ dài", vì X4, X3, X1 đã làm. Giữ "hiệu chỉnh theo scaffold và nhóm task, fit B3 theo scaffold, và ablation riêng các feature ruff".
 - **Phụ lục:**
   - dòng 3: "sáu mục" thành "bảy mục", thêm mục G "Phân tích khám phá của amendment 3" với Bảng A22–A26, trỏ tới `pl-x1.md` … `pl-x5.md`.
@@ -445,14 +495,16 @@ Hai phương án; báo cáo không chọn:
 |---|---|---|
 | Kiểm số tự động | `lỗi: 0`. | `python -I -X utf8 manuscript/scripts/check_numbers.py docs/2026-10-26-amendment-3/report.md`. Mọi giá trị kèm CI khớp đúng một bộ (giá trị, lo, hi) của nguồn: hàng E3, hoặc hàng E1 với số của M1 ở mục 7. |
 | Số yếu, kiểm tay | Khớp hết; xem danh sách dưới bảng. | Đối chiếu với `table.csv` và `params.json` của E3, T1, T2, và với hàng E1 ở mục 7, 8. |
-| Bảng sinh lại | Khớp. | `python -I -X utf8 manuscript/scripts/make_tables.py`, rồi `python -m pytest -q tests/test_manuscript.py`: pass, gồm `test_amend3_tables_put_values_under_their_labels` và `test_committed_tables_match_regenerated`. `git diff --stat manuscript/tables` chỉ có `pl-moi-truong.md` (thêm ba run) cộng 6 tệp mới. |
+| Bảng sinh lại | Khớp. | `python -I -X utf8 manuscript/scripts/make_tables.py`, rồi `python -m pytest -q tests/test_manuscript.py`: pass, gồm `test_amend3_tables_put_values_under_their_labels` và `test_committed_tables_match_regenerated`. Ở commit đầu, `git diff --stat manuscript/tables` chỉ có `pl-moi-truong.md` (thêm ba run) cộng 6 tệp mới. Ở vòng sửa, chỉ `pl-x1.md` đổi: thêm bảng "X1: Δ_tầng theo scaffold", với một assertion mới cho ô "OpenHands: M1, α = 0,1" (thất bại trước khi thêm bảng, pass sau). |
 | Trích dẫn | Không thêm citation mới. Disentangling chỉ được nhắc trong câu chép nguyên văn từ F3.8. | — |
 | Nguồn số liệu | Mọi số là số của run thật. Báo cáo không tính số mới; các hiệu và khoảng trong văn bản đọc thẳng từ bảng. | Run ở mục 1, đều `code_dirty: false`. |
 | Overclaim | Không có câu "M1 tốt hơn" hay "M1 thắng". Kết luận duy nhất là câu "Cách đọc" khi điều kiện của câu thỏa. | Mục 3–7. |
 
 Các số yếu mà `check_numbers.py` in ra, theo nhóm:
 
-- **Danh sách ở mục 8:** chạy lại script sinh danh sách (đọc `table.csv` của E3 và E1, áp tiêu chí của mục 7.7) cho ra đúng từng dòng của mục 8. So bằng `diff`, 0 dòng khác.
+- **Danh sách ở mục 8:** chạy lại script sinh danh sách (đọc `table.csv` của E3 và E1, áp tiêu chí của mục 7.7) cho ra đúng từng dòng của mục 8, gồm cả 6 dòng PFA trên S. So bằng `diff`, 0 dòng khác.
+- **Danh sách X1 theo scaffold ở mục 3:** sinh bằng script từ các hàng `x1` của E3 (so điểm ước lượng của M1 và B0, làm tròn 3 chữ số, ở tầng thấp và tầng giữa). 6 dòng; số run 199, 72, 28, 5, 50, 131, 64 khớp cột `n_S`, `n_F`. Cận dưới chưa làm tròn −0,00018 khớp cột `lo` của hàng `delta_T_low`, gộp, M1, α = 0,05.
+- **Số dòng mới ở mục 9:** dòng 46, 48–50 (mục 1.3), dòng 3 và 4 (tóm tắt), dòng 30–33 (mục 9.2), dòng 148 (chương 03), dòng 13 và 14 (Bảng 5) đã đối chiếu với `manuscript/vi/*.md`.
 - **Tự kiểm ở mục 2:** 276, 677, 352, 1.198, 839, 0,4576, 24, 49, 12, 15, 200, 50, 361,4 khớp `params.json` của E3, T1, T2.
 - **Số đếm ở mục 3, 4, 5:**
   - X1: 581, 301, 349, 178, 402, 499, 328, 333, 176, 429, 134, 90, 330, 136, 184 khớp cột `n_S`, `n_tasks_S`, `n_F`, `n_tasks_F`, `n_tasks` của các hàng `x1`, gộp.
@@ -466,7 +518,8 @@ Các số yếu mà `check_numbers.py` in ra, theo nhóm:
   - 0,045–0,086 và 0,000–0,057 là min–max của PFA theo trọng số task của M1-out theo scaffold ở X5.
 - **0,5:** ngưỡng của F3.8.
 - **Số dòng và ngân sách từ ở mục 9:** số dòng đối chiếu với bản Việt hiện tại (`manuscript/vi/*.md`); ngân sách từ (120, 700, 60) và 298/300 từ lấy từ plan Task 9 và thiết kế U7. Lần kiểm này bắt được một số dòng sai của mục 1.3 (ghi 54, là dòng tiêu đề của mục 1.4) và đã sửa thành 46–52.
-- **Số bị bộ lọc α bỏ qua:** mẫu `α = 0,1; 0,030` khiến `check_numbers.py` coi 0,030 và 0,127 ở mục 7 là một phần của mức α. Hai số này được kiểm tay: báo sớm và báo động trên F⁰ của M1 ở α = 0,05 trong E1.
+- **Số bị bộ lọc α bỏ qua:** ở bản đầu, mẫu `α = 0,1; 0,030` khiến `check_numbers.py` coi số đứng sau dấu chấm phẩy là một phần của mức α. Các số này (0,030 và 0,127 ở mục 7; 0,019 ở mục 3) đã được kiểm tay với E1 và E3. Ở vòng sửa, các câu đó đổi dấu chấm phẩy thành ", còn", nên mọi giá trị kèm CI ở mục 9.1 được script kiểm tự động.
+- **Số từ của tóm tắt:** `sed -n 3,14p manuscript/vi/00-tom-tat.md | wc -w` cho 298, khớp U7. Câu cũ có 27 từ và câu đề xuất có 58 từ theo cùng cách đếm.
 
 ### Vòng 2 — Cách đọc có đúng câu khai báo trước không
 
@@ -476,7 +529,11 @@ Các số yếu mà `check_numbers.py` in ra, theo nhóm:
   2. **F3.8** chỉ khai báo cách đọc khi A_ngắn lớn hơn 0,5. A_ngắn của M1 nhỏ hơn 0,5, với CI không chứa 0,5. Báo cáo ghi rằng điều kiện không thỏa và không đọc thêm.
   3. **F4.6**, câu thứ ba, nói về "hiệu gần 0" mà không định nghĩa "gần". Báo cáo không dùng câu này, vì mọi hiệu trên S có cận dưới CI lớn hơn 0. Đây là một cách áp, không phải định nghĩa mới.
   4. **F6.7**, câu "nhãn τ có làm tăng A_trong và A_ngắn không": E3 không có CI cho hiệu giữa hai biến thể. Báo cáo chỉ so điểm ước lượng và ghi rõ điều đó.
-- **Mục 8 mở rộng tiêu chí của mục 7.7 sang metric X.** Phần mở rộng được chọn sau E3 và ghi là phần trình bày. Danh sách chiều thuận gồm thêm phát hiện-trong-d (X4, X5) và EDD ghép cặp của X5, theo đúng tập metric của mục 7.7. Danh sách không bỏ metric nào của mục 7.7 có trong E3.
+- **Mục 8 mở rộng tiêu chí của mục 7.7 sang metric X.** Phần mở rộng được chọn sau E3 và ghi là phần trình bày. Danh sách chiều thuận gồm thêm phát hiện-trong-d (X4, X5) và EDD ghép cặp của X5, theo đúng tập metric của mục 7.7.
+  - Bản đầu của báo cáo (commit `e72ce53`) bỏ sót PFA trên S theo tầng của X1, vốn là một PFA theo run. Vì vậy câu "không bỏ metric nào của mục 7.7" ở bản đó sai. Review của Task 8 bắt được lỗi này; bản này thêm 6 dòng, sinh bằng cùng script.
+  - Các metric X còn lại không có trong danh sách đều được nêu lý do ở mục 8: X3; tỷ lệ phát hiện theo tầng (độ nhạy 5b); báo động trên F⁺ theo tầng; w, trung vị T, báo động trên F⁰ và trên run thất bại; X1 và X2 theo scaffold.
+- **Mục 9.1** ở bản đầu gộp hai câu hỏi và có hai câu ngoài các câu đọc đã khai báo: "X1 theo hướng ngược lại" và "các phép chẩn đoán khám phá không cho thấy tín hiệu của M1 đặc thù cho τ". Bản đầu cũng gán pre-mortem 3 cho câu hỏi về τ, trong khi pre-mortem 3 là câu hỏi về độ dài run. Bản này tách hai câu hỏi và chỉ dùng câu đọc của F2.5, F3.8, F4.6, F6.7.
+- **Chương 10, dòng 28:** bản đầu đề xuất bỏ hướng "so với detector train bằng nhãn kết cục run", trái với F6.7. Bản này giữ hướng đó và đổi thành tách nhãn train khỏi mục tiêu tune.
 - **Nhất quán với quyết định đã chốt:**
   - #24 và amendment 3 "Tính chất": nhãn khám phá, không kiểm định;
   - amendment 2 E9.3: M1 không bị sửa;
@@ -488,6 +545,7 @@ Các số yếu mà `check_numbers.py` in ra, theo nhóm:
   - Ở tầng thấp, B0 có 0,000 ở cả hai vế, nên mức nền bằng 0 theo cấu tạo; F2.5 gọi đó là mức nền khi chỉ dùng độ dài.
   - Ở tầng giữa, B0 có báo động (0,121), và điểm ước lượng của M1 (0,267) vẫn cao hơn.
   - Chưa trả lời được: không có CI của hiệu, và độ dài vẫn thay đổi trong mỗi tầng; trung vị T của S và F⁺ chỉ cho biết vị trí giữa (17 và 18; 34 và 35). Đây là giới hạn cần ghi ở mục 9.2 của bản thảo.
+  - Tiền đề của F2.5 là số gộp. Theo scaffold, 6 ô đi ngược (mục 3), trong đó có OpenHands ở tầng thấp với 72 run F⁺. Bốn ô ở SWE-agent chỉ có 5 run F⁺ mỗi tầng.
   - Ngoài ra, M2 và B4 có Δ tầng thấp cao hơn M1 (mục 8).
 - **X2.** Câu hỏi khó nhất: "A_ngắn 0,330 có nghĩa là điểm cả run của M1 xếp theo độ dài?"
   - Báo cáo không trả lời, vì amendment không khai báo cách đọc cho A_ngắn nhỏ hơn 0,5. Chọn cách đọc bây giờ là chọn sau khi thấy số.
@@ -505,11 +563,11 @@ Các số yếu mà `check_numbers.py` in ra, theo nhóm:
   - Ở A_trong và A_ngắn, điểm ước lượng của M1 không cao hơn của M1-out.
   - Câu hỏi này đụng tới định vị đóng góp, nên mục 9.1 nêu hai phương án cho user chọn.
   - Giới hạn còn lại: hiệu gộp cả nhãn train lẫn mục tiêu tune; phương án M1-out-τtune (thiết kế §4) không được làm, theo lựa chọn của user.
-- **Mâu thuẫn với chương khác:** các câu "chưa" ở tóm tắt (dòng 14), mục 1.4, mục 8.2 (dòng 39, 40, 44), mục 9.2 (dòng 29, 33, 41, 44), mục 9.5 và chương 10 (dòng 23, 28, 29) nay mâu thuẫn với kết quả. Mục 9.2 của báo cáo này liệt kê từng chỗ cần sửa.
+- **Mâu thuẫn với chương khác:** các câu "chưa" ở tóm tắt (dòng 14), mục 1.4, chương 03 (dòng 148), mục 8.2 (dòng 39, 40, 44), mục 9.2 (dòng 29, 30, 33, 41, 44), mục 9.5 và chương 10 (dòng 23, 28, 29) nay mâu thuẫn với kết quả. Mục 9.2 của báo cáo này liệt kê từng chỗ cần sửa.
 - **Nghe xuôi nhưng chưa có bằng chứng:** câu "A_gộp gần bằng A_ngoài" ở mục 4 dựa trên đẳng thức của F3.3 với w = 0,006, không phải nhận định thực nghiệm.
 
 ### Giới hạn còn lại
 
 - Mọi kết quả X1–X5 là khám phá, sau khi mở fold test; không có kiểm định.
-- `pl-x1.md` chỉ dựng phạm vi gộp, dù E3 có X1 cả ở 4 scaffold (section `x1`). Báo cáo này cũng chỉ dùng phạm vi gộp cho X1.
+- X1 theo scaffold chỉ được liệt kê (mục 3), vì amendment không khai báo cách đọc riêng cho từng scaffold.
 - Hai chỗ chưa có cách đọc khai báo trước (A_ngắn nhỏ hơn 0,5; hồ sơ ℓ) để trống. Muốn đọc thêm thì phải qua amendment 4.
