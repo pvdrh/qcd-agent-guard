@@ -2,8 +2,8 @@
 
 Không tính số nào: trang tự xoay bảng từ dữ liệu nhúng; số ghi tay trong template đều ghi nguồn.
 Chạy từ gốc repo:
-  python -I -X utf8 docs/2026-10-26-bao-cao-du-lieu/scripts/make_report.py results/data-splits/<run>
-Ghi docs/2026-10-26-bao-cao-du-lieu/bao-cao-du-lieu.html.
+  python -I -X utf8 docs/2026-10-26-bao-cao-du-lieu/scripts/make_report.py results/data-splits/<run> [--artifact <file>]
+Ghi docs/2026-10-26-bao-cao-du-lieu/bao-cao-du-lieu.html; --artifact ghi thêm bản không khung trang để publish artifact.
 """
 import csv
 import html
@@ -36,7 +36,7 @@ def features():
     return out, defs
 
 
-def main(run):
+def main(run, artifact=None):
     run = pathlib.Path(run)
     with open(run / "table.csv", encoding="utf-8") as f:
         rows = list(csv.reader(f))
@@ -48,9 +48,13 @@ def main(run):
                                                                if k in ("code_commit", "code_dirty", "finished_at", "input_sha256")}}
     page = (HERE / "template.html").read_text(encoding="utf-8").replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
     out = HERE.parent / "bao-cao-du-lieu.html"
-    out.write_text(page, encoding="utf-8")
+    out.write_text('<!DOCTYPE html>\n<html lang="vi">\n<meta charset="UTF-8">\n'
+                   '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">\n' + page, encoding="utf-8")
     print(out)
+    if artifact:  # bản publish: không khung trang, nền tảng artifact tự bọc
+        pathlib.Path(artifact).write_text(page, encoding="utf-8")
+        print(artifact)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[3] if sys.argv[2:3] == ["--artifact"] else None)

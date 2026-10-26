@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="vi">
-<head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Dữ liệu detector M1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -15,12 +15,17 @@
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
     --paper: #16171a; --paper-2: #1f2125; --ink: #ececec; --muted: #a9adb3; --soft: #8a8f96;
     --rule: rgba(255,255,255,0.14); --accent: #ef6b78; --accent-tint: rgba(239,107,120,0.12);
-    --train: #23324a; --cal: #463a22; --test: #4a2a30; } }
+    --train: #23324a; --cal: #463a22; --test: #4a2a30; color-scheme: dark; } }
   :root[data-theme="dark"] {
     --paper: #16171a; --paper-2: #1f2125; --ink: #ececec; --muted: #a9adb3; --soft: #8a8f96;
     --rule: rgba(255,255,255,0.14); --accent: #ef6b78; --accent-tint: rgba(239,107,120,0.12);
-    --train: #23324a; --cal: #463a22; --test: #4a2a30; }
-  body { font-family: var(--font); background: var(--paper); color: var(--ink); padding: 2.5rem 16px 4rem; line-height: 1.55; }
+    --train: #23324a; --cal: #463a22; --test: #4a2a30; color-scheme: dark; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink); line-height: 1.55; padding-block: 2.5rem 4rem;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+  h1, h2, h3 { text-wrap: balance; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .two > * { min-width: 0; }
   .wrap { max-width: 1080px; margin: 0 auto; }
   .eyebrow { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
   h1 { font-size: 1.8rem; font-weight: 400; line-height: 1.15; margin-bottom: .6rem; }
@@ -30,7 +35,7 @@
   p { margin-bottom: .6rem; }
   ul { margin: .25rem 0 .75rem 1.1rem; }
   li { margin-bottom: .25rem; }
-  code { font-family: var(--mono); font-size: .86em; background: var(--paper-2); padding: 0 .25em; border-radius: 3px; }
+  code { font-family: var(--mono); font-size: .86em; background: var(--paper-2); padding: 0 .25em; border-radius: 3px; overflow-wrap: anywhere; }
   .sub { color: var(--muted); max-width: 78ch; margin-bottom: 1.5rem; }
   .src { font-size: .76rem; color: var(--soft); margin-top: .35rem; }
   .note { border-left: 3px solid var(--accent); background: var(--accent-tint); padding: .6rem .85rem; margin: .75rem 0; font-size: .85rem; max-width: 82ch; }
@@ -53,7 +58,7 @@
   .feat td:nth-child(3) { min-width: 26ch; } .feat td:nth-child(4) { min-width: 16ch; color: var(--muted); }
   .grid td { text-align: center; min-width: 5.5rem; font-size: .76rem; }
   .r-train { background: var(--train); } .r-cal { background: var(--cal); } .r-test { background: var(--test); font-weight: 700; }
-  .bar { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule); padding: .6rem 0; margin: 1rem 0; display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; }
+  .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule); padding: .6rem 0; margin: 1rem 0; display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; }
   .seg { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
   .seg > span { font-size: .72rem; color: var(--muted); margin-right: .2rem; }
   button { font: inherit; font-size: .78rem; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); border-radius: 4px; padding: .22rem .55rem; cursor: pointer; }
@@ -62,8 +67,6 @@
   .pi { font-size: .8rem; color: var(--muted); }
   .footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .74rem; color: var(--soft); }
 </style>
-</head>
-<body>
 <div class="wrap">
   <p class="eyebrow">Báo cáo dữ liệu · tham khảo nội bộ · 2026-10-26</p>
   <h1>Dữ liệu của detector M1</h1>
@@ -298,5 +301,3 @@ TABLES.forEach(fn => fn());
 document.getElementById('run-path').textContent = 'results/' + D.run;
 document.getElementById('footer').innerHTML = `Bảng kích thước: run <code>results/${D.run}</code> (commit <code>${D.code_commit.slice(0, 7)}</code>, code_dirty = ${D.code_dirty}, xong ${D.finished_at}), sinh bằng <code>docs/2026-10-26-bao-cao-du-lieu/scripts/describe_splits.py</code> từ <code>runs.parquet</code> (sha256 ${D.input_sha256.slice(0, 12)}…); vai trò fold lấy từ <code>qcd/detect.py</code>, <code>qcd/p3.py</code>, <code>qcd/p4.py</code>. Trang dựng bằng <code>scripts/make_report.py</code>. Văn bản theo bản thảo <code>manuscript/vi/</code> (chương 02, 04–06, phụ lục A, E, G) và data card P1.`;
 </script>
-</body>
-</html>
