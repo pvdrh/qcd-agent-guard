@@ -9,7 +9,7 @@ import sys
 
 
 def main():
-    p = json.loads(sys.stdin.read())
+    p = json.loads(sys.stdin.buffer.read().decode("utf-8"))  # stdin mặc định cp1252 trên Windows: hỏng/mất payload tiếng Việt
     d = pathlib.Path(os.environ["CLAUDE_PLUGIN_DATA"]) / "spike"
     d.mkdir(parents=True, exist_ok=True)
     ev, out = p.get("hook_event_name", "?"), {}
