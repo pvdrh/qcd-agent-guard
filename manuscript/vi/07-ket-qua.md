@@ -130,21 +130,23 @@ Danh sách đầy đủ nằm ở phụ lục ([bang-thuan-chieu.md](../tables/b
 
 ## 7.8 Phân tích khám phá sau khi mở fold test
 
-Mục này báo X1–X5 của amendment 3 (mục 6.6), tính ở run E3: khám phá, đăng ký sau khi mở fold test, không kiểm định.
-Phần đọc dùng các câu cách đọc khai báo trước, trừ cách đọc G1 của amendment 4, đăng ký sau khi đã thấy số.
+Mục này báo X1–X5 của amendment 3 (mục 6.6), tính ở run E3: khám phá, đăng ký sau khi mở fold test, không kiểm định (Bảng A22–A26, phụ lục G).
+Phần đọc dùng các câu cách đọc khai báo trước, trừ cách đọc G1 của amendment 4.
 
 Bảng 12. Phân tích khám phá X1–X2, phạm vi gộp ([bang-x.md](../tables/bang-x.md)).
 
 **X1.** Ở α = 0,1, Δ_tầng của M1 là 0,062 ở tầng thấp và 0,267 ở tầng giữa, so với 0,000 và 0,121 của B0 (Bảng 12).
-Theo cách đọc, B0 chỉ dùng độ dài và trung vị T của S và F⁺ gần nhau ở hai tầng này, nên Δ_tầng của B0 là mức nền; Δ_tầng của M1 cao hơn mức này, như ở cả hai mức α, nghĩa là M1 tách run F⁺ khỏi run S trong cùng mức độ dài; phép so chỉ dùng điểm ước lượng gộp.
-Theo scaffold, 6 trong 16 ô (scaffold × tầng × α) của hai tầng này có Δ_tầng của M1 không lớn hơn của B0: một ô hòa, một ô ở OpenHands và bốn ô ở SWE-agent, nơi mỗi tầng chỉ có 5 run F⁺.
+Theo cách đọc, B0 chỉ dùng độ dài và trung vị T của S và F⁺ gần nhau ở hai tầng này, nên Δ_tầng của B0 là mức nền.
+Δ_tầng của M1 cao hơn mức này ở cả hai mức α, nghĩa là M1 tách run F⁺ khỏi run S trong cùng mức độ dài.
+Phép so chỉ dùng điểm ước lượng gộp; ở tầng thấp khi α = 0,05, Δ_tầng của M1 là 0,019 [0,000; 0,039], với CI chứa 0.
+Theo scaffold, 6 trong 16 ô của hai tầng này có Δ_tầng của M1 không lớn hơn của B0: một ô hòa, một ô ở OpenHands và bốn ô ở SWE-agent, nơi mỗi tầng chỉ có 5 run F⁺.
 Ở tầng cao, trung vị T của F⁺ lớn hơn của S (82 so với 65), nên vẫn lẫn độ dài.
 
-**X2.** Điểm của run là max của thống kê theo step.
-Trên 493 cặp cùng nhóm (scaffold, task), A_trong của M1 là 0,630, thấp hơn A_ngoài 0,738 [0,708; 0,769] của các cặp khác task.
+**X2.** Trên 493 cặp cùng nhóm (scaffold, task), A_trong của M1 là 0,630, thấp hơn A_ngoài 0,738 [0,708; 0,769].
 Theo cách đọc, A_trong của M1 lớn hơn của B0 (0,598) không đủ để kết luận M1 dùng thông tin ngoài độ dài.
-Trên 194 cặp có run F⁺ ngắn hơn, A_ngắn của M1 là 0,330, và không phương pháp nào có A_ngắn lớn hơn 0,5 (Bảng 12).
-Theo cách đọc G1, trên tập cặp này số liệu không cho thấy tín hiệu ngoài độ dài theo nghĩa của amendment 3; A_ngắn không tách được phần do cách tính điểm, vốn cho run dài nhiều step hơn để đạt giá trị lớn, khỏi phần do tín hiệu.
+Trên 194 cặp có run F⁺ ngắn hơn, A_ngắn của M1 là 0,330, và ở phạm vi gộp không phương pháp nào có A_ngắn lớn hơn 0,5 (Bảng 12).
+Theo cách đọc G1 (amendment 4, đăng ký sau khi đã thấy số), trên tập cặp này số liệu không cho thấy tín hiệu ngoài độ dài theo nghĩa của amendment 3; cách đọc này không nói về báo động online theo ngưỡng, phần đó thuộc X1.
+A_ngắn không tách được phần do cách tính điểm của run (max của thống kê theo step, thuận lợi cho run dài) khỏi phần do tín hiệu.
 
 **X3.** Trên 352 run F⁺, D của M1 là 0,075 [−0,064; 0,215]; CI của D chứa 0 với M1, M2 và M1-out ở mọi phạm vi.
 Theo cách đọc, dữ liệu không tách được thay đổi tại τ khỏi xu hướng của ℓ trong run thất bại.
@@ -155,7 +157,7 @@ Hiệu M1 − B0 nằm trong khoảng 0,018–0,022 ở α = 0,1 và 0,014–0,0
 Theo cách đọc, X4 không mô hình hóa nhiễu nhãn ngẫu nhiên, và M1 không được train lại trên τ đã dịch.
 
 **X5.** Hiệu tỷ lệ phát hiện M1 − M1-out là 0,013 [−0,008; 0,033] ở α = 0,1 và 0,027 [0,011; 0,043] ở α = 0,05.
-Theo cách đọc, so sánh này nghiêng về M1 theo cấu tạo: nhãn của M1-out coi các step trước τ của run F⁺ là dương, mục tiêu tune của M1-out thưởng mọi báo động trên run thất bại, còn tỷ lệ phát hiện phạt báo sớm; vì vậy hiệu không quy riêng được cho nhãn τ.
+Theo cách đọc, so sánh này nghiêng về M1 theo cấu tạo: nhãn của M1-out coi các step trước τ của run F⁺ là dương, mục tiêu tune thưởng mọi báo động trên run thất bại, còn tỷ lệ phát hiện phạt báo sớm; vì vậy hiệu không quy riêng được cho nhãn τ.
 Ở α = 0,1, báo sớm là 0,066 với M1 và 0,079 với M1-out, còn báo động trên F⁰ là 0,210 và 0,235; D của M1-out là −0,026 [−0,109; 0,058], nên số liệu không cho thấy D > 0 với M1-out.
 Ở Bảng 12, điểm ước lượng A_trong và A_ngắn của M1 không cao hơn của M1-out; E3 không có CI cho hiệu này.
 

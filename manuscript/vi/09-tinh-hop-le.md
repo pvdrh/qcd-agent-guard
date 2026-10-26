@@ -29,7 +29,7 @@ Các phân tích X1–X5 nhắc ở mục này là khám phá, đăng ký sau kh
   Phép ghép với nhãn của Failure as a Process chỉ kiểm khớp chỉ số step ở OpenHands (mục 8.3).
   Sai số nhỏ của τ có thể ảnh hưởng tới báo sớm, độ trễ và định vị nhiều hơn tới tỷ lệ phát hiện, vì phần lớn báo động đến muộn so với τ.
   X4 dịch τ từ d = −3 tới d = +3: ở α = 0,1, báo sớm của M1 đi từ 0,054 [0,037; 0,072] tới 0,077 [0,058; 0,097], và phát hiện-trong-3 từ 0,015 [0,009; 0,022] tới 0,034 [0,024; 0,045]; X4 không mô hình hóa nhiễu nhãn ngẫu nhiên và không train lại trên τ đã dịch.
-- Giá trị của nhãn τ so với nhãn kết cục run chỉ được xét qua X5, biến thể M1-out (mục 3.5).
+- Giá trị của nhãn τ so với nhãn kết cục run chỉ được xét qua X5, biến thể M1-out (mục 7.8).
   Nhãn train của M1 (y = 1 chỉ trên run F⁺, từ τ) và định nghĩa báo động giả (mọi báo động trên run S) đều phụ thuộc kết cục run, và quy trình gán nhãn khác nhau giữa run thành công và run thất bại (mục 2.3).
   Ở P0, 35% run `solved` có ít nhất một step `incorrect`, trên quần thể trước amendment 1 của Phần A (báo cáo P0).
   Vì vậy bài chưa tách được việc M1 phát hiện thay đổi tại τ khỏi việc dự đoán run sẽ thất bại: trên run F⁰, M1 báo động ở 0,210 số run, so với 0,260 của B0 (Bảng A10).
@@ -46,7 +46,7 @@ Các phân tích X1–X5 nhắc ở mục này là khám phá, đăng ký sau kh
   Khả năng phân biệt giữa các run của cùng một task, chỉ số mà Disentangling khuyến nghị [@esfandyaridoulabi2026disentangling, tr. 17], chỉ được đo qua X2: trong một nhóm (scaffold, task), model thay đổi; chỉ có 493 cặp, nên CI rộng; SWE-agent không có nhóm nào.
   Tỷ lệ phát hiện tăng theo độ dài run có thể một phần vì run dài có nhiều step sau τ hơn để thống kê vượt ngưỡng; phân bố vị trí báo động cũng chịu ảnh hưởng của việc cộng dồn.
   Bài chưa tách được phần do tín hiệu và phần do các cơ chế này.
-  Các feature khoảng cách bị chặn ở 50, lớn hơn trung vị độ dài run, nên vẫn mang một phần thông tin thời gian (mục 5.2); X1 xét cả vế S nhưng chỉ so điểm ước lượng của Δ_tầng, độ dài vẫn thay đổi trong mỗi tầng, và ở tầng cao vẫn lẫn độ dài.
+  Các feature khoảng cách bị chặn ở 50, lớn hơn trung vị độ dài run, nên vẫn mang một phần thông tin thời gian (mục 5.2); X1 chỉ so điểm ước lượng của Δ_tầng, và ở tầng cao vẫn lẫn độ dài (mục 7.8).
 - B4 là bản cài lại và lệch số công bố; phép đối chiếu không có tiêu chí đạt, vì bài gốc thiếu công thức và bảng ánh xạ lệnh [@cho2026] (mục 6.3).
   B3 chạy code gốc của Dubey nhưng thiếu ba thành phần của telemetry đầy đủ: token-surprisal, log latency và kênh content-grounding g [@dubey2026, tr. 4].
   Theo tác giả, bỏ token-surprisal trong bốn corpus có kênh này không đổi AUROC (+0,000), latency bị loại khỏi cấu hình phát hành, còn kênh g nâng tỷ lệ phát hiện lỗi nội dung, gộp các corpus, từ 0,28 lên 0,59 [@dubey2026, tr. 1, 5, 12]; vì vậy B3 có thể yếu hơn cấu hình mạnh nhất của tác giả.
@@ -89,6 +89,14 @@ Các phân tích X1–X5 nhắc ở mục này là khám phá, đăng ký sau kh
 ## 9.5 Sai lệch so với pre-registration và thay đổi sau khi mở fold test
 
 Bảng 5 (mục 6.9) liệt kê mọi sai lệch, theo thứ tự thời gian; M1 không được sửa sau khi thấy kết quả trên fold test.
-Bảy thay đổi xảy ra sau khi đã mở fold test ở E1 là bảy dòng cuối của bảng: bản sửa `render_report.py`, một lỗi code không làm đổi số nào; tiêu chí của danh sách ở mục 7.7, chọn sau khi thấy E1 và chỉ là phần trình bày (#19); việc để RQ4 cho bản sau (#21); run mô tả dữ liệu cho chương 06, không đọc kết quả của phương pháp nào (#22); amendment 3, các phân tích khám phá X1–X5 đăng ký sau khi mở fold test (#24); việc mở rộng tiêu chí của mục 7.7 sang metric X, chọn sau khi thấy E3 và chỉ là phần trình bày; và amendment 4, cách đọc G1 cho A_ngắn, đăng ký sau khi đã thấy số (#25).
+Bảy thay đổi xảy ra sau khi đã mở fold test ở E1 là bảy dòng cuối của bảng:
+
+- bản sửa `render_report.py`, một lỗi code không làm đổi số nào;
+- tiêu chí của danh sách ở mục 7.7, chọn sau khi thấy E1 và chỉ là phần trình bày (#19);
+- việc để RQ4 cho bản sau (#21);
+- run mô tả dữ liệu cho chương 06, không đọc kết quả của phương pháp nào (#22);
+- amendment 3: bốn phân tích mô tả X1–X4 và một biến thể hậu nghiệm M1-out (X5), khám phá, đăng ký sau khi mở fold test (#24);
+- việc mở rộng tiêu chí của mục 7.7 sang metric X, chọn sau khi thấy E3 và chỉ là phần trình bày;
+- amendment 4: cách đọc G1 cho A_ngắn, đăng ký sau khi đã thấy số (#25).
 
 Chương 10 phát biểu kết luận trong phạm vi các giới hạn trên.

@@ -252,11 +252,11 @@ TUNES = ("results/p3-tune/20261021-223406_seed0", "results/p3-tune/20261022-0005
 
 def config_table(tune_dirs):
     """Cấu hình được chọn ở mỗi outer fold, theo `selected` và `configs` trong params.json của các run tune (P3; ablation của P4)."""
-    R, sel, cfg = _load(RENDER), {}, {}
+    R, sel, cfg, org = _load(RENDER), {}, {}, {}
     for d in tune_dirs:
         p = json.load(open(pathlib.Path(d) / "params.json", encoding="utf-8"))
         for m, s in p["selected"].items():
-            sel[m], cfg[m] = s, p["configs"] if isinstance(p["configs"], list) else p["configs"][m]  # ablation: một danh sách chung
+            sel[m], org[m], cfg[m] = s, d, p["configs"] if isinstance(p["configs"], list) else p["configs"][m]  # ablation: một danh sách chung
     v = lambda x: "∞" if x == float("inf") else str(x)
     pick = lambda m, o: cfg[m][sel[m][str(o)]]
     rows5 = lambda ms, f: [[f"{m}, outer {o}", *f(pick(m, o))] for m in ms for o in range(5)]
@@ -273,8 +273,8 @@ def config_table(tune_dirs):
         ("u_min của B4 theo scaffold", [head, *AGENTS], [[f"B4, outer {o}", *(v(cfg["B4"][sel["B4"][str(o)][s]]["u_min"]) for s in AGENTS)]
                                                          for o in range(5)]),
     ]
-    src = "Nguồn: " + ", ".join(f"`{d}/params.json`" for d in tune_dirs) + ".\n\n"
-    return vi_text("\n".join(f"### Cấu hình đã chọn: {title}\n\n{src}" + R.table(h, rows) for title, h, rows in parts)).replace("M1out", "M1-out")
+    src = lambda rows: "Nguồn: " + ", ".join(f"`{d}/params.json`" for d in tune_dirs if d in {org[r[0].split(",")[0]] for r in rows}) + ".\n\n"
+    return vi_text("\n".join(f"### Cấu hình đã chọn: {title}\n\n{src(rows)}" + R.table(h, rows) for title, h, rows in parts)).replace("M1out", "M1-out")
 
 
 AM3_DIR = "results/p4-amend3-eval/20261026-113849_seed0"  # run E3 của amendment 3 (plan 2026-10-26-amendment-3, Task 7)

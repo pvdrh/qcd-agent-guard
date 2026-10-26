@@ -302,6 +302,11 @@ def test_config_table_reads_the_configuration_selected_at_each_outer_fold(monkey
     # M1-out (amendment 3, run T1): cấu hình số 12, 4, 3, 8, 5 ở outer 0–4
     assert [_cell(md, f"M1-out, outer {o}", "c") for o in range(5)] == ["∞", "∞", "∞", "3", "∞"]
     assert (_cell(md, "M1-out, outer 1", "δ"), _cell(md, "M1-out, outer 4", "`num_leaves`")) == ("0,5", "63")
+    # mỗi bảng con chỉ dẫn các run tune có hàng trong bảng đó
+    import re
+    src = {b.split("\n", 1)[0]: re.findall(r"`([^`]+)/params\.json`", b) for b in md.split("### ")[1:]}
+    assert src["Cấu hình đã chọn: M2"] == [mt.TUNES[1]]
+    assert src["Cấu hình đã chọn: các biến thể dùng LightGBM"] == [mt.TUNES[0], mt.TUNES[2], mt.TUNES[3]]
 
 
 def test_x_favourable_list_is_the_list_of_the_amendment_3_report(monkeypatch, mt):

@@ -1660,3 +1660,80 @@ Số từ (đếm bằng `wc -w`, trước → sau):
 - Mục 1.4 không có X1.
 - `manuscript/outline.md` (dòng 53, 238, 291) còn ghi "chưa đo giá trị của τ so với nhãn kết cục run". Đây là tài liệu lập kế hoạch, không sửa ở Task 9.
 - Câu "10 ô còn lại" ở báo cáo amendment 3, mục 3, nên là "10 trong 16 ô". Task này không sửa báo cáo.
+
+### Review độc lập (Task 9)
+
+Reviewer độc lập (bước 4, context sạch, chỉ đọc) đã kiểm và thấy đúng:
+
+- khoảng 40 số kiểm thử, nhãn khám phá, đánh số lại bảng, Bảng A21, phụ lục G;
+- phương án A và ngân sách của tóm tắt.
+
+Reviewer nêu 2 phát hiện quan trọng, 13 phát hiện nhỏ và các chỗ vượt ngân sách số từ. Cách xử lý từng mục ở dưới; số dòng theo bản sau khi sửa.
+
+#### Quan trọng
+
+| Mục | Phát hiện | Xử lý |
+|---|---|---|
+| I1 | Câu G1 ở mục 7.8 ("số liệu không cho thấy tín hiệu ngoài độ dài") đọc như mâu thuẫn với kết luận X1, vì thiếu vế giới hạn của G1.3. | Đã sửa, 07:148. Sau "theo nghĩa của amendment 3" thêm "; cách đọc này không nói về báo động online theo ngưỡng, phần đó thuộc X1", kèm nhãn của m1. Mục 8.2 (08:50) dùng cùng câu chữ. |
+| I2 | Cụm "như ở cả hai mức α" mở rộng kết luận F2.5 sang α = 0,05, trong khi ở tầng thấp CI của M1 chứa 0. | Đã sửa, 07:139–141. Câu đọc tách thành ba câu ngắn: mức nền của B0; kết luận của F2.5 ở cả hai mức α; giới hạn "Phép so chỉ dùng điểm ước lượng gộp; ở tầng thấp khi α = 0,05, Δ_tầng của M1 là 0,019 [0,000; 0,039], với CI chứa 0." Số 0,019 [0,000; 0,039] được ghim bằng claim mới (hàng `x1`, M1, α = 0,05, `delta_T_low`). |
+
+#### Nhỏ
+
+| Mục | Phát hiện | Xử lý |
+|---|---|---|
+| m1 | G1 cần nhãn tại chỗ dùng. | Đã sửa, 07:148: "Theo cách đọc G1 (amendment 4, đăng ký sau khi đã thấy số)". 08:50 cũng dùng dạng này. Câu mở đầu mục 7.8 (07:134) bỏ phần nhãn trùng. |
+| m2 | "không phương pháp nào có A_ngắn lớn hơn 0,5" chỉ đúng ở phạm vi gộp (B1 ở mini-SWE-agent là 0,571). | Đã sửa, 07:147: thêm "ở phạm vi gộp". |
+| m3 | Câu hỏi về độ khó task có số nhưng không có câu kết. | Đã sửa, 08:49: "Amendment 3 không khai báo cách kết luận từ hiệu A_trong − A_ngoài, nên câu hỏi này vẫn mở." Câu nói "cách kết luận", vì F3.8 có nêu phép so cho biết điều gì, chỉ không có quy tắc kết luận. |
+| m4 | "năm phân tích khám phá" (6.6) lệch với "bốn phân tích … và một biến thể" (01:52, 06:196). | Đã sửa theo câu chữ của amendment 3, "bốn phân tích mô tả X1–X4 và (một) biến thể hậu nghiệm M1-out (X5)", ở 06:130, 06:196, 01:53 và 09:98. Câu ở 01:52 được tách thành hai câu. |
+| m5 | Tóm tắt: thêm "trong run thất bại"; lý do F6.7 phải bổ nghĩa cho phép so; khôi phục "có điều kiện theo fold" nếu đủ chỗ. | Đã sửa, 00:13: "… khỏi xu hướng của điểm trong run thất bại; hiệu tỷ lệ phát hiện M1 − biến thể …, 0,013 [−0,008; 0,033] ở α = 0,1, không quy riêng được cho nhãn τ vì so sánh nghiêng về M1 theo cấu tạo." Để bù, bỏ "khi phát lại," (00:12) và chữ "kênh" trong "gồm kênh lint" (00:4). Tóm tắt có 300 từ (`sed -n 3,13p … \| wc -w`). Không khôi phục "có điều kiện theo fold": cần thêm 4 từ, vượt 300. Mẫu claim của tóm tắt đổi thành "run, {mean} [{lo}; {hi}]". |
+| m6 | 10:28 thiếu lý do F6.7. | Đã sửa, 10:29: thêm "(so sánh nghiêng về M1 theo cấu tạo)". |
+| m7 | 09:32 dẫn "(mục 3.5)". | Đã sửa thành "(mục 7.8)". |
+| m8 | Thân bài chưa dẫn Bảng A22–A26. | Đã sửa, 07:133: thêm "(Bảng A22–A26, phụ lục G)". |
+| m9 | "điểm theo step ℓ" chưa được định nghĩa ở chương 01, 10. | Đã sửa, 01:76 và 10:23: "xu hướng của ℓ_k (mục 5.3) trong run thất bại". Không dùng "thống kê theo step", vì ở bài này thống kê là W_k (CUSUM), còn X3 đo trên ℓ_k (mức tăng theo step); dùng "thống kê theo step" sẽ sai đại lượng. ℓ_k theo glossary (dòng 35) và mục 5.3. Thay đổi này cũng bỏ cụm "theo step ℓ" như phần ngân sách yêu cầu. |
+| m10 | Câu quá dài. | Đã sửa: 09:92 thành danh sách 7 gạch (09:92–100); 10:23 tách hai câu (10:23–24); 03:148 tách ba câu (03:148–150); 07:139 tách ba câu (cùng I2). |
+| m11 | 08:41 "6 ô". | Đã sửa thành "6 trong 16 ô". |
+| m12 | `pl-cau-hinh.md`: bảng M2, B2, B3, B4 dẫn cả run T1 làm nguồn, dù T1 không có hàng nào trong các bảng này. | Đã sửa trong `config_table`: ghi run gốc của từng phương pháp, và mỗi bảng con chỉ dẫn các run có hàng trong bảng đó. Test thêm vào `test_config_table_reads_the_configuration_selected_at_each_outer_fold`. Trước khi sửa, test thất bại: nguồn của bảng M2 là cả 4 run. Sau khi sửa, test pass: M2 chỉ có `p3-tune/20261022-000540`; bảng LightGBM có `p3-tune/20261021-223406`, `p4-ablate-tune` và `p4-amend3-tune`. Bảng sinh lại chỉ đổi 5 dòng "Nguồn:" của `pl-cau-hinh.md`. |
+| m13 | `outline.md` dòng 53, 238, 291 còn "chưa đo giá trị của τ so với nhãn kết cục run". | Đã sửa theo phương án A. Dòng 53 và 291: chỉ xét qua M1-out, hiệu không quy riêng được cho nhãn τ (amendment 3; #25). Dòng 238: hướng tiếp theo là tách tác động của nhãn train khỏi tác động của mục tiêu tune. |
+
+#### Ngân sách số từ
+
+Đã làm các chỗ cắt reviewer đề xuất:
+
+- 6.6: bỏ "(#24)", "(độ nhạy 5b)"; "kèm hiệu tại τ giả trên run S" thành "và τ giả trên S"; viết gọn X1 và X5 để bù cho câu chữ m4.
+- 7.8: gộp câu định nghĩa điểm vào câu G1.2; tách câu đọc X1; bỏ "(scaffold × tầng × α)" và "của các cặp khác task".
+- 8.2: "Theo cách đọc khai báo trước" thành "Theo cách đọc" (08:41); bỏ "với M1" (08:44); bỏ "trong đó model thay đổi," (08:52).
+- 8.3: bỏ "đi d step".
+- 9.2: dòng 49 thành "X1 chỉ so điểm ước lượng của Δ_tầng, và ở tầng cao vẫn lẫn độ dài (mục 7.8)".
+- 1.4 và chương 10: bỏ "theo step ℓ" (m9).
+
+Số từ cuối, đếm như các lần trước (tách theo khoảng trắng). Tóm tắt và đoạn của 6.6 đếm bằng `wc -w`, như U7.
+
+| Mục | Ngân sách | Trước amendment 3 → bản này | Đạt |
+|---|---|---|---|
+| Tóm tắt | ≤ 300 | 298 → 300 | Đạt |
+| 1.4 | ≤ 60 | hai câu mới 59 từ; mục 542 → 582 | Đạt |
+| 6.6 | ≤ 120 | đoạn mới 120 từ; mục 401 → 519 | Đạt |
+| 7.8 | ≤ 700 | 769 | Vượt |
+| 8.2 | ≤ +200 | 487 → 711 (+224) | Vượt |
+| 8.3 | ≤ 60 | +58 | Đạt |
+| 9.2 | ≤ +150 | 1.015 → 1.184 (+169) | Vượt |
+| 9.5 | 1 câu | 134 → 198; nay là một câu dẫn và danh sách, theo m10 | — |
+| 10 | ≤ 60 | 637 → 697 (+60) | Đạt |
+
+Phần còn vượt là nội dung bắt buộc, giữ nguyên:
+
+- **7.8 (+69):** các câu cách đọc nguyên văn của F2.5, F3.8, F4.6, F5.6, F6.7 và G1; nhãn G1 tại chỗ dùng (m1); vế phạm vi của G1.3 (I1); giới hạn CI ở α = 0,05 (I2); danh sách nhóm ô.
+- **8.2 (+24):** câu m3 (+17) và câu G1 đủ vế phạm vi, cho khớp với mục 7.8 (I1).
+- **9.2 (+19):** giới hạn mà báo cáo mục 9.2 bắt buộc:
+  - X3 không phân biệt bước nhảy với xu hướng tăng nhanh dần;
+  - X5 gộp nhãn train với mục tiêu tune;
+  - các giới hạn của X2;
+  - X4 kèm CI.
+
+User quyết ở ⏸ D4.
+
+#### Kiểm lại sau khi sửa
+
+- `check_numbers.py`: `lỗi: 0`; citation chưa xác minh: 42; claim: 260.
+- Số yếu trên các dòng sửa ở vòng này đều là số đã kiểm ở vòng 1: 10, 13, 16, 493, 194, 0,5, 50.
+- pytest: 306 passed, 0 failed (`.superpowers/sdd/2026-10-26-amendment-3/pytest-t9b.txt`).

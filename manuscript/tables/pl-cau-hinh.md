@@ -1,6 +1,6 @@
 ### Cấu hình đã chọn: các biến thể dùng LightGBM
 
-Nguồn: `results/p3-tune/20261021-223406_seed0/params.json`, `results/p3-tune/20261022-000540_seed0/params.json`, `results/p4-ablate-tune/20261022-134500_seed0/params.json`, `results/p4-amend3-tune/20261026-113502_seed0/params.json`.
+Nguồn: `results/p3-tune/20261021-223406_seed0/params.json`, `results/p4-ablate-tune/20261022-134500_seed0/params.json`, `results/p4-amend3-tune/20261026-113502_seed0/params.json`.
 
 | Phương pháp, outer fold | c | δ | `num_leaves` | `learning_rate` | `n_estimators` | `min_child_samples` | `feature_fraction` | `bagging_fraction` | `lambda_l2` |
 |---|---|---|---|---|---|---|---|---|---|
@@ -47,7 +47,7 @@ Nguồn: `results/p3-tune/20261021-223406_seed0/params.json`, `results/p3-tune/2
 
 ### Cấu hình đã chọn: M2
 
-Nguồn: `results/p3-tune/20261021-223406_seed0/params.json`, `results/p3-tune/20261022-000540_seed0/params.json`, `results/p4-ablate-tune/20261022-134500_seed0/params.json`, `results/p4-amend3-tune/20261026-113502_seed0/params.json`.
+Nguồn: `results/p3-tune/20261022-000540_seed0/params.json`.
 
 | Phương pháp, outer fold | C | δ | c |
 |---|---|---|---|
@@ -59,7 +59,7 @@ Nguồn: `results/p3-tune/20261021-223406_seed0/params.json`, `results/p3-tune/2
 
 ### Cấu hình đã chọn: B2
 
-Nguồn: `results/p3-tune/20261021-223406_seed0/params.json`, `results/p3-tune/20261022-000540_seed0/params.json`, `results/p4-ablate-tune/20261022-134500_seed0/params.json`, `results/p4-amend3-tune/20261026-113502_seed0/params.json`.
+Nguồn: `results/p3-tune/20261022-000540_seed0/params.json`.
 
 | Phương pháp, outer fold | p1 | Ước lượng |
 |---|---|---|
@@ -71,7 +71,7 @@ Nguồn: `results/p3-tune/20261021-223406_seed0/params.json`, `results/p3-tune/2
 
 ### Cấu hình đã chọn: B3
 
-Nguồn: `results/p3-tune/20261021-223406_seed0/params.json`, `results/p3-tune/20261022-000540_seed0/params.json`, `results/p4-ablate-tune/20261022-134500_seed0/params.json`, `results/p4-amend3-tune/20261026-113502_seed0/params.json`.
+Nguồn: `results/p3-tune/20261022-000540_seed0/params.json`.
 
 | Phương pháp, outer fold | Kênh | K | reservoir | leak | spectral radius | `cusum_k` |
 |---|---|---|---|---|---|---|
@@ -83,7 +83,7 @@ Nguồn: `results/p3-tune/20261021-223406_seed0/params.json`, `results/p3-tune/2
 
 ### Cấu hình đã chọn: u_min của B4 theo scaffold
 
-Nguồn: `results/p3-tune/20261021-223406_seed0/params.json`, `results/p3-tune/20261022-000540_seed0/params.json`, `results/p4-ablate-tune/20261022-134500_seed0/params.json`, `results/p4-amend3-tune/20261026-113502_seed0/params.json`.
+Nguồn: `results/p3-tune/20261022-000540_seed0/params.json`.
 
 | Phương pháp, outer fold | OpenHands | SWE-agent | Terminus2 | mini-SWE-agent |
 |---|---|---|---|---|

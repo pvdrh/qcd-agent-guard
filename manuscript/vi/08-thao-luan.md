@@ -38,17 +38,18 @@ Một phần tín hiệu của M1 gắn với độ dài run: tỷ lệ phát hi
 Biến thể M1k, thêm chỉ số step k làm feature, phát hiện 0,329 [0,293; 0,366] so với 0,276 của M1, ở PFA theo trọng số task 0,070 so với 0,072 (chỉ mô tả).
 Trên các run F⁺ ngắn tới mức B0 không thể báo động, M1 phát hiện 0,180 [0,146; 0,215] (độ nhạy 5a).
 Phân tích X1 xét cả vế S: ở α = 0,1, phạm vi gộp, Δ_tầng của M1 là 0,062 [0,028; 0,098] ở tầng thấp và 0,267 [0,204; 0,331] ở tầng giữa, so với 0,000 và 0,121 của B0.
-Theo cách đọc khai báo trước, Δ_tầng của M1 cao hơn mức nền của B0 nghĩa là M1 tách run F⁺ khỏi run S trong cùng mức độ dài ở hai tầng này; phép so chỉ dùng điểm ước lượng gộp, và theo scaffold có 6 ô mà M1 không lớn hơn B0.
+Theo cách đọc, Δ_tầng của M1 cao hơn mức nền của B0 nghĩa là M1 tách run F⁺ khỏi run S trong cùng mức độ dài ở hai tầng này; phép so chỉ dùng điểm ước lượng gộp, và theo scaffold có 6 trong 16 ô mà M1 không lớn hơn B0.
 Ở tầng cao, trung vị T của F⁺ lớn hơn của S (82 so với 65), nên vẫn lẫn độ dài.
 Độ nhạy 6 cho thấy ℓ_k của M1 trên [τ, τ + 4] cao hơn trên [τ − 5, τ − 1], với hiệu trung bình 1,024 [0,909; 1,144] ở phạm vi gộp (Bảng A16).
-Đối chứng X3 cho D = 0,075 [−0,064; 0,215] với M1, và hiệu tại τ giả trên run S là 0,849 [0,771; 0,925]; theo cách đọc, dữ liệu không tách được thay đổi tại τ khỏi xu hướng của ℓ trong run thất bại, và ℓ có xu hướng tăng theo k ngay cả khi run không thất bại.
+Đối chứng X3 cho D = 0,075 [−0,064; 0,215], và hiệu tại τ giả trên run S là 0,849 [0,771; 0,925]; theo cách đọc, dữ liệu không tách được thay đổi tại τ khỏi xu hướng của ℓ trong run thất bại, và ℓ có xu hướng tăng theo k ngay cả khi run không thất bại.
 
 Các phân tích đã đăng ký chưa cho biết M1 có dựa vào mô tả task hay không: bỏ kênh bám yêu cầu (A3), kênh duy nhất dùng mô tả task, không làm tỷ lệ phát hiện thay đổi có ý nghĩa (p Holm = 1,00000 ở α = 0,1), và tỷ lệ báo sớm gần như không đổi (0,066 [0,049; 0,084] với M1, 0,062 [0,046; 0,079] với A3; chỉ mô tả), nhưng một kết quả không có ý nghĩa không chứng minh được M1 không dùng tín hiệu này.
 Về vị trí, khi chia a/T thành mười khoảng đều nhau, tỷ lệ báo động của M1 trên run S ở α = 0,1 rơi vào khoảng đầu tiên, (0; 0,1], là 0,000, còn ba khoảng cuối là 0,198, 0,172 và 0,184 (độ nhạy 9); khoảng đầu tiên cũng bằng 0,000 với M2, B0, B2, B3 và B4, nên số này không tách được các cách giải thích.
 Phân tích X2 hỏi M1 có học độ khó task hay không: trên 493 cặp cùng nhóm, A_trong của M1 là 0,630 [0,577; 0,684], còn A_ngoài là 0,738 [0,708; 0,769].
-Trên 194 cặp có run F⁺ ngắn hơn, A_ngắn của M1 là 0,330 [0,259; 0,406]; theo cách đọc G1 của amendment 4, đăng ký sau khi đã thấy số, số liệu trên tập cặp này không cho thấy tín hiệu ngoài độ dài theo nghĩa của amendment 3; cách đọc này không nói về báo động online, phần thuộc X1.
+Amendment 3 không khai báo cách kết luận từ hiệu A_trong − A_ngoài, nên câu hỏi này vẫn mở.
+Trên 194 cặp có run F⁺ ngắn hơn, A_ngắn của M1 là 0,330 [0,259; 0,406]; theo cách đọc G1 (amendment 4, đăng ký sau khi đã thấy số), số liệu trên tập cặp này không cho thấy tín hiệu ngoài độ dài theo nghĩa của amendment 3; cách đọc này không nói về báo động online theo ngưỡng, phần đó thuộc X1.
 Disentangling khuyến nghị báo AUROC tính trong cùng một cặp (model, task) bên cạnh AUROC gộp [@esfandyaridoulabi2026disentangling, tr. 5, 17]; lý do đã nêu ở mục 3.4.
-X2 dùng nhóm (scaffold, task), trong đó model thay đổi, không phải nhóm (model, task) (mục 9.2).
+X2 dùng nhóm (scaffold, task), không phải nhóm (model, task) (mục 9.2).
 
 ## 8.3 Tính hợp lệ của τ
 
@@ -64,7 +65,7 @@ Với τ′ = t_err, ở α = 0,1, M1 phát hiện 0,285 [0,232; 0,341] số run
 Cũng ở α = 0,1, tỷ lệ run thất bại có báo động trước t_commit, trường mà README của repo tác giả cho là ứng với t_lock (phụ lục E), là 0,090 với M1, so với 0,070 của B0, 0,120 của B2 và 0,139 của B4 (Bảng A17).
 Chỉ số step của hai nguồn chỉ được kiểm khớp nội dung ở OpenHands (chương 09).
 
-Phân tích khám phá X4, đăng ký sau khi mở fold test, dịch τ đi d step: ở α = 0,1, M1 phát hiện 0,303 [0,261; 0,343] khi d = −3 và 0,280 [0,241; 0,319] khi d = +3; CI của hiệu với B0 chứa 0 ở mọi d, và X4 không mô hình hóa nhiễu nhãn ngẫu nhiên (mục 7.8).
+Phân tích khám phá X4, đăng ký sau khi mở fold test, dịch τ: ở α = 0,1, M1 phát hiện 0,303 [0,261; 0,343] khi d = −3 và 0,280 [0,241; 0,319] khi d = +3; CI của hiệu với B0 chứa 0 ở mọi d, và X4 không mô hình hóa nhiễu nhãn ngẫu nhiên (mục 7.8).
 
 ## 8.4 Số LLM đã công bố
 

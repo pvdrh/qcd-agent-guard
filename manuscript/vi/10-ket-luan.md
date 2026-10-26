@@ -20,12 +20,13 @@ Khi phát lại, độ trễ tính toán của M1 có p95 21,88 ms mỗi step, c
 
 Các kết luận trên chỉ đứng trong phạm vi các giới hạn ở chương 09, trong đó có: một dataset với 4 scaffold; nhãn τ chưa được đo độ tin cậy; đánh giá bằng cách phát lại các run đã ghi.
 Đảm bảo PFA chỉ đặt theo scaffold, trên hỗn hợp task của scaffold đó: trên task TB, PFA của M1 là 0,169 ở α = 0,1.
-Phân tích khám phá, đăng ký sau khi mở fold test, không tách được thay đổi tại τ khỏi xu hướng của điểm theo step ℓ trong run thất bại; hiệu tỷ lệ phát hiện M1 − M1-out, biến thể train bằng nhãn kết cục run, là 0,013 [−0,008; 0,033] ở α = 0,1; so sánh nghiêng về M1 theo cấu tạo, nên không quy riêng được cho nhãn τ.
+Phân tích khám phá, đăng ký sau khi mở fold test, không tách được thay đổi tại τ khỏi xu hướng của ℓ_k (mục 5.3) trong run thất bại.
+Hiệu tỷ lệ phát hiện M1 − M1-out, biến thể train bằng nhãn kết cục run, là 0,013 [−0,008; 0,033] ở α = 0,1; so sánh nghiêng về M1 theo cấu tạo, nên không quy riêng được cho nhãn τ.
 
 Hướng tiếp theo gồm năm việc:
 
 - đóng gói M1 thành plugin cho hook của Claude Code, và trả lời RQ4 về độ trễ mỗi tool call;
-- tách tác động của nhãn train khỏi tác động của mục tiêu tune khi so với detector train bằng nhãn kết cục run, vì hiệu so với M1-out không quy riêng được cho nhãn τ;
+- tách tác động của nhãn train khỏi tác động của mục tiêu tune khi so với detector train bằng nhãn kết cục run, vì hiệu so với M1-out không quy riêng được cho nhãn τ (so sánh nghiêng về M1 theo cấu tạo);
 - làm các phân tích mà bản này chưa làm: hiệu chỉnh theo scaffold và nhóm task, fit B3 theo scaffold, và ablation riêng các feature ruff (chương 09);
 - đánh giá trên dataset khác ngoài CodeTraceBench;
 - so trực tiếp với CURA [@kumar2026cura], PrefixGuard [@huang2026prefixguard] và EarlyEval [@shi2026earlyeval].

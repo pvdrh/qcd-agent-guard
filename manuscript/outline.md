@@ -50,7 +50,7 @@ Chương 08 diễn giải trung tính, chương 09 nêu các mối đe dọa t�
   - detector không gọi LLM; ngưỡng conformal theo scaffold (design §3);
   - đánh giá có pre-registration trên 4 scaffold, so với 5 baseline (báo cáo P4 §2);
   - kết quả chính: PFA và tỷ lệ phát hiện của M1 ở α = 0,1; kết quả kiểm định RQ2; A4 ở hai mức α; RQ3 cách (a) và (b); độ trễ p95 (báo cáo P4 §2–§4, §8);
-  - một câu giới hạn: chưa so trực tiếp với CURA, PrefixGuard, EarlyEval; chưa đo giá trị của τ so với nhãn kết cục run (design §3).
+  - một câu giới hạn: chưa so trực tiếp với CURA, PrefixGuard, EarlyEval; giá trị của τ so với nhãn kết cục run chỉ xét qua biến thể khám phá M1-out, và hiệu không quy riêng được cho nhãn τ (design §3; amendment 3; #25).
 - **Bảng, hình:** không.
 - **Claim:** mọi số (STRICT). Số lấy lại từ chương 07 và có cùng claim.
 - **Thuật ngữ mới:** không.
@@ -235,7 +235,7 @@ Chương 08 diễn giải trung tính, chương 09 nêu các mối đe dọa t�
 ## 10 — Kết luận (`10-ket-luan.md`, khoảng 400 từ)
 
 - **Mục đích:** kết luận không vượt quá dữ liệu; câu chữ do user chốt (checkpoint của Task 14).
-- **Ý chính:** tóm tắt câu trả lời cho từng RQ; hướng tiếp theo: plugin và RQ4, so sánh với nhãn kết cục run, dataset khác, so trực tiếp với CURA, PrefixGuard, EarlyEval. Nguồn: design §1, §3; plan tổng thể P5, P7.
+- **Ý chính:** tóm tắt câu trả lời cho từng RQ; hướng tiếp theo: plugin và RQ4, tách tác động của nhãn train khỏi mục tiêu tune khi so với nhãn kết cục run (#25), dataset khác, so trực tiếp với CURA, PrefixGuard, EarlyEval. Nguồn: design §1, §3; plan tổng thể P5, P7.
 - **Claim:** mọi số (STRICT).
 
 ## 11 — Khai báo (`11-khai-bao.md`, khoảng 300 từ)
@@ -288,7 +288,7 @@ Chương 08 diễn giải trung tính, chương 09 nêu các mối đe dọa t�
 | Giới hạn | Nguồn | Mục |
 |---|---|---|
 | Chưa so trực tiếp với CURA, PrefixGuard, EarlyEval | Design §3 | 3.5, 9.3, 10 |
-| Chưa đo giá trị của τ so với nhãn kết cục run | Design §3 | 3.5, 8.3, 9.2, 10 |
+| Giá trị của τ so với nhãn kết cục run chỉ xét qua M1-out (X5), hiệu không quy riêng được cho nhãn τ | Design §3; amendment 3; #25 | 3.5, 7.8, 9.2, 10 |
 | Endpoint chính không phạt độ trễ; hiếm báo trong 3 step | Báo cáo P4 §9 | 4.5, 8.1, 9.2 |
 | Kiểm định có điều kiện theo fold, model, tập hiệu chỉnh | Báo cáo P4 §9 | 9.4 |
 | RQ3: lưới n bị cắt; SWE-agent 15 run F⁺; lẫn chuyển scaffold với ít dữ liệu train | Báo cáo P4 §9 | 7.3, 9.3 |

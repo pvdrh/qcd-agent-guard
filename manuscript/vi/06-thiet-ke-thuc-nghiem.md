@@ -127,13 +127,13 @@ Một trong số đó dùng nhãn của Failure as a Process [@zhao2026faap]; nh
 Amendment 2 đăng ký thêm một phân tích mô tả: so tỷ lệ phát hiện khi PFA được đặt khớp nhau, với ngưỡng oracle đặt trên run S của chính fold test (E10).
 Ngưỡng này không có đảm bảo và không triển khai được; kết quả ở mục 7.4 chỉ để mô tả.
 
-Amendment 3 (#24), chốt sau khi mở fold test, thêm năm phân tích khám phá, không kiểm định:
+Amendment 3 thêm bốn phân tích mô tả X1–X4 và biến thể hậu nghiệm M1-out (X5), khám phá, đăng ký sau khi mở fold test, không kiểm định:
 
-- X1: Δ_tầng là tỷ lệ run F⁺ có báo động trừ PFA theo run trên S, theo tầng độ dài (độ nhạy 5b);
-- X2: AUROC trên cặp (F⁺, S) cùng nhóm (scaffold, task) (A_trong), khác task (A_ngoài), và cùng nhóm có run F⁺ ngắn hơn (A_ngắn);
-- X3: D là hiệu ℓ của độ nhạy 6 trừ hiệu ở 10 step trước τ; kèm hiệu tại τ giả trên run S;
+- X1: Δ_tầng = báo động trên F⁺ − PFA trên S, theo tầng độ dài;
+- X2: AUROC trên cặp (F⁺, S) cùng nhóm (scaffold, task) (A_trong), khác task (A_ngoài), và cùng nhóm, run F⁺ ngắn hơn (A_ngắn);
+- X3: D là hiệu ℓ của độ nhạy 6 trừ hiệu ở 10 step trước τ, và τ giả trên S;
 - X4: dịch τ đi d ∈ {−3, …, 3} step khi đánh giá;
-- X5: biến thể M1-out, train bằng nhãn kết cục run, tune theo mục tiêu không dùng τ.
+- X5: train bằng nhãn kết cục run, tune theo mục tiêu không dùng τ.
 
 ## 6.7 Kiểm định
 
@@ -193,7 +193,7 @@ Bảng 5. Các sai lệch so với pre-registration.
 | 10 | Mục "các ô có số thuận chiều hơn M1": tiêu chí chọn sau khi thấy E1 | #19; báo cáo P4 §7 | Sau E1 | Phần trình bày, không phải phân tích mới (mục 7.7) |
 | 11 | RQ4, độ trễ mỗi tool call khi M1 chạy như plugin, để cho bản sau | #21 | Sau E1, khi chốt phạm vi bản arXiv v1 | Phạm vi báo cáo; không đổi thủ tục hay số nào |
 | 12 | Run mô tả `p1-describe-arxiv`: số run vi phạm τ ≤ `step_count`, độ dài run | #22 | Sau E1, khi viết bản thảo | Số mô tả dữ liệu mà Phần A §5 yêu cầu; không đọc kết quả của phương pháp nào |
-| 13 | Amendment 3: bốn phân tích mô tả X1–X4 và biến thể M1-out (X5) | Amendment 3; #24 | Sau E1; đã thấy mọi kết quả E1, E2 và bản Việt | Phân tích khám phá, đăng ký sau khi mở fold test; không kiểm định, không đổi số nào đã có |
+| 13 | Amendment 3: bốn phân tích mô tả X1–X4 và một biến thể hậu nghiệm M1-out (X5) | Amendment 3; #24 | Sau E1; đã thấy mọi kết quả E1, E2 và bản Việt | Phân tích khám phá, đăng ký sau khi mở fold test; không kiểm định, không đổi số nào đã có |
 | 14 | Danh sách các ô X có số thuận chiều hơn M1: mở rộng tiêu chí của mục 7.7 sang metric X, chọn sau khi thấy E3 | Báo cáo amendment 3, mục 8; #25 | Sau E3 | Phần trình bày, không phải phân tích mới (mục 7.8) |
 | 15 | Amendment 4: cách đọc G1 khi A_ngắn nhỏ hơn 0,5, với CI không chứa 0,5 | Amendment 4; #25 | Sau E3; đã thấy X1–X5 | Cách đọc đăng ký sau khi đã thấy số; không thêm phân tích, không đổi số nào |
 
