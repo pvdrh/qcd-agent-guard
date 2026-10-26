@@ -1,4 +1,4 @@
-"""Dựng trang báo cáo dữ liệu: nhúng table.csv của run data-splits và Bảng A2 (49 feature) của phụ lục vào template.html.
+"""Dựng trang báo cáo dữ liệu: nhúng table.csv của run data-splits, Bảng A2 (49 feature) và các bảng chương 07 vào template.html.
 
 Không tính số nào: trang tự xoay bảng từ dữ liệu nhúng; số ghi tay trong template đều ghi nguồn.
 Chạy từ gốc repo:
@@ -14,6 +14,8 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.insert(0, str(HERE))  # -I bỏ thư mục script khỏi sys.path; thư mục này đáng tin
+from md_site import md_html  # noqa: E402
 
 
 def md(s):
@@ -36,6 +38,20 @@ def features():
     return out, defs
 
 
+def results():
+    """Các bảng chương 07 dẫn tới (manuscript/tables/*.md), theo thứ tự xuất hiện, kèm chú thích của bản thảo → HTML."""
+    out = []
+    for line in (ROOT / "manuscript/vi/07-ket-qua.md").read_text(encoding="utf-8").splitlines():
+        m = re.search(r"\(\[[^]]+\]\(\.\./tables/([a-z0-9-]+)\.md\)\)", line)
+        if not m:
+            continue
+        cap = line[:m.start()].strip() if line.startswith("Bảng") else "Danh sách các ô mà phương pháp khác có số thuận chiều hơn M1 (mục 7.7)"
+        body = md_html((ROOT / f"manuscript/tables/{m.group(1)}.md").read_text(encoding="utf-8"))
+        out.append(f"<h3>{html.escape(cap.rstrip('.'))}</h3>" + body.replace("<h3>", "<h4>").replace("</h3>", "</h4>"))
+    assert len(out) == 8, f"chương 07 dẫn {len(out)} bảng, không phải 8"
+    return "\n".join(out)
+
+
 def main(run, artifact=None):
     run = pathlib.Path(run)
     with open(run / "table.csv", encoding="utf-8") as f:
@@ -46,7 +62,8 @@ def main(run, artifact=None):
     data = {"columns": cols, "rows": [[int(v) if c in num else v for c, v in zip(cols, r)] for r in body], "features": feats, "defs": defs,
             "run": run.as_posix().split("results/", 1)[-1], **{k: v for k, v in json.loads((run / "params.json").read_text(encoding="utf-8")).items()
                                                                if k in ("code_commit", "code_dirty", "finished_at", "input_sha256")}}
-    page = (HERE / "template.html").read_text(encoding="utf-8").replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
+    page = (HERE / "template.html").read_text(encoding="utf-8").replace("__RESULTS__", results())
+    page = page.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
     out = HERE.parent / "bao-cao-du-lieu.html"
     out.write_text('<!DOCTYPE html>\n<html lang="vi">\n<meta charset="UTF-8">\n'
                    '<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">\n' + page, encoding="utf-8")

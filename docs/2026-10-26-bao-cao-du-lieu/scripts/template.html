@@ -61,6 +61,9 @@
   button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   details { margin: .6rem 0; } summary { cursor: pointer; font-size: .85rem; color: var(--muted); }
   .pi { font-size: .8rem; color: var(--muted); }
+  #results h3 { font-size: .98rem; margin: 2rem 0 .3rem; } #results h4 { font-size: .86rem; margin: 1rem 0 .2rem; }
+  #results p { font-size: .76rem; color: var(--soft); } #results li { font-size: .8rem; }
+  a { color: var(--accent); }
   .footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .74rem; color: var(--soft); }
 </style>
 <div class="wrap">
@@ -189,6 +192,27 @@
     <li><b>X1–X4</b> (amendment 3) tính lại trên dự đoán fold test của kịch bản chính (run E1): X1 báo động theo tầng độ dài, X2 AUROC trong nhóm (scaffold, task), X3 đối chứng cho độ nhạy 6, X4 dịch τ khi đánh giá.</li>
     <li><b>Độ trễ tính toán (E2):</b> mỗi run được giữ được phát lại một lần bằng M1 seed 0 của outer fold chứa run đó, tức run luôn nằm trong fold test của mô hình phát lại nó.</li>
   </ul>
+
+  <h2>4. Kết quả chính trên fold test (chương 07)</h2>
+  <div class="note"><b>Báo cáo đầy đủ:</b> <a href="https://claude.ai/artifact/1iS7NGWSJEcnAJcK6v1EsM">Báo cáo số liệu P4</a> (đã duyệt 2026-10-22, quyết định #20), gồm bảng chính, phụ lục giá trị từng seed và bảng số LLM đã công bố. Kết quả X1–X5 nằm ở báo cáo amendment 3 (<code>docs/2026-10-26-amendment-3/report.md</code>).</div>
+  <p>Mọi số đo trên fold test: kịch bản chính (mục 3.1) cho RQ1, RQ2, PFA khớp nhau và X1–X2; kịch bản RQ3 (mục 3.4) cho bảng RQ3; phát lại mọi run cho độ trễ. Ô dạng <code>a ± b [c; d]</code> là trung bình ± độ lệch chuẩn qua 5 seed và CI 95% bootstrap theo cụm task. "Khác biệt có ý nghĩa" chỉ dùng khi p Holm &lt; 0,05. Các bảng chép nguyên văn từ <code>manuscript/tables/</code>, sinh bằng <code>make_tables.py</code> từ run E1, E2, E3 (dòng "Nguồn" dưới mỗi bảng); trang không thêm diễn giải.</p>
+  <div class="two">
+    <div class="card"><h4>Metric</h4><ul>
+      <li><b>PFA theo run:</b> tỷ lệ run S có báo động (mọi báo động trên run S là báo động giả).</li>
+      <li><b>PFA theo trọng số task:</b> trung bình qua task của tỷ lệ run S có báo động; đại lượng có đảm bảo ≤ α theo từng scaffold.</li>
+      <li><b>Phát hiện / báo sớm / bỏ lỡ:</b> trên run F⁺, báo động đầu tiên a ≥ τ / a &lt; τ / không báo động; ba tỷ lệ cộng lại bằng 1.</li>
+      <li><b>Trung vị độ trễ:</b> trung vị a − τ trên các run phát hiện (EDD).</li>
+      <li><b>Δ:</b> hiệu tỷ lệ phát hiện M1 − phương pháp so sánh; kiểm định hoán vị đổi dấu ở mức task, Holm trong từng họ.</li>
+      <li><b>α:</b> mức PFA đặt ngưỡng; <b>β:</b> mức PFA của ngưỡng oracle trên chính fold test, chỉ mô tả.</li>
+    </ul></div>
+    <div class="card"><h4>Phương pháp</h4><ul>
+      <li><b>M1:</b> đề xuất (LightGBM + CUSUM + ngưỡng conformal). <b>M2:</b> như M1 nhưng chấm điểm bằng logistic regression, chỉ mô tả.</li>
+      <li><b>B0</b> đếm step; <b>B1</b> StuckDetector của OpenHands, hiệu chỉnh; <b>B1′</b> StuckDetector nguyên bản, không kiểm soát α; <b>B2</b> CUSUM Bernoulli trên cờ lỗi; <b>B3</b> Dubey (CUSUM trên ESN); <b>B4</b> heuristic tỷ lệ chu trình theo Cho et al.</li>
+      <li><b>RQ1:</b> A1 bỏ kênh artifact code (so trên G3), A2 bỏ process, A3 bỏ bám yêu cầu, A4 bỏ phần cộng dồn; A1e, A1t, M1k chỉ mô tả.</li>
+      <li><b>G3:</b> OpenHands, SWE-agent, Terminus2 (bỏ mini-SWE-agent).</li>
+    </ul></div>
+  </div>
+  <div id="results">__RESULTS__</div>
 
   <p class="footer" id="footer"></p>
 </div>

@@ -65,6 +65,9 @@
   button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   details { margin: .6rem 0; } summary { cursor: pointer; font-size: .85rem; color: var(--muted); }
   .pi { font-size: .8rem; color: var(--muted); }
+  #results h3 { font-size: .98rem; margin: 2rem 0 .3rem; } #results h4 { font-size: .86rem; margin: 1rem 0 .2rem; }
+  #results p { font-size: .76rem; color: var(--soft); } #results li { font-size: .8rem; }
+  a { color: var(--accent); }
   .footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .74rem; color: var(--soft); }
 </style>
 <div class="wrap">
@@ -193,6 +196,1099 @@
     <li><b>X1–X4</b> (amendment 3) tính lại trên dự đoán fold test của kịch bản chính (run E1): X1 báo động theo tầng độ dài, X2 AUROC trong nhóm (scaffold, task), X3 đối chứng cho độ nhạy 6, X4 dịch τ khi đánh giá.</li>
     <li><b>Độ trễ tính toán (E2):</b> mỗi run được giữ được phát lại một lần bằng M1 seed 0 của outer fold chứa run đó, tức run luôn nằm trong fold test của mô hình phát lại nó.</li>
   </ul>
+
+  <h2>4. Kết quả chính trên fold test (chương 07)</h2>
+  <div class="note"><b>Báo cáo đầy đủ:</b> <a href="https://claude.ai/artifact/1iS7NGWSJEcnAJcK6v1EsM">Báo cáo số liệu P4</a> (đã duyệt 2026-10-22, quyết định #20), gồm bảng chính, phụ lục giá trị từng seed và bảng số LLM đã công bố. Kết quả X1–X5 nằm ở báo cáo amendment 3 (<code>docs/2026-10-26-amendment-3/report.md</code>).</div>
+  <p>Mọi số đo trên fold test: kịch bản chính (mục 3.1) cho RQ1, RQ2, PFA khớp nhau và X1–X2; kịch bản RQ3 (mục 3.4) cho bảng RQ3; phát lại mọi run cho độ trễ. Ô dạng <code>a ± b [c; d]</code> là trung bình ± độ lệch chuẩn qua 5 seed và CI 95% bootstrap theo cụm task. "Khác biệt có ý nghĩa" chỉ dùng khi p Holm &lt; 0,05. Các bảng chép nguyên văn từ <code>manuscript/tables/</code>, sinh bằng <code>make_tables.py</code> từ run E1, E2, E3 (dòng "Nguồn" dưới mỗi bảng); trang không thêm diễn giải.</p>
+  <div class="two">
+    <div class="card"><h4>Metric</h4><ul>
+      <li><b>PFA theo run:</b> tỷ lệ run S có báo động (mọi báo động trên run S là báo động giả).</li>
+      <li><b>PFA theo trọng số task:</b> trung bình qua task của tỷ lệ run S có báo động; đại lượng có đảm bảo ≤ α theo từng scaffold.</li>
+      <li><b>Phát hiện / báo sớm / bỏ lỡ:</b> trên run F⁺, báo động đầu tiên a ≥ τ / a &lt; τ / không báo động; ba tỷ lệ cộng lại bằng 1.</li>
+      <li><b>Trung vị độ trễ:</b> trung vị a − τ trên các run phát hiện (EDD).</li>
+      <li><b>Δ:</b> hiệu tỷ lệ phát hiện M1 − phương pháp so sánh; kiểm định hoán vị đổi dấu ở mức task, Holm trong từng họ.</li>
+      <li><b>α:</b> mức PFA đặt ngưỡng; <b>β:</b> mức PFA của ngưỡng oracle trên chính fold test, chỉ mô tả.</li>
+    </ul></div>
+    <div class="card"><h4>Phương pháp</h4><ul>
+      <li><b>M1:</b> đề xuất (LightGBM + CUSUM + ngưỡng conformal). <b>M2:</b> như M1 nhưng chấm điểm bằng logistic regression, chỉ mô tả.</li>
+      <li><b>B0</b> đếm step; <b>B1</b> StuckDetector của OpenHands, hiệu chỉnh; <b>B1′</b> StuckDetector nguyên bản, không kiểm soát α; <b>B2</b> CUSUM Bernoulli trên cờ lỗi; <b>B3</b> Dubey (CUSUM trên ESN); <b>B4</b> heuristic tỷ lệ chu trình theo Cho et al.</li>
+      <li><b>RQ1:</b> A1 bỏ kênh artifact code (so trên G3), A2 bỏ process, A3 bỏ bám yêu cầu, A4 bỏ phần cộng dồn; A1e, A1t, M1k chỉ mô tả.</li>
+      <li><b>G3:</b> OpenHands, SWE-agent, Terminus2 (bỏ mini-SWE-agent).</li>
+    </ul></div>
+  </div>
+  <div id="results"><h3>Bảng 6. RQ2 ở phạm vi gộp, hai mức α; M2 và B1′ chỉ mô tả</h3><h4>RQ2, phạm vi gộp, α = 0,1</h4>
+<p>Nguồn: <code>results/p4-eval/20261022-201757_seed0/table.csv</code>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Phương pháp</th>
+<th>PFA theo run</th>
+<th>PFA theo trọng số task</th>
+<th>phát hiện</th>
+<th>báo sớm</th>
+<th>bỏ lỡ</th>
+<th>trung vị độ trễ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>0,089 ± 0,004 [0,071; 0,108]</td>
+<td>0,072 ± 0,002 [0,055; 0,089]</td>
+<td>0,276 ± 0,005 [0,238; 0,312]</td>
+<td>0,066 ± 0,001 [0,049; 0,084]</td>
+<td>0,658 ± 0,006 [0,617; 0,700]</td>
+<td>15,000 ± 0,707 [13,300; 17,000]</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>0,089 ± 0,005 [0,070; 0,109]</td>
+<td>0,074 ± 0,005 [0,057; 0,093]</td>
+<td>0,272 ± 0,007 [0,234; 0,310]</td>
+<td>0,062 ± 0,004 [0,045; 0,081]</td>
+<td>0,666 ± 0,010 [0,623; 0,708]</td>
+<td>15,000 ± 0,707 [13,000; 17,000]</td>
+</tr>
+<tr>
+<td>B0</td>
+<td>0,087 ± 0,002 [0,069; 0,106]</td>
+<td>0,085 ± 0,004 [0,067; 0,105]</td>
+<td>0,245 ± 0,003 [0,214; 0,277]</td>
+<td>0,067 ± 0,002 [0,048; 0,087]</td>
+<td>0,688 ± 0,003 [0,649; 0,726]</td>
+<td>29,500 ± 0,500 [26,100; 32,500]</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>0,087 ± 0,005 [0,074; 0,101]</td>
+<td>0,091 ± 0,005 [0,074; 0,110]</td>
+<td>0,112 ± 0,007 [0,094; 0,131]</td>
+<td>0,067 ± 0,008 [0,053; 0,082]</td>
+<td>0,820 ± 0,013 [0,797; 0,844]</td>
+<td>13,900 ± 1,140 [11,098; 18,800]</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>0,092 ± 0,005 [0,076; 0,110]</td>
+<td>0,082 ± 0,003 [0,064; 0,102]</td>
+<td>0,187 ± 0,005 [0,156; 0,219]</td>
+<td>0,068 ± 0,004 [0,052; 0,084]</td>
+<td>0,745 ± 0,008 [0,709; 0,781]</td>
+<td>13,100 ± 0,224 [10,900; 15,400]</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>0,090 ± 0,006 [0,073; 0,107]</td>
+<td>0,073 ± 0,005 [0,056; 0,089]</td>
+<td>0,227 ± 0,009 [0,198; 0,257]</td>
+<td>0,057 ± 0,002 [0,043; 0,072]</td>
+<td>0,717 ± 0,011 [0,683; 0,750]</td>
+<td>29,100 ± 1,140 [25,800; 32,600]</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>0,101 ± 0,008 [0,080; 0,124]</td>
+<td>0,081 ± 0,006 [0,063; 0,099]</td>
+<td>0,237 ± 0,008 [0,203; 0,271]</td>
+<td>0,102 ± 0,006 [0,081; 0,126]</td>
+<td>0,660 ± 0,013 [0,620; 0,700]</td>
+<td>21,200 ± 1,095 [18,000; 24,800]</td>
+</tr>
+<tr>
+<td>B1′</td>
+<td>0,007 ± 0,000 [0,002; 0,012]</td>
+<td>0,010 ± 0,000 [0,003; 0,019]</td>
+<td>0,037 ± 0,000 [0,026; 0,048]</td>
+<td>0,003 ± 0,000 [0,000; 0,008]</td>
+<td>0,960 ± 0,000 [0,948; 0,972]</td>
+<td>47,000 ± 0,000 [28,000; 68,000]</td>
+</tr>
+</tbody>
+</table></div>
+<h4>RQ2, phạm vi gộp, α = 0,05</h4>
+<p>Nguồn: <code>results/p4-eval/20261022-201757_seed0/table.csv</code>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Phương pháp</th>
+<th>PFA theo run</th>
+<th>PFA theo trọng số task</th>
+<th>phát hiện</th>
+<th>báo sớm</th>
+<th>bỏ lỡ</th>
+<th>trung vị độ trễ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>0,043 ± 0,005 [0,032; 0,056]</td>
+<td>0,035 ± 0,003 [0,025; 0,046]</td>
+<td>0,191 ± 0,009 [0,158; 0,225]</td>
+<td>0,030 ± 0,002 [0,019; 0,043]</td>
+<td>0,778 ± 0,010 [0,743; 0,813]</td>
+<td>21,500 ± 1,118 [18,800; 24,800]</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>0,046 ± 0,002 [0,033; 0,060]</td>
+<td>0,042 ± 0,002 [0,029; 0,055]</td>
+<td>0,171 ± 0,008 [0,140; 0,202]</td>
+<td>0,029 ± 0,001 [0,017; 0,043]</td>
+<td>0,800 ± 0,007 [0,764; 0,835]</td>
+<td>19,400 ± 0,548 [16,200; 22,100]</td>
+</tr>
+<tr>
+<td>B0</td>
+<td>0,045 ± 0,003 [0,033; 0,057]</td>
+<td>0,047 ± 0,005 [0,033; 0,062]</td>
+<td>0,171 ± 0,008 [0,144; 0,198]</td>
+<td>0,030 ± 0,004 [0,019; 0,042]</td>
+<td>0,799 ± 0,012 [0,767; 0,831]</td>
+<td>36,200 ± 2,019 [30,900; 41,600]</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>0,032 ± 0,006 [0,024; 0,041]</td>
+<td>0,039 ± 0,004 [0,028; 0,051]</td>
+<td>0,065 ± 0,006 [0,052; 0,079]</td>
+<td>0,029 ± 0,005 [0,021; 0,038]</td>
+<td>0,905 ± 0,010 [0,888; 0,922]</td>
+<td>27,000 ± 4,430 [19,300; 37,900]</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>0,042 ± 0,004 [0,031; 0,054]</td>
+<td>0,034 ± 0,002 [0,023; 0,047]</td>
+<td>0,126 ± 0,003 [0,102; 0,151]</td>
+<td>0,030 ± 0,003 [0,020; 0,042]</td>
+<td>0,843 ± 0,006 [0,816; 0,870]</td>
+<td>19,500 ± 0,500 [15,000; 24,800]</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>0,045 ± 0,001 [0,033; 0,057]</td>
+<td>0,034 ± 0,002 [0,023; 0,046]</td>
+<td>0,133 ± 0,007 [0,110; 0,156]</td>
+<td>0,034 ± 0,001 [0,023; 0,047]</td>
+<td>0,833 ± 0,007 [0,807; 0,859]</td>
+<td>37,400 ± 1,517 [33,000; 44,000]</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>0,042 ± 0,005 [0,029; 0,057]</td>
+<td>0,030 ± 0,004 [0,020; 0,042]</td>
+<td>0,138 ± 0,008 [0,111; 0,166]</td>
+<td>0,047 ± 0,002 [0,033; 0,063]</td>
+<td>0,815 ± 0,010 [0,781; 0,848]</td>
+<td>35,200 ± 0,837 [25,200; 44,600]</td>
+</tr>
+<tr>
+<td>B1′</td>
+<td>0,007 ± 0,000 [0,002; 0,012]</td>
+<td>0,010 ± 0,000 [0,003; 0,019]</td>
+<td>0,037 ± 0,000 [0,026; 0,048]</td>
+<td>0,003 ± 0,000 [0,000; 0,008]</td>
+<td>0,960 ± 0,000 [0,948; 0,972]</td>
+<td>47,000 ± 0,000 [28,000; 68,000]</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Bảng 7. Kiểm định hoán vị đổi dấu ở mức task, Holm trong từng họ</h3><h4>Kiểm định (hoán vị đổi dấu ở mức task, Holm trong họ)</h4>
+<p>Nguồn: <code>results/p4-eval/20261022-201757_seed0/table.csv</code>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Họ</th>
+<th>So với</th>
+<th>Phạm vi</th>
+<th>Δ tỷ lệ phát hiện [CI]</th>
+<th>Thống kê</th>
+<th>p</th>
+<th>p Holm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RQ2, α = 0,05</td>
+<td>B0</td>
+<td>gộp</td>
+<td>0,020 [−0,009; 0,050]</td>
+<td>20,400</td>
+<td>0,18996</td>
+<td>0,18996</td>
+</tr>
+<tr>
+<td>RQ2, α = 0,05</td>
+<td>B1</td>
+<td>gộp</td>
+<td>0,126 [0,097; 0,156]</td>
+<td>127,200</td>
+<td>0,00001</td>
+<td>0,00005</td>
+</tr>
+<tr>
+<td>RQ2, α = 0,05</td>
+<td>B2</td>
+<td>gộp</td>
+<td>0,065 [0,031; 0,098]</td>
+<td>65,600</td>
+<td>0,00022</td>
+<td>0,00066</td>
+</tr>
+<tr>
+<td>RQ2, α = 0,05</td>
+<td>B3</td>
+<td>gộp</td>
+<td>0,058 [0,030; 0,087]</td>
+<td>59,200</td>
+<td>0,00007</td>
+<td>0,00028</td>
+</tr>
+<tr>
+<td>RQ2, α = 0,05</td>
+<td>B4</td>
+<td>gộp</td>
+<td>0,053 [0,022; 0,085]</td>
+<td>54,000</td>
+<td>0,00105</td>
+<td>0,00210</td>
+</tr>
+<tr>
+<td>RQ2, α = 0,1</td>
+<td>B0</td>
+<td>gộp</td>
+<td>0,030 [−0,003; 0,062]</td>
+<td>30,600</td>
+<td>0,07358</td>
+<td>0,08998</td>
+</tr>
+<tr>
+<td>RQ2, α = 0,1</td>
+<td>B1</td>
+<td>gộp</td>
+<td>0,163 [0,131; 0,196]</td>
+<td>165,400</td>
+<td>0,00001</td>
+<td>0,00005</td>
+</tr>
+<tr>
+<td>RQ2, α = 0,1</td>
+<td>B2</td>
+<td>gộp</td>
+<td>0,089 [0,046; 0,130]</td>
+<td>89,600</td>
+<td>0,00005</td>
+<td>0,00020</td>
+</tr>
+<tr>
+<td>RQ2, α = 0,1</td>
+<td>B3</td>
+<td>gộp</td>
+<td>0,049 [0,017; 0,081]</td>
+<td>49,600</td>
+<td>0,00328</td>
+<td>0,00984</td>
+</tr>
+<tr>
+<td>RQ2, α = 0,1</td>
+<td>B4</td>
+<td>gộp</td>
+<td>0,039 [0,001; 0,075]</td>
+<td>39,000</td>
+<td>0,04499</td>
+<td>0,08998</td>
+</tr>
+<tr>
+<td>RQ1, α = 0,05</td>
+<td>A1</td>
+<td>G3</td>
+<td>0,023 [0,001; 0,045]</td>
+<td>15,400</td>
+<td>0,04603</td>
+<td>0,05684</td>
+</tr>
+<tr>
+<td>RQ1, α = 0,05</td>
+<td>A2</td>
+<td>gộp</td>
+<td>0,022 [0,004; 0,039]</td>
+<td>21,800</td>
+<td>0,01683</td>
+<td>0,05049</td>
+</tr>
+<tr>
+<td>RQ1, α = 0,05</td>
+<td>A3</td>
+<td>gộp</td>
+<td>0,017 [0,002; 0,031]</td>
+<td>16,800</td>
+<td>0,02842</td>
+<td>0,05684</td>
+</tr>
+<tr>
+<td>RQ1, α = 0,05</td>
+<td>A4</td>
+<td>gộp</td>
+<td>0,033 [0,012; 0,054]</td>
+<td>33,200</td>
+<td>0,00282</td>
+<td>0,01128</td>
+</tr>
+<tr>
+<td>RQ1, α = 0,1</td>
+<td>A1</td>
+<td>G3</td>
+<td>0,013 [−0,013; 0,039]</td>
+<td>8,800</td>
+<td>0,33394</td>
+<td>1,00000</td>
+</tr>
+<tr>
+<td>RQ1, α = 0,1</td>
+<td>A2</td>
+<td>gộp</td>
+<td>0,006 [−0,014; 0,025]</td>
+<td>6,000</td>
+<td>0,56656</td>
+<td>1,00000</td>
+</tr>
+<tr>
+<td>RQ1, α = 0,1</td>
+<td>A3</td>
+<td>gộp</td>
+<td>0,006 [−0,011; 0,023]</td>
+<td>6,200</td>
+<td>0,50105</td>
+<td>1,00000</td>
+</tr>
+<tr>
+<td>RQ1, α = 0,1</td>
+<td>A4</td>
+<td>gộp</td>
+<td>0,018 [−0,002; 0,040]</td>
+<td>18,600</td>
+<td>0,08925</td>
+<td>0,35700</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Bảng 8. RQ1: tỷ lệ phát hiện và PFA theo trọng số task của M1 và bảy biến thể, ở phạm vi gộp và phạm vi G3</h3><h4>RQ1, α = 0,1</h4>
+<p>Nguồn: <code>results/p4-eval/20261022-201757_seed0/table.csv</code>. A1 được kiểm định trên phạm vi G3.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Biến thể</th>
+<th>phát hiện (gộp)</th>
+<th>PFA theo trọng số task (gộp)</th>
+<th>phát hiện (G3)</th>
+<th>PFA theo trọng số task (G3)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>0,276 ± 0,005 [0,238; 0,312]</td>
+<td>0,072 ± 0,002 [0,055; 0,089]</td>
+<td>0,278 ± 0,007 [0,236; 0,321]</td>
+<td>0,073 ± 0,002 [0,055; 0,092]</td>
+</tr>
+<tr>
+<td>A1</td>
+<td>0,277 ± 0,007 [0,240; 0,314]</td>
+<td>0,061 ± 0,002 [0,048; 0,076]</td>
+<td>0,265 ± 0,009 [0,224; 0,306]</td>
+<td>0,060 ± 0,004 [0,046; 0,077]</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>0,270 ± 0,014 [0,232; 0,308]</td>
+<td>0,073 ± 0,004 [0,057; 0,090]</td>
+<td>0,283 ± 0,010 [0,239; 0,328]</td>
+<td>0,075 ± 0,002 [0,056; 0,096]</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>0,270 ± 0,004 [0,231; 0,307]</td>
+<td>0,066 ± 0,004 [0,051; 0,082]</td>
+<td>0,259 ± 0,005 [0,217; 0,303]</td>
+<td>0,066 ± 0,005 [0,049; 0,084]</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>0,257 ± 0,010 [0,224; 0,289]</td>
+<td>0,065 ± 0,004 [0,050; 0,081]</td>
+<td>0,269 ± 0,012 [0,232; 0,307]</td>
+<td>0,066 ± 0,005 [0,050; 0,084]</td>
+</tr>
+<tr>
+<td>A1e</td>
+<td>0,286 ± 0,007 [0,249; 0,322]</td>
+<td>0,065 ± 0,005 [0,051; 0,081]</td>
+<td>0,267 ± 0,005 [0,225; 0,311]</td>
+<td>0,066 ± 0,007 [0,050; 0,084]</td>
+</tr>
+<tr>
+<td>A1t</td>
+<td>0,283 ± 0,009 [0,246; 0,321]</td>
+<td>0,059 ± 0,004 [0,046; 0,073]</td>
+<td>0,273 ± 0,008 [0,231; 0,317]</td>
+<td>0,060 ± 0,005 [0,045; 0,076]</td>
+</tr>
+<tr>
+<td>M1k</td>
+<td>0,329 ± 0,008 [0,293; 0,366]</td>
+<td>0,070 ± 0,004 [0,055; 0,086]</td>
+<td>0,334 ± 0,003 [0,292; 0,376]</td>
+<td>0,073 ± 0,004 [0,055; 0,091]</td>
+</tr>
+</tbody>
+</table></div>
+<h4>RQ1, α = 0,05</h4>
+<p>Nguồn: <code>results/p4-eval/20261022-201757_seed0/table.csv</code>. A1 được kiểm định trên phạm vi G3.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Biến thể</th>
+<th>phát hiện (gộp)</th>
+<th>PFA theo trọng số task (gộp)</th>
+<th>phát hiện (G3)</th>
+<th>PFA theo trọng số task (G3)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>0,191 ± 0,009 [0,158; 0,225]</td>
+<td>0,035 ± 0,003 [0,025; 0,046]</td>
+<td>0,221 ± 0,006 [0,181; 0,262]</td>
+<td>0,037 ± 0,003 [0,025; 0,052]</td>
+</tr>
+<tr>
+<td>A1</td>
+<td>0,172 ± 0,010 [0,142; 0,202]</td>
+<td>0,024 ± 0,003 [0,016; 0,033]</td>
+<td>0,198 ± 0,006 [0,162; 0,237]</td>
+<td>0,023 ± 0,001 [0,013; 0,034]</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>0,170 ± 0,005 [0,138; 0,202]</td>
+<td>0,029 ± 0,002 [0,020; 0,039]</td>
+<td>0,202 ± 0,008 [0,163; 0,242]</td>
+<td>0,035 ± 0,003 [0,022; 0,048]</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>0,175 ± 0,008 [0,142; 0,207]</td>
+<td>0,033 ± 0,003 [0,023; 0,044]</td>
+<td>0,204 ± 0,007 [0,167; 0,242]</td>
+<td>0,035 ± 0,004 [0,023; 0,049]</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>0,158 ± 0,007 [0,131; 0,186]</td>
+<td>0,030 ± 0,002 [0,020; 0,040]</td>
+<td>0,196 ± 0,010 [0,162; 0,231]</td>
+<td>0,032 ± 0,002 [0,020; 0,044]</td>
+</tr>
+<tr>
+<td>A1e</td>
+<td>0,174 ± 0,006 [0,143; 0,206]</td>
+<td>0,026 ± 0,003 [0,018; 0,035]</td>
+<td>0,204 ± 0,007 [0,166; 0,243]</td>
+<td>0,027 ± 0,004 [0,017; 0,039]</td>
+</tr>
+<tr>
+<td>A1t</td>
+<td>0,198 ± 0,004 [0,167; 0,231]</td>
+<td>0,026 ± 0,002 [0,018; 0,035]</td>
+<td>0,219 ± 0,006 [0,180; 0,259]</td>
+<td>0,028 ± 0,003 [0,017; 0,039]</td>
+</tr>
+<tr>
+<td>M1k</td>
+<td>0,220 ± 0,008 [0,188; 0,253]</td>
+<td>0,027 ± 0,003 [0,019; 0,036]</td>
+<td>0,243 ± 0,010 [0,202; 0,284]</td>
+<td>0,028 ± 0,003 [0,017; 0,041]</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Bảng 9. RQ3: cách (a), ngưỡng từ scaffold nguồn; cách (b), ngưỡng từ n task của scaffold đích</h3><h4>RQ3, cách (a): ngưỡng từ scaffold nguồn</h4>
+<p>Nguồn: <code>results/p4-eval/20261022-201757_seed0/table.csv</code>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Scaffold đích</th>
+<th>α = 0,1: PFA theo trọng số task</th>
+<th>α = 0,1: phát hiện</th>
+<th>α = 0,05: PFA theo trọng số task</th>
+<th>α = 0,05: phát hiện</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenHands</td>
+<td>0,012 ± 0,003 [0,005; 0,021]</td>
+<td>0,088 ± 0,008 [0,060; 0,119]</td>
+<td>0,000 ± 0,000 [0,000; 0,001]</td>
+<td>0,058 ± 0,004 [0,036; 0,082]</td>
+</tr>
+<tr>
+<td>SWE-agent</td>
+<td>0,089 ± 0,012 [0,038; 0,149]</td>
+<td>0,067 ± 0,000 [0,000; 0,200]</td>
+<td>0,040 ± 0,014 [0,011; 0,079]</td>
+<td>0,067 ± 0,000 [0,000; 0,200]</td>
+</tr>
+<tr>
+<td>Terminus2</td>
+<td>0,319 ± 0,019 [0,254; 0,387]</td>
+<td>0,401 ± 0,008 [0,341; 0,461]</td>
+<td>0,218 ± 0,014 [0,161; 0,278]</td>
+<td>0,352 ± 0,006 [0,289; 0,416]</td>
+</tr>
+<tr>
+<td>mini-SWE-agent</td>
+<td>0,146 ± 0,027 [0,106; 0,188]</td>
+<td>0,340 ± 0,028 [0,287; 0,392]</td>
+<td>0,053 ± 0,005 [0,028; 0,081]</td>
+<td>0,189 ± 0,014 [0,140; 0,242]</td>
+</tr>
+</tbody>
+</table></div>
+<h4>RQ3, cách (b): ngưỡng từ n task đích (trung bình ± độ lệch chuẩn qua 100 lần rút)</h4>
+<p>Nguồn: <code>results/p4-eval/20261022-201757_seed0/table.csv</code>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Scaffold đích</th>
+<th>n</th>
+<th>α = 0,1: PFA theo trọng số task</th>
+<th>α = 0,1: phát hiện</th>
+<th>α = 0,05: PFA theo trọng số task</th>
+<th>α = 0,05: phát hiện</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenHands</td>
+<td>20</td>
+<td>0,096 ± 0,033</td>
+<td>0,197 ± 0,028</td>
+<td>0,051 ± 0,022</td>
+<td>0,142 ± 0,027</td>
+</tr>
+<tr>
+<td>OpenHands</td>
+<td>50</td>
+<td>0,093 ± 0,019</td>
+<td>0,203 ± 0,018</td>
+<td>0,039 ± 0,008</td>
+<td>0,135 ± 0,015</td>
+</tr>
+<tr>
+<td>OpenHands</td>
+<td>100</td>
+<td>0,092 ± 0,014</td>
+<td>0,202 ± 0,011</td>
+<td>0,048 ± 0,007</td>
+<td>0,153 ± 0,009</td>
+</tr>
+<tr>
+<td>SWE-agent</td>
+<td>20</td>
+<td>0,074 ± 0,026</td>
+<td>0,069 ± 0,053</td>
+<td>0,040 ± 0,021</td>
+<td>0,022 ± 0,039</td>
+</tr>
+<tr>
+<td>Terminus2</td>
+<td>20</td>
+<td>0,097 ± 0,027</td>
+<td>0,203 ± 0,031</td>
+<td>0,048 ± 0,021</td>
+<td>0,135 ± 0,028</td>
+</tr>
+<tr>
+<td>mini-SWE-agent</td>
+<td>20</td>
+<td>0,081 ± 0,030</td>
+<td>0,209 ± 0,046</td>
+<td>0,041 ± 0,018</td>
+<td>0,116 ± 0,041</td>
+</tr>
+<tr>
+<td>mini-SWE-agent</td>
+<td>50</td>
+<td>0,072 ± 0,015</td>
+<td>0,223 ± 0,021</td>
+<td>0,031 ± 0,007</td>
+<td>0,097 ± 0,024</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Bảng 10. Tỷ lệ phát hiện và PFA đạt được khi mỗi phương pháp dùng ngưỡng oracle; chỉ mô tả</h3><h4>Phát hiện ở PFA khớp nhau (ngưỡng oracle trên run S của fold test), β = 0,1; chỉ mô tả</h4>
+<p>Nguồn: <code>results/p4-eval/20261022-201757_seed0/table.csv</code>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Phương pháp</th>
+<th>gộp: phát hiện</th>
+<th>gộp: PFA theo trọng số task</th>
+<th>OpenHands: phát hiện</th>
+<th>OpenHands: PFA theo trọng số task</th>
+<th>SWE-agent: phát hiện</th>
+<th>SWE-agent: PFA theo trọng số task</th>
+<th>Terminus2: phát hiện</th>
+<th>Terminus2: PFA theo trọng số task</th>
+<th>mini-SWE-agent: phát hiện</th>
+<th>mini-SWE-agent: PFA theo trọng số task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>0,323 ± 0,002</td>
+<td>0,075 ± 0,001</td>
+<td>0,341 ± 0,008</td>
+<td>0,097 ± 0,001</td>
+<td>0,080 ± 0,030</td>
+<td>0,074 ± 0,000</td>
+<td>0,280 ± 0,004</td>
+<td>0,085 ± 0,001</td>
+<td>0,350 ± 0,004</td>
+<td>0,093 ± 0,000</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>0,280 ± 0,000</td>
+<td>0,074 ± 0,000</td>
+<td>0,324 ± 0,000</td>
+<td>0,093 ± 0,000</td>
+<td>0,133 ± 0,000</td>
+<td>0,074 ± 0,000</td>
+<td>0,231 ± 0,000</td>
+<td>0,070 ± 0,000</td>
+<td>0,278 ± 0,000</td>
+<td>0,091 ± 0,000</td>
+</tr>
+<tr>
+<td>B0</td>
+<td>0,275 ± 0,001</td>
+<td>0,082 ± 0,000</td>
+<td>0,328 ± 0,002</td>
+<td>0,095 ± 0,000</td>
+<td>0,200 ± 0,000</td>
+<td>0,074 ± 0,000</td>
+<td>0,261 ± 0,002</td>
+<td>0,093 ± 0,000</td>
+<td>0,231 ± 0,003</td>
+<td>0,094 ± 0,000</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>0,128 ± 0,006</td>
+<td>0,088 ± 0,003</td>
+<td>0,185 ± 0,011</td>
+<td>0,093 ± 0,002</td>
+<td>0,280 ± 0,056</td>
+<td>0,074 ± 0,000</td>
+<td>0,116 ± 0,008</td>
+<td>0,087 ± 0,007</td>
+<td>0,069 ± 0,018</td>
+<td>0,089 ± 0,002</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>0,214 ± 0,001</td>
+<td>0,083 ± 0,000</td>
+<td>0,298 ± 0,000</td>
+<td>0,095 ± 0,000</td>
+<td>0,067 ± 0,000</td>
+<td>0,074 ± 0,000</td>
+<td>0,176 ± 0,002</td>
+<td>0,091 ± 0,001</td>
+<td>0,162 ± 0,002</td>
+<td>0,090 ± 0,000</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>0,260 ± 0,006</td>
+<td>0,077 ± 0,001</td>
+<td>0,373 ± 0,006</td>
+<td>0,094 ± 0,002</td>
+<td>0,307 ± 0,037</td>
+<td>0,074 ± 0,000</td>
+<td>0,268 ± 0,013</td>
+<td>0,089 ± 0,002</td>
+<td>0,127 ± 0,004</td>
+<td>0,089 ± 0,000</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>0,258 ± 0,001</td>
+<td>0,074 ± 0,000</td>
+<td>0,302 ± 0,001</td>
+<td>0,095 ± 0,000</td>
+<td>0,133 ± 0,000</td>
+<td>0,074 ± 0,000</td>
+<td>0,185 ± 0,002</td>
+<td>0,087 ± 0,001</td>
+<td>0,278 ± 0,002</td>
+<td>0,091 ± 0,001</td>
+</tr>
+</tbody>
+</table></div>
+<h4>Phát hiện ở PFA khớp nhau (ngưỡng oracle trên run S của fold test), β = 0,05; chỉ mô tả</h4>
+<p>Nguồn: <code>results/p4-eval/20261022-201757_seed0/table.csv</code>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Phương pháp</th>
+<th>gộp: phát hiện</th>
+<th>gộp: PFA theo trọng số task</th>
+<th>OpenHands: phát hiện</th>
+<th>OpenHands: PFA theo trọng số task</th>
+<th>SWE-agent: phát hiện</th>
+<th>SWE-agent: PFA theo trọng số task</th>
+<th>Terminus2: phát hiện</th>
+<th>Terminus2: PFA theo trọng số task</th>
+<th>mini-SWE-agent: phát hiện</th>
+<th>mini-SWE-agent: PFA theo trọng số task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>0,212 ± 0,002</td>
+<td>0,029 ± 0,001</td>
+<td>0,301 ± 0,003</td>
+<td>0,044 ± 0,001</td>
+<td>0,067 ± 0,000</td>
+<td>0,021 ± 0,000</td>
+<td>0,193 ± 0,007</td>
+<td>0,034 ± 0,002</td>
+<td>0,137 ± 0,003</td>
+<td>0,033 ± 0,001</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>0,214 ± 0,000</td>
+<td>0,031 ± 0,000</td>
+<td>0,247 ± 0,000</td>
+<td>0,045 ± 0,000</td>
+<td>0,067 ± 0,000</td>
+<td>0,021 ± 0,000</td>
+<td>0,168 ± 0,000</td>
+<td>0,040 ± 0,000</td>
+<td>0,225 ± 0,000</td>
+<td>0,033 ± 0,000</td>
+</tr>
+<tr>
+<td>B0</td>
+<td>0,202 ± 0,001</td>
+<td>0,038 ± 0,000</td>
+<td>0,262 ± 0,001</td>
+<td>0,047 ± 0,000</td>
+<td>0,133 ± 0,000</td>
+<td>0,021 ± 0,000</td>
+<td>0,181 ± 0,002</td>
+<td>0,038 ± 0,000</td>
+<td>0,157 ± 0,002</td>
+<td>0,034 ± 0,000</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>0,082 ± 0,005</td>
+<td>0,039 ± 0,004</td>
+<td>0,135 ± 0,003</td>
+<td>0,044 ± 0,002</td>
+<td>0,173 ± 0,037</td>
+<td>0,021 ± 0,000</td>
+<td>0,082 ± 0,009</td>
+<td>0,043 ± 0,004</td>
+<td>0,020 ± 0,008</td>
+<td>0,038 ± 0,002</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>0,163 ± 0,000</td>
+<td>0,034 ± 0,000</td>
+<td>0,255 ± 0,000</td>
+<td>0,044 ± 0,000</td>
+<td>0,000 ± 0,000</td>
+<td>0,021 ± 0,000</td>
+<td>0,139 ± 0,002</td>
+<td>0,044 ± 0,000</td>
+<td>0,089 ± 0,000</td>
+<td>0,034 ± 0,000</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>0,172 ± 0,005</td>
+<td>0,031 ± 0,001</td>
+<td>0,284 ± 0,009</td>
+<td>0,043 ± 0,001</td>
+<td>0,267 ± 0,000</td>
+<td>0,021 ± 0,000</td>
+<td>0,197 ± 0,010</td>
+<td>0,038 ± 0,003</td>
+<td>0,024 ± 0,002</td>
+<td>0,033 ± 0,000</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>0,183 ± 0,001</td>
+<td>0,031 ± 0,000</td>
+<td>0,225 ± 0,001</td>
+<td>0,046 ± 0,001</td>
+<td>0,067 ± 0,000</td>
+<td>0,021 ± 0,000</td>
+<td>0,135 ± 0,002</td>
+<td>0,038 ± 0,000</td>
+<td>0,183 ± 0,000</td>
+<td>0,034 ± 0,000</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Bảng 11. Độ trễ tính toán mỗi step của M1, gộp và theo scaffold; tách phần tính feature và phần chấm điểm</h3><h4>Độ trễ M1 (ms mỗi step)</h4>
+<p>Nguồn: <code>results/p4-latency/20261022-202514_seed0/table.csv</code>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Phạm vi</th>
+<th>Số step</th>
+<th>tổng p50</th>
+<th>tổng p95</th>
+<th>tổng p99</th>
+<th>feature p50</th>
+<th>feature p95</th>
+<th>feature p99</th>
+<th>chấm điểm p50</th>
+<th>chấm điểm p95</th>
+<th>chấm điểm p99</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gộp</td>
+<td>119.225</td>
+<td>1,06</td>
+<td>21,88</td>
+<td>40,95</td>
+<td>0,26</td>
+<td>20,90</td>
+<td>39,85</td>
+<td>0,59</td>
+<td>1,89</td>
+<td>2,48</td>
+</tr>
+<tr>
+<td>OpenHands</td>
+<td>49.070</td>
+<td>1,14</td>
+<td>25,20</td>
+<td>42,62</td>
+<td>0,26</td>
+<td>23,97</td>
+<td>41,54</td>
+<td>0,62</td>
+<td>1,96</td>
+<td>2,51</td>
+</tr>
+<tr>
+<td>SWE-agent</td>
+<td>4.616</td>
+<td>1,08</td>
+<td>39,58</td>
+<td>42,89</td>
+<td>0,29</td>
+<td>38,80</td>
+<td>41,72</td>
+<td>0,58</td>
+<td>1,78</td>
+<td>2,29</td>
+</tr>
+<tr>
+<td>Terminus2</td>
+<td>49.258</td>
+<td>0,92</td>
+<td>3,17</td>
+<td>23,86</td>
+<td>0,25</td>
+<td>1,34</td>
+<td>22,66</td>
+<td>0,56</td>
+<td>1,79</td>
+<td>2,50</td>
+</tr>
+<tr>
+<td>mini-SWE-agent</td>
+<td>16.281</td>
+<td>1,25</td>
+<td>22,27</td>
+<td>24,44</td>
+<td>0,32</td>
+<td>21,34</td>
+<td>23,27</td>
+<td>0,60</td>
+<td>1,89</td>
+<td>2,38</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Danh sách các ô mà phương pháp khác có số thuận chiều hơn M1 (mục 7.7)</h3><p>Phạm vi gộp</p>
+<ul>
+<li>α = 0,1, gộp, phát hiện-trong-0: M1 0,002; M2 0,004; B0 0,004; B2 0,007; B3 0,004; B4 0,004</li>
+<li>α = 0,1, gộp, phát hiện-trong-1: M1 0,004; M2 0,009; B0 0,009; B2 0,010; B3 0,008; B4 0,009</li>
+<li>α = 0,1, gộp, phát hiện-trong-3: M1 0,014; M2 0,019; B0 0,017; B1 0,020; B2 0,020; B3 0,018; B4 0,015</li>
+<li>α = 0,1, gộp, phát hiện-trong-5: M1 0,027; M2 0,029; B1 0,029; B2 0,039</li>
+<li>α = 0,1, gộp, phát hiện-trong-10: M1 0,088; M2 0,090</li>
+<li>α = 0,1, gộp, τ̂ ∈ G: M1 0,378; M2 0,387</li>
+<li>α = 0,1, gộp, |τ̂ − τ| = 0: M1 0,129; M2 0,164; B2 0,244</li>
+<li>α = 0,1, gộp, |τ̂ − τ| ≤ 1: M1 0,237; M2 0,278; B2 0,322</li>
+<li>α = 0,1, gộp, |τ̂ − τ| ≤ 3: M1 0,411; M2 0,436; B2 0,474</li>
+<li>α = 0,1, gộp, PFA theo run: M1 0,089; B0 0,087; B1 0,087; B1′ 0,007</li>
+<li>α = 0,1, gộp, PFA theo trọng số task: M1 0,072; B1′ 0,010</li>
+<li>α = 0,1, gộp, PFA trên S0: M1 0,067; M2 0,065; B0 0,066; B3 0,065; B1′ 0,002</li>
+<li>α = 0,1, gộp, báo sớm: M1 0,066; M2 0,062; B3 0,057; B1′ 0,003</li>
+<li>α = 0,1, gộp, trung vị độ trễ: M1 15,0; B1 13,9; B2 13,1</li>
+<li>α = 0,1, gộp, trung bình độ trễ: M1 23,6; M2 22,0; B2 21,7</li>
+<li>α = 0,05, gộp, phát hiện-trong-0: M1 0,002; B2 0,004</li>
+<li>α = 0,05, gộp, phát hiện-trong-3: M1 0,008; B2 0,012</li>
+<li>α = 0,05, gộp, phát hiện-trong-5: M1 0,013; M2 0,016; B2 0,017</li>
+<li>α = 0,05, gộp, τ̂ ∈ G: M1 0,332; M2 0,359</li>
+<li>α = 0,05, gộp, |τ̂ − τ| = 0: M1 0,120; M2 0,164; B2 0,177</li>
+<li>α = 0,05, gộp, |τ̂ − τ| ≤ 1: M1 0,207; M2 0,281; B2 0,249</li>
+<li>α = 0,05, gộp, |τ̂ − τ| ≤ 3: M1 0,358; M2 0,440; B2 0,402</li>
+<li>α = 0,05, gộp, PFA theo run: M1 0,043; B1 0,032; B2 0,042; B4 0,042; B1′ 0,007</li>
+<li>α = 0,05, gộp, PFA theo trọng số task: M1 0,035; B2 0,034; B3 0,034; B4 0,030; B1′ 0,010</li>
+<li>α = 0,05, gộp, PFA trên S0: M1 0,034; M2 0,031; B0 0,027; B1 0,025; B2 0,026; B3 0,032; B1′ 0,002</li>
+<li>α = 0,05, gộp, báo sớm: M1 0,030; M2 0,029; B1 0,029; B1′ 0,003</li>
+<li>α = 0,05, gộp, trung vị độ trễ: M1 21,5; M2 19,4; B2 19,5</li>
+<li>α = 0,05, gộp, trung bình độ trễ: M1 33,0; M2 28,9; B2 29,3</li>
+</ul>
+<p>Theo scaffold</p>
+<ul>
+<li>α = 0,1, OpenHands, phát hiện: M1 0,334; B0 0,335; B3 0,345</li>
+<li>α = 0,1, OpenHands, PFA theo trọng số task: M1 0,093; M2 0,086; B0 0,090; B3 0,087; B1′ 0,001</li>
+<li>α = 0,1, SWE-agent, phát hiện: M1 0,067; M2 0,200; B0 0,133; B1 0,187; B3 0,267</li>
+<li>α = 0,1, SWE-agent, PFA theo trọng số task: M1 0,066; B2 0,053; B3 0,051; B4 0,053; B1′ 0,000</li>
+<li>α = 0,1, Terminus2, phát hiện: M1 0,215; B0 0,224; B3 0,226</li>
+<li>α = 0,1, Terminus2, PFA theo trọng số task: M1 0,071; M2 0,056; B1′ 0,008</li>
+<li>α = 0,1, mini-SWE-agent, phát hiện: M1 0,272; M2 0,305</li>
+<li>α = 0,1, mini-SWE-agent, PFA theo trọng số task: M1 0,084; B0 0,081; B1 0,083; B2 0,083; B1′ 0,027</li>
+<li>α = 0,05, OpenHands, PFA theo trọng số task: M1 0,041; B4 0,039; B1′ 0,001</li>
+<li>α = 0,05, SWE-agent, phát hiện: M1 0,067; M2 0,133; B0 0,200; B1 0,093; B3 0,200</li>
+<li>α = 0,05, SWE-agent, PFA theo trọng số task: M1 0,038; M2 0,021; B0 0,021; B1 0,028; B2 0,011; B3 0,000; B4 0,011; B1′ 0,000</li>
+<li>α = 0,05, Terminus2, PFA theo trọng số task: M1 0,056; M2 0,038; B0 0,045; B1 0,028; B2 0,037; B4 0,048; B1′ 0,008</li>
+<li>α = 0,05, mini-SWE-agent, phát hiện: M1 0,131; M2 0,166</li>
+<li>α = 0,05, mini-SWE-agent, PFA theo trọng số task: M1 0,044; B1 0,033; B2 0,028; B3 0,033; B4 0,031; B1′ 0,027</li>
+</ul>
+<p>RQ1</p>
+<ul>
+<li>α = 0,1, gộp, phát hiện: M1 0,276; A1 0,277; A1e 0,286; A1t 0,283; M1k 0,329</li>
+<li>α = 0,1, gộp, PFA theo trọng số task: M1 0,072; A1 0,061; A3 0,066; A4 0,065; A1e 0,065; A1t 0,059; M1k 0,070</li>
+<li>α = 0,1, G3, phát hiện: M1 0,278; A2 0,283; M1k 0,334</li>
+<li>α = 0,1, G3, PFA theo trọng số task: M1 0,073; A1 0,060; A3 0,066; A4 0,066; A1e 0,066; A1t 0,060</li>
+<li>α = 0,05, gộp, phát hiện: M1 0,191; A1t 0,198; M1k 0,220</li>
+<li>α = 0,05, gộp, PFA theo trọng số task: M1 0,035; A1 0,024; A2 0,029; A3 0,033; A4 0,030; A1e 0,026; A1t 0,026; M1k 0,027</li>
+<li>α = 0,05, G3, phát hiện: M1 0,221; M1k 0,243</li>
+<li>α = 0,05, G3, PFA theo trọng số task: M1 0,037; A1 0,023; A2 0,035; A3 0,035; A4 0,032; A1e 0,027; A1t 0,028; M1k 0,028</li>
+</ul>
+<p>PFA khớp nhau</p>
+<ul>
+<li>β = 0,1, OpenHands, phát hiện: M1 0,341; B3 0,373</li>
+<li>β = 0,1, SWE-agent, phát hiện: M1 0,080; M2 0,133; B0 0,200; B1 0,280; B3 0,307; B4 0,133</li>
+<li>β = 0,05, gộp, phát hiện: M1 0,212; M2 0,214</li>
+<li>β = 0,05, SWE-agent, phát hiện: M1 0,067; B0 0,133; B1 0,173; B3 0,267</li>
+<li>β = 0,05, Terminus2, phát hiện: M1 0,193; B3 0,197</li>
+<li>β = 0,05, mini-SWE-agent, phát hiện: M1 0,137; M2 0,225; B0 0,157; B4 0,183</li>
+</ul>
+<p>EDD ghép cặp (M1 − baseline &gt; 0: M1 báo muộn hơn trên run cả hai cùng phát hiện)</p>
+<ul>
+<li>α = 0,05, Terminus2, M1 − B2: 9,5 ± 5,8</li>
+<li>α = 0,05, mini-SWE-agent, M1 − B1: 16,0 ± 0,0</li>
+<li>α = 0,1, Terminus2, M1 − B1: 12,7 ± 15,7</li>
+<li>α = 0,1, Terminus2, M1 − B2: 11,0 ± 2,5</li>
+<li>α = 0,1, gộp, M1 − B2: 0,9 ± 0,2</li>
+<li>α = 0,1, mini-SWE-agent, M1 − B1: 8,3 ± 1,0</li>
+<li>α = 0,1, mini-SWE-agent, M1 − B2: 1,3 ± 0,4</li>
+</ul>
+<h3>Bảng 12. Phân tích khám phá X1–X2, phạm vi gộp</h3><h4>Bảng 12. Phân tích khám phá X1–X2, phạm vi gộp</h4>
+<p>Nguồn: <code>results/p4-amend3-eval/20261026-113849_seed0/table.csv</code>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Phương pháp</th>
+<th>X1, α = 0,1: Δ tầng thấp</th>
+<th>X1, α = 0,1: Δ tầng giữa</th>
+<th>X2: A_trong</th>
+<th>X2: A_ngắn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>0,062 ± 0,012 [0,028; 0,098]</td>
+<td>0,267 ± 0,010 [0,204; 0,331]</td>
+<td>0,630 ± 0,005 [0,577; 0,684]</td>
+<td>0,330 ± 0,013 [0,259; 0,406]</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>0,074 ± 0,004 [0,037; 0,114]</td>
+<td>0,224 ± 0,009 [0,159; 0,288]</td>
+<td>0,594 ± 0,000 [0,541; 0,647]</td>
+<td>0,278 ± 0,000 [0,213; 0,344]</td>
+</tr>
+<tr>
+<td>B0</td>
+<td>0,000 ± 0,000 [0,000; 0,000]</td>
+<td>0,121 ± 0,005 [0,079; 0,165]</td>
+<td>0,598 ± 0,000 [0,543; 0,656]</td>
+<td>0,000 ± 0,000 [0,000; 0,000]</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>−0,010 ± 0,008 [−0,031; 0,011]</td>
+<td>0,042 ± 0,022 [0,002; 0,082]</td>
+<td>0,557 ± 0,000 [0,514; 0,600]</td>
+<td>0,466 ± 0,000 [0,411; 0,521]</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>0,060 ± 0,006 [0,027; 0,097]</td>
+<td>0,130 ± 0,018 [0,071; 0,190]</td>
+<td>0,613 ± 0,000 [0,563; 0,665]</td>
+<td>0,443 ± 0,000 [0,372; 0,516]</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>0,001 ± 0,006 [−0,019; 0,022]</td>
+<td>0,090 ± 0,007 [0,044; 0,138]</td>
+<td>0,616 ± 0,005 [0,556; 0,675]</td>
+<td>0,321 ± 0,013 [0,255; 0,391]</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>0,079 ± 0,006 [0,037; 0,123]</td>
+<td>0,190 ± 0,006 [0,136; 0,244]</td>
+<td>0,584 ± 0,000 [0,526; 0,645]</td>
+<td>0,180 ± 0,000 [0,120; 0,249]</td>
+</tr>
+<tr>
+<td>M1-out</td>
+<td>0,060 ± 0,014 [0,027; 0,095]</td>
+<td>0,235 ± 0,014 [0,172; 0,298]</td>
+<td>0,650 ± 0,007 [0,596; 0,703]</td>
+<td>0,374 ± 0,001 [0,301; 0,449]</td>
+</tr>
+</tbody>
+</table></div></div>
 
   <p class="footer" id="footer"></p>
 </div>
