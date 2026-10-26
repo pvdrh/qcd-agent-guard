@@ -1,7 +1,7 @@
 # Báo cáo số liệu amendment 3 — X1–X5
 
 - **Ngày:** 2026-10-26.
-- **Trạng thái:** CHỜ DUYỆT ở ⏸ D3 (plan `plans/2026-10-26-amendment-3.md`, Task 8). Bản thảo chưa được sửa.
+- **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-26 ở ⏸ D3 (quyết định #25). Bản thảo đã được sửa theo phương án A ở Task 9 và user duyệt ở ⏸ D4. Báo cáo giữ nguyên nội dung lúc D3; cách đọc G1 cho A_ngắn dưới 0,5 được thêm sau đó ở amendment 4 (`preregistration-part-b-amendment-4.md`, chốt ở commit `a20619f`).
 - **Căn cứ:**
   - amendment 3 của Phần B, `preregistration-part-b-amendment-3.md` (cùng thư mục), chốt ở commit `4c7adb3`;
   - thiết kế `design.md` (cùng thư mục, quyết định #24);
@@ -94,7 +94,7 @@ Theo scaffold, có 6 ô ở tầng thấp hoặc tầng giữa mà điểm ướ
 - SWE-agent, tầng giữa, α = 0,05: M1 −0,040 [−0,102; 0,000], B0 0,000 [0,000; 0,000]; 50 run S, 5 run F⁺
 - Terminus2, tầng thấp, α = 0,05: M1 0,000 [0,000; 0,000], B0 0,000 [0,000; 0,000]; 131 run S, 64 run F⁺
 
-Ở 10 ô còn lại (4 scaffold × 2 tầng × 2 mức α), điểm ước lượng Δ_tầng của M1 lớn hơn của B0. Amendment không khai báo cách đọc riêng cho từng scaffold, nên báo cáo chỉ liệt kê các ô này.
+Ở 10 ô còn lại, trong 16 ô (4 scaffold × 2 tầng × 2 mức α), điểm ước lượng Δ_tầng của M1 lớn hơn của B0. Amendment không khai báo cách đọc riêng cho từng scaffold, nên báo cáo chỉ liệt kê các ô này.
 
 > Ở tầng cao, trung vị T của F⁺ lớn hơn của S (82 so với 65), nên vẫn lẫn độ dài.
 
