@@ -486,6 +486,39 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 
 ---
 
+## #24 — Dừng bản arXiv v1 để thêm amendment 3 (phân tích khám phá X1–X5) (2026-10-26)
+
+- **Căn cứ:**
+  - Đánh giá của Claude ngày 2026-10-26 cho câu hỏi "kết quả này đã đủ để viết báo chưa". Kết luận: đủ cho arXiv v1. Với tạp chí, câu phản biện dễ bị tấn công nhất là tín hiệu của M1 có thể đến từ độ dài run hoặc độ khó task, và bài chưa có số để trả lời câu này.
+  - Các câu "chưa" ở bản Việt đã duyệt: mục 8.2 và 9.2.
+  - Thiết kế `docs/2026-10-26-amendment-3/design.md` và amendment 3 (bản nháp) cùng thư mục.
+- **Quyết định** (user chọn qua AskUserQuestion, ngày 2026-10-26):
+  1. Dừng bản v1 sau Task 17, bước 2 của plan arXiv. Phần bổ sung được gộp vào v1.
+  2. Phạm vi: user để Claude đề xuất, rồi duyệt X1–X5:
+     - X1: báo động trên run S theo tầng độ dài;
+     - X2: AUROC trong nhóm (model, task);
+     - X3: đối chứng τ giả cho độ nhạy 6;
+     - X4: dịch τ ±1–3 step;
+     - X5: biến thể M1-out, train bằng nhãn kết cục run.
+     
+     Không làm X6 (hiệu chỉnh theo scaffold × nhóm task).
+  3. M1-out được tune theo mục tiêu không dùng τ.
+  4. P5 (plugin và RQ4) không vào v1; để cho v2 và bản tạp chí.
+  5. Thiết kế amendment 3 trước, P5 sau.
+- **Phương án đã cân nhắc:**
+  - (1) Đăng v1 trước, đưa phần bổ sung vào v2. Đây là phương án Claude khuyến nghị.
+  - (1b) Chạy song song nhưng v1 không gồm phần bổ sung. Phương án này bị loại vì khi đăng, v1 sẽ ghi "chưa tính" cho những số đã có.
+  - (3) Tune M1-out theo cùng mục tiêu τ như M1.
+  - (4) v1 chờ xong P5.
+- **Thay thế một phần:** #21, điểm 1 (phạm vi v1) và điểm 3 ("không có amendment 3, không chạy thêm thực nghiệm"). Ngoại lệ chỉ gồm amendment 3 và ba run của thiết kế này.
+- **Hệ quả:**
+  - Plan arXiv `plans/2026-10-23-arxiv-v1.md` tạm dừng sau Task 17, bước 2. Bước 3 (user tự tra citation) vẫn làm được song song.
+  - Task 18–21 chờ plan `plans/2026-10-26-amendment-3.md`. Plan này viết sau khi user duyệt thiết kế.
+  - User phải duyệt lại các chương có sửa.
+  - Mọi phân tích X1–X5 là khám phá sau khi mở fold test. Bài báo cáo chúng tách khỏi kết quả theo đăng ký, kể cả khi bất lợi cho M1.
+
+---
+
 ## Đang chờ quyết định (chưa đánh số)
 
 - **Q5 — Tạp chí cụ thể:** quyết sau, khi có kết quả sơ bộ (user, 2026-10-20). Tạm thời viết plan theo chuẩn tạp chí SE chung.
