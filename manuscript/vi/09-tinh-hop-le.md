@@ -19,6 +19,7 @@ Mỗi mục nêu đe dọa, cách bài đã giảm nếu có, và phần còn l�
 ## 9.2 Tính hợp lệ cấu trúc (construct validity)
 
 Đe dọa ở đây là các đại lượng không đo đúng khái niệm cần đo.
+Các phân tích X1–X5 nhắc ở mục này là khám phá, đăng ký sau khi mở fold test (mục 7.8).
 
 - τ là định nghĩa vận hành (mục 4.2), và độ tin cậy của nó chưa được đo: theo tác giả CodeTracer, 15% trajectory được gán đôi, với κ = 0,73 trên nhãn error-critical step [@li2026codetracer, tr. 3]; 13/33 nhóm dòng manifest cùng nội dung trajectory được gán khác nhau (mục 6.1).
   Theo tác giả LongRCA Bench, trên một bộ nhãn theo step khác, các cặp người gán chỉ khớp chính xác 40,3% về step [@zhang2026longrca, tr. 4]; bài không đo độ khớp này cho τ.
@@ -26,11 +27,14 @@ Mỗi mục nêu đe dọa, cách bài đã giảm nếu có, và phần còn l�
   Bài chưa đối chiếu τ với nhãn của Traverse, vì bộ dữ liệu này chưa có link công bố khi viết bài.
   Theo Executable Prefix Values, nhãn lỗi đầu tiên, do LLM hay do một người gán, nhiều khi không trùng step mà xác suất thành công giảm [@shen2026prefixvalues, tr. 1, 5]; bài không đo độ lệch này cho τ.
   Phép ghép với nhãn của Failure as a Process chỉ kiểm khớp chỉ số step ở OpenHands (mục 8.3).
-  Sai số nhỏ của τ có thể ảnh hưởng tới báo sớm, độ trễ và định vị nhiều hơn tới tỷ lệ phát hiện, vì phần lớn báo động đến muộn so với τ; bài chưa có phân tích độ nhạy với τ dịch đi vài step.
-- Bài chưa đo giá trị của nhãn τ so với nhãn kết cục run (mục 3.5).
+  Sai số nhỏ của τ có thể ảnh hưởng tới báo sớm, độ trễ và định vị nhiều hơn tới tỷ lệ phát hiện, vì phần lớn báo động đến muộn so với τ.
+  X4 dịch τ từ d = −3 tới d = +3: ở α = 0,1, báo sớm của M1 đi từ 0,054 [0,037; 0,072] tới 0,077 [0,058; 0,097], và phát hiện-trong-3 từ 0,015 [0,009; 0,022] tới 0,034 [0,024; 0,045]; X4 không mô hình hóa nhiễu nhãn ngẫu nhiên và không train lại trên τ đã dịch.
+- Giá trị của nhãn τ so với nhãn kết cục run chỉ được xét qua X5, biến thể M1-out (mục 3.5).
   Nhãn train của M1 (y = 1 chỉ trên run F⁺, từ τ) và định nghĩa báo động giả (mọi báo động trên run S) đều phụ thuộc kết cục run, và quy trình gán nhãn khác nhau giữa run thành công và run thất bại (mục 2.3).
   Ở P0, 35% run `solved` có ít nhất một step `incorrect`, trên quần thể trước amendment 1 của Phần A (báo cáo P0).
-  Vì vậy bài chưa tách được việc M1 phát hiện thay đổi tại τ khỏi việc dự đoán run sẽ thất bại: trên run F⁰, M1 báo động ở 0,210 số run, so với 0,260 của B0 (Bảng A10), và một biến thể cùng pipeline train bằng nhãn kết cục run chưa được chạy.
+  Vì vậy bài chưa tách được việc M1 phát hiện thay đổi tại τ khỏi việc dự đoán run sẽ thất bại: trên run F⁰, M1 báo động ở 0,210 số run, so với 0,260 của B0 (Bảng A10).
+  Đối chứng X3 không tách được thay đổi tại τ khỏi xu hướng của ℓ trong run thất bại (D = 0,075 [−0,064; 0,215]), và không phân biệt được một bước nhảy tại τ với một xu hướng tăng nhanh dần gần τ.
+  Hiệu tỷ lệ phát hiện M1 − M1-out là 0,013 [−0,008; 0,033] ở α = 0,1 và 0,027 [0,011; 0,043] ở α = 0,05; so sánh này nghiêng về M1 theo cấu tạo, nên hiệu không quy riêng được cho nhãn τ; hiệu còn gộp tác động của nhãn train với của mục tiêu tune.
 - Endpoint chính không phạt độ trễ: ở α = 0,1, phát hiện-trong-3 chỉ là 0,014–0,020 với M1, M2 và B0–B4 (mục 4.5, mục 8.1).
   Endpoint còn tính báo động ở step cuối là phát hiện, và loại run F⁰ khỏi cả tỷ lệ phát hiện lẫn PFA; hai lựa chọn này lệch so sánh theo hai chiều ngược nhau.
   Trên run phát hiện, tỷ lệ báo động ở step cuối là 0,182 với B3 so với 0,037 với M1, còn trên F⁰, B0 báo động ở 0,260 so với 0,210 của M1 (Bảng A10).
@@ -38,10 +42,11 @@ Mỗi mục nêu đe dọa, cách bài đã giảm nếu có, và phần còn l�
 - PFA theo run được báo cáo nhưng không có đảm bảo; đại lượng được đảm bảo là PFA theo trọng số task (mục 4.3).
 - F1 theo README có trần thấp (mục 7.5); A4 khác M1 cả ở phần chặn ±c ở hai outer fold và có PFA thực đạt thấp hơn, nên không tách riêng được phần cộng dồn (mục 7.2).
 - Bài toán không thỏa các điều kiện của kết quả tối ưu cho CUSUM [@lorden1971; @moustakides1986] (mục 2.1), và ℓ_k chỉ xấp xỉ tỷ số log-likelihood (LLR) (mục 5.3).
-- Một phần tín hiệu của M1 gắn với độ dài run, và bài không đo khả năng phân biệt giữa các run của cùng một task, chỉ số mà Disentangling khuyến nghị [@esfandyaridoulabi2026disentangling, tr. 17] (mục 8.2).
+- Một phần tín hiệu của M1 gắn với độ dài run (mục 8.2).
+  Khả năng phân biệt giữa các run của cùng một task, chỉ số mà Disentangling khuyến nghị [@esfandyaridoulabi2026disentangling, tr. 17], chỉ được đo qua X2: trong một nhóm (scaffold, task), model thay đổi; chỉ có 493 cặp, nên CI rộng; SWE-agent không có nhóm nào.
   Tỷ lệ phát hiện tăng theo độ dài run có thể một phần vì run dài có nhiều step sau τ hơn để thống kê vượt ngưỡng; phân bố vị trí báo động cũng chịu ảnh hưởng của việc cộng dồn.
   Bài chưa tách được phần do tín hiệu và phần do các cơ chế này.
-  Các feature khoảng cách bị chặn ở 50, lớn hơn trung vị độ dài run, nên vẫn mang một phần thông tin thời gian (mục 5.2); độ nhạy 5a chỉ nhìn vế F⁺, và độ nhạy 6 chưa có đối chứng tại một τ giả (mục 8.2).
+  Các feature khoảng cách bị chặn ở 50, lớn hơn trung vị độ dài run, nên vẫn mang một phần thông tin thời gian (mục 5.2); X1 xét cả vế S nhưng chỉ so điểm ước lượng của Δ_tầng, độ dài vẫn thay đổi trong mỗi tầng, và ở tầng cao vẫn lẫn độ dài.
 - B4 là bản cài lại và lệch số công bố; phép đối chiếu không có tiêu chí đạt, vì bài gốc thiếu công thức và bảng ánh xạ lệnh [@cho2026] (mục 6.3).
   B3 chạy code gốc của Dubey nhưng thiếu ba thành phần của telemetry đầy đủ: token-surprisal, log latency và kênh content-grounding g [@dubey2026, tr. 4].
   Theo tác giả, bỏ token-surprisal trong bốn corpus có kênh này không đổi AUROC (+0,000), latency bị loại khỏi cấu hình phát hành, còn kênh g nâng tỷ lệ phát hiện lỗi nội dung, gộp các corpus, từ 0,28 lên 0,59 [@dubey2026, tr. 1, 5, 12]; vì vậy B3 có thể yếu hơn cấu hình mạnh nhất của tác giả.
@@ -83,7 +88,7 @@ Mỗi mục nêu đe dọa, cách bài đã giảm nếu có, và phần còn l�
 
 ## 9.5 Sai lệch so với pre-registration và thay đổi sau khi mở fold test
 
-Bảng 5 (mục 6.9) liệt kê mọi sai lệch, theo thứ tự thời gian; không có amendment 3, và M1 không được sửa sau khi thấy kết quả trên fold test.
-Bốn thay đổi xảy ra sau khi đã mở fold test ở E1 là bốn dòng cuối của bảng: bản sửa `render_report.py`, một lỗi code không làm đổi số nào; tiêu chí của danh sách ở mục 7.7, chọn sau khi thấy E1 và chỉ là phần trình bày (#19); việc để RQ4 cho bản sau (#21); và run mô tả dữ liệu cho chương 06, không đọc kết quả của phương pháp nào (#22).
+Bảng 5 (mục 6.9) liệt kê mọi sai lệch, theo thứ tự thời gian; M1 không được sửa sau khi thấy kết quả trên fold test.
+Bảy thay đổi xảy ra sau khi đã mở fold test ở E1 là bảy dòng cuối của bảng: bản sửa `render_report.py`, một lỗi code không làm đổi số nào; tiêu chí của danh sách ở mục 7.7, chọn sau khi thấy E1 và chỉ là phần trình bày (#19); việc để RQ4 cho bản sau (#21); run mô tả dữ liệu cho chương 06, không đọc kết quả của phương pháp nào (#22); amendment 3, các phân tích khám phá X1–X5 đăng ký sau khi mở fold test (#24); việc mở rộng tiêu chí của mục 7.7 sang metric X, chọn sau khi thấy E3 và chỉ là phần trình bày; và amendment 4, cách đọc G1 cho A_ngắn, đăng ký sau khi đã thấy số (#25).
 
 Chương 10 phát biểu kết luận trong phạm vi các giới hạn trên.

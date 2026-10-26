@@ -115,6 +115,7 @@ PDF của tài liệu tham khảo để trong `paper/`. Thư mục này đã git
 
 - **Nguồn được phép:**
   - `table.csv` và `params.json` của mọi run `results/p3-*`, `results/p4-*` có `code_dirty: false`: 10 run, gồm E1 `results/p4-eval/20261022-201757_seed0` và E2 `results/p4-latency/20261022-202514_seed0` (mở rộng khi lập plan; bản đầu chỉ gồm các run ở báo cáo P4 §1.1);
+  - thêm ngày 2026-10-26 (#24, #25): ba run của amendment 3, gồm run đánh giá E3 `results/p4-amend3-eval/20261026-113849_seed0` (khóa `am3` của `check_numbers.py`), run tune T1 `results/p4-amend3-tune/20261026-113502_seed0` và run final T2 `results/p4-amend3-final/20261026-113626_seed0`; cùng mẫu đường dẫn `results/p4-*` nên script tự nhận;
   - `report.md`, `bang-chinh.md`, `phu-luc.md`;
   - data card P1;
   - pre-registration Phần A (kèm amendment 1) và Phần B (kèm amendment 1, 2), cho số của thủ tục (thêm khi lập plan);

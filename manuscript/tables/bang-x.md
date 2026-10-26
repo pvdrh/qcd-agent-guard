@@ -1,4 +1,4 @@
-### Bảng 13. Phân tích khám phá X1–X2, phạm vi gộp
+### Bảng 12. Phân tích khám phá X1–X2, phạm vi gộp
 
 Nguồn: `results/p4-amend3-eval/20261026-113849_seed0/table.csv`.
 

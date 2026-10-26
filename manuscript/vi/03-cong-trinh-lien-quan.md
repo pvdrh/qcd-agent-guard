@@ -145,4 +145,4 @@ Bảng 1. Định vị theo sáu tiêu chí (viết tay từ các ghi chú đọ
   EarlyEval gần bài nhất về miền, scaffold và mô hình: cùng họ SWE-bench (EarlyEval dùng SWE-bench Verified) và TerminalBench, ba trong bốn scaffold trùng nhau, và cũng dùng LightGBM [@shi2026earlyeval, tr. 4–6]; khác biệt nằm ở đích là kết cục run và ở việc không có đảm bảo báo động giả.
   CURA và PrefixGuard có đảm bảo báo động giả nhưng khác miền hoặc nhãn đích (Bảng 1).
 - Monitoring Web Agents gần bài nhất về thiết kế đánh giá: chỉ tính phát hiện khi điểm cắt nằm tại hoặc sau k*, và tính tỷ lệ cắt nhầm theo run trên run thành công [@pan2026webagents, tr. 6]; khác biệt là k* do LLM gán, miền web và không có đảm bảo.
-- Bài chưa đo giá trị của nhãn τ so với nhãn kết cục run: mọi phương pháp trong bài đều được đánh giá theo τ.
+- Mọi phương pháp trong bài đều được đánh giá theo τ; giá trị của nhãn τ so với nhãn kết cục run chỉ được xét qua M1-out, biến thể train bằng nhãn kết cục run, trong phân tích khám phá đăng ký sau khi mở fold test; hiệu tỷ lệ phát hiện so với M1-out không quy riêng được cho nhãn τ, vì so sánh nghiêng về M1 theo cấu tạo (mục 7.8).

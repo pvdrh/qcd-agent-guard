@@ -1476,3 +1476,187 @@ Câu trả lời nguyên văn qua AskUserQuestion ngày 2026-10-26:
 - "Với X2, A_ngắn = 0,330 (dưới 0,5) nhưng amendment không khai báo cách đọc cho trường hợp này. Xử lý thế nào?" → "Viết amendment 4".
 - "Nếu thêm câu đề xuất, tóm tắt sẽ thành 329 từ, vượt giới hạn 300. Xử lý thế nào?" → "Cắt chỗ khác (Recommended)".
 - "Bạn có duyệt báo cáo số liệu và các điểm mặc định nêu ở trên (đánh số bảng, Bảng A21, vị trí danh sách ô bất lợi, bảng X1 theo scaffold) không?" → "Duyệt".
+
+### Review 3 vòng (Task 9)
+
+Phạm vi: các mục đã sửa theo báo cáo amendment 3 mục 9.2, phương án A, cùng các điểm của #25. Bản sửa chưa qua review độc lập (bước 4) và chưa được user duyệt (⏸ D4).
+
+**Đã sửa:**
+
+- tóm tắt;
+- chương 01: mục 1.3 (đóng góp 3), 1.4, 1.5;
+- chương 03: gạch cuối mục 3.5;
+- chương 06: mục 6.6, 6.9;
+- chương 07: dòng mở đầu và mục 7.8 (mới);
+- chương 08: mục 8.2, 8.3, 8.4 (đánh số bảng);
+- chương 09: mục 9.2, 9.5;
+- chương 10;
+- phụ lục: dòng 3, 4, mục F, mục G mới;
+- `claims.md`; `citations.md` (Bảng 12 của chương 08 thành Bảng 13);
+- `make_tables.py`; `tests/test_manuscript.py`;
+- `docs/2026-10-22-arxiv-prep/design.md` §5.2.
+
+#### Vòng 1 — Đúng/sai, có bằng chứng
+
+| Mục | Kết quả | Bằng chứng |
+|---|---|---|
+| Kiểm số | `lỗi: 0`; citation chưa xác minh: 42, không đổi; run nguồn: 14; claim: 259 (thêm 38). | `python -I -X utf8 manuscript/scripts/check_numbers.py`. Mọi giá trị kèm CI ở các mục đã sửa khớp một bộ (giá trị, lo, hi) của E3 hoặc E1. |
+| Claim | Số mới ở tóm tắt, mục 1.4 và chương 10 (0,013 [−0,008; 0,033]) ghim vào hàng `x5`, `delta_detect`, `ref=M1out`, α = 0,1 của E3. Thêm claim cho các số chính của mục 7.8, 8.2, 9.2. | Lần chạy đầu báo 9 lỗi "phải có claim", vì mẫu claim chứa "ở α = 0,1" mà `check_numbers.py` xóa cụm α trước khi so. Đã bỏ cụm α khỏi mẫu. Claim của 0,235 (mục 7.8) bị claim kề bên dùng mất chữ "và"; đã đổi mẫu thành "{mean}; D của M1-out". |
+| Số yếu trên dòng đã sửa | Khớp hết. | Xem danh sách dưới bảng. |
+| Sự kiện, kiểm lại trên E3 | Khớp. | Xem danh sách dưới bảng. |
+| Bảng sinh lại | Khớp. | `python -I -X utf8 manuscript/scripts/make_tables.py`. `git diff --stat manuscript/tables` có `bang-x.md` (tiêu đề Bảng 13 thành Bảng 12), `pl-cau-hinh.md` (thêm 5 hàng M1-out, nguồn thêm run T1) và tệp mới `pl-x-thuan-chieu.md`. |
+| Test | 306 passed, 0 failed. | `.superpowers/sdd/2026-10-26-amendment-3/pytest-t9.txt`. Xem chi tiết dưới bảng. |
+| Trích dẫn | Không thêm khóa. Khóa `esfandyaridoulabi2026disentangling` giữ nguyên ở mục 8.2 và 9.2. | `check_numbers.py`: 0 lỗi khóa trích dẫn. |
+| Overclaim | Không có câu nào nói M1 thắng hay tốt hơn. Mọi câu kết luận về X là câu cách đọc của amendment 3, hoặc cách đọc G1 kèm nhãn "đăng ký sau khi đã thấy số". | Grep các dòng thêm vào: không có "tốt hơn", "vượt trội", "thắng", "ưu thế", "chứng minh". Câu "Ưu thế gộp" cũ của tóm tắt đổi thành "Chênh lệch gộp". |
+| Số tự chạy hay minh họa | Mọi số lấy từ E1, E3, T1. Không có số minh họa. | — |
+
+Số yếu trên dòng đã sửa, đối chiếu tay:
+
+- 0,000 và 0,121: Δ_tầng của B0 ở α = 0,1 (E3, `x1`).
+- 16 = 4 scaffold × 2 tầng × 2 mức α.
+- 65 và 82: hàng `median_T`, tầng cao.
+- 493 và 194: `n_pairs_within` và `n_pairs_short`.
+- 352 và 839: `n_kept` và `n_fixed` của E3, khớp amendment 3.
+- 0,018–0,022 và 0,014–0,018: min–max của `delta_detect_d*` ở hai mức α.
+- 0,235: `f0_alarm` của M1-out.
+- 10: cửa sổ lùi 10 step (F4.2).
+- 13, 14, 15: số dòng của Bảng 5.
+- 14 run nguồn: số dòng của `pl-moi-truong.md`.
+- 0,5: ngưỡng của F3.8 và G1.
+- 0,210, 0,260, 50 và 95 thuộc câu cũ, không đổi.
+
+Sự kiện kiểm lại bằng script đọc `table.csv` của E3:
+
+- 6/16 ô theo scaffold có Δ_tầng của M1 không lớn hơn của B0: một ô hòa ở Terminus2, một ô OpenHands, bốn ô SWE-agent.
+- CI của D chứa 0 ở cả 15 ô.
+- Hiệu tại τ giả trên S có cận dưới lớn hơn 0 ở cả 15 ô.
+- A_ngắn lớn nhất là 0,466, của B1.
+- Commit `4c7adb3` là commit chốt amendment 3, lúc 10:37:51 ngày 2026-10-26.
+
+Test:
+
+- Hai test mới thất bại trước khi sửa code:
+  - `test_x_favourable_list_is_the_list_of_the_amendment_3_report`: `AttributeError: ... no attribute 'x_favourable'`;
+  - phần M1-out của `test_config_table_reads_the_configuration_selected_at_each_outer_fold`: `KeyError: ('M1-out, outer 0', 'c')`.
+- Danh sách ở phụ lục G có 75 dòng, trùng từng dòng với báo cáo amendment 3, mục 8.
+
+Số từ (đếm bằng `wc -w`, trước → sau):
+
+| Mục | Ngân sách | Trước → sau |
+|---|---|---|
+| Tóm tắt (dòng 3–13 sau khi sửa) | ≤ 300 | 298 → 299 |
+| 1.3 | không ghi | 338 → 365 |
+| 1.4 | ≤ 60 | 542 → 583 (+41; hai câu mới 66 từ, thay một vế 27 từ) |
+| 1.5 | không ghi | 119 → 126 |
+| 3.5 | không ghi | 1.038 → 1.086 |
+| 6.6 | ≤ 120 | 401 → 524 (đoạn mới 125 từ, gồm 5 dấu gạch đầu dòng) |
+| 6.9 | 1 dòng | 783 → 1.000 (3 dòng Bảng 5, 2 gạch mốc thời gian, sửa 1 câu) |
+| 7 (mở đầu) | — | 74 → 90 |
+| 7.8 | ≤ 700 | 0 → 765 |
+| 8.2 | ≤ +200 | 487 → 698 (+211) |
+| 8.3 | ≤ 60 | 260 → 321 (+61) |
+| 9.2 | ≤ +150 | 1.015 → 1.195 (+180) |
+| 9.5 | 1 câu | 134 → 182 (+48, vẫn một câu) |
+| 10 | ≤ 60 | 637 → 690 (+53) |
+| Phụ lục | — | mở đầu 134 → 148; F 131 → 137; G mới 401 |
+
+#### Vòng 2 — Thẩm định cách làm
+
+- **Nhất quán với quyết định:**
+  - #24: mọi kết quả X mang nhãn "khám phá, đăng ký sau khi mở fold test"; X5 chỉ mô tả; không có kiểm định.
+  - #25, phương án A:
+    - giữ đóng góp 1–2 của mục 1.3;
+    - X3 và X5 vào mục 9.2 như giới hạn, bằng câu cách đọc F4.6 và F6.7.
+  - #25, amendment 4:
+    - G1 dùng ở mục 7.8 và 8.2, kèm nhãn "đăng ký sau khi đã thấy số";
+    - mục 6.9 và 9.5 có dòng amendment 4.
+  - #25, tóm tắt: 299 từ.
+  - #25, bốn điểm mặc định đã làm: đánh số bảng, Bảng A21, danh sách ô ở mục 7.8 và phụ lục G, bảng X1 theo scaffold trong Bảng A22.
+  - Amendment 3, "Tính chất": kết quả báo ở mục riêng (7.8), tách khỏi kết quả theo đăng ký.
+- **Mục 7.8 tách khỏi kết quả theo đăng ký:**
+  - tiêu đề riêng;
+  - câu mở đầu chương 07 nói mục 7.8 báo riêng phân tích khám phá;
+  - Bảng 5 thêm dòng 13–15;
+  - không câu nào của mục 7.1–7.7 bị sửa.
+- **Không đổi kết quả đã đăng ký:**
+  - Mọi số của E1, E2 giữ nguyên; mục 8.1 không đổi.
+  - Các câu "chưa" mà X1–X5 đã trả lời được thay ở:
+    - tóm tắt, mục 1.4, chương 03;
+    - mục 8.2 (ba câu);
+    - mục 9.2 (dòng 29, 30, 33, 41, 44), mục 9.5;
+    - chương 10 (dòng 23, 28, 29).
+  - Câu "bài chưa tách được việc M1 phát hiện thay đổi tại τ khỏi việc dự đoán run sẽ thất bại" ở mục 9.2 được giữ theo phương án A, kèm số X3 và X5.
+- **Cách áp câu cách đọc:**
+  - F2.5: chỉ so điểm ước lượng của phạm vi gộp, ghi rõ ở mục 7.8, 8.2 và 9.2.
+  - F3.8: A_ngắn nhỏ hơn 0,5 nên dùng G1 của amendment 4, kèm nhãn.
+  - F4.6: câu thứ ba (hiệu gần 0) không dùng, vì mọi hiệu trên S có cận dưới CI lớn hơn 0.
+  - F5.6: có ở mục 7.8, 8.3 và 9.2.
+  - F6.7: mọi chỗ nêu kết luận "không quy riêng được cho nhãn τ" đều giữ lý do "so sánh nghiêng về M1 theo cấu tạo".
+- **Các điểm mang từ review Task 8:**
+  - 6 ô X1 theo scaffold được gọi là "M1 không lớn hơn B0", kèm một ô hòa và bốn ô SWE-agent có 5 run F⁺.
+  - Câu tầng cao "vẫn lẫn độ dài" có ở mục 7.8, 8.2 và 9.2.
+  - Cách gọi xu hướng:
+    - "xu hướng của ℓ" ở mục 7.8, 8.2, 9.2;
+    - "xu hướng của điểm" ở tóm tắt;
+    - "xu hướng của điểm theo step ℓ" ở mục 1.4 và chương 10, nơi ℓ chưa được định nghĩa.
+  - Phụ lục G nêu tên các metric bị loại theo danh sách của mục 7.7: IQR của độ trễ, T − a, a = T.
+- **Ngoài danh sách tệp của brief:**
+  - Chương 03, gạch cuối mục 3.5: báo cáo mục 9.2 liệt kê chỗ này cho phương án A, nên đã sửa.
+  - `citations.md`: hai chỗ "Bảng 12" của chương 08 đổi thành "Bảng 13", theo tiền lệ C01.
+- **Có cách đơn giản hơn không:**
+  - Bảng ở phụ lục G là danh sách sinh bằng script, như `bang-thuan-chieu.md`.
+  - `config_table` đọc được run T1 mà không cần sửa cách đọc `params.json`; chỉ thêm M1-out vào nhóm biến thể LightGBM.
+
+#### Vòng 3 — Phản biện
+
+- **Câu hỏi khó nhất cho mục 7.8:** "X1 nói M1 tách run F⁺ khỏi run S trong cùng mức độ dài, còn X2 cho A_ngắn = 0,330. Hai kết quả có mâu thuẫn không?"
+  - Hai đại lượng khác nhau:
+    - X1 đo báo động online theo ngưỡng, trong một tầng mà độ dài vẫn thay đổi;
+    - A_ngắn xếp hạng điểm cả run (max) trên các cặp cùng task có run F⁺ ngắn hơn.
+  - G1 ghi rằng A_ngắn không tách được phần do cách tính điểm khỏi phần do tín hiệu, và không nói về báo động online. Mục 8.2 nêu câu này.
+  - Còn lại:
+    - X1 không có CI cho hiệu giữa M1 và B0;
+    - ở α = 0,05, tầng thấp, CI của M1 chứa 0;
+    - G1 là cách đọc chọn sau khi thấy số.
+- **Câu hỏi khó nhất cho mục 8.2:** "Độ nhạy 6 là bằng chứng M1 phản ứng tại τ. Sau X3, chương 08 còn giữ được gì?"
+  - Mục 8.2 không còn câu nào nói M1 phản ứng tại τ.
+  - Câu nêu hiệu 1,024 được theo ngay sau bởi X3 và câu đọc F4.6.
+- **Mâu thuẫn giữa các chương:**
+  - **1.3 với 7.8.** Đóng góp 1 vẫn phát biểu bài toán phát hiện online τ. Trong khi đó:
+    - X3 không tách được thay đổi tại τ khỏi xu hướng của ℓ;
+    - hiệu với M1-out không quy riêng được cho nhãn τ.
+
+    Đây là phương án A do user chọn (#25). Đóng góp 1 phát biểu bài toán và thiết lập đánh giá, không nói M1 phát hiện được thay đổi tại τ. Các giới hạn nằm ở tóm tắt, mục 1.4, 9.2, chương 03 và chương 10. Đây vẫn là điểm phản biện dễ tấn công nhất.
+  - **1.4 với 7.8.** Mục 1.4 chỉ nêu X3 và X5. X1 không vào mục 1.4 vì ngân sách 60 từ; nếu thêm X1 thì phải kèm câu tầng cao và 6 ô theo scaffold.
+  - **9.2 với 8.2.** Cùng số và cùng câu đọc. Mục 9.2 thêm các giới hạn:
+    - X3 không phân biệt bước nhảy với xu hướng tăng nhanh dần;
+    - hiệu ở X5 gộp nhãn train với mục tiêu tune;
+    - X2: model thay đổi trong nhóm, chỉ 493 cặp, SWE-agent không có nhóm;
+    - X1 chỉ so điểm ước lượng.
+  - **9.1, dòng 16.** Câu "lần sửa duy nhất sau đó nêu ở mục 9.5" vẫn đúng:
+    - code của amendment 3 là code mới, không sửa code đánh giá đã đăng ký;
+    - phép hồi quy tính lại 276 hàng của E1 không lệch hàng nào.
+
+    Bản thảo chưa ghi phép hồi quy này.
+- **Giả định chưa kiểm chứng, edge case:**
+  - Amendment 4 còn là bản nháp. Mục 6.9 chưa có commit chốt của nó; cần bổ sung sau ⏸ D4.
+  - Ở mini-SWE-agent, A_trong của M1 thấp hơn của B1 (`pl-x2.md`). X2 theo scaffold không vào danh sách ô, theo phạm vi của mục 7.7.
+- **Nghe xuôi nhưng chưa có bằng chứng:**
+  - Cụm "như ở cả hai mức α" ở mục 7.8 chỉ đúng cho điểm ước lượng.
+  - Câu "A_trong thấp hơn A_ngoài" so hai điểm ước lượng, không có CI của hiệu.
+  - Mục 7.8 ghi rõ phép so chỉ dùng điểm ước lượng.
+
+#### Giới hạn còn lại
+
+- Vượt ngân sách số từ:
+  - mục 7.8: 765/700;
+  - mục 8.2: +211/+200;
+  - mục 9.2: +180/+150;
+  - mục 1.4: hai câu, 66 từ;
+  - mục 6.6: 125 từ, gồm 5 dấu gạch đầu dòng;
+  - mục 6.9: 3 dòng bảng và 2 gạch mốc thời gian, thay cho 1 dòng.
+
+  Phần vượt đến từ các câu cách đọc và nhãn bắt buộc. User quyết ở ⏸ D4.
+- Mục 1.4 không có X1.
+- `manuscript/outline.md` (dòng 53, 238, 291) còn ghi "chưa đo giá trị của τ so với nhãn kết cục run". Đây là tài liệu lập kế hoạch, không sửa ở Task 9.
+- Câu "10 ô còn lại" ở báo cáo amendment 3, mục 3, nên là "10 trong 16 ô". Task này không sửa báo cáo.

@@ -49,7 +49,7 @@ Ba đóng góp dưới đây được phát biểu trong phạm vi khảo sát c
    Trong phạm vi khảo sát (mục 3.5), không công trình nào dùng feature tường minh từ lint trên code agent ghi làm tín hiệu online không gọi LLM.
    Trên dữ liệu này, M1 không phân biệt được với baseline đếm step ở endpoint chính, bỏ riêng kênh artifact code không làm tỷ lệ phát hiện thay đổi có ý nghĩa, và báo động chủ yếu đến muộn (mục 1.4).
 3. **Đánh giá.** Một đánh giá có pre-registration nội bộ, với mốc thời gian là commit git, trên 4 scaffold: so với 5 baseline, ablation từng kênh và phần cộng dồn, và chuyển sang scaffold mới chỉ bằng hiệu chỉnh lại ngưỡng split conformal.
-   Các sai lệch so với pre-registration được liệt kê (mục 6.9); các ô mà phương pháp khác có số thuận chiều hơn M1 được nêu (mục 7.7), cùng các phạm vi đã đăng ký mà M1 phát hiện ít hơn baseline (mục 7.1, mục 8.2).
+   Các sai lệch so với pre-registration được liệt kê (mục 6.9); các ô mà phương pháp khác có số thuận chiều hơn M1 được nêu (mục 7.7), cùng các phạm vi đã đăng ký mà M1 phát hiện ít hơn baseline (mục 7.1, mục 8.2); bốn phân tích khám phá và một biến thể train bằng nhãn kết cục run, đăng ký sau khi mở fold test, được báo riêng (mục 7.8).
 
 ## 1.4 Tóm tắt kết quả
 
@@ -71,13 +71,15 @@ Hiệu chỉnh lại ngưỡng trên run S của scaffold đích đưa PFA theo 
 
 Endpoint chính không phạt độ trễ, và mọi phương pháp chủ yếu báo động muộn so với τ: ở α = 0,1, phát hiện-trong-3 chỉ là 0,014–0,020 với M1, M2 và B0–B4, với M1 ở đầu dưới của khoảng này, và trung vị độ trễ của M1 là 15,0 step.
 Khi phát lại, độ trễ tính toán của M1 có p95 21,88 ms mỗi step; phép đo chưa gồm adapter và hook của plugin (mục 8.5).
-Chương 09 nêu các giới hạn của các kết quả này, gồm cả việc bài chưa so trực tiếp với một số công trình gần đây (mục 9.3) và chưa đo giá trị của τ so với nhãn kết cục run, nên chưa tách được việc M1 phát hiện τ khỏi việc dự đoán run thất bại (mục 9.2).
+Chương 09 nêu các giới hạn của các kết quả này, gồm cả việc bài chưa so trực tiếp với một số công trình gần đây (mục 9.3).
+Phân tích khám phá, đăng ký sau khi mở fold test, không tách được thay đổi tại τ khỏi xu hướng của điểm theo step ℓ trong run thất bại.
+Hiệu tỷ lệ phát hiện M1 − M1-out, biến thể train bằng nhãn kết cục run, là 0,013 [−0,008; 0,033] ở α = 0,1; so sánh nghiêng về M1 theo cấu tạo, nên không quy riêng được cho nhãn τ (mục 9.2).
 
 ## 1.5 Cấu trúc bài
 
 Chương 02 nêu nền tảng và chương 03 so bài với các công trình liên quan.
 Chương 04 định nghĩa bài toán, chương 05 mô tả detector M1, và chương 06 nêu thiết kế thực nghiệm đã đăng ký trước cùng các sai lệch.
 Chương 07 trình bày kết quả, chương 08 thảo luận, chương 09 nêu các mối đe dọa tới tính hợp lệ, và chương 10 kết luận.
-Phụ lục có các bảng đã đăng ký mà thân bài không chứa và kết quả của các phân tích độ nhạy.
+Phụ lục có các bảng đã đăng ký mà thân bài không chứa, kết quả của các phân tích độ nhạy và bảng của các phân tích khám phá.
 
 Bài toán dựa vào hai công cụ, CUSUM và split conformal, cùng nhãn τ của CodeTraceBench; chương 02 trình bày cả ba.

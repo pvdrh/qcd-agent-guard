@@ -232,3 +232,41 @@ Mỗi dòng ghim một chuỗi số của bản thảo vào đúng một hàng n
 | 01-mo-dau.md | e1 | section=metric; method=M1; metric=pfa_task; scope=TB; alpha=0.1 | PFA theo trọng số task của M1 là {mean} [{lo}; {hi}] |
 | 10-ket-luan.md | e1 | section=metric; method=M1; metric=pfa_task; scope=TB; alpha=0.1 | task TB, PFA của M1 là {mean} |
 | 09-tinh-hop-le.md | docs/2026-10-20-p0-probe/report.md |  | 35% |
+| 00-tom-tat.md | am3 | section=x5; method=M1; ref=M1out; metric=delta_detect; scope=all; alpha=0.1 | là {mean} [{lo}; {hi}] |
+| 01-mo-dau.md | am3 | section=x5; method=M1; ref=M1out; metric=delta_detect; scope=all; alpha=0.1 | là {mean} [{lo}; {hi}] |
+| 10-ket-luan.md | am3 | section=x5; method=M1; ref=M1out; metric=delta_detect; scope=all; alpha=0.1 | là {mean} [{lo}; {hi}] |
+| 07-ket-qua.md | am3 | section=x1; method=M1; scope=all; alpha=0.1; metric=delta_T_low | Δ_tầng của M1 là {mean} ở tầng thấp |
+| 07-ket-qua.md | am3 | section=x1; method=M1; scope=all; alpha=0.1; metric=delta_T_mid | và {mean} ở tầng giữa |
+| 07-ket-qua.md | am3 | section=x1; method=B0; scope=all; alpha=0.1; metric=delta_T_mid | và {mean} của B0 (Bảng 12) |
+| 07-ket-qua.md | am3 | section=x1; scope=all; metric=median_T; tier=high; pop=F+ | ({mean:i} so với |
+| 07-ket-qua.md | am3 | section=x2; method=M1; scope=all; metric=auc_within | A_trong của M1 là {mean}, thấp hơn |
+| 07-ket-qua.md | am3 | section=x2; method=M1; scope=all; metric=auc_cross | A_ngoài {mean} [{lo}; {hi}] |
+| 07-ket-qua.md | am3 | section=x2; method=B0; scope=all; metric=auc_within | của B0 ({mean}) |
+| 07-ket-qua.md | am3 | section=x2; method=M1; scope=all; metric=auc_short | A_ngắn của M1 là {mean}, |
+| 07-ket-qua.md | am3 | section=x3; method=M1; scope=all; metric=d | D của M1 là {mean} [{lo}; {hi}] |
+| 07-ket-qua.md | am3 | section=x3; method=M1; scope=all; metric=s_fake | τ giả của M1 là {mean} [{lo}; {hi}] |
+| 07-ket-qua.md | am3 | section=x4; method=M1; scope=all; alpha=0.1; metric=detect_d-3 | {mean} [{lo}; {hi}] khi d = −3 |
+| 07-ket-qua.md | am3 | section=x4; method=M1; scope=all; alpha=0.1; metric=detect_d3 | {mean} [{lo}; {hi}] khi d = +3 |
+| 07-ket-qua.md | am3 | section=x5; method=M1; ref=M1out; metric=delta_detect; scope=all; alpha=0.1 | M1-out là {mean} [{lo}; {hi}] |
+| 07-ket-qua.md | am3 | section=x5; method=M1; ref=M1out; metric=delta_detect; scope=all; alpha=0.05 | và {mean} [{lo}; {hi}] |
+| 07-ket-qua.md | e1 | section=metric; method=M1; metric=premature; scope=all; alpha=0.1 | báo sớm là {mean} với M1 |
+| 07-ket-qua.md | am3 | section=x5; method=M1out; scope=all; alpha=0.1; metric=premature | và {mean} với M1-out |
+| 07-ket-qua.md | e1 | section=metric; method=M1; metric=f0_alarm; scope=all; alpha=0.1 | báo động trên F⁰ là {mean} và |
+| 07-ket-qua.md | am3 | section=x5; method=M1out; scope=all; alpha=0.1; metric=f0_alarm | {mean}; D của M1-out |
+| 07-ket-qua.md | am3 | section=x3; method=M1out; scope=all; metric=d | D của M1-out là {mean} [{lo}; {hi}] |
+| 08-thao-luan.md | am3 | section=x1; method=M1; scope=all; alpha=0.1; metric=delta_T_low | Δ_tầng của M1 là {mean} [{lo}; {hi}] ở tầng thấp |
+| 08-thao-luan.md | am3 | section=x1; method=M1; scope=all; alpha=0.1; metric=delta_T_mid | {mean} [{lo}; {hi}] ở tầng giữa |
+| 08-thao-luan.md | am3 | section=x3; method=M1; scope=all; metric=d | D = {mean} [{lo}; {hi}] với M1 |
+| 08-thao-luan.md | am3 | section=x3; method=M1; scope=all; metric=s_fake | run S là {mean} [{lo}; {hi}] |
+| 08-thao-luan.md | am3 | section=x2; method=M1; scope=all; metric=auc_within | A_trong của M1 là {mean} [{lo}; {hi}] |
+| 08-thao-luan.md | am3 | section=x2; method=M1; scope=all; metric=auc_cross | A_ngoài là {mean} [{lo}; {hi}] |
+| 08-thao-luan.md | am3 | section=x2; method=M1; scope=all; metric=auc_short | A_ngắn của M1 là {mean} [{lo}; {hi}] |
+| 08-thao-luan.md | am3 | section=x4; method=M1; scope=all; alpha=0.1; metric=detect_d-3 | {mean} [{lo}; {hi}] khi d = −3 |
+| 08-thao-luan.md | am3 | section=x4; method=M1; scope=all; alpha=0.1; metric=detect_d3 | {mean} [{lo}; {hi}] khi d = +3 |
+| 09-tinh-hop-le.md | am3 | section=x4; method=M1; scope=all; alpha=0.1; metric=premature_d-3 | báo sớm của M1 đi từ {mean} [{lo}; {hi}] |
+| 09-tinh-hop-le.md | am3 | section=x4; method=M1; scope=all; alpha=0.1; metric=premature_d3 | tới {mean} [{lo}; {hi}], |
+| 09-tinh-hop-le.md | am3 | section=x4; method=M1; scope=all; alpha=0.1; metric=detect_within_3_d-3 | phát hiện-trong-3 từ {mean} [{lo}; {hi}] |
+| 09-tinh-hop-le.md | am3 | section=x4; method=M1; scope=all; alpha=0.1; metric=detect_within_3_d3 | tới {mean} [{lo}; {hi}]; X4 |
+| 09-tinh-hop-le.md | am3 | section=x3; method=M1; scope=all; metric=d | (D = {mean} [{lo}; {hi}]) |
+| 09-tinh-hop-le.md | am3 | section=x5; method=M1; ref=M1out; metric=delta_detect; scope=all; alpha=0.1 | M1-out là {mean} [{lo}; {hi}] |
+| 09-tinh-hop-le.md | am3 | section=x5; method=M1; ref=M1out; metric=delta_detect; scope=all; alpha=0.05 | và {mean} [{lo}; {hi}] |

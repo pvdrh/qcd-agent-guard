@@ -246,7 +246,8 @@ def env_table(ev, run_globs):
             + R.table(["Run", "Commit code"], [[f"`{r}`", f"`{q['code_commit'][:7]}`"] for r, q in runs.items() if q.get("code_dirty") is False]))
 
 
-TUNES = ("results/p3-tune/20261021-223406_seed0", "results/p3-tune/20261022-000540_seed0", "results/p4-ablate-tune/20261022-134500_seed0")
+TUNES = ("results/p3-tune/20261021-223406_seed0", "results/p3-tune/20261022-000540_seed0", "results/p4-ablate-tune/20261022-134500_seed0",
+         "results/p4-amend3-tune/20261026-113502_seed0")  # T1 của amendment 3: M1-out
 
 
 def config_table(tune_dirs):
@@ -263,7 +264,7 @@ def config_table(tune_dirs):
     head = "Phương pháp, outer fold"
     parts = [
         ("các biến thể dùng LightGBM", [head, "c", "δ", *(f"`{k}`" for k in gbdt)],
-         rows5(("M1", "A1", "A2", "A3", "A1e", "A1t", "M1k"), lambda c: [v(c["c"]), v(c["delta"]), *(v(c[k]) for k in gbdt)])),
+         rows5(("M1", "A1", "A2", "A3", "A1e", "A1t", "M1k", "M1out"), lambda c: [v(c["c"]), v(c["delta"]), *(v(c[k]) for k in gbdt)])),
         ("M2", [head, "C", "δ", "c"], rows5(("M2",), lambda c: [v(c["C"]), v(c["delta"]), v(c["c"])])),
         ("B2", [head, "p1", "Ước lượng"], rows5(("B2",), lambda c: ["MLE" if c["rule"] == "mle" else f"{v(c['rule'])} × p0",
                                                                      "gộp" if c["scope"] == "pooled" else "theo scaffold"])),
@@ -273,7 +274,7 @@ def config_table(tune_dirs):
                                                          for o in range(5)]),
     ]
     src = "Nguồn: " + ", ".join(f"`{d}/params.json`" for d in tune_dirs) + ".\n\n"
-    return vi_text("\n".join(f"### Cấu hình đã chọn: {title}\n\n{src}" + R.table(h, rows) for title, h, rows in parts))
+    return vi_text("\n".join(f"### Cấu hình đã chọn: {title}\n\n{src}" + R.table(h, rows) for title, h, rows in parts)).replace("M1out", "M1-out")
 
 
 AM3_DIR = "results/p4-amend3-eval/20261026-113849_seed0"  # run E3 của amendment 3 (plan 2026-10-26-amendment-3, Task 7)
@@ -322,7 +323,7 @@ def amend3_tables(ev):
                         ("M1-out: báo động trên run thất bại", dict(section="x5", method="M1out", metric="fail_alarm")),
                         ("Δ phát hiện M1 − M1-out", dict(section="x5", method="M1", metric="delta_detect", ref="M1out")),
                         ("trung vị hiệu độ trễ M1 − M1-out", dict(section="x5", method="M1", metric="edd_diff_median", ref="M1out"))], "Phạm vi, α")],
-        "bang-x": [grid(t, "Bảng 13. Phân tích khám phá X1–X2, phạm vi gộp", [(m, dict(method=m)) for m in X_METHODS],
+        "bang-x": [grid(t, "Bảng 12. Phân tích khám phá X1–X2, phạm vi gộp", [(m, dict(method=m)) for m in X_METHODS],
                         [("X1, α = 0,1: Δ tầng thấp", dict(section="x1", alpha=0.1, metric="delta_T_low", **gop)),
                          ("X1, α = 0,1: Δ tầng giữa", dict(section="x1", alpha=0.1, metric="delta_T_mid", **gop)),
                          ("X2: A_trong", dict(section="x2", alpha=None, metric="auc_within", **gop)),
@@ -332,9 +333,58 @@ def amend3_tables(ev):
     return {k: vi_text(re.sub(r"(### [^\n]*\n\n)", lambda m: m.group(1) + src, "\n".join(v))).replace("M1out", "M1-out") for k, v in tabs.items()}
 
 
+def x_favourable(ev, e1):
+    """Ô X mà phương pháp khác có điểm ước lượng (3 chữ số) thuận chiều hơn M1: tiêu chí mục 7.7 mở rộng sang metric X
+    (báo cáo amendment 3, mục 8; chọn sau khi thấy E3, chỉ là phần trình bày). X5: M1 lấy từ E1, M1-out từ E3."""
+    t, e = (pd.read_csv(pathlib.Path(d) / "table.csv", low_memory=False) for d in (ev, e1))
+    v = lambda x, d=3: f"{x:.{d}f}".replace(".", ",").replace("-", "−")
+    a_ = lambda a: "0,1" if a == 0.1 else "0,05"
+    sgn = lambda d: str(d).replace("-", "−")
+    out = [f"Nguồn: `{ev}/table.csv`; M1 ở X5: `{e1}/table.csv`.", ""]
+
+    def line(label, vals, high, d=3):
+        m1 = vals.pop("M1")
+        hit = [f"{k} {v(x, d)}" for k, x in vals.items() if pd.notna(x) and (round(x, 3) > round(m1, 3) if high else round(x, 3) < round(m1, 3))]
+        if hit:
+            out.append(f"- {label}: M1 {v(m1, d)}; " + "; ".join(hit))
+
+    row = lambda tab, **kw: one(tab, **kw)["mean"]
+    xs = lambda **kw: {("M1-out" if m == "M1out" else m): row(t, method=m, **kw) for m in X_METHODS}
+    out.append("X1, phạm vi gộp")
+    for mm, high, lab in (("delta", True, "Δ {}"), ("pfa_run", False, "PFA trên S, {}")):
+        for a in ALPHAS:
+            for tk, tl in X_TIERS:
+                line(f"α = {a_(a)}, " + lab.format(tl), xs(section="x1", scope="all", alpha=a, metric=f"{mm}_T_{tk}"), high)
+    out += ["", "X2, phạm vi gộp"]
+    for k, lab in (("auc_within", "A_trong"), ("auc_cross", "A_ngoài"), ("auc_pooled", "A_gộp"), ("auc_short", "A_ngắn")):
+        line(lab, xs(section="x2", scope="all", alpha=None, metric=k), True)
+    out += ["", "X4, phạm vi gộp"]
+    for a in ALPHAS:
+        for mm, high in (("detect", True), ("detect_within_3", True), ("premature", False), ("edd_median", False)):
+            for d in range(-3, 4):
+                line(f"α = {a_(a)}, {VI[mm]}, d = {sgn(d)}", xs(section="x4", scope="all", alpha=a, metric=f"{mm}_d{d}"), high,
+                     1 if mm == "edd_median" else 3)
+    out += ["", "X5, M1-out so với M1 (M1 lấy từ E1)"]
+    x5 = ("pfa_run", "pfa_task", "pfa_s0", "detect", "premature", "missed", *(f"detect_within_{d}" for d in (0, 1, 3, 5, 10)), "edd_median", "edd_mean")
+    for a in ALPHAS:
+        for s in ("all", *AGENTS):
+            for mm in x5 if s == "all" else ("pfa_task", "detect"):
+                line(f"α = {a_(a)}, {VI.get(s, s)}, {VI[mm]}", {"M1": row(e, section="metric", method="M1", scope=s, alpha=a, metric=mm),
+                     "M1-out": row(t, section="x5", method="M1out", scope=s, alpha=a, metric=mm)},
+                     mm.startswith("detect"), 1 if mm.startswith("edd") else 3)
+    out += ["", "X5, EDD ghép cặp M1 − M1-out lớn hơn 0"]
+    for a in ALPHAS:
+        for s in ("all", *AGENTS):
+            r = one(t, section="x5", method="M1", ref="M1out", scope=s, alpha=a, metric="edd_diff_median")
+            if r and r["mean"] > 0:
+                out.append(f"- α = {a_(a)}, {VI.get(s, s)}: {v(r['mean'])} ± {v(r['sd'])} [{v(r['lo'])}; {v(r['hi'])}]")
+    return "\n".join(out) + "\n"
+
+
 def all_tables():
     return {"bang-du-lieu": data_table(E1), **{FILES[n]: md for n, md in paper_tables(E1_DIR, E2_DIR).items()},
             "bang-thuan-chieu": favourable_list(E1_DIR), **appendix_tables(E1_DIR), **amend3_tables(AM3_DIR),
+            "pl-x-thuan-chieu": x_favourable(AM3_DIR, E1_DIR),
             "pl-moi-truong": env_table(E1_DIR, _load(CHECK).RUNS), "pl-cau-hinh": config_table(TUNES)}
 
 

@@ -299,6 +299,22 @@ def test_config_table_reads_the_configuration_selected_at_each_outer_fold(monkey
     assert (_cell(md, "B4, outer 0", "Terminus2"), _cell(md, "B4, outer 0", "OpenHands")) == ("2", "4")
     assert _cell(md, "B2, outer 2", "p1") == "MLE" and _cell(md, "B2, outer 0", "Ước lượng") == "theo scaffold"
     assert _cell(md, "A3, outer 1", "c") in ("3", "∞")
+    # M1-out (amendment 3, run T1): cấu hình số 12, 4, 3, 8, 5 ở outer 0–4
+    assert [_cell(md, f"M1-out, outer {o}", "c") for o in range(5)] == ["∞", "∞", "∞", "3", "∞"]
+    assert (_cell(md, "M1-out, outer 1", "δ"), _cell(md, "M1-out, outer 4", "`num_leaves`")) == ("0,5", "63")
+
+
+def test_x_favourable_list_is_the_list_of_the_amendment_3_report(monkeypatch, mt):
+    """Phụ lục G: danh sách ô X có số thuận chiều hơn M1 sinh lại đúng từng dòng của báo cáo amendment 3, mục 8."""
+    monkeypatch.chdir(ROOT)
+    report = open("docs/2026-10-26-amendment-3/report.md", encoding="utf-8").read()
+    want = [l for l in report.split("**Danh sách.**", 1)[1].split("\n## 9.", 1)[0].splitlines() if l.startswith("- ")]
+    got = [l for l in mt.x_favourable(mt.AM3_DIR, mt.E1_DIR).splitlines() if l.startswith("- ")]
+    assert "- α = 0,1, Δ tầng thấp: M1 0,062; M2 0,074; B4 0,079" in got
+    assert "- A_ngắn: M1 0,330; B1 0,466; B2 0,443; M1-out 0,374" in got
+    assert "- α = 0,05, SWE-agent, PFA theo trọng số task: M1 0,038; M1-out 0,000" in got
+    assert "- α = 0,1, mini-SWE-agent: 1,400 ± 0,548 [0,100; 2,000]" in got
+    assert len(want) == 75 and got == want
 
 
 def test_cells_with_point_pfa_above_alpha_are_the_nine_of_the_p4_report(monkeypatch, mt):

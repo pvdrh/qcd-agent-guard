@@ -1,7 +1,7 @@
 # Phụ lục
 
-Phụ lục gồm sáu mục: dữ liệu và feature (A), baseline và tune (B), quy tắc tính metric (C), bảng bổ sung của RQ2 (D), mười phân tích độ nhạy (E), môi trường và các run (F).
-Bảng A1–A3 viết tay; các bảng khác sinh bằng `make_tables.py`, từ run E1 trừ Bảng A21 (từ các run tune), và ô của bảng sinh từ E1 ghi trung bình ± độ lệch chuẩn qua 5 seed và CI 95% (mục 6.6), α = 0,1 trước α = 0,05.
+Phụ lục gồm bảy mục: dữ liệu và feature (A), baseline và tune (B), quy tắc tính metric (C), bảng bổ sung của RQ2 (D), mười phân tích độ nhạy (E), môi trường và các run (F), phân tích khám phá của amendment 3 (G).
+Bảng A1–A3 viết tay; các bảng khác sinh bằng `make_tables.py`, từ run E1 trừ Bảng A21 (từ các run tune) và Bảng A22–A26 (từ run E3), và ô của bảng sinh từ E1 ghi trung bình ± độ lệch chuẩn qua 5 seed và CI 95% (mục 6.6), α = 0,1 trước α = 0,05.
 Bảng giữ phạm vi gộp, trừ khi cách đọc cần từng scaffold; các hàng khác, gồm giá trị từng seed, nằm ở phụ lục của báo cáo P4 (`docs/2026-10-22-p4-results/phu-luc.md`).
 Phụ lục không thêm diễn giải; phần đọc kết quả nằm ở chương 07 và 08.
 
@@ -234,12 +234,37 @@ Bảng A19. Độ nhạy 9: nhóm τ = 1 và nhóm τ > 1; báo sớm của M1 v
 
 ## F. Môi trường và các run
 
-Bảng A20 liệt kê môi trường của run E1 theo `env.txt` và `params.json`, trong đó các mục `dubey_*` là môi trường riêng của B3, và 11 run nguồn của số liệu trong bài, đều có `code_dirty: false`, kèm commit code.
+Bảng A20 liệt kê môi trường của run E1 theo `env.txt` và `params.json`, trong đó các mục `dubey_*` là môi trường riêng của B3, và 14 run nguồn của số liệu trong bài, đều có `code_dirty: false`, kèm commit code.
 
 Bảng A20. Môi trường của E1 và các run nguồn ([pl-moi-truong.md](../tables/pl-moi-truong.md)).
 
 Hai run `p3-b3-timing` trong Bảng A20 đo thời gian và bộ nhớ khi chạy B3 ở P3, để lập kế hoạch tính toán; thân bài không dẫn số nào từ hai run này.
 
-Bảng A21 cho cấu hình được chọn ở từng outer fold, theo `selected` và `configs` trong `params.json` của hai run tune của P3 và run tune ablation của P4.
+Bảng A21 cho cấu hình được chọn ở từng outer fold, theo `selected` và `configs` trong `params.json` của hai run tune của P3, run tune ablation của P4 và run tune của M1-out (amendment 3).
 
 Bảng A21. Cấu hình đã chọn ở từng outer fold ([pl-cau-hinh.md](../tables/pl-cau-hinh.md)).
+
+## G. Phân tích khám phá của amendment 3
+
+Các bảng của mục này là khám phá, đăng ký sau khi mở fold test (mục 6.6, mục 7.8): không có kiểm định, CI chỉ để mô tả.
+Bảng sinh từ run E3, `results/p4-amend3-eval/20261026-113849_seed0`; M1-out có mã `M1out` trong `table.csv`.
+
+Bảng A22. X1: báo động theo tầng độ dài ở phạm vi gộp, trung vị T theo quần thể và tầng, và Δ_tầng theo scaffold ([pl-x1.md](../tables/pl-x1.md)).
+
+Bảng A23. X2: AUROC trong nhóm (scaffold, task), gộp và theo scaffold ([pl-x2.md](../tables/pl-x2.md)).
+
+Bảng A24. X3: đối chứng cho độ nhạy 6, và trung bình ℓ theo k − τ ([pl-x3.md](../tables/pl-x3.md)).
+
+Bảng A25. X4: metric khi dịch τ đi d step, và hiệu tỷ lệ phát hiện M1 − B0 ([pl-x4.md](../tables/pl-x4.md)).
+
+Bảng A26. X5: metric của M1-out; báo động trên run thất bại, hiệu tỷ lệ phát hiện và hiệu độ trễ so với M1 ([pl-x5.md](../tables/pl-x5.md)).
+
+Danh sách đầy đủ các ô X mà phương pháp khác có số thuận chiều hơn M1 nằm ở [pl-x-thuan-chieu.md](../tables/pl-x-thuan-chieu.md); với X5, số của M1 lấy từ E1.
+Danh sách dùng tiêu chí của mục 7.7, mở rộng sang metric X sau khi đã thấy E3 (Bảng 5, dòng 14):
+
+- cao hơn là thuận chiều với Δ_tầng (X1); A_trong, A_ngoài, A_gộp, A_ngắn (X2); tỷ lệ phát hiện và phát hiện-trong-d (X4, X5);
+- thấp hơn là thuận chiều với PFA theo run trên S của từng tầng (X1); báo sớm và trung vị độ trễ (X4); PFA theo run, PFA theo trọng số task, PFA trên S0, báo sớm, bỏ lỡ, trung vị và trung bình độ trễ (X5);
+- EDD ghép cặp M1 − M1-out lớn hơn 0 là bất lợi cho M1.
+
+Phạm vi theo mục 7.7: mọi metric trên ở phạm vi gộp; tỷ lệ phát hiện và PFA theo trọng số task theo scaffold (chỉ X5 có cả hai); EDD ghép cặp ở mọi phạm vi.
+Danh sách không xét X3, vì đây là phép chẩn đoán không có chiều thuận; tỷ lệ phát hiện theo tầng của X1, vì đây là độ nhạy 5b; báo động trên F⁺ theo tầng, vì gồm cả báo sớm lẫn phát hiện; w, trung vị T, báo động trên F⁰ và trên run thất bại, IQR của độ trễ, T − a và a = T, vì không có chiều thuận rõ ràng; và X1, X2 theo scaffold.

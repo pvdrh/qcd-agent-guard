@@ -1,6 +1,7 @@
 # 7. Kết quả
 
 Chương này trình bày số liệu theo thứ tự RQ2, RQ1, RQ3, rồi đến phát hiện ở PFA khớp nhau, định vị và độ trễ tính toán.
+Mục 7.8 báo riêng các phân tích khám phá, đăng ký sau khi mở fold test.
 Mọi số là trung bình 5 seed; khoảng trong ngoặc vuông là CI 95% bootstrap theo cụm task (mục 6.6), trừ khi ghi khác.
 Cụm "khác biệt có ý nghĩa" chỉ dùng khi p sau hiệu chỉnh Holm nhỏ hơn 0,05 (mục 6.7).
 
@@ -126,3 +127,37 @@ Danh sách đầy đủ nằm ở phụ lục ([bang-thuan-chieu.md](../tables/b
 - RQ1: tỷ lệ phát hiện của M1k cao hơn M1 ở cả bốn ô (hai phạm vi × hai mức α), và của một số ablation cao hơn ở một số ô; PFA theo trọng số task thấp hơn M1 ở mọi biến thể khi α = 0,05, và ở mọi biến thể trừ A2 khi α = 0,1 (ở phạm vi G3, trừ cả M1k);
 - PFA khớp nhau: β = 0,1 ở OpenHands và SWE-agent; β = 0,05 ở phạm vi gộp, SWE-agent, Terminus2 và mini-SWE-agent;
 - EDD ghép cặp: M1 có độ trễ lớn hơn B2 ở phạm vi gộp khi α = 0,1, và lớn hơn B1 hoặc B2 ở Terminus2 và mini-SWE-agent.
+
+## 7.8 Phân tích khám phá sau khi mở fold test
+
+Mục này báo X1–X5 của amendment 3 (mục 6.6), tính ở run E3: khám phá, đăng ký sau khi mở fold test, không kiểm định.
+Phần đọc dùng các câu cách đọc khai báo trước, trừ cách đọc G1 của amendment 4, đăng ký sau khi đã thấy số.
+
+Bảng 12. Phân tích khám phá X1–X2, phạm vi gộp ([bang-x.md](../tables/bang-x.md)).
+
+**X1.** Ở α = 0,1, Δ_tầng của M1 là 0,062 ở tầng thấp và 0,267 ở tầng giữa, so với 0,000 và 0,121 của B0 (Bảng 12).
+Theo cách đọc, B0 chỉ dùng độ dài và trung vị T của S và F⁺ gần nhau ở hai tầng này, nên Δ_tầng của B0 là mức nền; Δ_tầng của M1 cao hơn mức này, như ở cả hai mức α, nghĩa là M1 tách run F⁺ khỏi run S trong cùng mức độ dài; phép so chỉ dùng điểm ước lượng gộp.
+Theo scaffold, 6 trong 16 ô (scaffold × tầng × α) của hai tầng này có Δ_tầng của M1 không lớn hơn của B0: một ô hòa, một ô ở OpenHands và bốn ô ở SWE-agent, nơi mỗi tầng chỉ có 5 run F⁺.
+Ở tầng cao, trung vị T của F⁺ lớn hơn của S (82 so với 65), nên vẫn lẫn độ dài.
+
+**X2.** Điểm của run là max của thống kê theo step.
+Trên 493 cặp cùng nhóm (scaffold, task), A_trong của M1 là 0,630, thấp hơn A_ngoài 0,738 [0,708; 0,769] của các cặp khác task.
+Theo cách đọc, A_trong của M1 lớn hơn của B0 (0,598) không đủ để kết luận M1 dùng thông tin ngoài độ dài.
+Trên 194 cặp có run F⁺ ngắn hơn, A_ngắn của M1 là 0,330, và không phương pháp nào có A_ngắn lớn hơn 0,5 (Bảng 12).
+Theo cách đọc G1, trên tập cặp này số liệu không cho thấy tín hiệu ngoài độ dài theo nghĩa của amendment 3; A_ngắn không tách được phần do cách tính điểm, vốn cho run dài nhiều step hơn để đạt giá trị lớn, khỏi phần do tín hiệu.
+
+**X3.** Trên 352 run F⁺, D của M1 là 0,075 [−0,064; 0,215]; CI của D chứa 0 với M1, M2 và M1-out ở mọi phạm vi.
+Theo cách đọc, dữ liệu không tách được thay đổi tại τ khỏi xu hướng của ℓ trong run thất bại.
+Trên 1.198 run S, hiệu tại τ giả của M1 là 0,849 [0,771; 0,925], và dương ở mọi ô; theo cách đọc, ℓ có xu hướng tăng theo k ngay cả khi run không thất bại.
+
+**X4.** Trên 839 run F⁺, ở α = 0,1, tỷ lệ phát hiện của M1 là 0,303 [0,261; 0,343] khi d = −3 và 0,280 [0,241; 0,319] khi d = +3.
+Hiệu M1 − B0 nằm trong khoảng 0,018–0,022 ở α = 0,1 và 0,014–0,018 ở α = 0,05, với CI chứa 0 ở mọi d.
+Theo cách đọc, X4 không mô hình hóa nhiễu nhãn ngẫu nhiên, và M1 không được train lại trên τ đã dịch.
+
+**X5.** Hiệu tỷ lệ phát hiện M1 − M1-out là 0,013 [−0,008; 0,033] ở α = 0,1 và 0,027 [0,011; 0,043] ở α = 0,05.
+Theo cách đọc, so sánh này nghiêng về M1 theo cấu tạo: nhãn của M1-out coi các step trước τ của run F⁺ là dương, mục tiêu tune của M1-out thưởng mọi báo động trên run thất bại, còn tỷ lệ phát hiện phạt báo sớm; vì vậy hiệu không quy riêng được cho nhãn τ.
+Ở α = 0,1, báo sớm là 0,066 với M1 và 0,079 với M1-out, còn báo động trên F⁰ là 0,210 và 0,235; D của M1-out là −0,026 [−0,109; 0,058], nên số liệu không cho thấy D > 0 với M1-out.
+Ở Bảng 12, điểm ước lượng A_trong và A_ngắn của M1 không cao hơn của M1-out; E3 không có CI cho hiệu này.
+
+**Ô có số thuận chiều hơn M1.** Tiêu chí của mục 7.7, mở rộng sang metric X sau khi đã thấy E3 (Bảng 5, dòng 14), cho các nhóm ô: Δ_tầng và PFA trên S theo tầng (X1); bốn AUROC (X2); phát hiện-trong-3, báo sớm và trung vị độ trễ (X4); PFA, phát hiện-trong-d, tỷ lệ phát hiện ở SWE-agent và Terminus2, và EDD ghép cặp (X5).
+Các chênh lệch này chưa qua kiểm định; danh sách đầy đủ ở phụ lục G.
