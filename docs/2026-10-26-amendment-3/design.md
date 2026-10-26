@@ -1,7 +1,7 @@
 # Thiết kế amendment 3: phân tích khám phá X1–X5 và đưa vào bản arXiv v1
 
 - **Ngày:** 2026-10-26.
-- **Trạng thái:** BẢN NHÁP, chờ user duyệt. Sau khi duyệt sẽ viết plan thực thi `plans/2026-10-26-amendment-3.md`.
+- **Trạng thái:** ĐÃ DUYỆT ngày 2026-10-26: user trả lời "Duyệt, viết plan" sau khi đọc bản sửa theo review vòng 3 (#24). Plan thực thi: `plans/2026-10-26-amendment-3.md`.
 - **Căn cứ:**
   - Đánh giá "kết quả này đã đủ để viết báo chưa" (phiên 2026-10-26). Các câu phản biện khó nhất được nêu:
     - M1 không phân biệt được với B0 ở endpoint chính;
@@ -132,7 +132,7 @@
 | X1 | (a) chỉ PFA trên S theo tầng; (b) Δ_tầng = báo động trên F⁺ − PFA trên S, đối chiếu với B0 | (b) | Với (a), max CUSUM dưới H0 tăng theo T, nên PFA tăng theo tầng ở mọi phương pháp và kết luận đã định trước. Bản nháp đầu chọn (a). |
 | Phân tích chính của X3 | (a) τ giả trên run S; (b) τ lùi 10 step trên run F⁺, đọc qua hiệu ghép cặp | (b) là chính, (a) là phụ | Run S không đi xuống, nên (a) gần 0 dưới cả hai giả thuyết. |
 | Kẹp biên ở X4 | (a) kẹp τ + d vào [1, T]; (b) dùng tập run cố định 4 ≤ τ ≤ T − 3 | (b) | (a) làm đổi thành phần mẫu theo d (97 run ở d = −3, 76 run ở d = +3), và khi τ_d = T thì phát hiện chỉ còn là báo động ở step cuối. |
-| Kiểm định ở X5 | (a) không kiểm định, chỉ mô tả; (b) sign-flip, một họ gồm 2 mức α; (c) thêm biến thể M1-out-τtune (nhãn kết cục, tune theo mục tiêu τ), khoảng 15 phút CPU | (a), chờ user xác nhận | So sánh tỷ lệ phát hiện nghiêng về M1 theo cấu tạo (amendment 3 F6.7). (b) còn lệch Phần B §6, vốn tách mỗi α một họ và đọc theo p Holm. (c) tách được tác động của nhãn khỏi mục tiêu tune, nhưng đổi lựa chọn của user và thêm một biến thể. |
+| Kiểm định ở X5 | (a) không kiểm định, chỉ mô tả; (b) sign-flip, một họ gồm 2 mức α; (c) thêm biến thể M1-out-τtune (nhãn kết cục, tune theo mục tiêu τ), khoảng 15 phút CPU | (a), user chọn ngày 2026-10-26 | So sánh tỷ lệ phát hiện nghiêng về M1 theo cấu tạo (amendment 3 F6.7). (b) còn lệch Phần B §6, vốn tách mỗi α một họ và đọc theo p Holm. (c) tách được tác động của nhãn khỏi mục tiêu tune, nhưng đổi lựa chọn của user và thêm một biến thể. |
 | Mục tiêu tune của X5 | (a) không dùng τ; (b) dùng τ như M1 | (a), user chọn | (a) mô phỏng monitor làm ra khi không có nhãn step. Đổi lại, hiệu so với M1 gộp cả nhãn train lẫn mục tiêu tune; bài phải nêu điều này. |
 | Tập train của X5 | (a) S ∪ F⁺ ∪ F⁰; (b) S ∪ F⁺ | (a) | Không có nhãn step thì không tách được F⁺ khỏi F⁰; (b) ngầm dùng τ để chọn run. |
 | τ giả của X3 | (a) vị trí tương đối ρ cố định; (b) rút ngẫu nhiên theo phân bố τ/T | (a) | Tất định, không thêm seed. |

@@ -505,6 +505,13 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   3. M1-out được tune theo mục tiêu không dùng τ.
   4. P5 (plugin và RQ4) không vào v1; để cho v2 và bản tạp chí.
   5. Thiết kế amendment 3 trước, P5 sau.
+  6. User duyệt thiết kế ngày 2026-10-26, sau khi thiết kế đã được sửa theo review vòng 3:
+     - X2 dùng nhóm (scaffold, task);
+     - X1 đọc theo Δ_tầng;
+     - X3 lấy τ lùi làm phân tích chính;
+     - X4 dùng tập run cố định.
+     
+     X5 chỉ mô tả, không kiểm định. User chọn phương án này thay cho việc thêm biến thể M1-out-τtune hoặc giữ kiểm định.
 - **Phương án đã cân nhắc:**
   - (1) Đăng v1 trước, đưa phần bổ sung vào v2. Đây là phương án Claude khuyến nghị.
   - (1b) Chạy song song nhưng v1 không gồm phần bổ sung. Phương án này bị loại vì khi đăng, v1 sẽ ghi "chưa tính" cho những số đã có.
