@@ -1768,3 +1768,12 @@ Kiểm lại:
 - `check_numbers.py`: `lỗi: 0`, citation chưa xác minh 42, claim 260.
 - Số yếu mới là 24 và 49 ở phu-luc:254, tức q1 và q2 của độ nhạy 5b, trùng hàng `sens5b` của E1.
 - pytest: 306 passed, 0 failed (`.superpowers/sdd/2026-10-26-amendment-3/pytest-t9c.txt`).
+
+### Ý kiến user (thu ở plan amendment 3, D4)
+
+Câu trả lời nguyên văn qua AskUserQuestion ngày 2026-10-26, sau review độc lập và hai vòng sửa của Task 9:
+
+- "Bạn có duyệt các mục đã sửa trong bản Việt không?" → "Duyệt".
+- "Câu chữ của amendment 4 (cách đọc G1 cho A_ngắn dưới 0,5, đăng ký sau khi đã thấy số) đã được chưa?" → "Duyệt và chốt".
+- "Mục 7.8, 8.2 và 9.2 đang vượt ngân sách từ 3–18%. Xử lý thế nào?" → "Chấp nhận (Recommended)".
+- "Mục 1.4 hiện chỉ nêu X3 và X5, không nêu X1 (kết quả duy nhất ủng hộ M1, nhưng phải kèm giới hạn). Có thêm X1 vào không?" → "Giữ như hiện tại".
