@@ -82,3 +82,55 @@ N = Σ(`n_runs` + `n_batches` + `n_sub_batches`) trên 436 trial của tập ph�
 | `code_dirty` | false | false |
 
 Tổng đếm khớp giá trị kỳ vọng của amendment 5 (M1-6: S 981, F⁺ 604; M1-DS: S 131, F⁺ 111). M1-DS không có run SWE-agent nào: `runs.parquet` của CodeTraceBench không có run DeepSeek nào với SWE-agent ngay cả trước khi bỏ task TB2 (run DeepSeek theo scaffold: OpenHands 214, Terminus2 217, mini-SWE-agent 312; kiểm 2026-10-27 bằng `groupby('agent')` trên `data/processed/runs.parquet`).
+
+## Kết cục (đợt 2, Task 11)
+
+### Nguồn, mục đích và xử lý sau khi tải
+
+- **Nguồn:** cùng dataset `harborframework/terminal-bench-2-leaderboard`, revision `572b2614be2c0cb2527e14f5b1e4026f1072e6c1`, JOB `submissions/terminal-bench/2.0/ClaudeCode__GLM-4.7/2026-02-06__13-08-08` như đợt 1. File theo `PATTERNS["outcomes"]` của `qcd/tb2.py`: `*/verifier/reward.txt`, `*/result.json`, `*/exception.txt`, `*/agent/claude-code.txt`, `result.json` của job. Lệnh: `python -I -X utf8 qcd/tb2.py download --stage outcomes --freeze 36cf0f4`. Run: `results/p5-download/20261027-140019_seed0` (`started_at` 2026-10-27T13:56:32, sau commit a902d34 lúc 12:58:42+07:00; `code_commit` a902d34f2bb06265d3329f6e5a3a6fc5aa517359; `code_dirty` false; `freeze_diff_stat` rỗng; 445 trial). Checksum: `data/tb2-572b261.outcomes.sha256` (2301 dòng, sha256 của file là 4ac34ebd035afcacc33350f3e97f11ad04ab3aff67fd68965918c3980bd3432e).
+- **Mục đích:** nhãn S/F cho RQ4 (amendment 5 G1.5). Kiểu exception chỉ dùng để phân loại. `claude-code.txt` và `result.json` của job không dùng để phân loại (G1.4); `claude-code.txt` không được mở.
+- **Xử lý:** `tb2.outcomes` → `exception_type` → `classify` → cột `pop`/`excluded`/`exception` trong `table.csv` của run. Số đếm do script đã commit tính: `python -I -X utf8 docs/2026-10-26-p5-design/data-card-tb2-outcomes-stats.py results/p5-download/20261027-140019_seed0 results/p5-download/20261027-102718_seed0 data/raw/tb2/572b261/submissions/terminal-bench/2.0/ClaudeCode__GLM-4.7/2026-02-06__13-08-08`. Bước tiếp theo là Task 12 (chạy RQ4). Không tính thống kê M1/B0 nào ở bước này.
+- **Ghi chú vận hành (không đổi quy tắc):** lần tải đợt 2 đầu tiên lỗi `FileNotFoundError` ở đường dẫn tạm dài 260 ký tự. Nguyên nhân: huggingface_hub 1.32.0 thêm tiền tố `\?\` (cho đường dẫn > 255 ký tự) trước khi nối hậu tố uuid 8 hex vào file tạm, nên đường dẫn tạm 251–255 ký tự vượt MAX_PATH mà không có tiền tố. Không run nào được ghi và không file kết cục nào được đọc. Cách sửa chỉ ở môi trường: thư mục dữ liệu chuyển sang thư mục tên dài, để lại junction `D:\t\572b261`; code không đổi; 918 file đợt 1 kiểm lại bằng sha256, 0 sai lệch. Sau đó chạy lại cùng lệnh; trước khi chạy lại `freeze_diff_stat` rỗng.
+
+### (a) Phân loại kết cục
+
+| Nhóm | Số trial |
+|---|---|
+| S | 148 |
+| F | 294 |
+| Bị loại | 3 |
+
+Lý do loại (G1.7): `infra_exception` 2, `no_reward` 1. Kiểu exception: S: không có 147, AgentTimeoutError 1; F: không có 250, AgentTimeoutError 44; bị loại: VerifierTimeoutError 2 (infra_exception), AgentTimeoutError 1 (no_reward).
+
+### (b) Loại cấu trúc (G1.6/G1.7)
+
+Không có session 6; `parse_error` khác rỗng 3; 0 bước 0 (trên tập phát lại 436 trial); file session chính lớn nhất 470169437 byte (U11).
+
+### (c) Chồng lấn và tổng
+
+Loại cả theo kết cục và cấu trúc: 0; chỉ kết cục 3; chỉ cấu trúc 9; tổng bị loại 12.
+
+### (d) Quần thể đánh giá
+
+| | Trial | Task |
+|---|---|---|
+| S | 147 | 45 |
+| F | 286 | 69 |
+
+Task có ≥ 1 trial S theo fold: fold 0: 9, fold 1: 13, fold 2: 7, fold 3: 6, fold 4: 10 (tổng 45). Task có ≥ 1 trial F: 69.
+
+### (e) n hiệu chỉnh theo lượt (số task có trial S ở 4 fold còn lại)
+
+| Lượt j | n_j | n ≥ 9 (α = 0,1) | n ≥ 19 (α = 0,05) |
+|---|---|---|---|
+| 0 | 36 | có | có |
+| 1 | 32 | có | có |
+| 2 | 38 | có | có |
+| 3 | 39 | có | có |
+| 4 | 35 | có | có |
+
+Điểm dừng 3 không kích hoạt về mặt đếm. Đây là điều kiện cần: trial S lỗi (M = +∞) vẫn có thể làm h = +∞, chỉ thấy ở run RQ4.
+
+### (f) Dự phòng exception.txt
+
+Số trial phân loại qua dự phòng (`result.json` không có kiểu exception hợp lệ, `exception.txt` không rỗng): 0. Trong 48 trial có cả hai nguồn, kiểu dự phòng trùng kiểu của `result.json`: 48/48 (mô tả, không kiểm định).

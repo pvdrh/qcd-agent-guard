@@ -1,0 +1,36 @@
+{
+  "stage": "outcomes",
+  "repo": "harborframework/terminal-bench-2-leaderboard",
+  "revision": "572b2614be2c0cb2527e14f5b1e4026f1072e6c1",
+  "job": "submissions/terminal-bench/2.0/ClaudeCode__GLM-4.7/2026-02-06__13-08-08",
+  "patterns": [
+    "submissions/terminal-bench/2.0/ClaudeCode__GLM-4.7/2026-02-06__13-08-08/*/verifier/reward.txt",
+    "submissions/terminal-bench/2.0/ClaudeCode__GLM-4.7/2026-02-06__13-08-08/*/result.json",
+    "submissions/terminal-bench/2.0/ClaudeCode__GLM-4.7/2026-02-06__13-08-08/*/exception.txt",
+    "submissions/terminal-bench/2.0/ClaudeCode__GLM-4.7/2026-02-06__13-08-08/*/agent/claude-code.txt",
+    "submissions/terminal-bench/2.0/ClaudeCode__GLM-4.7/2026-02-06__13-08-08/result.json"
+  ],
+  "freeze": "36cf0f4",
+  "freeze_diff_stat": "",
+  "checksums": "E:\\paper_ai\\data\\tb2-572b261.outcomes.sha256",
+  "checksums_sha256": "4ac34ebd035afcacc33350f3e97f11ad04ab3aff67fd68965918c3980bd3432e",
+  "trials": 445,
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "dubey_python": "3.13.10",
+    "dubey_numpy": "2.4.6",
+    "dubey_scipy": "1.17.1",
+    "dubey_commit": "d756e2d509f7e01967aee43b713112ef29eb89ba",
+    "dubey_threads": "OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1"
+  },
+  "code_commit": "a902d34f2bb06265d3329f6e5a3a6fc5aa517359",
+  "code_dirty": false,
+  "code_commit_start": "a902d34f2bb06265d3329f6e5a3a6fc5aa517359",
+  "code_dirty_start": false,
+  "started_at": "2026-10-27T13:56:32",
+  "finished_at": "2026-10-27T14:00:19"
+}
