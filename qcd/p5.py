@@ -162,6 +162,11 @@ def rq4_rows(trials, stats, methods, alphas=p3.ALPHAS, seeds=p3.SEEDS):
                                  "n_tasks": pw[-1][1], "n_F": len(Fj)})
                 rows.append({"section": "oracle", "method": m, "alpha": alpha, "seed": s, "outer": "all", "mean": float(np.mean(alF)) if alF else None,
                              "pfa": sum(p * w for p, w in pw) / sum(w for _, w in pw) if pw else None, "n_F": len(alF)})  # PFA gộp theo task (M4)
+    ex = [r for r in rows if r["section"] == "expected"]
+    rows += [{"section": "expected_mean", "method": m, "alpha": a, "seed": s,  # G5.3: trung bình e_j qua 5 lượt, trọng số = số task test có run S
+              "mean": (sum(r["mean"] * r["n_test_tasks"] for r in g) / w) if (w := sum(r["n_test_tasks"] for r in g)) else None}
+             for m in methods for a in alphas for s in seeds
+             for g in [[r for r in ex if (r["method"], r["alpha"], r["seed"]) == (m, a, s)]]]
     rows += [{"section": "failed", "method": m, "seed": s, "pop": pop, "n": sum(stats[(m, s)][t["traj_id"]] is None for t in xs)}  # G4.1
              for m in methods for s in seeds for pop, xs in (("S", S), ("F", F))]
     if ("M1-6", 0.1) in A and ("B0", 0.1) in A:  # G5: kiểm định duy nhất
@@ -193,6 +198,8 @@ def _train(run):
 
 def rq4(sessions_run, outcomes_run, train_runs, root=tb2.ROOT, results_root=p3.ROOT / "results"):
     """B7: trial S/F theo G1 (bảng của run đợt 2), thống kê M1-6, M1-DS (5 seed) và B0, rồi rq4_rows. Chỉ in đường dẫn run."""
+    if "M1-6" not in train_runs:
+        raise SystemExit("rq4 cần --train M1-6=RUN (kiểm định G5 so M1-6 với B0)")
     started, start = p3._now(), p3._git_state(EXTRA)
     oc = _table(outcomes_run).set_index("trial")
     trials, stats, segs = [], defaultdict(dict), {}
@@ -248,7 +255,7 @@ def _invocations(trial):
             bs = tb2.sub_batches(f)
         except (ValueError, UnicodeDecodeError, MemoryError):
             continue
-        out += [{"hook_event_name": "PostToolBatch", "session_id": sid, "agent_id": f.stem, "tool_calls": [{"tool_name": c["tool_name"], "tool_input": c["tool_input"], "tool_response": c["text"]} for c in b]}
+        out += [{"hook_event_name": "PostToolBatch", "session_id": sid, "agent_id": f.stem, "tool_calls": [{"tool_name": c["tool_name"], "tool_use_id": c["tool_use_id"], "tool_input": c["tool_input"], "tool_response": c["text"]} for c in b]}
                 for b in bs]
     return out
 
@@ -290,7 +297,10 @@ def latency(sessions_run, train_run, rq4_run, modes, trials_per_task=None, b0=Fa
                              "ms": ms, "rc": r.returncode})
     cpu1 = psutil.cpu_percent(interval=1)
     logs = [json.loads(l) for mode in modes for f in sorted((tmp / f"data-{mode}" / "log").glob("*.jsonl")) for l in open(f, encoding="utf-8")]
-    worst = _latency_selfcheck(logs, train_run, trials)
+    try:
+        worst, err = _latency_selfcheck(logs, train_run, trials), None
+    except Exception as e:  # không mất run độ trễ khi tự kiểm lỗi (ghi run rồi mới báo lỗi)
+        worst, err = None, f"{type(e).__name__}: {e}"
     import pandas as pd
     c = pd.DataFrame([r for r in rows if r["section"] == "call"])
     per_call = c[c.event == "PostToolBatch"].loc[lambda d: d.index.repeat(d.n_calls.clip(lower=1))]  # mỗi tool call nhận thời gian của lô (bảo thủ)
@@ -301,9 +311,12 @@ def latency(sessions_run, train_run, rq4_run, modes, trials_per_task=None, b0=Fa
     summ += [{"section": "budget", "mode": m_, "p95_tool_call_ms": v, "pass": v <= 200} for m_, v in
              ((m_, float(per_call[per_call["mode"] == m_].ms.quantile(0.95))) for m_ in modes)]
     params = {"sessions_run": str(sessions_run), "train_run": str(train_run), "rq4_run": str(rq4_run), "modes": list(modes),
-              "trials_per_task": trials_per_task, "cmd": cmd, "selfcheck_max_abs_diff": worst, "cpu_percent_start": cpu0, "cpu_percent_end": cpu1,
+              "trials_per_task": trials_per_task, "cmd": cmd, "selfcheck_max_abs_diff": worst, **({"selfcheck_error": err} if err else {}), "cpu_percent_start": cpu0, "cpu_percent_end": cpu1,
               "note": note, "tmp": str(tmp), "ruff": _out([textops.RUFF, "--version"]), "hook_python": _out([cmd[0], "--version"]), "nonzero_rc": int((c.rc != 0).sum()), "hook_errors": sum(bool(l["error"]) for l in logs)}
-    return p3.write_run("rq4-latency", summ + rows, params, started, results_root, extra=EXTRA, start=start)
+    res = p3.write_run("rq4-latency", summ + rows, params, started, results_root, extra=EXTRA, start=start)
+    if err:
+        raise RuntimeError(f"{res}: {err}")
+    return res
 
 
 def _latency_selfcheck(logs, train_run, trials):
@@ -357,6 +370,9 @@ def main(argv=None):
     if a.cmd == "train":
         print(train(a.variant, a.sessions))
     elif a.cmd == "rq4":
+        vs = [x.split("=", 1)[0] for x in a.train]
+        if len(set(vs)) != len(vs):
+            raise SystemExit(f"--train lặp variant: {vs}")
         runs = dict(x.split("=", 1) for x in a.train)
         for v, r in runs.items():
             if v not in VARIANTS or json.loads((pathlib.Path(r) / "params.json").read_text(encoding="utf-8"))["variant"] != v:

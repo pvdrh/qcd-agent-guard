@@ -46,6 +46,7 @@ def test_rq4_rows_never_calibrates_on_test_fold_and_reports_sections():
     assert all(r["pfa"] is not None and r["n_F"] == 10 for r in rows if r["section"] == "oracle" and r["outer"] == "all")
     test = next(r for r in rows if r["section"] == "test")
     assert 0 < test["p"] <= 1 and test["mde"] >= 0
+    assert test["mde_design"] == pytest.approx(0.0166 * math.sqrt(271 / 10) * 2.802)  # n_F = 10 task có trial F
 
 
 def test_rq4_rows_failed_counts_and_expected_zero_when_h_inf():
@@ -67,6 +68,11 @@ def test_rq4_rows_failed_counts_and_expected_zero_when_h_inf():
     inf = [k for k, r in thr.items() if math.isinf(r["h"]) and r["inf_reason"] == "failed"]
     assert inf and all(exp[k]["mean"] == 0.0 for k in inf)
     assert all(exp[k]["mean"] > 0 for k, r in thr.items() if not math.isinf(r["h"]))
+    em = {(r["method"], r["alpha"], r["seed"]): r["mean"] for r in rows if r["section"] == "expected_mean"}
+    assert len(em) == 2 * 2 * 5
+    for (m, a, s), v in em.items():  # mỗi fold có 8 task test → trọng số bằng nhau → trung bình thường của 5 e_j
+        assert v == pytest.approx(sum(exp[(m, a, s, j)]["mean"] for j in range(5)) / 5)
+    assert em[("M1-6", 0.1, 0)] < em[("M1-6", 0.1, 1)]  # seed 0 có 4 fold với h = +∞ (e_j = 0)
 
 
 def test_latency_selfcheck_needs_every_replayed_trial_logged(monkeypatch):
@@ -84,11 +90,12 @@ def test_latency_selfcheck_needs_every_replayed_trial_logged(monkeypatch):
         p5._latency_selfcheck([], "r", [Tr("a")])
 
 
-def test_rq4_and_latency_smoke_on_synthetic_tree(tmp_path):
+def test_rq4_and_latency_smoke_on_synthetic_tree(tmp_path, monkeypatch):
     """Chạy rq4 và latency xuyên suốt trên cây TB2 tổng hợp (3 task × 2 trial từ transcript spike); không khẳng định giá trị metric nào."""
     import hashlib
     import marshal
     import shutil
+    import tempfile
 
     import lightgbm as lgb
     import pandas as pd
@@ -96,6 +103,7 @@ def test_rq4_and_latency_smoke_on_synthetic_tree(tmp_path):
     from qcd import tb2
     from qcd.features import FEATURES
     fx = pathlib.Path(__file__).parent / "fixtures" / "claude_code" / "spike_transcript.jsonl"
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))  # latency tạo thư mục qcd-latency-* ở đây, không ở %TEMP%
     root = tmp_path / "tb2"
     for task in ("a-task", "b-task", "c-task"):
         for k, pop in enumerate(("S", "F")):
@@ -103,6 +111,9 @@ def test_rq4_and_latency_smoke_on_synthetic_tree(tmp_path):
             (t / "agent" / "sessions" / "projects" / "x").mkdir(parents=True)
             (t / "verifier").mkdir()
             shutil.copy(fx, t / "agent" / "sessions" / "projects" / "x" / "s.jsonl")
+            if task == "a-task" and pop == "S":  # một subagent để chạy nhánh phát lại subagent
+                (t / "agent" / "sessions" / "projects" / "x" / "s" / "subagents").mkdir(parents=True)
+                shutil.copy(fx, t / "agent" / "sessions" / "projects" / "x" / "s" / "subagents" / "agent-a.jsonl")
             (t / "verifier" / "reward.txt").write_text("1" if pop == "S" else "0")
             (t / "result.json").write_text('{"exception_info": null}')
     ses = pd.DataFrame([tb2.structure(t) for t in tb2.trial_dirs(root)])
@@ -131,3 +142,9 @@ def test_rq4_and_latency_smoke_on_synthetic_tree(tmp_path):
     r2 = p5.latency(runs["ses"], tr, r1, ["observe"], trials_per_task=1, root=root, results_root=res)
     assert (r2 / "table.csv").exists()
     assert json.loads((r2 / "params.json").read_text())["selfcheck_max_abs_diff"] <= 1e-6
+    assert tb2.sub_batches(next(tb2.subagent_sessions(t) for t in tb2.trial_dirs(root) if tb2.subagent_sessions(t))[0])  # fixture là transcript subagent hợp lệ
+    monkeypatch.setattr(p5, "_latency_selfcheck", lambda *a: (_ for _ in ()).throw(RuntimeError("lệch giả")))
+    with pytest.raises(RuntimeError, match="lệch giả"):
+        p5.latency(runs["ses"], tr, r1, ["observe"], trials_per_task=1, root=root, results_root=res)
+    kept = sorted((res / "rq4-latency").iterdir())[-1]  # run vẫn được ghi
+    assert "RuntimeError: lệch giả" in json.loads((kept / "params.json").read_text(encoding="utf-8"))["selfcheck_error"] and (kept / "table.csv").exists()
