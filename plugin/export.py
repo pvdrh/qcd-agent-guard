@@ -41,6 +41,7 @@ def export(out, train_run, rq4_run, seed=0):
     if set(meta["thresholds"]) != {"0.1", "0.05"}:
         raise SystemExit("run RQ4 thiếu ngưỡng đóng gói cho variant này")
     (dst / "model" / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    shutil.copy(REPO / "plugin" / "README.md", out / "README.md")  # trang đầu của repo trên GitHub
     (out / ".claude-plugin").mkdir(parents=True, exist_ok=True)
     (out / ".claude-plugin" / "marketplace.json").write_text(json.dumps(
         {"name": "qcd-monitor", "owner": {"name": "duypv"},
