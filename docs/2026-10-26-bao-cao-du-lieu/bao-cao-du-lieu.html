@@ -68,6 +68,9 @@
   .res h3 { font-size: .98rem; margin: 2rem 0 .3rem; } .res h4 { font-size: .86rem; margin: 1rem 0 .2rem; }
   .res p { font-size: .76rem; color: var(--soft); } .res li { font-size: .8rem; }
   .res blockquote { border-left: 3px solid var(--rule); padding-left: .8rem; margin: .5rem 0; }
+  .read { background: var(--paper-2); border-radius: 6px; padding: .75rem 1rem; margin: .6rem 0 1.5rem; max-width: 88ch; }
+  .read .read-h { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .35rem; }
+  .read ul { margin-bottom: 0; } .read li { font-size: .86rem; color: var(--ink); }
   a { color: var(--accent); }
   .gloss { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; font-size: .88rem; max-width: 86ch; margin: .5rem 0 1rem; }
   .gloss dt { font-weight: 700; }
@@ -274,7 +277,18 @@
 
   <h2>4. Kết quả chính trên tập test (chương 07)</h2>
   <div class="note"><b>Báo cáo đầy đủ:</b> <a href="https://claude.ai/artifact/1iS7NGWSJEcnAJcK6v1EsM">Báo cáo số liệu P4</a> (đã duyệt 2026-10-22, quyết định #20), gồm bảng chính, phụ lục giá trị từng seed và bảng số LLM đã công bố. Kết quả X1–X5 nằm ở báo cáo amendment 3 (<code>docs/2026-10-26-amendment-3/report.md</code>).</div>
-  <p>Mọi số dưới đây đo trên tập test. Bảng RQ1, RQ2, "PFA khớp nhau" và X1–X2 dùng kịch bản chính (mục 3.1); bảng RQ3 dùng mục 3.4; bảng độ trễ tính toán dùng phép phát lại ở mục 3.6. Các bảng chép nguyên văn từ <code>manuscript/tables/</code> (dòng "Nguồn" dưới mỗi bảng ghi run gốc). Trang chỉ chép số, không diễn giải; kết luận thuộc về người viết.</p>
+  <div class="read"><p class="read-h">Tóm tắt bằng lời</p><ul>
+<li><strong>Báo nhầm.</strong> Ở α = 0,1, PFA theo trọng số task của M1 là 0,072 [0,055; 0,089]. Tính trung bình theo task, khoảng 7 trên 100 run thành công bị báo động nhầm; cả khoảng tin cậy nằm dưới α.</li>
+<li><strong>Phát hiện.</strong> M1 phát hiện 0,276 [0,238; 0,312] số run F⁺, tức khoảng 28 trên 100 run thất bại có τ có báo động ở τ hoặc sau τ. 0,658 số run F⁺ không có báo động nào.</li>
+<li><strong>So với baseline (RQ2).</strong> M1 phát hiện nhiều hơn B1, B2 và B3 với khác biệt có ý nghĩa. Dữ liệu không phân biệt được M1 với B0, baseline chỉ đếm step, và với B4 (p Holm = 0,08998 với cả hai).</li>
+<li><strong>Không đều giữa các nhóm.</strong> Chênh lệch gộp với B3 đến chủ yếu từ một scaffold, mini-SWE-agent. Trên tập con <code>verified</code> và trên task SWE, M1 phát hiện ít hơn B0 và B3.</li>
+<li><strong>Ablation (RQ1).</strong> Bỏ riêng từng kênh feature không làm tỷ lệ phát hiện thay đổi có ý nghĩa.</li>
+<li><strong>Scaffold mới (RQ3).</strong> Ngưỡng đặt từ scaffold khác có thể cho PFA vượt xa α, ví dụ 0,319 khi Terminus2 là đích. Hiệu chỉnh lại ngưỡng trên run thành công của chính scaffold đó đưa PFA trung bình về 0,072–0,097.</li>
+<li><strong>Báo động thường muộn.</strong> Trung vị độ trễ của M1 là 15 step sau τ, và chỉ 0,014 số run F⁺ được báo trong vòng 3 step sau τ.</li>
+<li><strong>Đảm bảo PFA chỉ theo scaffold.</strong> Riêng task TB, PFA theo trọng số task của M1 là 0,169.</li>
+<li><strong>Tốc độ.</strong> Khi phát lại, M1 xử lý mỗi step với p95 21,88 ms.</li>
+</ul></div>
+  <p>Mọi số dưới đây đo trên tập test. Bảng RQ1, RQ2, "PFA khớp nhau" và X1–X2 dùng kịch bản chính (mục 3.1); bảng RQ3 dùng mục 3.4; bảng độ trễ tính toán dùng phép phát lại ở mục 3.6. Các bảng chép nguyên văn từ <code>manuscript/tables/</code> (dòng "Nguồn" dưới mỗi bảng ghi run gốc). Khung "Đọc bảng" dưới mỗi bảng giải thích bằng lời, bám câu chữ của chương 07 trong bản thảo; mọi số trong khung lấy từ bảng hoặc bản thảo, không thêm kết luận mới. Kết luận thuộc về người viết.</p>
   <h3>Cách đọc bảng</h3>
   <ul>
     <li><b>Một ô <code>a ± b [c; d]</code>:</b> a là trung bình qua 5 seed, b là độ lệch chuẩn giữa 5 seed, [c; d] là khoảng tin cậy 95% (bootstrap theo cụm task), trừ khi bảng ghi khác. Ví dụ, cách (b) của RQ3 lấy trung bình ± độ lệch chuẩn qua 100 cặp (seed, lần rút).</li>
@@ -476,7 +490,15 @@
 <td>47,000 ± 0,000 [28,000; 68,000]</td>
 </tr>
 </tbody>
-</table></div>
+</table></div><div class="read"><p class="read-h">Đọc Bảng 6</p><ul>
+<li><strong>Bảng hỏi gì.</strong> Với cùng mức báo nhầm cho phép α, mỗi phương pháp bắt được bao nhiêu run thất bại.</li>
+<li><strong>Các cột.</strong> Hai cột PFA đo trên run thành công (S); số nhỏ là ít báo nhầm. Ba cột phát hiện, báo sớm, bỏ lỡ chia các run F⁺ thành ba phần, cộng lại bằng 1. Trung vị độ trễ là số step từ τ tới báo động, chỉ tính trên run được phát hiện.</li>
+<li><strong>Đọc dòng M1 ở α = 0,1.</strong> PFA theo trọng số task là 0,072. Trong các run F⁺, 0,276 được phát hiện, 0,066 bị báo trước τ và 0,658 không có báo động. Với run được phát hiện, báo động đến sau τ trung vị 15 step.</li>
+<li><strong>So các dòng.</strong> Ở α = 0,1, PFA theo trọng số task của các phương pháp có ngưỡng nằm trong khoảng 0,072–0,091, nên đặt cạnh nhau được. Tỷ lệ phát hiện là: M1 0,276; M2 0,272; B0 0,245; B4 0,237; B3 0,227; B2 0,187; B1 0,112. Chênh lệch nào có ý nghĩa thì xem Bảng 7.</li>
+<li><strong>B0</strong> chỉ đếm step nhưng phát hiện 0,245. Trung vị độ trễ của B0 là 29,5 step, gần gấp đôi M1.</li>
+<li><strong>B1′</strong> là StuckDetector nguyên bản, không có ngưỡng hiệu chỉnh, nên gần như không báo động: PFA theo run 0,007, phát hiện 0,037.</li>
+<li><strong>α = 0,05</strong> chặt hơn, nên mọi phương pháp phát hiện ít hơn; M1 còn 0,191.</li>
+</ul></div>
 <h3>Bảng 7. Kiểm định hoán vị đổi dấu ở mức task, Holm trong từng họ</h3><h4>Kiểm định (hoán vị đổi dấu ở mức task, Holm trong họ)</h4>
 <p>Nguồn: <code>results/p4-eval/20261022-201757_seed0/table.csv</code>.</p>
 <div class="scroll"><table>
@@ -655,7 +677,13 @@
 <td>0,35700</td>
 </tr>
 </tbody>
-</table></div>
+</table></div><div class="read"><p class="read-h">Đọc Bảng 7</p><ul>
+<li><strong>Bảng hỏi gì.</strong> Chênh lệch tỷ lệ phát hiện giữa M1 và từng phương pháp khác có lớn hơn mức có thể do ngẫu nhiên không.</li>
+<li><strong>Các cột.</strong> Δ là tỷ lệ phát hiện của M1 trừ của phương pháp được so; Δ &gt; 0 là M1 phát hiện nhiều hơn. [CI] là khoảng tin cậy 95% của Δ. p nhỏ nghĩa là nếu hai phương pháp thật ra như nhau thì hiếm khi thấy chênh lệch lớn cỡ này. p Holm là p đã hiệu chỉnh vì làm nhiều phép so cùng lúc; chỉ gọi là "khác biệt có ý nghĩa" khi p Holm &lt; 0,05. Cột "Thống kê" là tổng chênh lệch theo task, không cần đọc.</li>
+<li><strong>Họ RQ2: M1 so với 5 baseline.</strong> Ở α = 0,1, khác biệt có ý nghĩa với B1 (p Holm = 0,00005), B2 (0,00020) và B3 (0,00984). Với B0 và B4 thì không (p Holm = 0,08998 với cả hai). Ở α = 0,05, khác biệt có ý nghĩa với B1, B2, B3 và B4, nhưng không với B0 (0,18996).</li>
+<li><strong>Họ RQ1: M1 so với các bản bỏ bớt một phần.</strong> Ở α = 0,1, không phép so nào có ý nghĩa. Ở α = 0,05, chỉ A4, bản bỏ phần cộng dồn, có ý nghĩa (p Holm = 0,01128).</li>
+<li><strong>Lưu ý.</strong> CI không chứa 0 chưa đủ để gọi là có ý nghĩa: B4 ở α = 0,1 có CI [0,001; 0,075] nhưng p Holm = 0,08998. "Không có ý nghĩa" không có nghĩa là hai phương pháp như nhau, chỉ là dữ liệu không phân biệt được.</li>
+</ul></div>
 <h3>Bảng 8. RQ1: tỷ lệ phát hiện và PFA theo trọng số task của M1 và bảy biến thể, ở phạm vi gộp và phạm vi G3</h3><h4>RQ1, α = 0,1</h4>
 <p>Nguồn: <code>results/p4-eval/20261022-201757_seed0/table.csv</code>. A1 được kiểm định trên phạm vi G3.</p>
 <div class="scroll"><table>
@@ -797,7 +825,14 @@
 <td>0,028 ± 0,003 [0,017; 0,041]</td>
 </tr>
 </tbody>
-</table></div>
+</table></div><div class="read"><p class="read-h">Đọc Bảng 8</p><ul>
+<li><strong>Bảng hỏi gì.</strong> Mỗi phần của M1 góp gì vào tỷ lệ phát hiện. Mỗi biến thể bỏ một phần: A1 bỏ hai kênh code (A-edit, A-test), A2 bỏ kênh process, A3 bỏ kênh bám yêu cầu, A4 bỏ phần cộng dồn của CUSUM. Nếu bỏ một phần mà tỷ lệ phát hiện giảm rõ, phần đó có đóng góp.</li>
+<li><strong>G3</strong> là ba scaffold đọc lại được nội dung code. A1 được so trên G3, vì ở mini-SWE-agent các feature cần nội dung code luôn trống (mục 2).</li>
+<li><strong>Ở α = 0,1,</strong> tỷ lệ phát hiện ở phạm vi gộp là: M1 0,276; A1 0,277; A2 0,270; A3 0,270; A4 0,257. Các số gần nhau, và Bảng 7 cho thấy không chênh lệch nào có ý nghĩa.</li>
+<li><strong>Ở α = 0,05,</strong> M1 phát hiện 0,191, A4 phát hiện 0,158; khác biệt có ý nghĩa (p Holm = 0,01128). A4 còn khác M1 ở phần chặn ±c, nên hiệu này không quy riêng được cho việc cộng dồn.</li>
+<li><strong>Đọc phát hiện cùng PFA.</strong> Các biến thể có PFA thực đạt khác nhau. Ví dụ ở α = 0,05, PFA theo trọng số task là 0,030 với A4 và 0,035 với M1.</li>
+<li><strong>A1e, A1t, M1k</strong> chỉ để mô tả, không kiểm định. M1k thêm số thứ tự step k làm feature. Tỷ lệ phát hiện của M1k cao hơn M1 ở cả bốn ô, ví dụ 0,329 so với 0,276 ở α = 0,1, phạm vi gộp.</li>
+</ul></div>
 <h3>Bảng 9. RQ3: cách (a), ngưỡng từ scaffold nguồn; cách (b), ngưỡng từ n task của scaffold đích</h3><h4>RQ3, cách (a): ngưỡng từ scaffold nguồn</h4>
 <p>Nguồn: <code>results/p4-eval/20261022-201757_seed0/table.csv</code>.</p>
 <div class="scroll"><table>
@@ -912,7 +947,14 @@
 <td>0,097 ± 0,024</td>
 </tr>
 </tbody>
-</table></div>
+</table></div><div class="read"><p class="read-h">Đọc Bảng 9</p><ul>
+<li><strong>Bảng hỏi gì.</strong> Khi đưa M1 sang một scaffold chưa có trong dữ liệu train, ngưỡng có còn giữ báo nhầm quanh α không.</li>
+<li><strong>Cách (a):</strong> ngưỡng đặt trên run thành công của 3 scaffold còn lại, như khi chưa có dữ liệu nào của scaffold mới. Cách này không có đảm bảo PFA.</li>
+<li><strong>Cách (b):</strong> ngưỡng đặt trên n task thành công của chính scaffold mới, như khi đã chạy thử một ít. n là số task dùng để đặt ngưỡng.</li>
+<li><strong>Cách (a), α = 0,1.</strong> Khi Terminus2 là đích, PFA là 0,319: khoảng 32 trên 100 run thành công bị báo nhầm, hơn ba lần α. Với mini-SWE-agent, PFA là 0,146. Với OpenHands thì ngược lại: PFA chỉ 0,012, nhưng tỷ lệ phát hiện cũng chỉ 0,088. Với SWE-agent, PFA là 0,089, và CI chứa α.</li>
+<li><strong>Cách (b).</strong> PFA nằm trong khoảng 0,072–0,097 ở α = 0,1 và 0,031–0,051 ở α = 0,05, quanh α như đảm bảo theo cấu trúc. Độ lệch chuẩn, ví dụ ± 0,033 với OpenHands ở n = 20, cho biết các lần hiệu chỉnh khác nhau cho PFA trung bình lệch nhau bao nhiêu; một lần hiệu chỉnh đơn lẻ còn phân tán hơn.</li>
+<li><strong>Lưu ý.</strong> SWE-agent chỉ có 15 run F⁺, nên tỷ lệ phát hiện nhảy theo bậc 0,067, tức một run. Cách (b) chỉ có các n mà cả 5 fold đều đủ task. Model của RQ3 train trên ít dữ liệu hơn M1 chính, nên chỉ so cách (a) với cách (b) trên cùng scaffold đích, không so với Bảng 6.</li>
+</ul></div>
 <h3>Bảng 10. Tỷ lệ phát hiện và PFA đạt được khi mỗi phương pháp dùng ngưỡng oracle; chỉ mô tả</h3><h4>Phát hiện ở PFA khớp nhau (ngưỡng oracle trên run S của fold test), β = 0,1; chỉ mô tả</h4>
 <p>Nguồn: <code>results/p4-eval/20261022-201757_seed0/table.csv</code>.</p>
 <div class="scroll"><table>
@@ -1136,7 +1178,13 @@
 <td>0,034 ± 0,000</td>
 </tr>
 </tbody>
-</table></div>
+</table></div><div class="read"><p class="read-h">Đọc Bảng 10</p><ul>
+<li><strong>Vì sao có bảng này.</strong> Phương pháp báo động nhiều hơn thường phát hiện nhiều hơn, nhưng cũng báo nhầm nhiều hơn. Ở Bảng 6, PFA thực đạt khác nhau đôi chút giữa các phương pháp. Bảng này đặt mọi phương pháp về cùng mức PFA β, rồi so tỷ lệ phát hiện.</li>
+<li><strong>Ngưỡng oracle</strong> được chọn trên run thành công của chính tập test, tức dùng thông tin không có khi triển khai thật. Vì vậy bảng chỉ để mô tả, không có CI và không có kiểm định.</li>
+<li><strong>Ở β = 0,1, phạm vi gộp,</strong> PFA đạt được nằm trong khoảng 0,074–0,088. Tỷ lệ phát hiện là 0,323 với M1 và 0,275 với B0. Ở β = 0,05, tỷ lệ phát hiện là 0,212 với M1, 0,202 với B0 và 0,214 với M2.</li>
+<li><strong>Theo scaffold, thứ tự có thể khác.</strong> Ở SWE-agent, β = 0,1, M1 phát hiện 0,080, thấp hơn B0 (0,200), B1 (0,280) và B3 (0,307). Ở OpenHands, B3 phát hiện 0,373, so với 0,341 của M1.</li>
+<li><strong>PFA vẫn không bằng nhau hẳn,</strong> vì ngưỡng oracle là ngưỡng nhỏ nhất có PFA ≤ β, mà PFA chỉ nhận giá trị rời rạc. Ở SWE-agent, PFA đi theo bậc khoảng 0,05, vì mỗi fold test chỉ có khoảng 15–23 task có run S.</li>
+</ul></div>
 <h3>Bảng 11. Độ trễ tính toán mỗi step của M1, gộp và theo scaffold; tách phần tính feature và phần chấm điểm</h3><h4>Độ trễ M1 (ms mỗi step)</h4>
 <p>Nguồn: <code>results/p4-latency/20261022-202514_seed0/table.csv</code>.</p>
 <div class="scroll"><table>
@@ -1222,7 +1270,13 @@
 <td>2,38</td>
 </tr>
 </tbody>
-</table></div>
+</table></div><div class="read"><p class="read-h">Đọc Bảng 11</p><ul>
+<li><strong>Bảng hỏi gì.</strong> M1 cần bao lâu để xử lý một step, đo khi phát lại các run đã ghi.</li>
+<li><strong>p50, p95, p99</strong> là các mốc mà 50%, 95% và 99% số step xử lý xong. Ở phạm vi gộp, một nửa số step xong dưới 1,06 ms, 95% dưới 21,88 ms và 99% dưới 40,95 ms.</li>
+<li><strong>Phần lớn thời gian là tính feature</strong> (p95 20,90 ms), trong đó có chạy ruff trên code agent vừa ghi. Phần chấm điểm có p99 chỉ 2,48 ms.</li>
+<li><strong>Theo scaffold,</strong> p95 của tổng đi từ 3,17 ms (Terminus2) tới 39,58 ms (SWE-agent).</li>
+<li><strong>Chưa gồm</strong> khởi động tiến trình, nạp model, lưu và khôi phục trạng thái. Plugin ở mục 5 phải làm các việc này ở mỗi lần gọi hook, nên số ở mục 5 lớn hơn nhiều.</li>
+</ul></div>
 <h3>Danh sách các ô mà phương pháp khác có số thuận chiều hơn M1 (mục 7.7)</h3><p>Phạm vi gộp</p>
 <ul>
 <li>α = 0,1, gộp, phát hiện-trong-0: M1 0,002; M2 0,004; B0 0,004; B2 0,007; B3 0,004; B4 0,004</li>
@@ -1300,7 +1354,14 @@
 <li>α = 0,1, gộp, M1 − B2: 0,9 ± 0,2</li>
 <li>α = 0,1, mini-SWE-agent, M1 − B1: 8,3 ± 1,0</li>
 <li>α = 0,1, mini-SWE-agent, M1 − B2: 1,3 ± 0,4</li>
-</ul>
+</ul><div class="read"><p class="read-h">Đọc danh sách này</p><ul>
+<li><strong>Danh sách để làm gì.</strong> Để không chỉ nêu các so sánh có lợi cho M1, trang liệt kê mọi ô mà một phương pháp khác có số "thuận chiều" hơn M1: tỷ lệ phát hiện cao hơn, hoặc PFA, báo sớm, độ trễ thấp hơn.</li>
+<li><strong>Đọc một dòng.</strong> "α = 0,1, gộp, trung vị độ trễ: M1 15,0; B1 13,9; B2 13,1" nghĩa là trên các run được phát hiện, B1 và B2 báo động sớm hơn M1 theo trung vị.</li>
+<li><strong>Phát hiện-trong-d</strong> là tỷ lệ run F⁺ có báo động trong vòng d step sau τ. Số này rất thấp ở mọi phương pháp. Ở α = 0,1, phát hiện-trong-3 của M1 là 0,014, so với 0,015–0,020 ở các phương pháp khác trong cùng dòng.</li>
+<li><strong>Các dòng có τ̂.</strong> τ̂ là step mà phương pháp ước lượng là nơi bắt đầu sai, tính khi có báo động. "τ̂ ∈ G" là tỷ lệ τ̂ rơi vào một step bị gán <code>incorrect</code>; "|τ̂ − τ| ≤ 1" là tỷ lệ τ̂ lệch τ không quá 1 step. "PFA trên S0" là PFA trên các run S không có step <code>incorrect</code> nào.</li>
+<li><strong>Theo scaffold,</strong> ví dụ ở SWE-agent, α = 0,1, B3 phát hiện 0,267, so với 0,067 của M1.</li>
+<li><strong>Chưa qua kiểm định,</strong> trừ các so sánh ở Bảng 7. Tiêu chí chọn ô được đặt sau khi đã thấy kết quả, chỉ để trình bày.</li>
+</ul></div>
 <h3>Bảng 12. Phân tích khám phá X1–X2, phạm vi gộp</h3><h4>Bảng 12. Phân tích khám phá X1–X2, phạm vi gộp</h4>
 <p>Nguồn: <code>results/p4-amend3-eval/20261026-113849_seed0/table.csv</code>.</p>
 <div class="scroll"><table>
@@ -1371,11 +1432,25 @@
 <td>0,374 ± 0,001 [0,301; 0,449]</td>
 </tr>
 </tbody>
-</table></div></div>
+</table></div><div class="read"><p class="read-h">Đọc Bảng 12</p><ul>
+<li><strong>Vì sao có bảng này.</strong> Độ dài run có thể giúp phân biệt run thất bại, và B0 chỉ dùng độ dài. X1 và X2 xét xem M1 có tách được run F⁺ khỏi run S khi độ dài không giúp được không. Đây là phân tích khám phá, đăng ký sau khi đã mở tập test, không kiểm định.</li>
+<li><strong>X1</strong> chia run thành ba tầng độ dài, với hai mốc 24 và 49 step. Trong mỗi tầng, Δ_tầng là tỷ lệ báo động trên run F⁺ trừ PFA trên run S. Δ lớn nghĩa là trong cùng mức độ dài, phương pháp vẫn báo động trên run F⁺ nhiều hơn trên run S.</li>
+<li><strong>Kết quả X1, α = 0,1.</strong> Δ_tầng của M1 là 0,062 ở tầng thấp và 0,267 ở tầng giữa, so với 0,000 và 0,121 của B0. Theo cách đọc khai báo trước, B0 là mức nền, và Δ_tầng của M1 cao hơn mức này. Phép so chỉ dùng điểm ước lượng gộp; theo scaffold, 6 trong 16 ô có Δ_tầng của M1 không lớn hơn của B0.</li>
+<li><strong>X2</strong> dùng AUROC: lấy một run F⁺ và một run S, AUROC là xác suất phương pháp cho run F⁺ điểm cao hơn. 0,5 là ngang đoán ngẫu nhiên, 1 là luôn đúng. A_trong xét các cặp cùng scaffold và cùng task. A_ngắn chỉ xét các cặp cùng nhóm mà run F⁺ ngắn hơn run S, tức độ dài không giúp được.</li>
+<li><strong>Kết quả X2.</strong> M1 có A_trong 0,630 và A_ngắn 0,330. B0 có A_ngắn 0,000, vì điểm của B0 chính là độ dài. Ở phạm vi gộp, không phương pháp nào có A_ngắn lớn hơn 0,5. Theo cách đọc của amendment 4 (đăng ký sau khi đã thấy số), trên tập cặp này số liệu không cho thấy tín hiệu ngoài độ dài. Điểm của một run là giá trị lớn nhất qua các step, thuận lợi cho run dài, nên A_ngắn không tách được phần do cách tính điểm khỏi phần do tín hiệu.</li>
+<li><strong>M1-out,</strong> bản train bằng nhãn kết cục run thay vì τ, có A_trong 0,650 và A_ngắn 0,374, không thấp hơn M1.</li>
+</ul></div></div>
 
   <h2>5. P5: M1 chạy trong Claude Code (RQ4)</h2>
   <p>P5 đóng gói M1 thành plugin <code>qcd-monitor</code> cho Claude Code. Plugin chấm điểm sau mỗi lô tool call của agent, cộng dồn và báo động như mục 0 mô tả. RQ4 hỏi hai câu. Thứ nhất, trên phiên Claude Code, tỷ lệ báo động giả của M1 có ở quanh mức α không, và tỷ lệ báo động trên run thất bại so với B0 ra sao. Thứ hai, mỗi lần hook chạy mất bao lâu, so với ngân sách đặt trước là p95 ≤ 200 ms mỗi tool call.</p>
-  <div class="note"><b>Báo cáo đầy đủ:</b> <code>docs/2026-10-27-p5-results/report.md</code>, user duyệt 2026-10-27 (quyết định #30); các bảng ở <code>docs/2026-10-27-p5-results/bang.md</code>. Thủ tục được chốt trước khi tải kết cục của TB2, ở amendment 5 của Phần B (#27, <code>docs/2026-10-26-p5-design/preregistration-part-b-amendment-5.md</code>); code đóng băng ở commit <code>36cf0f4</code> (#29). Mục này chỉ chép số, không diễn giải.</div>
+  <div class="note"><b>Báo cáo đầy đủ:</b> <code>docs/2026-10-27-p5-results/report.md</code>, user duyệt 2026-10-27 (quyết định #30); các bảng ở <code>docs/2026-10-27-p5-results/bang.md</code>. Thủ tục được chốt trước khi tải kết cục của TB2, ở amendment 5 của Phần B (#27, <code>docs/2026-10-26-p5-design/preregistration-part-b-amendment-5.md</code>); code đóng băng ở commit <code>36cf0f4</code> (#29). Khung "Đọc bảng" bám câu chữ của báo cáo P5; mọi số trong khung lấy từ bảng, báo cáo hoặc data card TB2, không thêm kết luận mới.</div>
+  <div class="read"><p class="read-h">Tóm tắt bằng lời</p><ul>
+<li><strong>Plugin chạy được trên phiên Claude Code.</strong> Phép phát lại 436 trial TB2 gọi hook 20.421 lần ở mỗi chế độ, không lần nào lỗi. Ở chế độ observe, chuỗi W mà hook ghi khớp chuỗi tính offline.</li>
+<li><strong>Báo nhầm.</strong> Ở α = 0,1, PFA theo trọng số task của M1-6 là 0,094 [0,033; 0,167], trung bình 5 seed; không ô nào bị gắn cờ. Model đóng gói vào plugin (seed 0) có 0,120. PFA của đúng ngưỡng mà plugin dùng thì không ước lượng được.</li>
+<li><strong>So với B0.</strong> Tỷ lệ báo động trên run thất bại là 0,273 với M1-6 và 0,269 với B0. Phép kiểm định cho p = 0,90238: dữ liệu không phân biệt được hai phương pháp. TB2 không có τ, nên đây không phải tỷ lệ phát hiện như ở mục 4.</li>
+<li><strong>Tốc độ.</strong> p95 mỗi tool call là 176,3 ms, dưới ngân sách 200 ms đặt trước. B0 có 137,9 ms.</li>
+<li><strong>Phạm vi.</strong> Các số này chỉ đúng cho Claude Code + GLM-4.7 + task TB2, trên một máy Windows. Chưa có số của phiên dùng thật.</li>
+</ul></div>
   <h3>Từ cần biết thêm</h3>
   <dl class="gloss">
     <dt>Claude Code, plugin, hook</dt><dd>Claude Code là coding agent chạy trong terminal. Plugin là gói mở rộng cài vào Claude Code. Hook là lệnh Claude Code tự gọi ở một số thời điểm. Plugin dùng hai thời điểm: khi người dùng gửi prompt (<code>UserPromptSubmit</code>) và sau mỗi lô tool call (<code>PostToolBatch</code>).</dd>
@@ -1581,10 +1656,16 @@
 <td>0; 0; 0; 0; 0</td>
 </tr>
 </tbody>
-</table></div></div>
+</table></div><div class="read"><p class="read-h">Đọc Bảng 1 (P5)</p><ul>
+<li><strong>Bảng đầu</strong> là quần thể đánh giá: 147 trial thành công (S) thuộc 45 task, và 286 trial thất bại (F) thuộc 69 task.</li>
+<li><strong>Bảng giữa</strong> theo lượt. Cột thứ hai là số task dùng để đặt ngưỡng ở lượt đó, từ 32 tới 39. Ba cột sau là phần test. Ví dụ lượt 0: ngưỡng đặt trên 36 task; test trên 19 trial S thuộc 9 task và 61 trial F.</li>
+<li><strong>Vì sao cần đếm.</strong> Ngưỡng chỉ hữu hạn khi tập hiệu chỉnh có ít nhất 9 task ở α = 0,1 và 19 task ở α = 0,05. Mọi lượt đều đủ.</li>
+<li><strong>Bảng cuối</strong> đếm trial lỗi khi tính thống kê: 0 ở mọi ô.</li>
+</ul></div></div>
 
   <h3>5.5 Kết quả RQ4</h3>
   <ul>
+    <li><b>Số bảng</b> ở mục này theo báo cáo P5 (<code>bang.md</code>), khác số bảng ở mục 4.</li>
     <li><b>Một ô <code>a ± b [c; d]</code></b> đọc như mục 4: trung bình 5 seed ± độ lệch chuẩn [CI 95% bootstrap theo cụm task]. Cột s0 là seed của model đóng gói.</li>
     <li><b>Cờ</b> được đặt khi cận dưới CI của PFA theo trọng số task lớn hơn α. CI tính trên 45 task có trial S nên rộng; báo cáo không đọc "PFA ≤ α" từ ước lượng điểm.</li>
     <li><b>Kiểm định duy nhất</b> đã đăng ký là tỷ lệ báo động trên F, M1-6 − B0, ở α = 0,1. Các so sánh khác chỉ mô tả.</li>
@@ -1850,7 +1931,14 @@
 <li>B0, α = 0,1, <code>pfa_task</code>: 0,123 ± 0,009 [0,042; 0,220]</li>
 <li>M1-6, α = 0,05, <code>pfa_task</code>: 0,055 ± 0,002 [0,004; 0,124]</li>
 </ul>
-<p>Số ô có cờ: 0/6 ô <code>pfa_task</code>.</p>
+<p>Số ô có cờ: 0/6 ô <code>pfa_task</code>.</p><div class="read"><p class="read-h">Đọc Bảng 3 (P5)</p><ul>
+<li><strong>Bảng chính của RQ4.</strong> Mỗi dòng là một phương pháp, một mức α và một metric. Hai metric PFA đo trên 147 trial S; tỷ lệ báo động trên F đo trên 286 trial F.</li>
+<li><strong>Các cột.</strong> "Trung bình ± sd [CI]" đọc như ở mục 4. Cột s0–s4 là giá trị của từng seed; s0 là model đóng gói vào plugin. Cột "Cờ" ghi "có" khi cận dưới CI của PFA theo trọng số task lớn hơn α.</li>
+<li><strong>Đọc dòng M1-6, α = 0,1, PFA theo trọng số task:</strong> 0,094 [0,033; 0,167]. Tính trung bình theo task, khoảng 9 trên 100 trial thành công bị báo nhầm. Khoảng tin cậy rộng vì chỉ có 45 task có trial S. Riêng seed 0, model trong plugin, có 0,120.</li>
+<li><strong>Hai ô có ước lượng điểm lớn hơn α:</strong> B0 ở α = 0,1 (0,123) và M1-6 ở α = 0,05 (0,055). Không ô nào bị gắn cờ, vì cận dưới CI của cả hai ô đều không lớn hơn α. Báo cáo không đọc "PFA ≤ α" từ ước lượng điểm.</li>
+<li><strong>Tỷ lệ báo động trên F</strong> ở α = 0,1 là 0,273 với M1-6, 0,269 với B0 và 0,211 với M1-DS. TB2 không có τ, nên không biết báo động đến đúng lúc hay không; số này chỉ cho biết bao nhiêu run thất bại có báo động.</li>
+<li><strong>M1-DS</strong> có PFA theo trọng số task 0,073 và tỷ lệ báo động trên F 0,211 ở α = 0,1, đều thấp hơn M1-6. Chỉ mô tả, không kiểm định.</li>
+</ul></div>
 <h3>Bảng 8 — Kiểm định duy nhất (G5.5): hoán vị đổi dấu ở mức task, tỷ lệ báo động trên F, M1-6 − B0, α = 0,1</h3>
 <p>Nguồn (<code>docs/2026-10-27-p5-results/bang.md</code>): section <code>test</code>. Δ = trung bình d_r trên trial F, d_r = f_r(M1-6) − f_r(B0), f_r là tỷ lệ seed có báo động; vì vậy chỉ có một giá trị (<code>n_seeds_defined</code> = 1), không có sd. MDE = 2,802 × sd bootstrap của Δ (G5.6); MDE_design = 0,0166 × √(271/n_F) × 2,802, n_F là số task có trial F; ước lượng trước của amendment 5 G5.6: 0,09.</p>
 <div class="scroll"><table>
@@ -1882,7 +1970,12 @@
 <p>p ≥ 0,05 → câu đọc ghi sẵn (amendment 5 G5.7, ⟨MDE⟩ = MDE theo sd bootstrap):</p>
 <blockquote>
 <p>Trên TB2, dữ liệu không phân biệt được tỷ lệ báo động trên run thất bại giữa M1 và B0; với cỡ mẫu này, chỉ hiệu khoảng 0,078 trở lên mới có khả năng được phát hiện.</p>
-</blockquote>
+</blockquote><div class="read"><p class="read-h">Đọc Bảng 8 (P5)</p><ul>
+<li><strong>Phép kiểm định duy nhất đã đăng ký trước cho RQ4:</strong> tỷ lệ báo động trên F của M1-6 có khác B0 không, ở α = 0,1, trên 69 task có trial F.</li>
+<li><strong>Kết quả.</strong> Δ = 0,004 [−0,053; 0,056] và p = 0,90238. Khoảng tin cậy chứa 0 và trải về cả hai phía. Vì p ≥ 0,05, báo cáo dùng câu đọc đã ghi sẵn: dữ liệu không phân biệt được hai phương pháp.</li>
+<li><strong>MDE = 0,078</strong> là độ nhạy của phép thử: với cỡ mẫu này, chỉ chênh lệch khoảng 0,078 trở lên mới có khả năng được phát hiện. "Không phân biệt được" vì vậy không có nghĩa là hai phương pháp như nhau.</li>
+<li><strong>Đã dự kiến trước.</strong> Trước khi chạy, amendment 5 ước tính MDE khoảng 0,09 và ghi rằng kết quả không có ý nghĩa là kết cục dễ xảy ra nhất.</li>
+</ul></div>
 <h3>Bảng 10 — Độ trễ tính toán gộp (ms), theo chế độ và đơn vị (G6.5)</h3>
 <p>Nguồn (<code>docs/2026-10-27-p5-results/bang.md</code>): section <code>time_ms</code>, scope all. Bấm giờ từ ngoài, từ lúc khởi chạy tới lúc tiến trình thoát. Đơn vị tool call: mỗi tool call nhận thời gian của lô chứa nó (bảo thủ). B0 chỉ để tham chiếu.</p>
 <div class="scroll"><table>
@@ -1962,7 +2055,13 @@
 <td>151,5</td>
 </tr>
 </tbody>
-</table></div>
+</table></div><div class="read"><p class="read-h">Đọc Bảng 10 (P5)</p><ul>
+<li><strong>Bảng hỏi gì.</strong> Mỗi lần Claude Code gọi hook, plugin chạy mất bao lâu. Thời gian đo từ lúc khởi động tiến trình Python tới lúc thoát, gồm đọc state, chạy ruff, tính feature và chấm điểm. Vì vậy số ở đây lớn hơn nhiều so với Bảng 11 của mục 4, vốn chỉ đo phần tính mỗi step.</li>
+<li><strong>Hai đơn vị.</strong> "invocation" là một lần gọi hook, ứng với một lô. "tool_call" gán cho mỗi tool call thời gian của lô chứa nó, nên lô có nhiều tool call được đếm nhiều lần.</li>
+<li><strong>Đọc dòng observe, tool_call:</strong> p50 137,3 ms, p95 176,3 ms, p99 201,0 ms. Một nửa số tool call có hook chạy dưới 137,3 ms; 95% dưới 176,3 ms.</li>
+<li><strong>B0</strong> cũng khởi động Python và đọc state ở mỗi lần gọi, nhưng không chạy ruff, không nạp model, không tính feature; p95 của B0 là 137,9 ms. B0 được đo sau cùng, nên chênh lệch với M1-6 lẫn với thứ tự đo.</li>
+<li><strong>Ba chế độ</strong> làm cùng việc, trừ phần xuất khi báo động. observe được đo đầu tiên và có p95 cao nhất.</li>
+</ul></div>
 <h3>Bảng 11 — Ngân sách p95 ≤ 200 ms mỗi tool call (Phần B §7; G6.5)</h3>
 <p>Nguồn (<code>docs/2026-10-27-p5-results/bang.md</code>): section <code>budget</code> (chỉ các chế độ đo trên mọi lần gọi; B0 không tính).</p>
 <div class="scroll"><table>
@@ -1991,7 +2090,10 @@
 </tr>
 </tbody>
 </table></div>
-<p>Số chính (p95 lớn nhất qua các chế độ): 176,3 ms (observe). Kết luận theo G6.5: <strong>đạt</strong>. Tham chiếu B0: p95 mỗi tool call 137,9 ms.</p></div>
+<p>Số chính (p95 lớn nhất qua các chế độ): 176,3 ms (observe). Kết luận theo G6.5: <strong>đạt</strong>. Tham chiếu B0: p95 mỗi tool call 137,9 ms.</p><div class="read"><p class="read-h">Đọc Bảng 11 (P5)</p><ul>
+<li><strong>Ngân sách đặt trước</strong> là p95 mỗi tool call ≤ 200 ms. Cả ba chế độ đều dưới mức này; số lớn nhất là 176,3 ms (observe), nên theo tiêu chí đã đăng ký, kết luận là đạt.</li>
+<li><strong>Lưu ý.</strong> Kết luận phụ thuộc tỷ lệ loại tool của TB2, nơi Bash chiếm 12.972/22.096 tool call. Riêng Write có p95 188,4–192,4 ms, sát ngân sách; nhóm <code>Bash;Glob</code> ở chế độ strict có p95 203,8 ms (52 tool call). Phiên có nhiều thao tác sửa file hơn sẽ có p95 gộp gần các số này hơn.</li>
+</ul></div></div>
   <h3>Phiên thật</h3>
   <p>Chưa có. Bước tiếp theo của P5 là cài plugin qua marketplace và dùng ở chế độ observe ít nhất 3 ngày làm việc, rồi đặt số của phiên thật cạnh số phát lại. Phần này chỉ mô tả: log phiên thật không có nhãn, nên không kiểm được PFA.</p>
   <h3>Giới hạn chính</h3>

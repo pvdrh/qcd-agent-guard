@@ -64,6 +64,9 @@
   .res h3 { font-size: .98rem; margin: 2rem 0 .3rem; } .res h4 { font-size: .86rem; margin: 1rem 0 .2rem; }
   .res p { font-size: .76rem; color: var(--soft); } .res li { font-size: .8rem; }
   .res blockquote { border-left: 3px solid var(--rule); padding-left: .8rem; margin: .5rem 0; }
+  .read { background: var(--paper-2); border-radius: 6px; padding: .75rem 1rem; margin: .6rem 0 1.5rem; max-width: 88ch; }
+  .read .read-h { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .35rem; }
+  .read ul { margin-bottom: 0; } .read li { font-size: .86rem; color: var(--ink); }
   a { color: var(--accent); }
   .gloss { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; font-size: .88rem; max-width: 86ch; margin: .5rem 0 1rem; }
   .gloss dt { font-weight: 700; }
@@ -270,7 +273,8 @@
 
   <h2>4. Kết quả chính trên tập test (chương 07)</h2>
   <div class="note"><b>Báo cáo đầy đủ:</b> <a href="https://claude.ai/artifact/1iS7NGWSJEcnAJcK6v1EsM">Báo cáo số liệu P4</a> (đã duyệt 2026-10-22, quyết định #20), gồm bảng chính, phụ lục giá trị từng seed và bảng số LLM đã công bố. Kết quả X1–X5 nằm ở báo cáo amendment 3 (<code>docs/2026-10-26-amendment-3/report.md</code>).</div>
-  <p>Mọi số dưới đây đo trên tập test. Bảng RQ1, RQ2, "PFA khớp nhau" và X1–X2 dùng kịch bản chính (mục 3.1); bảng RQ3 dùng mục 3.4; bảng độ trễ tính toán dùng phép phát lại ở mục 3.6. Các bảng chép nguyên văn từ <code>manuscript/tables/</code> (dòng "Nguồn" dưới mỗi bảng ghi run gốc). Trang chỉ chép số, không diễn giải; kết luận thuộc về người viết.</p>
+  <!--doc:tom-tat-4-->
+  <p>Mọi số dưới đây đo trên tập test. Bảng RQ1, RQ2, "PFA khớp nhau" và X1–X2 dùng kịch bản chính (mục 3.1); bảng RQ3 dùng mục 3.4; bảng độ trễ tính toán dùng phép phát lại ở mục 3.6. Các bảng chép nguyên văn từ <code>manuscript/tables/</code> (dòng "Nguồn" dưới mỗi bảng ghi run gốc). Khung "Đọc bảng" dưới mỗi bảng giải thích bằng lời, bám câu chữ của chương 07 trong bản thảo; mọi số trong khung lấy từ bảng hoặc bản thảo, không thêm kết luận mới. Kết luận thuộc về người viết.</p>
   <h3>Cách đọc bảng</h3>
   <ul>
     <li><b>Một ô <code>a ± b [c; d]</code>:</b> a là trung bình qua 5 seed, b là độ lệch chuẩn giữa 5 seed, [c; d] là khoảng tin cậy 95% (bootstrap theo cụm task), trừ khi bảng ghi khác. Ví dụ, cách (b) của RQ3 lấy trung bình ± độ lệch chuẩn qua 100 cặp (seed, lần rút).</li>
@@ -299,7 +303,8 @@
 
   <h2>5. P5: M1 chạy trong Claude Code (RQ4)</h2>
   <p>P5 đóng gói M1 thành plugin <code>qcd-monitor</code> cho Claude Code. Plugin chấm điểm sau mỗi lô tool call của agent, cộng dồn và báo động như mục 0 mô tả. RQ4 hỏi hai câu. Thứ nhất, trên phiên Claude Code, tỷ lệ báo động giả của M1 có ở quanh mức α không, và tỷ lệ báo động trên run thất bại so với B0 ra sao. Thứ hai, mỗi lần hook chạy mất bao lâu, so với ngân sách đặt trước là p95 ≤ 200 ms mỗi tool call.</p>
-  <div class="note"><b>Báo cáo đầy đủ:</b> <code>docs/2026-10-27-p5-results/report.md</code>, user duyệt 2026-10-27 (quyết định #30); các bảng ở <code>docs/2026-10-27-p5-results/bang.md</code>. Thủ tục được chốt trước khi tải kết cục của TB2, ở amendment 5 của Phần B (#27, <code>docs/2026-10-26-p5-design/preregistration-part-b-amendment-5.md</code>); code đóng băng ở commit <code>36cf0f4</code> (#29). Mục này chỉ chép số, không diễn giải.</div>
+  <div class="note"><b>Báo cáo đầy đủ:</b> <code>docs/2026-10-27-p5-results/report.md</code>, user duyệt 2026-10-27 (quyết định #30); các bảng ở <code>docs/2026-10-27-p5-results/bang.md</code>. Thủ tục được chốt trước khi tải kết cục của TB2, ở amendment 5 của Phần B (#27, <code>docs/2026-10-26-p5-design/preregistration-part-b-amendment-5.md</code>); code đóng băng ở commit <code>36cf0f4</code> (#29). Khung "Đọc bảng" bám câu chữ của báo cáo P5; mọi số trong khung lấy từ bảng, báo cáo hoặc data card TB2, không thêm kết luận mới.</div>
+  <!--doc:tom-tat-5-->
   <h3>Từ cần biết thêm</h3>
   <dl class="gloss">
     <dt>Claude Code, plugin, hook</dt><dd>Claude Code là coding agent chạy trong terminal. Plugin là gói mở rộng cài vào Claude Code. Hook là lệnh Claude Code tự gọi ở một số thời điểm. Plugin dùng hai thời điểm: khi người dùng gửi prompt (<code>UserPromptSubmit</code>) và sau mỗi lô tool call (<code>PostToolBatch</code>).</dd>
@@ -390,6 +395,7 @@
 
   <h3>5.5 Kết quả RQ4</h3>
   <ul>
+    <li><b>Số bảng</b> ở mục này theo báo cáo P5 (<code>bang.md</code>), khác số bảng ở mục 4.</li>
     <li><b>Một ô <code>a ± b [c; d]</code></b> đọc như mục 4: trung bình 5 seed ± độ lệch chuẩn [CI 95% bootstrap theo cụm task]. Cột s0 là seed của model đóng gói.</li>
     <li><b>Cờ</b> được đặt khi cận dưới CI của PFA theo trọng số task lớn hơn α. CI tính trên 45 task có trial S nên rộng; báo cáo không đọc "PFA ≤ α" từ ước lượng điểm.</li>
     <li><b>Kiểm định duy nhất</b> đã đăng ký là tỷ lệ báo động trên F, M1-6 − B0, ở α = 0,1. Các so sánh khác chỉ mô tả.</li>
