@@ -3,7 +3,7 @@
 Thiết kế: docs/2026-10-26-p5-design/design.md; định nghĩa: preregistration-part-b-amendment-5.md (G1–G9).
   python -I -X utf8 qcd/p5.py train --variant M1-6 --sessions results/p5-download/<run đợt 1>
   python -I -X utf8 qcd/p5.py rq4 --sessions <run đợt 1> --outcomes <run đợt 2> --train M1-6=<run> --train M1-DS=<run>
-  python -I -X utf8 qcd/p5.py latency --sessions <run đợt 1> --train <run M1-6> [--note "..."]
+  python -I -X utf8 qcd/p5.py latency --sessions <run đợt 1> --train <run M1-6> --rq4 <run RQ4> [--modes observe,warn,strict] [--b0] [--trials-per-task] [--note "..."]
   python -I -X utf8 qcd/p5.py real --log <thư mục log của plugin>
 `rq4` chỉ in đường dẫn run, không in metric nào.
 """
@@ -13,6 +13,7 @@ import marshal
 import math
 import os
 import pathlib
+import subprocess
 import sys
 import time
 from collections import defaultdict
@@ -22,9 +23,9 @@ if __name__ == "__main__":  # -I không thêm thư mục nào vào sys.path; th�
 
 import numpy as np
 
-from qcd import claude_code, gbdt, metrics, models, p3, tb2
+from qcd import claude_code, gbdt, metrics, models, p3, tb2, textops
 from qcd.baselines import stat_b0
-from qcd.detect import first_alarm, tie_u, tune_objective
+from qcd.detect import INF, first_alarm, tie_u, tune_objective
 from qcd.features import FEATURES, Tracker
 from qcd.models import llr_stats
 
@@ -123,9 +124,9 @@ def rq4_rows(trials, stats, methods, alphas=p3.ALPHAS, seeds=p3.SEEDS):
                     thr[j], n, why = p3.calibrate(cal, st, s, alpha, j)
                     rows.append({"section": "threshold", "method": m, "alpha": alpha, "seed": s, "outer": j, "h": thr[j][0], "u_h": thr[j][1],
                                  "n_cal": n, "inf_reason": why})
-                    if si == 0:
-                        rows.append({"section": "expected", "method": m, "alpha": alpha, "outer": j, "mean": metrics.expected_pfa(n, alpha), "n_cal": n,
-                                     "n_test_tasks": len({t["task_name"] for t in S if t["fold"] == j})})  # trọng số E8.2 (M4)
+                    rows.append({"section": "expected", "method": m, "alpha": alpha, "seed": s, "outer": j, "n_cal": n,
+                                 "mean": 0.0 if thr[j][0] == INF else metrics.expected_pfa(n, alpha),  # G5.3: e_j = 0 khi h = +∞ (kể cả do run lỗi)
+                                 "n_test_tasks": len({t["task_name"] for t in S if t["fold"] == j})})  # trọng số E8.2 (M4)
                 aS[si] = [_alarm(st[t["traj_id"]], s, t["traj_id"], thr[t["fold"]]) for t in S]
                 fa = [None if st[t["traj_id"]] is None else first_alarm(st[t["traj_id"]], tie_u(s, t["traj_id"]), thr[t["fold"]]) for t in F]  # F lỗi = không báo (D8)
                 aF[si] = [x is not None for x in fa]
@@ -161,6 +162,8 @@ def rq4_rows(trials, stats, methods, alphas=p3.ALPHAS, seeds=p3.SEEDS):
                                  "n_tasks": pw[-1][1], "n_F": len(Fj)})
                 rows.append({"section": "oracle", "method": m, "alpha": alpha, "seed": s, "outer": "all", "mean": float(np.mean(alF)) if alF else None,
                              "pfa": sum(p * w for p, w in pw) / sum(w for _, w in pw) if pw else None, "n_F": len(alF)})  # PFA gộp theo task (M4)
+    rows += [{"section": "failed", "method": m, "seed": s, "pop": pop, "n": sum(stats[(m, s)][t["traj_id"]] is None for t in xs)}  # G4.1
+             for m in methods for s in seeds for pop, xs in (("S", S), ("F", F))]
     if ("M1-6", 0.1) in A and ("B0", 0.1) in A:  # G5: kiểm định duy nhất
         d = A[("M1-6", 0.1)].mean(0) - A[("B0", 0.1)].mean(0)
         D = np.zeros(len(tasksF))
@@ -169,7 +172,8 @@ def rq4_rows(trials, stats, methods, alphas=p3.ALPHAS, seeds=p3.SEEDS):
         point, boot = metrics.ratio(d[None], np.ones((1, len(d))), iF, len(tasksF), WF)
         sd = float(np.nanstd(boot[:, 0], ddof=1))
         rows.append({"section": "test", "method": "M1-6", "ref": "B0", "alpha": 0.1, "metric": "delta_alarm_F", **metrics.summary(point, boot),
-                     "stat": stat, "p": p, "mde": 2.802 * sd, "n_tasks": len(tasksF)})
+                     "stat": stat, "p": p, "mde": 2.802 * sd, "n_tasks": len(tasksF),
+                     "mde_design": 0.0166 * math.sqrt(271 / len(tasksF)) * 2.802})  # G5.6
     return rows
 
 
@@ -216,9 +220,16 @@ def rq4(sessions_run, outcomes_run, train_runs, root=tb2.ROOT, results_root=p3.R
     rows = rq4_rows(trials, stats, (*train_runs, "B0"))
     rows += [{"section": "count", "pop": p, "n_trials": sum(t["pop"] == p for t in trials), "n_tasks": len({t["task_name"] for t in trials if t["pop"] == p})}
              for p in ("S", "F")]
-    params = {"sessions_run": str(sessions_run), "outcomes_run": str(outcomes_run), "train": meta,
+    params = {"sessions_run": str(sessions_run), "outcomes_run": str(outcomes_run), "train": meta, "ruff": _out([textops.RUFF, "--version"]),
               "inputs_sha256": {f"{r}/{n}": p3.sha256(pathlib.Path(r) / n) for r in (sessions_run, outcomes_run) for n in ("params.json", "table.csv")}}
     return p3.write_run("p5-rq4", rows, params, started, results_root, extra=EXTRA, start=start)
+
+
+def _out(cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
+    except Exception as e:
+        return type(e).__name__
 
 
 def _invocations(trial):
@@ -237,7 +248,7 @@ def _invocations(trial):
             bs = tb2.sub_batches(f)
         except (ValueError, UnicodeDecodeError, MemoryError):
             continue
-        out += [{"hook_event_name": "PostToolBatch", "session_id": sid, "agent_id": f.stem, "tool_calls": [{"tool_name": c["tool_name"]} for c in b]}
+        out += [{"hook_event_name": "PostToolBatch", "session_id": sid, "agent_id": f.stem, "tool_calls": [{"tool_name": c["tool_name"], "tool_input": c["tool_input"], "tool_response": c["text"]} for c in b]}
                 for b in bs]
     return out
 
@@ -248,8 +259,9 @@ def latency(sessions_run, train_run, rq4_run, modes, trials_per_task=None, b0=Fa
     b0: thêm một lượt "B0" (QCD_BASELINE_B0=1, chế độ observe) để đo độ trễ của B0 cùng cách (design §5.5).
     """
     import psutil
-    import subprocess
     import tempfile
+    if b0 and ('observe' not in modes or trials_per_task):
+        raise SystemExit('--b0 cần chế độ observe và không dùng --trials-per-task')
     sys.path.insert(0, str(p3.ROOT / "plugin"))
     import export as plugin_export
     started, start = p3._now(), p3._git_state(EXTRA)
@@ -266,7 +278,7 @@ def latency(sessions_run, train_run, rq4_run, modes, trials_per_task=None, b0=Fa
     passes = [*modes, "B0"] if b0 else list(modes)
     for mode in passes:
         data = tmp / f"data-{mode}"
-        env = {**os.environ, "CLAUDE_PLUGIN_DATA": str(data), "CLAUDE_PLUGIN_ROOT": str(dst), "CLAUDE_PLUGIN_OPTION_MODE": "observe" if mode == "B0" else mode,
+        env = {**{k: v for k, v in os.environ.items() if not k.startswith("QCD_")}, "CLAUDE_PLUGIN_DATA": str(data), "CLAUDE_PLUGIN_ROOT": str(dst), "CLAUDE_PLUGIN_OPTION_MODE": "observe" if mode == "B0" else mode,
                "CLAUDE_PLUGIN_OPTION_ALPHA": "0.1", **({"QCD_BASELINE_B0": "1"} if mode == "B0" else {})}
         for t in trials:
             for p in _invocations(t):
@@ -278,7 +290,7 @@ def latency(sessions_run, train_run, rq4_run, modes, trials_per_task=None, b0=Fa
                              "ms": ms, "rc": r.returncode})
     cpu1 = psutil.cpu_percent(interval=1)
     logs = [json.loads(l) for mode in modes for f in sorted((tmp / f"data-{mode}" / "log").glob("*.jsonl")) for l in open(f, encoding="utf-8")]
-    worst = _latency_selfcheck(logs, rq4_run, train_run)
+    worst = _latency_selfcheck(logs, train_run, trials)
     import pandas as pd
     c = pd.DataFrame([r for r in rows if r["section"] == "call"])
     per_call = c[c.event == "PostToolBatch"].loc[lambda d: d.index.repeat(d.n_calls.clip(lower=1))]  # mỗi tool call nhận thời gian của lô (bảo thủ)
@@ -287,25 +299,26 @@ def latency(sessions_run, train_run, rq4_run, modes, trials_per_task=None, b0=Fa
             for mode in passes for unit, d in (("invocation", c), ("tool_call", per_call)) for scope, x in [("all", d[d["mode"] == mode])]
             + [(f"tool:{k}", g) for k, g in d[d["mode"] == mode].groupby("tools")] for q in (50, 95, 99)]
     summ += [{"section": "budget", "mode": m_, "p95_tool_call_ms": v, "pass": v <= 200} for m_, v in
-             ((m_, float(per_call[per_call["mode"] == m_].ms.quantile(0.95))) for m_ in passes)]
+             ((m_, float(per_call[per_call["mode"] == m_].ms.quantile(0.95))) for m_ in modes)]
     params = {"sessions_run": str(sessions_run), "train_run": str(train_run), "rq4_run": str(rq4_run), "modes": list(modes),
               "trials_per_task": trials_per_task, "cmd": cmd, "selfcheck_max_abs_diff": worst, "cpu_percent_start": cpu0, "cpu_percent_end": cpu1,
-              "note": note, "nonzero_rc": int((c.rc != 0).sum()), "hook_errors": sum(bool(l["error"]) for l in logs)}
+              "note": note, "tmp": str(tmp), "ruff": _out([textops.RUFF, "--version"]), "hook_python": _out([cmd[0], "--version"]), "nonzero_rc": int((c.rc != 0).sum()), "hook_errors": sum(bool(l["error"]) for l in logs)}
     return p3.write_run("rq4-latency", summ + rows, params, started, results_root, extra=EXTRA, start=start)
 
 
-def _latency_selfcheck(logs, rq4_run, train_run):
-    """W trong log hook (luồng chính, mode bất kỳ) = trial_stats offline của M1 seed 0 (≤ 1e-6); lệch → RuntimeError."""
+def _latency_selfcheck(logs, train_run, trials):
+    """G6.4: W trong log hook (luồng chính, mode đầu) = trial_stats offline của M1 seed 0 trên đúng các trial đã phát lại: cùng độ dài, sai lệch ≤ 1e-6."""
+    if not logs:
+        raise RuntimeError("tự kiểm độ trễ: không có dòng log nào của hook")
     P, trees = _train(train_run)
-    want, got = {}, defaultdict(list)
+    got = defaultdict(list)
     for l in logs:
         if l["event"] == "PostToolBatch" and l["mode"] == logs[0]["mode"]:
             got[l["session"]] += l["ws"]
     worst = 0.0
-    for t in tb2.trial_dirs():
-        if t.name in got:
-            want = trial_stats(_segments(t), trees[0], P["logit_pi"], P["selected"]["delta"], P["selected"]["c"])
-            worst = max(worst, abs(len(want) - len(got[t.name])), *(abs(a - b) for a, b in zip(want, got[t.name])), 0.0)
+    for t in trials:
+        want, have = trial_stats(_segments(t), trees[0], P["logit_pi"], P["selected"]["delta"], P["selected"]["c"]), got.get(t.name, [])
+        worst = max(worst, abs(len(want) - len(have)), *(abs(a - b) for a, b in zip(want, have)))
     if worst > 1e-6:
         raise RuntimeError(f"tự kiểm độ trễ: W của hook lệch offline {worst:.2e}")
     return worst
@@ -316,11 +329,14 @@ def real(log_dir, results_root=p3.ROOT / "results"):
     import pandas as pd
     started, start = p3._now(), p3._git_state(EXTRA)
     L = pd.DataFrame([json.loads(l) for f in sorted(pathlib.Path(log_dir).glob("*.jsonl")) for l in open(f, encoding="utf-8")])
+    n_force = int(L.force_alarm.eq(True).sum()) if "force_alarm" in L else 0
+    if n_force:
+        L = L[L.force_alarm.ne(True)]  # dòng thử báo động bắt buộc không phải phiên thật (M5)
     rows = [{"section": "time_ms", "event": ev, "part": part, "q": q, "value": float(g[part].quantile(q / 100)), "n": int(g[part].notna().sum())}
             for ev, g in L.groupby("event") for part in ("t_total_ms", "t_import_ms", "t_load_ms", "t_lint_ms", "t_model_ms", "t_feat_ms", "t_score_ms",
                                                          "t_state_ms")
             if part in g and g[part].notna().any() for q in (50, 95, 99)]
-    params = {"log_dir": str(log_dir), "n_lines": len(L), "days": sorted({str(x)[:10] for x in L.ts}), "errors": int((L.error != "").sum())}
+    params = {"log_dir": str(log_dir), "n_lines": len(L), "n_force_alarm_dropped": n_force, "modes": L["mode"].value_counts().to_dict() if "mode" in L else {}, "days": sorted({str(x)[:10] for x in L.ts}), "errors": int((L.error != "").sum())}
     return p3.write_run("p5-real-sessions", rows, params, started, results_root, extra=EXTRA, start=start)
 
 
@@ -341,9 +357,16 @@ def main(argv=None):
     if a.cmd == "train":
         print(train(a.variant, a.sessions))
     elif a.cmd == "rq4":
-        print(rq4(a.sessions, a.outcomes, dict(x.split("=", 1) for x in a.train)))
+        runs = dict(x.split("=", 1) for x in a.train)
+        for v, r in runs.items():
+            if v not in VARIANTS or json.loads((pathlib.Path(r) / "params.json").read_text(encoding="utf-8"))["variant"] != v:
+                raise SystemExit(f"--train {v}={r}: V phải thuộc {VARIANTS} và khớp variant trong params.json của run")
+        print(rq4(a.sessions, a.outcomes, runs))
     elif a.cmd == "latency":
-        print(latency(a.sessions, a.train[0], a.rq4, a.modes.split(","), a.trials_per_task, a.b0, note=a.note))
+        modes = a.modes.split(",")
+        if len(a.train) != 1 or not a.rq4 or not set(modes) <= {"observe", "warn", "strict"}:
+            raise SystemExit("latency cần đúng một --train RUN, --rq4, và --modes trong {observe, warn, strict}")
+        print(latency(a.sessions, a.train[0], a.rq4, modes, a.trials_per_task, a.b0, note=a.note))
     else:
         print(real(a.log))
 
