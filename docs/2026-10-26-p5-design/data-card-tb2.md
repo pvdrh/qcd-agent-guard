@@ -58,3 +58,27 @@ Mọi số lấy từ `results/p5-download/20261027-102718_seed0/table.csv`, tí
 ## Ước tính độ trễ (điểm dừng 4)
 
 N = Σ(`n_runs` + `n_batches` + `n_sub_batches`) trên 436 trial của tập phát lại = **20421** lần gọi hook. E = N × 0,191 s × 3 chế độ = 11701 s = **3,25 giờ**. 3,25 h ≤ 6 h: **điểm dừng 4 không kích hoạt.**
+
+## Dữ liệu train M1-6 và M1-DS (Task 7)
+
+**Nguồn.** Features của CodeTraceBench trong `data/processed/codetracebench-aa213b8` (từ P1/P2). `inputs_sha256` (lấy từ `params.json`, hai run giống nhau): `runs.parquet` 05b8d175975465be25766b87cc8c1d99b91a12acfca9373977e9463cad52b7de; `steps.parquet` 03c5d3697bf58d4a9a016fd355590893acd9435445639e1bba6f8c67168bd5e5; `features.parquet` 0bb92e6cd57a671a9845f56ef4a36cf5a8f865db26fa4714af5121345152d3c9. Không dùng dữ liệu TB2 để train hay tính thống kê nào.
+
+**Mục đích.** Model đóng gói trong plugin và đánh giá ở RQ4 (amendment 5 G3). M1-6 dùng run của cả 6 model nguồn; M1-DS chỉ dùng run `DeepSeek/`, vì là ứng viên phát hành khi giấy phép hạn chế các nguồn còn lại.
+
+**Xử lý.** Giữ quần thể S và F⁺; loại các run có `task_name` thuộc 89 task TB2 liệt kê trong `table.csv` của run tải đợt 1 (`results/p5-download/20261027-102718_seed0`); tune bằng CV 5 fold với mục tiêu Phần B §4 không có ràng buộc D13 (`objective_any`); fit cuối trên cả 5 fold với seed 0–4; xuất sang định dạng marshal gọn, tự kiểm parity với LightGBM.
+
+| | M1-6 | M1-DS |
+|---|---|---|
+| Run | `results/p5-train/20261027-105428_seed0` | `results/p5-train/20261027-110119_seed0` |
+| OpenHands S / F⁺ | 441 / 221 | 55 / 29 |
+| SWE-agent S / F⁺ | 94 / 15 | 0 / 0 |
+| Terminus2 S / F⁺ | 215 / 163 | 58 / 21 |
+| mini-SWE-agent S / F⁺ | 231 / 205 | 18 / 61 |
+| Tổng S / F⁺ | 981 / 604 | 131 / 111 |
+| `pi` | 0,33864383626919964 | 0,3228882833787466 |
+| `selected` (config_id) | 8 (num_leaves 15, lr 0,1, n_estimators 600, min_child_samples 50, feature_fraction 1,0, bagging_fraction 0,7, lambda_l2 0, delta 0, c 3) | 20 (num_leaves 63, lr 0,03, n_estimators 600, min_child_samples 20, feature_fraction 1,0, bagging_fraction 0,7, lambda_l2 1, delta 0, c inf) |
+| `parity_max_abs_diff` | 0,0 | 0,0 |
+| `seconds` | 308,7 | 387,0 |
+| `code_dirty` | false | false |
+
+Tổng đếm khớp giá trị kỳ vọng của amendment 5 (M1-6: S 981, F⁺ 604; M1-DS: S 131, F⁺ 111). M1-DS không có run SWE-agent nào (không có run DeepSeek của scaffold này sau khi loại 89 task).
