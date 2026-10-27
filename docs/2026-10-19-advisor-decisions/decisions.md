@@ -575,6 +575,34 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 
 ---
 
+## #27 — Chốt amendment 5 của Phần B (RQ4) (2026-10-27)
+
+- **Căn cứ:**
+  - Amendment 5 `docs/2026-10-26-p5-design/preregistration-part-b-amendment-5.md`: bản nháp 3, đã qua tự review 3 vòng và review độc lập 3 vòng, lần cuối kết luận "Ready for user approval".
+  - Kết quả spike `docs/2026-10-26-p5-design/spike.md` (commit `d4d36fe`, `b4fefd9`).
+  - Thiết kế P5 §5, #26.
+- **Quyết định** (user duyệt ngày 2026-10-27):
+  1. Chốt amendment 5. Đây là mốc trước run tải đợt 1 (B3a).
+  2. **Điểm dừng 1** (user chọn ngày 2026-10-26, "Tối ưu, giữ feature"):
+     - giữ hook đồng bộ và đủ 49 feature;
+     - tối ưu bằng `python -I -S` và gộp các lần gọi ruff thành một (`prelint`);
+     - nếu vẫn vượt ngân sách p95 ≤ 200 ms thì RQ4 báo "không đạt", không nới ngân sách.
+     - Cấu hình chọn: exec, `-I -S`, model compact, prelint. p95 trên spike: edit 191,0 / shell 158,6 / view 142,2 ms. Đây là số đo kiến trúc, không phải kết quả RQ4.
+  3. **Call bị chặn trước khi chạy** (`<tool_use_error>`) và call bị từ chối quyền (user chọn "Giữ làm step lỗi"): giữ làm step lỗi ở cả hai đường.
+     - edit/view thêm tiền tố `ERROR:`;
+     - shell và tool khác thành kind `rejected`, dạng có trong dữ liệu train cho lệnh không chạy. Đây là ruling của Claude để đúng ý "step lỗi", vì nếu chỉ ghi mã thoát "không biết" thì feature sẽ coi call là thành công;
+     - call bị ngắt giữa chừng bị bỏ ở cả hai đường.
+  4. **Nhiều file session chính** (user chọn "Nối theo thời gian, reset W"): sắp theo timestamp, mỗi file bắt đầu đoạn mới, bỏ tool call bị chép trùng.
+  5. **Phân loại F:** đọc `exception_type` trong `result.json`; khi thiếu thì lấy dòng kiểu cuối của traceback trong `exception.txt`. Lý do: theo mã nguồn Harbor, file này là traceback đầy đủ.
+- **Thay đổi một phần:**
+  - design §5.2 (bộ chuyển đổi), §5.1 (cách đọc exception) và công thức MDE §5.4, theo bảng "Chỗ khác design" của amendment;
+  - #8: bỏ `onFailure` khỏi `hooks.json`, vì trường này cần Claude Code ≥ 2.1.295 trong khi máy user là 2.1.283.
+- **Hệ quả:**
+  - Plan `plans/2026-10-26-p5-plugin-rq4.md` đã đối chiếu với spike và amendment (mục "Đã áp dụng" dưới Task 4). Task 5 (tải đợt 1) được chạy.
+  - Từ khi tải đợt 2, chỉ được sửa lỗi code; đổi quy tắc phải thành amendment 6 (G8).
+
+---
+
 ## Đang chờ quyết định (chưa đánh số)
 
 - **Q5 — Tạp chí cụ thể:** quyết sau, khi có kết quả sơ bộ (user, 2026-10-20). Tạm thời viết plan theo chuẩn tạp chí SE chung.
