@@ -603,6 +603,34 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 
 ---
 
+## #28 — State cục bộ của plugin qcd-monitor: ghi đúng nội dung, tự xóa sau 7 ngày (2026-10-27)
+
+- **Căn cứ:** review Task 8 của plan P5 (`.superpowers/sdd/2026-10-26-p5-plugin-rq4/task-8-review-1.md`, I2).
+  - File state mỗi phiên (`${CLAUDE_PLUGIN_DATA}`) lưu toàn bộ `Tracker` của `qcd/features.py`. Tracker cần những thứ này giữa các lô để tính 49 feature:
+    - prompt của run hiện tại;
+    - output tool gần nhất, tối đa 20.000 ký tự, có thể chứa secret;
+    - dòng lỗi;
+    - đường dẫn file;
+    - tập token.
+  - Design §4.4 và README của plugin lại ghi log và state "chỉ gồm feature, điểm, W_k, thời gian, token của prompt và sha256 của model; không ghi nội dung code hay lệnh". Câu này sai với state. Log thì đúng.
+  - Bỏ văn bản thô khỏi state đồng nghĩa với sửa Tracker, khi đó feature sẽ lệch với model đã train. Vì vậy không chọn hướng này.
+- **Phương án:**
+  - (A) ghi đúng nội dung state và tự xóa state cũ hơn 7 ngày;
+  - (B) chỉ ghi đúng, người dùng tự xóa;
+  - (C) xóa state khi hết phiên bằng hook SessionEnd. Spike chưa kiểm hook này, và phiên resume sẽ mất state.
+- **Quyết định** (user chọn A, 2026-10-27):
+  - README và design §4.4 ghi đúng: state chứa gì, nằm ở đâu, chỉ ở máy người dùng, không gửi đi đâu, cách xóa.
+  - Mỗi lần có prompt mới (`UserPromptSubmit`), hook xóa các file state không cập nhật quá 7 ngày. Phiên resume sau 7 ngày bắt đầu lại từ run mới.
+  - Log chỉ ghi loại exception (`type(e).__name__`), không ghi thông điệp của nó, vì thông điệp có thể chứa đường dẫn.
+- **Thay đổi một phần:** design §4.4, câu "Log và state". Cùng đợt sửa này, ghi thêm hai giới hạn trong README và design §9, do Claude quyết theo review:
+  - **Hook không có hạn chót bên trong** (design §4.4 S2). Thêm hạn chót sẽ làm feature đổi khi máy tải nặng, trái với G6.1 của amendment 5 ("ruff lỗi thì quay về đường gốc"). Vì vậy giữ timeout 30 s của `hooks.json`. Khi bị Claude Code ngắt, lô đó không vào state.
+  - **Script hook bị mất** (ví dụ thư mục cache plugin bị xóa giữa phiên): Python thoát mã 2, và Claude Code chặn prompt cho tới khi tắt plugin.
+- **Hệ quả:**
+  - Sửa code plugin ở vòng sửa của Task 8, trước commit đóng băng (Task 10).
+  - Quyết định đóng băng mà plan và amendment 5 gọi là "#28" sẽ mang số **#29**.
+
+---
+
 ## Đang chờ quyết định (chưa đánh số)
 
 - **Q5 — Tạp chí cụ thể:** quyết sau, khi có kết quả sơ bộ (user, 2026-10-20). Tạm thời viết plan theo chuẩn tạp chí SE chung.

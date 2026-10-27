@@ -158,7 +158,16 @@ Skill `/qcd-status` hiện run hiện tại của phiên: số step, W_k so vớ
   - mọi lỗi đều thoát 0 và không chặn tool call;
   - `timeout` trong `hooks.json` đặt nhỏ (chốt sau spike), kèm một hạn chót bên trong hook;
   - `PreToolUse` (nếu phải dùng) chạy dạng exec, có `onFailure: continue`.
-- **Log và state** nằm ở `${CLAUDE_PLUGIN_DATA}`, chỉ gồm feature, điểm, W_k, thời gian, token của prompt và sha256 của model. Không ghi nội dung code hay lệnh, không gửi gì ra ngoài máy.
+- **Log và state** nằm ở `${CLAUDE_PLUGIN_DATA}`, không gửi gì ra ngoài máy.
+  - **Log:** chỉ gồm feature, điểm, W_k, thời gian, token của prompt và sha256 của model. Không ghi nội dung code hay lệnh.
+  - **State** (sửa theo #28, 2026-10-27): mỗi phiên một file, chứa toàn bộ Tracker. Tracker cần những thứ sau giữa các lô:
+    - prompt của run;
+    - output tool gần nhất (≤ 20.000 ký tự);
+    - dòng lỗi;
+    - đường dẫn;
+    - tập token.
+  - Hook xóa state không cập nhật quá 7 ngày. README ghi rõ.
+  - Bản 2 ghi sai "log và state chỉ gồm feature…".
 - **Chế độ thử:** biến môi trường `QCD_TEST_FORCE_ALARM=1` đặt h = 0 và được ghi vào log. Dùng ở B9 để kiểm warn và strict thật.
 
 ### 4.5. Nơi đặt code và truy vết
@@ -373,6 +382,8 @@ Sau B8: lập plan riêng cho bản thảo v2 (thêm RQ4) và việc quay lại 
 - Ánh xạ lỗi của edit/view (`ERROR:`) và chuẩn hóa Read là quy tắc mới, không có trong dữ liệu train.
 - Không có ruff (hoặc khác phiên bản) thì không có đảm bảo PFA.
 - Bỏ tool call trong subagent; không có lời agent (S1); chỉ thử trên Windows.
+- Hook không có hạn chót bên trong (khác S2, #28): khi ruff chậm, hook có thể vượt timeout 30 s; lô đó không vào state.
+- Script hook bị mất giữa phiên (cache plugin bị xóa) làm Python thoát mã 2, Claude Code chặn prompt cho tới khi tắt plugin (#28).
 
 ## 10. Tự review 3 vòng (bản 1, tóm tắt)
 
