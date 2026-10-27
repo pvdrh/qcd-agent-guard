@@ -81,4 +81,4 @@ N = Σ(`n_runs` + `n_batches` + `n_sub_batches`) trên 436 trial của tập ph�
 | `seconds` | 308,7 | 387,0 |
 | `code_dirty` | false | false |
 
-Tổng đếm khớp giá trị kỳ vọng của amendment 5 (M1-6: S 981, F⁺ 604; M1-DS: S 131, F⁺ 111). M1-DS không có run SWE-agent nào (không có run DeepSeek của scaffold này sau khi loại 89 task).
+Tổng đếm khớp giá trị kỳ vọng của amendment 5 (M1-6: S 981, F⁺ 604; M1-DS: S 131, F⁺ 111). M1-DS không có run SWE-agent nào (đếm theo `params.json`; chưa kiểm xem 0 là do không có run DeepSeek hay do loại 89 task).
