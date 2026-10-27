@@ -475,6 +475,7 @@ Các quy tắc khác của design §5.2 giữ nguyên.
 ## G8 — Code được ghim
 
 - **Commit đóng băng** là commit của Task 10 (B6f), sau code review, ghi vào `decisions.md`. Commit này phải có trước `started_at` của run tải đợt 2 (DoD 4).
+  - **Đã ghi (2026-10-27):** commit đóng băng là `36cf0f4`, ghi ở `decisions.md` #29. Plan và amendment này gọi quyết định đó là "#28"; số đổi vì #28 đã dùng cho state của plugin.
 - Mọi run của RQ4 (`results/p5-rq4/…`, `results/rq4-latency/…`) ghi `code_dirty: false`. Phép kiểm phủ cả `qcd/` lẫn `plugin/`.
 - **Trước khi bắt đầu tải đợt 2** (cả trước lẫn sau commit đóng băng; N2):
   - quy tắc G1–G7 chỉ được đổi qua hai đường: G2.10, trong phạm vi của nó, hoặc G2.11 (điểm dừng 2). Mỗi lần đổi là một mục "Làm rõ trước RQ4" ở cuối file này, trong commit riêng, ghi ngày, lý do, căn cứ (số đếm nào) và những gì đã thấy;

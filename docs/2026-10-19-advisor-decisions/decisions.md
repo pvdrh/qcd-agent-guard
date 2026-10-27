@@ -631,6 +631,38 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 
 ---
 
+## #29 — Đóng băng code P5 trước khi tải kết cục TB2 (2026-10-27)
+
+- **Commit đóng băng:** `36cf0f4` ("fix(plugin): sửa theo code review trước đóng băng …"), là commit code cuối cùng trước commit ghi quyết định này. Mốc này dùng cho `--freeze` của run tải đợt 2 (Task 11).
+  - Amendment 5 và plan gọi quyết định này là "#28". Số đổi thành #29 vì #28 đã dùng cho state của plugin.
+- **File được ghim:**
+  - `qcd/claude_code.py`, `qcd/tb2.py`, `qcd/p5.py`, `qcd/gbdt.py`, cùng các module `qcd` mà chúng dùng;
+  - `plugin/`: `.claude-plugin/plugin.json`, `hooks/hooks.json`, `scripts/qcd_hook.py`, `skills/qcd-status/SKILL.md`, `README.md`, `export.py`;
+  - test: `tests/test_claude_code.py`, `tests/test_tb2.py`, `tests/test_p5.py`, `tests/test_gbdt.py`, `tests/test_plugin.py`.
+  - Toàn bộ test: 350 passed, chạy lúc HEAD = `36cf0f4`.
+- **Review đã chạy:**
+  - Task 5–9: mỗi task có một review spec và chất lượng riêng, cùng các vòng sửa và kiểm lại. Biên bản ở `.superpowers/sdd/2026-10-26-p5-plugin-rq4/task-*-review-*.md`, là thư mục làm việc, không commit.
+  - Sửa đáng kể trước đóng băng:
+    - Task 8: README ghi đúng giới hạn và dữ liệu cục bộ (#28); `/qcd-monitor:qcd-status`; lô subagent không ghi state.
+    - Task 9: đưa code về đúng câu chữ amendment 5 ở bốn chỗ: G4.1 đếm trial lỗi; G5.3 e_j = 0 khi h = +∞, ghi theo seed; G6.4 tự kiểm trên đúng trial phát lại; G6.8 ghi phiên bản ruff và Python. Thêm smoke test đầu-cuối cho `rq4` và `latency` trên cây trial tổng hợp.
+  - **Code review cuối** (skill `code-review`, mức high, `094e401..36cf0f4`, phạm vi theo plan) có 10 phát hiện:
+    - Sửa 4:
+      - lô subagent thoát sớm, khớp G6;
+      - lỗi tạm thời của `ruff --version` không ghi nhớ cho cả phiên;
+      - xóa cả file `.tmp` cũ, theo #28;
+      - `export.py` bỏ `model/` và `vendor/` có sẵn trong repo.
+    - Để nguyên 6, kèm lý do:
+      - cách đọc dự phòng `exception.txt` có thể bắt nhầm dòng tiếp theo của thông điệp nhiều dòng. Quy tắc này chép nguyên văn G1.5 nên không đổi; data card đợt 2 sẽ đếm số trial phân loại bằng đường dự phòng;
+      - NaN trong hook không xảy ra, vì lá cây hữu hạn và c ∈ {3, ∞};
+      - ba chỗ chỉ là hiệu năng;
+      - `_alarm` trùng ngữ nghĩa với `p3.alarmed`.
+- **Run train của Task 7** (`results/p5-train/20261027-105428_seed0`, `…110119_seed0`, code `c597a34`) vẫn hợp lệ: `train()` và `qcd/gbdt.py` không đổi giữa `c597a34` và `36cf0f4`, đã kiểm bằng diff.
+- **Từ đây** (amendment 5 G8):
+  - Tới khi bắt đầu tải đợt 2, quy tắc chỉ đổi qua G2.10 hoặc G2.11. Mọi sửa khác chỉ được là sửa lỗi code, và đều ghi thành mục "Làm rõ trước RQ4".
+  - Từ khi bắt đầu tải đợt 2, chỉ còn sửa "lỗi code" theo G9.
+
+---
+
 ## Đang chờ quyết định (chưa đánh số)
 
 - **Q5 — Tạp chí cụ thể:** quyết sau, khi có kết quả sơ bộ (user, 2026-10-20). Tạm thời viết plan theo chuẩn tạp chí SE chung.
