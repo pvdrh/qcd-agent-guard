@@ -3,6 +3,7 @@
   python -I -X utf8 plugin/export.py <thư mục ra> --train results/p5-train/<run> --rq4 results/p5-rq4/<run> [--seed 0]
 """
 import argparse
+import hashlib
 import json
 import pathlib
 import shutil
@@ -15,8 +16,9 @@ VENDOR = ("__init__.py", "adapters.py", "textops.py", "features.py", "gbdt.py", 
 def shipped_thresholds(rq4_run, variant):
     """Hàng section "shipped" của run RQ4 (G4: mọi task TB2 có trial S, seed 0) → {"0.1": [h, u], "0.05": [h, u]}."""
     import csv
-    rows = csv.DictReader(open(pathlib.Path(rq4_run) / "table.csv", encoding="utf-8"))
-    return {str(float(r["alpha"])): [float(r["h"]), float(r["u_h"])] for r in rows if r["section"] == "shipped" and r["method"] == variant}
+    with open(pathlib.Path(rq4_run) / "table.csv", encoding="utf-8", newline="") as fh:
+        return {str(float(r["alpha"])): [float(r["h"]), float(r["u_h"])] for r in csv.DictReader(fh)
+                if r["section"] == "shipped" and r["method"] == variant}
 
 
 def export(out, train_run, rq4_run, seed=0):
@@ -31,6 +33,8 @@ def export(out, train_run, rq4_run, seed=0):
     (dst / "model").mkdir()
     b = pathlib.Path(P["outputs"]) / f"m1_s{seed}.bin"
     shutil.copy(b, dst / "model" / "m1.bin")
+    if hashlib.sha256((dst / "model" / "m1.bin").read_bytes()).hexdigest() != P["outputs_sha256"][b.name]:
+        raise SystemExit("sha256 của m1.bin khác params.json của run train")
     cfg = P["selected"]
     meta = {"variant": P["variant"], "seed": seed, "sha256": P["outputs_sha256"][b.name], "logit_pi": P["logit_pi"], "delta": cfg["delta"],
             "c": cfg["c"], "thresholds": shipped_thresholds(rq4_run, P["variant"]), "train_run": str(train_run), "rq4_run": str(rq4_run)}

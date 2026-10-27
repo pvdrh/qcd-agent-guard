@@ -73,7 +73,7 @@ def test_warn_and_strict_outputs_on_alarm(env):
 
 def test_fail_open_on_garbage_and_logs_error(env):
     assert call(env, None, raw="{không phải json") == ""
-    assert logs(env)[-1]["error"]
+    assert logs(env)[-1]["error"] == "JSONDecodeError"  # chỉ tên lớp, không có thông điệp
 
 
 def state_file(env):
@@ -90,17 +90,46 @@ def test_corrupt_state_starts_fresh_and_exits_zero(env):
 
 def test_subagent_batch_is_ignored(env):
     call(env, {"hook_event_name": "UserPromptSubmit", "session_id": "s1", "prompt": "p"})
+    before = state_file(env).read_bytes()
     call(env, {**bash("ls", "a"), "agent_id": "sub1"})
-    assert logs(env)[-1]["k"] == 0
+    assert logs(env)[-1]["k"] == 0 and state_file(env).read_bytes() == before  # không ghi state
 
 
 def test_qcd_status_prompt_does_not_reset_and_reports(env):
     call(env, {"hook_event_name": "UserPromptSubmit", "session_id": "s1", "prompt": "p"})
     call(env, bash("ls", "a"))
-    out = json.loads(call(env, {"hook_event_name": "UserPromptSubmit", "session_id": "s1", "prompt": "/qcd-status"}))
-    assert "qcd-monitor status" in out["hookSpecificOutput"]["additionalContext"]
+    for cmd in ("/qcd-status", "/qcd-monitor:qcd-status"):
+        out = json.loads(call(env, {"hook_event_name": "UserPromptSubmit", "session_id": "s1", "prompt": cmd}))
+        assert "qcd-monitor status" in out["hookSpecificOutput"]["additionalContext"]
     call(env, bash("ls", "a"))
     assert logs(env)[-1]["k"] == 2
+
+
+def test_state_valid_json_wrong_shape_starts_fresh(env):
+    call(env, {"hook_event_name": "UserPromptSubmit", "session_id": "s1", "prompt": "p"})
+    state_file(env).write_text('{"tracker": {}}', encoding="utf-8")
+    assert call(env, bash("ls", "a")) == ""
+    assert logs(env)[-1]["k"] == 1 and logs(env)[-1]["error"] == ""
+
+
+def test_missing_plugin_data_writes_nothing(env, tmp_path):
+    e = {k: v for k, v in env.items() if k != "CLAUDE_PLUGIN_DATA"}
+    assert call({**e, "CLAUDE_PLUGIN_DATA": ""}, bash("ls", "a")) == ""
+    assert not (tmp_path / "data").exists()
+
+
+def test_old_state_purged_on_prompt_but_fresh_and_current_kept(env):
+    call(env, {"hook_event_name": "UserPromptSubmit", "session_id": "cur", "prompt": "p"})
+    sdir = pathlib.Path(env["CLAUDE_PLUGIN_DATA"]) / "state"
+    cur = next(sdir.glob("*.json"))
+    old, fresh = sdir / "old.json", sdir / "fresh.json"
+    old.write_text("{}", encoding="utf-8")
+    fresh.write_text("{}", encoding="utf-8")
+    t = os.stat(cur).st_mtime - 8 * 86400
+    os.utime(old, (t, t))
+    os.utime(cur, (t, t))  # file của phiên hiện tại cũng cũ: vẫn phải giữ
+    call(env, {"hook_event_name": "UserPromptSubmit", "session_id": "cur", "prompt": "q"})
+    assert not old.exists() and fresh.exists() and cur.exists()
 
 
 def test_two_sessions_interleaved_match_separate(env):

@@ -11,6 +11,7 @@ import json
 import marshal
 import os
 import pathlib
+import re
 import shutil
 import sys
 import tempfile
@@ -27,6 +28,7 @@ from qcd.features import FEATURES, Tracker  # noqa: E402
 
 T_IMPORT = time.perf_counter()
 INF = float("inf")
+STATE_TTL_DAYS = 7
 
 
 def _model_dir(env):
@@ -44,9 +46,18 @@ def _load_state(path):
     try:
         st = json.loads(path.read_text(encoding="utf-8"))
         st["tracker"] = Tracker.from_dict(st["tracker"])
+        st["run"], st["k"], st["w"], st["alarm"]  # khóa bắt buộc; thiếu → bắt đầu mới
         return st
-    except (OSError, ValueError, KeyError, TypeError):
+    except Exception:
         return None
+
+
+def _purge_old(sdir, keep):
+    """Xóa state không cập nhật quá STATE_TTL_DAYS ngày (#28), trừ file của phiên hiện tại."""
+    cutoff = time.time() - STATE_TTL_DAYS * 86400
+    for f in sdir.glob("*.json"):
+        if f != keep and f.stat().st_mtime < cutoff:
+            f.unlink()
 
 
 def _new_state(run, prompt, old=None):
@@ -110,6 +121,8 @@ def status_text(st, meta, mode, alpha):
 
 def main(stdin_text, env):
     """→ stdout cho Claude Code; ghi state và một dòng log."""
+    if not env.get("CLAUDE_PLUGIN_DATA"):
+        return ""
     data = pathlib.Path(env["CLAUDE_PLUGIN_DATA"])
     rec = {"ts": datetime.datetime.now().isoformat(timespec="milliseconds"), "event": None, "session": None, "run": None, "k": None,
            "ws": [], "alarm": None, "mode": env.get("CLAUDE_PLUGIN_OPTION_MODE", "observe"), "alpha": env.get("CLAUDE_PLUGIN_OPTION_ALPHA", "0.1"),
@@ -118,6 +131,7 @@ def main(stdin_text, env):
     try:
         p = json.loads(stdin_text)
         rec["event"], sid = p.get("hook_event_name"), str(p.get("session_id", ""))
+        sub = bool(p.get("agent_id"))  # lô của subagent: không ghi state (tránh ghi đè state của luồng chính)
         rec["session"] = sid
         spath = data / "state" / f"{hashlib.sha256(sid.encode()).hexdigest()[:16]}.json"
         t = time.perf_counter()
@@ -127,13 +141,15 @@ def main(stdin_text, env):
         rec["t_load_ms"] = (time.perf_counter() - t) * 1000  # đọc meta và state (I4)
         if rec["event"] == "UserPromptSubmit":
             prompt = str(p.get("prompt", ""))
-            if prompt.lstrip().startswith("/qcd-status"):
+            _purge_old(spath.parent, spath)
+            if re.match(r"\s*/(?:qcd-monitor:)?qcd-status\b", prompt):
                 st = st or _new_state(1, "")
                 out = json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": status_text(st, meta, mode, alpha)}})
             else:
                 st = _new_state((st or {"run": 0})["run"] + 1, prompt, st)
         elif rec["event"] == "PostToolBatch" and not p.get("agent_id"):
             st = st or _new_state(1, "")
+            t = time.perf_counter()
             if env.get("QCD_BASELINE_B0") == "1":  # chỉ để đo độ trễ của B0 (design §5.5): W = số step của run, không nạp model
                 rec["b0"] = True
                 for _ in claude_code.batch_steps(p):
@@ -141,17 +157,19 @@ def main(stdin_text, env):
                     st["w"] = float(st["k"])
                     rec["ws"].append(st["w"])
                 p = {}
-            t = time.perf_counter()
             steps = claude_code.batch_steps(p) if p else []
             if p:
                 _ruff(st)
                 if st["ruff_ok"]:
                     prelint(steps)
             rec["t_lint_ms"] = (time.perf_counter() - t) * 1000
+            blob = (_model_dir(env) / "m1.bin").read_bytes() if p else None
             t = time.perf_counter()
-            trees = marshal.loads((_model_dir(env) / "m1.bin").read_bytes()) if p else None
+            trees = marshal.loads(blob) if p else None
             rec["t_model_ms"] = (time.perf_counter() - t) * 1000
-            h = [-1.0, 0.0] if env.get("QCD_TEST_FORCE_ALARM") == "1" else meta["thresholds"][alpha]
+            h = meta["thresholds"][alpha]
+            if env.get("QCD_TEST_FORCE_ALARM") == "1":  # chỉ để thử warn/strict (design §4.4); ghi vào log
+                h, rec["force_alarm"] = [-1.0, 0.0], True
             u, c, tf, ts, newly = tie_u(0, f"{sid}:{st['run']}"), meta["c"], 0.0, 0.0, None
             for step in steps:
                 t1 = time.perf_counter()
@@ -170,12 +188,13 @@ def main(stdin_text, env):
             elif newly and mode == "strict":
                 out = json.dumps({"continue": False, "stopReason": msg})
         if st is not None:
-            t = time.perf_counter()
-            _write(spath, {**st, "tracker": st["tracker"].to_dict()})
-            rec["t_state_ms"] = (time.perf_counter() - t) * 1000
+            if not sub:
+                t = time.perf_counter()
+                _write(spath, {**st, "tracker": st["tracker"].to_dict()})
+                rec["t_state_ms"] = (time.perf_counter() - t) * 1000
             rec.update(run=st["run"], k=st["k"], alarm=st["alarm"])
     except Exception as e:  # fail-open (S2)
-        rec["error"], out = f"{type(e).__name__}: {e}"[:300], ""
+        rec["error"], out = type(e).__name__, ""
     rec["t_total_ms"] = (time.perf_counter() - T0) * 1000
     try:
         log = data / "log" / f"{datetime.date.today().isoformat()}.jsonl"
@@ -189,6 +208,7 @@ def main(stdin_text, env):
 
 if __name__ == "__main__":
     try:
+        os.chdir(os.path.dirname(os.path.abspath(__file__)))  # Windows tìm ruff.exe ở thư mục hiện tại trước PATH
         sys.stdout.write(main(sys.stdin.buffer.read().decode("utf-8", "replace"), os.environ))
     except Exception:  # kể cả thiếu CLAUDE_PLUGIN_DATA
         pass
