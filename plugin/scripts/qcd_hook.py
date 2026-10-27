@@ -56,8 +56,11 @@ def _purge_old(sdir, keep):
     """Xóa state không cập nhật quá STATE_TTL_DAYS ngày (#28), trừ file của phiên hiện tại."""
     cutoff = time.time() - STATE_TTL_DAYS * 86400
     for f in sdir.glob("*.json"):
-        if f != keep and f.stat().st_mtime < cutoff:
-            f.unlink()
+        try:  # một file lỗi (đang khóa, bị xóa giữa chừng) không được chặn việc mở run mới
+            if f != keep and f.stat().st_mtime < cutoff:
+                f.unlink()
+        except OSError:
+            continue
 
 
 def _new_state(run, prompt, old=None):
