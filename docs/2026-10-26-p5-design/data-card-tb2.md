@@ -81,4 +81,4 @@ N = Σ(`n_runs` + `n_batches` + `n_sub_batches`) trên 436 trial của tập ph�
 | `seconds` | 308,7 | 387,0 |
 | `code_dirty` | false | false |
 
-Tổng đếm khớp giá trị kỳ vọng của amendment 5 (M1-6: S 981, F⁺ 604; M1-DS: S 131, F⁺ 111). M1-DS không có run SWE-agent nào (đếm theo `params.json`; chưa kiểm xem 0 là do không có run DeepSeek hay do loại 89 task).
+Tổng đếm khớp giá trị kỳ vọng của amendment 5 (M1-6: S 981, F⁺ 604; M1-DS: S 131, F⁺ 111). M1-DS không có run SWE-agent nào: `runs.parquet` của CodeTraceBench không có run DeepSeek nào với SWE-agent ngay cả trước khi bỏ task TB2 (run DeepSeek theo scaffold: OpenHands 214, Terminus2 217, mini-SWE-agent 312; kiểm 2026-10-27 bằng `groupby('agent')` trên `data/processed/runs.parquet`).

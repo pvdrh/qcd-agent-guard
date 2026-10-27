@@ -1,0 +1,67 @@
+{
+  "variant": "M1-6",
+  "sessions_run": "results/p5-download/20261027-102718_seed0",
+  "excluded_tasks": 89,
+  "counts": {
+    "OpenHands/S": 441,
+    "OpenHands/F+": 221,
+    "SWE-agent/S": 94,
+    "SWE-agent/F+": 15,
+    "Terminus2/S": 215,
+    "Terminus2/F+": 163,
+    "mini-SWE-agent/S": 231,
+    "mini-SWE-agent/F+": 205
+  },
+  "selected": {
+    "config_id": 8,
+    "num_leaves": 15,
+    "learning_rate": 0.1,
+    "n_estimators": 600,
+    "min_child_samples": 50,
+    "feature_fraction": 1.0,
+    "bagging_fraction": 0.7,
+    "lambda_l2": 0,
+    "delta": 0,
+    "c": 3
+  },
+  "pi": 0.33864383626919964,
+  "logit_pi": -0.6693435957441685,
+  "parity_max_abs_diff": 0.0,
+  "inputs_sha256": {
+    "runs.parquet": "05b8d175975465be25766b87cc8c1d99b91a12acfca9373977e9463cad52b7de",
+    "steps.parquet": "03c5d3697bf58d4a9a016fd355590893acd9435445639e1bba6f8c67168bd5e5",
+    "features.parquet": "0bb92e6cd57a671a9845f56ef4a36cf5a8f865db26fa4714af5121345152d3c9"
+  },
+  "outputs": "E:\\paper_ai\\data\\processed\\codetracebench-aa213b8\\p5\\train-M1-6-20261027-105204",
+  "outputs_sha256": {
+    "m1_s0.json": "25fbbfb96490ab19d44e098ff4ba2c075719a17b3c08a52cadb73e761b77e050",
+    "m1_s0.bin": "acae504962b4352e6e59f4ee54cccaf57748c27cb787aa5bbb5d07c7046434bb",
+    "m1_s1.json": "152d788f62814a4392c3e859e483919f07620c0e44416dbdef2c494c63fcaaea",
+    "m1_s1.bin": "3778bdc7db6e6e5564ae294491cf6206a0f4b898f555052ac146722615b6fa10",
+    "m1_s2.json": "1859b23b7e6ad6d59ca076d9639c6a6c3479f7a7469bd534d4936fee53fdff9a",
+    "m1_s2.bin": "896394523418281a033ea657d112fc8763a8aa082da1392eebead228566735a5",
+    "m1_s3.json": "feb1d6e5e939039541950007edb94dad8d0a837509947f23c3244bba98c9ac9e",
+    "m1_s3.bin": "d24ca145dcf36bdd8af932ba76dcad07c7e8098978002e4248aaa73605f6ca74",
+    "m1_s4.json": "820fac464f98515fe9f340da48b732e79601b8ba80914b4afa32ce5df0cb1d64",
+    "m1_s4.bin": "8aa69c5fcb57480e68ad6e9526e470c8b70dd4c1ecdd24718b3649a1fd4c61dd"
+  },
+  "seconds": 308.7,
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "dubey_python": "3.13.10",
+    "dubey_numpy": "2.4.6",
+    "dubey_scipy": "1.17.1",
+    "dubey_commit": "d756e2d509f7e01967aee43b713112ef29eb89ba",
+    "dubey_threads": "OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1"
+  },
+  "code_commit": "c597a3459da6c05b41d17f26ce06438839e68d41",
+  "code_dirty": false,
+  "code_commit_start": "c597a3459da6c05b41d17f26ce06438839e68d41",
+  "code_dirty_start": false,
+  "started_at": "2026-10-27T10:48:56",
+  "finished_at": "2026-10-27T10:54:28"
+}
