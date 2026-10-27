@@ -78,3 +78,27 @@ def test_main_runs_keep_first_tool_use_id_across_files(tmp_path):
     assert dup == 1 and [(r["prompt"], [c["tool_use_id"] for b in r["batches"] for c in b]) for r in runs] == [("hi", []), ("p1", ["a"]), ("p2", ["b"])]
     st = tb2.structure(tmp_path / "t__x")
     assert (st["n_dup_tool_use"], st["n_runs"]) == (1, 3)
+
+
+def test_exception_type_from_result_json_then_traceback():
+    # Harbor ghi exception.txt bằng traceback.format_exc(); AgentTimeoutError raise "from" asyncio.TimeoutError
+    tb = ("Traceback (most recent call last):\n  File \"x.py\", line 1, in run\n    await f()\nasyncio.exceptions.TimeoutError\n\n"
+          "The above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n"
+          "  File \"t.py\", line 9, in _run_agent_phase\n    raise AgentTimeoutError(\n"
+          "harbor.trial.errors.AgentTimeoutError: Agent execution timed out after 900.0 seconds\n")
+    assert tb2.exception_type(None, tb) == "AgentTimeoutError"
+    assert tb2.exception_type('{"exception_info": {"exception_type": "AgentTimeoutError"}}', "garbage") == "AgentTimeoutError"
+    assert tb2.exception_type('{"exception_info": null}', None) is None
+    assert tb2.exception_type(None, "  \n") is None
+    assert tb2.exception_type(None, "no type line here") == "unknown"
+    assert tb2.exception_type(None, "AgentTimeoutError('Agent execution timed out')") == "AgentTimeoutError"  # dạng repr (M8)
+
+
+def test_classify_rules_g1():
+    assert tb2.classify("1", None) == ("S", "")
+    assert tb2.classify("1.0\n", "AgentTimeoutError") == ("S", "")
+    assert tb2.classify("0", None) == ("F", "")
+    assert tb2.classify("0", "AgentTimeoutError") == ("F", "")
+    assert tb2.classify("0", "VerifierTimeoutError") == (None, "infra_exception")
+    assert tb2.classify(None, None) == (None, "no_reward")
+    assert tb2.classify("0.5", None) == (None, "reward_not_01")

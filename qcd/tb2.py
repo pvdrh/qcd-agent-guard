@@ -147,6 +147,51 @@ def structure(trial):
     return out
 
 
+AGENT_FAIL = {"AgentTimeoutError"}  # exception tính là thất bại của agent (G1)
+EXC_LINE = re.compile(r"^([A-Za-z_][\w.]*)(?::|\(|$)", re.M)  # dòng "kiểu: thông điệp" (hoặc "Kiểu(…)") ở cột 0 của traceback
+
+
+def exception_type(result_text, exception_text):
+    """Tên lớp exception của trial (G1): exception_info.exception_type của result.json; thiếu thì lấy dòng kiểu cuối của exception.txt
+    (Harbor ghi traceback.format_exc(), nên dòng kiểu cuối là exception được raise sau cùng). Không có exception → None."""
+    try:
+        e = (json.loads(result_text) if result_text else {}).get("exception_info") or {}
+        if isinstance(e.get("exception_type"), str) and e["exception_type"]:
+            return e["exception_type"].rsplit(".", 1)[-1]
+    except (ValueError, AttributeError):
+        pass
+    if exception_text and exception_text.strip():
+        m = EXC_LINE.findall(exception_text)
+        return m[-1].rsplit(".", 1)[-1] if m else "unknown"
+    return None
+
+
+def classify(reward_text, exc_type):
+    """G1 → (pop, lý do loại): S nếu reward = 1; F nếu reward = 0 và không exception hoặc exception là AgentTimeoutError; còn lại loại."""
+    if reward_text is None:
+        return None, "no_reward"
+    try:
+        r = float(reward_text.strip())
+    except ValueError:
+        return None, "reward_not_01"
+    if r == 1:
+        return "S", ""
+    if r != 0:
+        return None, "reward_not_01"
+    if exc_type is not None and exc_type not in AGENT_FAIL:
+        return None, "infra_exception"
+    return "F", ""
+
+
+def outcomes(trial):
+    """Đọc file kết cục của một trial (chỉ gọi ở đợt 2, sau đóng băng)."""
+    t = pathlib.Path(trial)
+    rd = lambda p: (t / p).read_text(encoding="utf-8", errors="replace") if (t / p).exists() else None
+    exc = exception_type(rd("result.json"), rd("exception.txt"))
+    pop, why = classify(rd("verifier/reward.txt"), exc)
+    return {"pop": pop or "", "excluded": why, "exception": (exc or "")[:80]}
+
+
 def _checksums(root, stage):
     lines = [f"{p3.sha256(p)}  {p.relative_to(root).as_posix()}" for p in sorted(pathlib.Path(root).rglob("*"))
              if p.is_file() and ".cache" not in p.parts]
@@ -168,7 +213,7 @@ def download(stage, root=ROOT, freeze=None, results_root=p3.ROOT / "results"):
         leaked = [p for p in pathlib.Path(root).rglob("*") if p.name in OUTCOME_NAMES and ".cache" not in p.parts]
         if leaked:
             raise RuntimeError(f"đợt 1 có file kết cục: {leaked[:3]}")
-    rows = [structure(t) for t in trial_dirs(root)]
+    rows = [{**structure(t), **outcomes(t)} if stage == "outcomes" else structure(t) for t in trial_dirs(root)]
     ck = _checksums(root, stage)
     params = {"stage": stage, "repo": REPO, "revision": REVISION, "job": JOB, "patterns": PATTERNS[stage], "freeze": freeze,
               "freeze_diff_stat": diff, "checksums": str(ck), "checksums_sha256": p3.sha256(ck), "trials": len(rows)}
