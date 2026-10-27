@@ -1,0 +1,446 @@
+trial,task_name,fold,has_session,parse_error,sub_parse_error,n_main_files,n_runs,n_batches,n_calls,n_dup_tool_use,n_rejected,n_validation,n_permission,n_interrupted,n_no_result,validation_tools,errors_kept,n_shell_err_noexit,shell_noexit_heads,n_compact,n_sub_files,n_sub_batches,n_sub_calls,versions,tools,bytes
+adaptive-rejection-sampler__oi8NZD2,adaptive-rejection-sampler,1,True,,,1,1,25,26,0,1,1,0,0,1,"{""Edit"": 1}","{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 11, ""Edit"": 1, ""Read"": 4, ""TaskOutput"": 3, ""TodoWrite"": 3, ""Write"": 4}",492022
+adaptive-rejection-sampler__QNJBynP,adaptive-rejection-sampler,1,True,,,1,1,10,10,0,6,6,0,0,0,"{""TodoWrite"": 6}","{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 4, ""TodoWrite"": 6}",152451
+adaptive-rejection-sampler__TVZ5dEP,adaptive-rejection-sampler,1,True,,,1,1,22,22,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 10, ""Edit"": 5, ""Read"": 1, ""TodoWrite"": 5, ""Write"": 1}",447570
+adaptive-rejection-sampler__xHMpxVc,adaptive-rejection-sampler,1,True,,,1,1,19,19,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 8, ""Edit"": 3, ""Read"": 1, ""TodoWrite"": 4, ""Write"": 3}",574969
+adaptive-rejection-sampler__Yr6RQcZ,adaptive-rejection-sampler,1,True,,,1,1,21,21,0,1,1,0,0,0,"{""Edit"": 1}","{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 15, ""Edit"": 4, ""Write"": 2}",538028
+bn-fit-modify__4K9jK2r,bn-fit-modify,0,True,,,1,1,29,29,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 14, ""Edit"": 5, ""Read"": 4, ""TaskOutput"": 1, ""TodoWrite"": 3, ""Write"": 2}",232281
+bn-fit-modify__5AuxbUs,bn-fit-modify,0,True,,,1,1,22,24,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 10, ""Read"": 5, ""TodoWrite"": 3, ""Write"": 6}",159230
+bn-fit-modify__5MHFxLN,bn-fit-modify,0,True,,,1,1,21,21,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 13, ""Read"": 1, ""TodoWrite"": 3, ""Write"": 4}",176619
+bn-fit-modify__JVf9RWk,bn-fit-modify,0,True,,,1,1,33,35,0,0,0,0,0,0,{},"{""Bash"": 9}",0,{},0,0,0,0,2.1.34,"{""Bash"": 17, ""Edit"": 4, ""Read"": 4, ""TaskOutput"": 1, ""TodoWrite"": 3, ""Write"": 6}",384013
+bn-fit-modify__XawwnrU,bn-fit-modify,0,True,,,1,1,21,22,0,0,0,0,0,0,{},"{""Bash"": 6}",0,{},0,0,0,0,2.1.34,"{""Bash"": 12, ""Edit"": 1, ""Read"": 4, ""TodoWrite"": 3, ""Write"": 2}",176228
+break-filter-js-from-html__2RHMnjG,break-filter-js-from-html,1,True,,,1,1,220,220,0,1,1,0,0,0,"{""Write"": 1}","{""Bash"": 6}",0,{},0,0,0,0,2.1.34,"{""Bash"": 99, ""Read"": 3, ""TaskOutput"": 1, ""Write"": 117}",668279
+break-filter-js-from-html__9uibGYa,break-filter-js-from-html,1,True,,,1,1,235,235,0,1,1,0,0,0,"{""Write"": 1}","{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 151, ""Read"": 2, ""Write"": 82}",638614
+break-filter-js-from-html__pjtVHxv,break-filter-js-from-html,1,True,,,1,1,7,7,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 4, ""Read"": 2, ""Write"": 1}",29095
+break-filter-js-from-html__q7hD4Sr,break-filter-js-from-html,1,True,,,1,1,231,232,0,1,1,0,0,1,"{""Write"": 1}","{""Bash"": 74}",0,{},0,0,0,0,2.1.34,"{""Bash"": 110, ""Read"": 2, ""Write"": 120}",663347
+break-filter-js-from-html__QYMjZ6Q,break-filter-js-from-html,1,True,,,1,1,223,223,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 114, ""Read"": 3, ""Write"": 106}",642272
+build-cython-ext__L7dpXfv,build-cython-ext,4,True,,,1,1,73,73,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 35, ""Edit"": 18, ""Glob"": 1, ""Read"": 14, ""TodoWrite"": 5}",1095843
+build-cython-ext__Lwq4N2g,build-cython-ext,4,True,,,1,1,57,64,0,1,1,0,0,0,"{""Edit"": 1}","{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 25, ""Edit"": 11, ""Glob"": 1, ""Grep"": 4, ""Read"": 17, ""TodoWrite"": 6}",606974
+build-cython-ext__M2RrGtn,build-cython-ext,4,True,,,1,1,57,78,0,6,6,0,0,0,"{""Edit"": 6}","{""Bash"": 6}",0,{},0,0,0,0,2.1.34,"{""Bash"": 23, ""Edit"": 21, ""Grep"": 7, ""Read"": 21, ""TodoWrite"": 6}",1090643
+build-cython-ext__m5rkx4s,build-cython-ext,4,True,,,1,1,76,81,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 36, ""Edit"": 16, ""Grep"": 2, ""Read"": 20, ""TodoWrite"": 7}",891788
+build-cython-ext__uGtvng3,build-cython-ext,4,True,,,1,1,68,68,0,2,2,0,0,0,"{""Edit"": 2}","{""Bash"": 8}",0,{},0,0,0,0,2.1.34,"{""Bash"": 25, ""Edit"": 16, ""Grep"": 3, ""Read"": 20, ""TodoWrite"": 4}",683286
+build-pmars__3mvKjsg,build-pmars,1,True,,,1,1,27,27,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 20, ""Read"": 2, ""TodoWrite"": 5}",158845
+build-pmars__GDq49Fk,build-pmars,1,True,,,1,1,29,33,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 26, ""Read"": 1, ""TodoWrite"": 6}",140463
+build-pmars__GqDNKZ8,build-pmars,1,True,,,1,1,41,41,0,0,0,0,0,0,{},"{""Bash"": 10}",0,{},0,0,0,0,2.1.34,"{""Bash"": 30, ""Edit"": 2, ""Read"": 3, ""TodoWrite"": 6}",228711
+build-pmars__X5KLDC2,build-pmars,1,True,,,1,1,29,29,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 19, ""Read"": 3, ""TodoWrite"": 7}",128957
+build-pmars__zjcTWAk,build-pmars,1,True,,,1,1,21,21,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 13, ""Edit"": 1, ""Read"": 1, ""TodoWrite"": 6}",221194
+build-pov-ray__94WdBL4,build-pov-ray,2,True,,,1,1,21,22,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 15, ""TodoWrite"": 6, ""WebSearch"": 1}",154805
+build-pov-ray__h7UmeTa,build-pov-ray,2,True,,,1,1,25,25,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 15, ""Edit"": 1, ""Read"": 2, ""TodoWrite"": 6, ""WebSearch"": 1}",170484
+build-pov-ray__SxkjbTZ,build-pov-ray,2,True,,,1,1,31,36,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 22, ""Read"": 7, ""TodoWrite"": 6, ""WebSearch"": 1}",237042
+build-pov-ray__uGVfCVm,build-pov-ray,2,True,,,1,1,26,27,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 14, ""Read"": 5, ""TodoWrite"": 6, ""WebSearch"": 1, ""Write"": 1}",189530
+build-pov-ray__ycJCphk,build-pov-ray,2,True,,,1,1,26,26,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 17, ""Read"": 2, ""TodoWrite"": 6, ""WebSearch"": 1}",172433
+caffe-cifar-10__bN8gUeE,caffe-cifar-10,3,True,,,1,1,110,111,0,2,2,0,0,1,"{""Edit"": 2}","{""Bash"": 16}",0,{},0,0,0,0,2.1.34,"{""Bash"": 82, ""Edit"": 14, ""Read"": 10, ""TodoWrite"": 5}",594743
+caffe-cifar-10__hDf433i,caffe-cifar-10,3,True,,,1,1,57,58,0,1,1,0,0,1,"{""Edit"": 1}","{""Bash"": 8}",0,{},0,0,0,0,2.1.34,"{""Bash"": 42, ""Edit"": 5, ""Read"": 5, ""TaskOutput"": 1, ""TodoWrite"": 5}",502326
+caffe-cifar-10__wFUSuND,caffe-cifar-10,3,True,,,1,1,514,514,0,0,0,0,0,0,{},"{""Bash"": 503}",0,{},0,0,0,0,2.1.34,"{""Bash"": 508, ""Edit"": 1, ""Read"": 1, ""TodoWrite"": 3, ""Write"": 1}",780451
+caffe-cifar-10__yRnLKSA,caffe-cifar-10,3,True,,,1,1,69,70,0,2,2,0,0,1,"{""Edit"": 2}","{""Bash"": 17}",0,{},0,0,0,0,2.1.34,"{""Bash"": 42, ""Edit"": 13, ""Read"": 10, ""TodoWrite"": 5}",609818
+caffe-cifar-10__ZyKegNK,caffe-cifar-10,3,True,,,1,1,51,51,0,1,1,0,0,0,"{""Edit"": 1}","{""Bash"": 9}",0,{},0,0,0,0,2.1.34,"{""Bash"": 30, ""Edit"": 8, ""Read"": 4, ""TodoWrite"": 9}",853146
+cancel-async-tasks__6SVXpPb,cancel-async-tasks,2,True,,,1,1,3,3,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Read"": 1, ""Write"": 1}",16711
+cancel-async-tasks__C4gVW3A,cancel-async-tasks,2,True,,,1,1,5,5,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""TodoWrite"": 3, ""Write"": 1}",15975
+cancel-async-tasks__Jp4Z2fx,cancel-async-tasks,2,True,,,1,1,5,5,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""TodoWrite"": 2, ""Write"": 2}",29035
+cancel-async-tasks__nfbjw9y,cancel-async-tasks,2,True,,,1,1,3,3,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""TodoWrite"": 2, ""Write"": 1}",12862
+cancel-async-tasks__y8DbhkP,cancel-async-tasks,2,True,,,1,1,1,1,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Write"": 1}",9538
+chess-best-move__9Kv9DPy,chess-best-move,2,True,,,1,1,2,2,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Read"": 1, ""Write"": 1}",113947
+chess-best-move__BZBJRZH,chess-best-move,2,True,,,1,1,33,34,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 32, ""Read"": 1, ""WebSearch"": 1}",338242
+chess-best-move__K7v6Tee,chess-best-move,2,True,,,1,1,2,2,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Read"": 1, ""Write"": 1}",118617
+chess-best-move__NNepmiu,chess-best-move,2,True,,,1,1,2,2,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Read"": 1, ""Write"": 1}",133372
+chess-best-move__xrg5iWW,chess-best-move,2,True,,,1,1,3,3,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Read"": 2, ""Write"": 1}",225463
+circuit-fibsqrt__85m85hw,circuit-fibsqrt,3,True,,,1,1,91,92,0,1,1,0,0,0,"{""Write"": 1}","{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 69, ""Read"": 3, ""TaskOutput"": 2, ""Write"": 18}",592336
+circuit-fibsqrt__Kg3Wgiu,circuit-fibsqrt,3,True,,,1,1,55,57,0,2,2,0,0,0,"{""Write"": 2}","{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 49, ""Read"": 2, ""TodoWrite"": 4, ""Write"": 2}",312929
+circuit-fibsqrt__q6fPhBT,circuit-fibsqrt,3,True,,,1,1,180,188,0,1,1,0,0,0,"{""Given the complexity of fixing the latch, let me take a completely different approach. Instead of trying to hold the maximum value, I'll use the step counter directly to index into the result.\n\nActually, for this problem, I realize I can use a much simpler approach: since 32000 is much larger than 256, I have plenty of time. Let me just directly compute fib(isqrt(N)) by iterating from 0 upward and stopping when I've found isqrt, then compute fib.\n\nLet me rewrite the entire thing with a cleaner design:<tool_call>Write"": 1}","{""Bash"": 9, ""Read"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 144, ""Edit"": 15, ""Given the complexity of fixing the latch, let me take a completely different approach. Instead of trying to hold the maximum value, I'll use the step counter directly to index into the result.\n\nActually, for this problem, I realize I can use a much simpler approach: since 32000 is much larger than 256, I have plenty of time. Let me just directly compute fib(isqrt(N)) by iterating from 0 upward and stopping when I've found isqrt, then compute fib.\n\nLet me rewrite the entire thing with a cleaner design:<tool_call>Write"": 1, ""Read"": 9, ""TodoWrite"": 5, ""Write"": 14}",1021990
+circuit-fibsqrt__T9sB8Dp,circuit-fibsqrt,3,True,,,1,1,74,75,0,1,1,0,0,0,"{""Write"": 1}","{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 47, ""Edit"": 1, ""Read"": 4, ""Write"": 23}",877362
+circuit-fibsqrt__YaXdJcx,circuit-fibsqrt,3,True,,,1,1,146,147,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 122, ""Edit"": 2, ""Read"": 9, ""Write"": 14}",994820
+cobol-modernization__8uYZREA,cobol-modernization,3,True,,,1,1,42,56,0,4,4,0,0,0,"{""Read"": 4}","{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 44, ""Read"": 5, ""TodoWrite"": 6, ""Write"": 1}",156989
+cobol-modernization__DCdzjbS,cobol-modernization,3,True,,,1,1,124,132,0,2,2,0,0,0,"{""Edit"": 1, ""Read"": 1}","{""Bash"": 9}",0,{},0,0,0,0,2.1.34,"{""Bash"": 103, ""Edit"": 15, ""Glob"": 1, ""Read"": 6, ""TodoWrite"": 4, ""Write"": 3}",683823
+cobol-modernization__khLszwg,cobol-modernization,3,True,,,1,1,40,51,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 42, ""Glob"": 1, ""Read"": 2, ""TodoWrite"": 5, ""Write"": 1}",142288
+cobol-modernization__NuHDdJK,cobol-modernization,3,True,,,1,1,43,47,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 31, ""Edit"": 3, ""Read"": 6, ""TodoWrite"": 6, ""Write"": 1}",203654
+cobol-modernization__xhu6bZx,cobol-modernization,3,True,,,1,1,27,44,0,4,4,0,0,0,"{""Read"": 4}","{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 32, ""Read"": 5, ""TodoWrite"": 6, ""Write"": 1}",131125
+code-from-image__eYahDpS,code-from-image,1,True,,,1,1,4,4,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Read"": 1, ""Write"": 2}",270619
+code-from-image__FipyLrK,code-from-image,1,True,,,1,1,4,4,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 2, ""Read"": 1, ""Write"": 1}",268204
+code-from-image__UNNcXke,code-from-image,1,True,,,1,1,4,4,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Read"": 2, ""Write"": 1}",273141
+code-from-image__XTDcgoH,code-from-image,1,True,,,1,1,4,4,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Read"": 1, ""Write"": 2}",275372
+code-from-image__YERpZHy,code-from-image,1,True,,,1,1,4,4,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Read"": 1, ""Write"": 2}",270372
+compile-compcert__CtovBmg,compile-compcert,4,True,,,1,1,40,42,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 36, ""TodoWrite"": 6}",290523
+compile-compcert__u53za4P,compile-compcert,4,True,,,1,1,32,38,0,0,0,0,0,0,{},"{""Bash"": 10}",0,{},0,0,0,0,2.1.34,"{""Bash"": 32, ""TodoWrite"": 6}",442485
+compile-compcert__vqidRtz,compile-compcert,4,True,,,1,1,215,217,0,1,1,0,0,0,"{""Edit"": 1}","{""Bash"": 31}",0,{},0,0,0,0,2.1.34,"{""Bash"": 199, ""Edit"": 7, ""Read"": 6, ""TodoWrite"": 5}",1053768
+compile-compcert__XQPayUe,compile-compcert,4,True,,,1,1,75,81,0,0,0,0,0,1,{},"{""Bash"": 16}",0,{},0,0,0,0,2.1.34,"{""Bash"": 73, ""Read"": 1, ""TaskOutput"": 1, ""TaskStop"": 1, ""TodoWrite"": 5}",262846
+compile-compcert__yTPamGK,compile-compcert,4,True,,,1,1,49,52,0,0,0,0,0,0,{},"{""Bash"": 6}",0,{},0,0,0,0,2.1.34,"{""Bash"": 37, ""Read"": 8, ""TodoWrite"": 7}",458447
+configure-git-webserver__BBxUKhm,configure-git-webserver,0,True,,,1,1,17,17,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 8, ""TodoWrite"": 7, ""Write"": 2}",74578
+configure-git-webserver__EdVooYz,configure-git-webserver,0,True,,,1,1,26,26,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 19, ""TodoWrite"": 5, ""Write"": 2}",110798
+configure-git-webserver__etKt4rE,configure-git-webserver,0,True,,,1,1,27,27,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 18, ""TodoWrite"": 6, ""Write"": 3}",121294
+configure-git-webserver__Qz54BJ3,configure-git-webserver,0,True,,,1,1,18,18,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 10, ""TodoWrite"": 6, ""Write"": 2}",82622
+configure-git-webserver__wpNNhEn,configure-git-webserver,0,True,,,1,1,22,24,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 16, ""TaskOutput"": 1, ""TodoWrite"": 6, ""Write"": 1}",100109
+constraints-scheduling__3CDQZc2,constraints-scheduling,1,True,,,1,1,10,12,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 4, ""Read"": 4, ""TodoWrite"": 2, ""Write"": 2}",97670
+constraints-scheduling__ePy9jzA,constraints-scheduling,1,True,,,1,1,6,8,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Read"": 3, ""TodoWrite"": 4, ""Write"": 1}",42519
+constraints-scheduling__SVmemnS,constraints-scheduling,1,True,,,1,1,6,8,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Read"": 4, ""TodoWrite"": 3}",46710
+constraints-scheduling__X6QLGo7,constraints-scheduling,1,True,,,1,1,6,8,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 2, ""Edit"": 1, ""Read"": 4, ""Write"": 1}",54184
+constraints-scheduling__YYdw2JC,constraints-scheduling,1,True,,,1,1,7,9,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Read"": 4, ""TodoWrite"": 3, ""Write"": 1}",50178
+count-dataset-tokens__3YcrMkQ,count-dataset-tokens,0,True,,,1,1,38,45,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 28, ""Read"": 1, ""TodoWrite"": 9, ""Write"": 7}",562012
+count-dataset-tokens__9WAbfFp,count-dataset-tokens,0,True,,,1,1,10,11,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,1,3,9,2.1.34,"{""Bash"": 6, ""Read"": 1, ""Task"": 1, ""TodoWrite"": 3}",240392
+count-dataset-tokens__n9bx3st,count-dataset-tokens,0,True,,,1,1,16,16,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 5, ""Read"": 2, ""TodoWrite"": 5, ""Write"": 4}",483651
+count-dataset-tokens__NVJv292,count-dataset-tokens,0,True,,,1,1,15,15,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},1,0,0,0,2.1.34,"{""Bash"": 5, ""Edit"": 2, ""Read"": 2, ""TodoWrite"": 5, ""Write"": 1}",442184
+count-dataset-tokens__vZDCmuc,count-dataset-tokens,0,True,,,1,1,10,10,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},1,0,0,0,2.1.34,"{""Bash"": 5, ""Read"": 1, ""TodoWrite"": 4}",426025
+crack-7z-hash__2RGze4t,crack-7z-hash,4,True,,,1,1,48,48,0,0,0,0,0,0,{},"{""Bash"": 12}",0,{},0,0,0,0,2.1.34,"{""Bash"": 46, ""TaskOutput"": 1, ""Write"": 1}",113593
+crack-7z-hash__KyuTW74,crack-7z-hash,4,True,,,1,1,19,21,0,0,0,0,0,0,{},"{""Bash"": 6}",0,{},0,0,0,0,2.1.34,"{""Bash"": 17, ""TaskOutput"": 3, ""Write"": 1}",88931
+crack-7z-hash__QRLRjQo,crack-7z-hash,4,True,,,1,1,22,23,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 16, ""TaskOutput"": 1, ""TodoWrite"": 5, ""Write"": 1}",69224
+crack-7z-hash__ueus8YL,crack-7z-hash,4,True,,,1,1,22,22,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 16, ""TaskOutput"": 1, ""TodoWrite"": 5}",64201
+crack-7z-hash__x88WjAS,crack-7z-hash,4,True,,,1,1,17,17,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 15, ""TaskOutput"": 1, ""Write"": 1}",74425
+custom-memory-heap-crash__25hZBbx,custom-memory-heap-crash,4,True,,,1,1,119,123,0,0,0,0,0,0,{},"{""Bash"": 12}",0,{},0,0,0,0,2.1.34,"{""Bash"": 81, ""Glob"": 2, ""Grep"": 11, ""Read"": 27, ""Write"": 2}",626304
+custom-memory-heap-crash__DnQTpmS,custom-memory-heap-crash,4,True,,,1,1,29,34,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 11, ""Edit"": 2, ""Glob"": 5, ""Grep"": 4, ""Read"": 6, ""TodoWrite"": 6}",184508
+custom-memory-heap-crash__xtc9i6t,custom-memory-heap-crash,4,True,,,1,1,26,29,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 16, ""Edit"": 3, ""Grep"": 1, ""Read"": 9}",128382
+custom-memory-heap-crash__YN9HCgM,custom-memory-heap-crash,4,True,,,1,1,50,52,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 18, ""Edit"": 2, ""Grep"": 5, ""Read"": 21, ""TodoWrite"": 6}",241858
+custom-memory-heap-crash__ynqdwjE,custom-memory-heap-crash,4,True,,,1,1,82,85,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 32, ""Glob"": 2, ""Grep"": 11, ""Read"": 9, ""TodoWrite"": 5, ""Write"": 26}",596832
+db-wal-recovery__MW8pwkh,db-wal-recovery,2,True,,,1,1,34,34,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 28, ""TodoWrite"": 5, ""Write"": 1}",85025
+db-wal-recovery__oSQQMqK,db-wal-recovery,2,True,,,1,1,34,64,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 61, ""TodoWrite"": 3}",170873
+db-wal-recovery__Q7WL235,db-wal-recovery,2,True,,,1,1,51,57,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 53, ""TodoWrite"": 4}",207118
+db-wal-recovery__tfkoRBV,db-wal-recovery,2,True,,,1,1,31,31,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 27, ""TodoWrite"": 4}",75791
+db-wal-recovery__WAEKXzZ,db-wal-recovery,2,True,,,1,1,47,47,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 39, ""TodoWrite"": 5, ""Write"": 3}",272805
+distribution-search__97qQXzf,distribution-search,3,True,,,1,1,34,34,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 19, ""TaskOutput"": 3, ""TaskStop"": 1, ""TodoWrite"": 3, ""Write"": 8}",247701
+distribution-search__dxou7br,distribution-search,3,True,,,1,1,22,22,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 9, ""TodoWrite"": 5, ""Write"": 8}",476158
+distribution-search__hZBKWeQ,distribution-search,3,True,,,1,1,23,23,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 11, ""TaskOutput"": 1, ""TodoWrite"": 6, ""Write"": 5}",461192
+distribution-search__k5Ud822,distribution-search,3,True,,,1,1,8,8,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 3, ""TodoWrite"": 3, ""Write"": 2}",108902
+distribution-search__Mff8dWn,distribution-search,3,True,,,1,1,12,12,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 9, ""Write"": 3}",138961
+dna-assembly__cZWCeEt,dna-assembly,1,True,,,1,1,11,11,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 7, ""Read"": 2, ""WebSearch"": 1, ""Write"": 1}",120230
+dna-assembly__KkuwmRw,dna-assembly,1,True,,,1,1,18,18,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 11, ""Read"": 2, ""TodoWrite"": 4, ""WebSearch"": 1}",165829
+dna-assembly__RCGiqgE,dna-assembly,1,True,,,1,1,44,44,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,1,15,17,2.1.34,"{""Bash"": 36, ""Read"": 1, ""Task"": 1, ""TodoWrite"": 5, ""WebSearch"": 1}",329795
+dna-assembly__WQwoUFe,dna-assembly,1,True,,,1,1,34,34,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 25, ""Read"": 2, ""TodoWrite"": 5, ""WebSearch"": 1, ""Write"": 1}",270777
+dna-assembly__ynp9VN6,dna-assembly,1,True,,,1,1,35,35,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 19, ""Read"": 2, ""TodoWrite"": 7, ""WebSearch"": 1, ""Write"": 6}",333620
+dna-insert__4RKXQVG,dna-insert,1,True,,,1,1,26,26,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 18, ""Read"": 2, ""TodoWrite"": 5, ""Write"": 1}",190927
+dna-insert__BuHzokC,dna-insert,1,True,,,1,1,28,28,0,0,0,0,0,0,{},"{""Bash"": 7}",0,{},0,0,0,0,2.1.34,"{""Bash"": 22, ""Read"": 2, ""TodoWrite"": 4}",619340
+dna-insert__oi2X64U,dna-insert,1,True,,,1,1,53,54,0,1,1,0,0,0,"{""Edit"": 1}","{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 33, ""Edit"": 6, ""Read"": 4, ""TaskOutput"": 3, ""TaskStop"": 2, ""TodoWrite"": 4, ""Write"": 2}",506688
+dna-insert__PZQLGdw,dna-insert,1,True,,,1,1,40,40,0,0,0,0,0,0,{},"{""Bash"": 7}",0,{},0,0,0,0,2.1.34,"{""Bash"": 26, ""Read"": 2, ""TodoWrite"": 4, ""Write"": 8}",174788
+dna-insert__UZ5qDCW,dna-insert,1,True,,,1,1,46,46,0,0,0,0,0,0,{},"{""Bash"": 6}",0,{},0,0,0,0,2.1.34,"{""Bash"": 31, ""Edit"": 1, ""Read"": 2, ""TodoWrite"": 6, ""Write"": 6}",438466
+extract-elf__6BAFPVk,extract-elf,0,True,,,1,1,50,51,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 46, ""Edit"": 1, ""Read"": 1, ""Write"": 3}",368542
+extract-elf__aGdFqpN,extract-elf,0,True,,,1,1,31,37,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 34, ""Write"": 3}",200650
+extract-elf__DQo6BsF,extract-elf,0,True,,,1,1,31,33,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 28, ""Read"": 1, ""Write"": 4}",187246
+extract-elf__Ueafmsn,extract-elf,0,True,,,1,1,30,33,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 30, ""Read"": 1, ""Write"": 2}",185170
+extract-elf__UvnXpeq,extract-elf,0,True,,,1,1,18,20,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 19, ""Write"": 1}",192412
+extract-moves-from-video__DrL3JKU,extract-moves-from-video,1,True,,,1,1,18,18,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 10, ""TodoWrite"": 4, ""WebSearch"": 3, ""Write"": 1}",213624
+extract-moves-from-video__iTWQjNN,extract-moves-from-video,1,True,,,1,1,36,36,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 30, ""TodoWrite"": 4, ""WebSearch"": 2}",269552
+extract-moves-from-video__UwTwh8r,extract-moves-from-video,1,True,,,1,1,42,42,0,0,0,0,0,0,{},"{""Bash"": 7}",0,{},0,0,0,0,2.1.34,"{""Bash"": 33, ""Read"": 3, ""TodoWrite"": 3, ""WebSearch"": 2, ""Write"": 1}",176162
+extract-moves-from-video__V7KfkQP,extract-moves-from-video,1,True,,,1,1,26,26,0,0,0,0,0,0,{},"{""Bash"": 7}",0,{},0,0,0,0,2.1.34,"{""Bash"": 23, ""TodoWrite"": 2, ""WebSearch"": 1}",204511
+extract-moves-from-video__XyuLFFv,extract-moves-from-video,1,True,,,1,1,82,82,0,0,0,0,0,0,{},"{""Bash"": 8}",0,{},0,0,0,0,2.1.34,"{""Bash"": 75, ""TaskOutput"": 1, ""WebSearch"": 5, ""Write"": 1}",325459
+feal-differential-cryptanalysis__dM9oENK,feal-differential-cryptanalysis,4,True,,,1,1,53,54,0,0,0,0,0,1,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 28, ""Read"": 1, ""TaskOutput"": 1, ""Write"": 24}",912736
+feal-differential-cryptanalysis__FBK58Cq,feal-differential-cryptanalysis,4,True,,,1,1,42,42,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 11, ""Read"": 3, ""TaskOutput"": 1, ""TaskStop"": 1, ""Write"": 26}",904213
+feal-differential-cryptanalysis__hiV42fq,feal-differential-cryptanalysis,4,True,,,1,1,65,65,0,1,1,0,0,0,"{""Write"": 1}","{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 31, ""Edit"": 1, ""Read"": 1, ""Write"": 32}",882514
+feal-differential-cryptanalysis__oJZFFGY,feal-differential-cryptanalysis,4,True,,,1,1,65,65,0,1,1,0,0,0,"{""Write"": 1}","{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 34, ""Read"": 1, ""Write"": 30}",1009602
+feal-differential-cryptanalysis__xbGbpCG,feal-differential-cryptanalysis,4,True,,,1,1,55,55,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 31, ""Edit"": 1, ""Read"": 1, ""TaskOutput"": 1, ""Write"": 21}",743629
+feal-linear-cryptanalysis__7Dzkos5,feal-linear-cryptanalysis,3,True,,,1,1,39,43,0,0,0,0,0,1,{},"{""Bash"": 10}",0,{},0,0,0,0,2.1.34,"{""Bash"": 20, ""Edit"": 1, ""Read"": 4, ""TaskOutput"": 1, ""TodoWrite"": 3, ""Write"": 14}",391394
+feal-linear-cryptanalysis__fUaHqMc,feal-linear-cryptanalysis,3,True,,,1,1,26,30,0,0,0,0,0,1,{},"{""Bash"": 10}",0,{},0,0,0,0,2.1.34,"{""Bash"": 13, ""Edit"": 2, ""Read"": 4, ""TodoWrite"": 1, ""Write"": 10}",536555
+feal-linear-cryptanalysis__JxpYeNr,feal-linear-cryptanalysis,3,True,,,1,1,14,17,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 3, ""Read"": 4, ""TaskOutput"": 1, ""TaskStop"": 1, ""TodoWrite"": 2, ""Write"": 6}",157036
+feal-linear-cryptanalysis__nh2GCWy,feal-linear-cryptanalysis,3,True,,,1,1,11,14,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 2, ""Read"": 4, ""TaskOutput"": 2, ""TaskStop"": 1, ""TodoWrite"": 1, ""Write"": 4}",374874
+feal-linear-cryptanalysis__zpUAMG3,feal-linear-cryptanalysis,3,True,,,1,1,31,36,0,0,0,0,0,1,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 9, ""Edit"": 2, ""Read"": 4, ""TaskOutput"": 2, ""TaskStop"": 1, ""TodoWrite"": 3, ""Write"": 15}",349112
+filter-js-from-html__fNPRLxW,filter-js-from-html,2,True,,,1,1,1,1,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Write"": 1}",8968
+filter-js-from-html__hTASWvr,filter-js-from-html,2,True,,,1,1,7,7,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 2, ""TodoWrite"": 3, ""Write"": 2}",28024
+filter-js-from-html__T24ds3r,filter-js-from-html,2,True,,,1,1,8,8,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 3, ""TodoWrite"": 3, ""Write"": 2}",30930
+filter-js-from-html__V6GjUQf,filter-js-from-html,2,True,,,1,1,1,1,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Write"": 1}",16018
+filter-js-from-html__XwYEL7J,filter-js-from-html,2,True,,,1,1,3,3,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""TodoWrite"": 2, ""Write"": 1}",17969
+financial-document-processor__d4QueV3,financial-document-processor,0,True,,,1,1,16,46,0,4,4,0,0,0,"{""analyze_image"": 4}","{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 13, ""Read"": 23, ""TodoWrite"": 5, ""Write"": 1, ""analyze_image"": 4}",4333308
+financial-document-processor__GXg5yYC,financial-document-processor,0,True,,,1,1,13,29,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 6, ""Read"": 17, ""TodoWrite"": 5, ""Write"": 1}",3300144
+financial-document-processor__iRjD6pv,financial-document-processor,0,True,,,1,1,27,51,0,2,2,0,0,0,"{""analyze_image"": 2}",{},0,{},0,0,0,0,2.1.34,"{""Bash"": 20, ""Read"": 22, ""TodoWrite"": 4, ""Write"": 3, ""analyze_image"": 2}",3472320
+financial-document-processor__kjLW352,financial-document-processor,0,True,,,1,1,9,28,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 6, ""Read"": 17, ""TodoWrite"": 4, ""Write"": 1}",3239879
+financial-document-processor__S4rURmH,financial-document-processor,0,True,,,1,1,17,34,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 7, ""Read"": 20, ""TodoWrite"": 6, ""Write"": 1}",3651149
+fix-code-vulnerability__bG3jD5T,fix-code-vulnerability,3,True,,,1,1,19,21,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 5, ""Edit"": 2, ""Glob"": 1, ""Grep"": 3, ""Read"": 4, ""TodoWrite"": 5, ""Write"": 1}",452273
+fix-code-vulnerability__CHjwCJL,fix-code-vulnerability,3,True,,,1,1,33,36,0,1,1,0,0,0,"{""Edit"": 1}","{""Read"": 1}",0,{},0,1,6,25,2.1.34,"{""Bash"": 9, ""Edit"": 3, ""Glob"": 2, ""Grep"": 6, ""Read"": 8, ""Task"": 1, ""TodoWrite"": 6, ""Write"": 1}",580991
+fix-code-vulnerability__dcV4nzj,fix-code-vulnerability,3,True,,,1,1,24,24,0,0,0,0,0,0,{},"{""Read"": 1}",0,{},0,1,16,41,2.1.34,"{""Bash"": 2, ""Edit"": 1, ""Grep"": 5, ""Read"": 8, ""Task"": 1, ""TodoWrite"": 6, ""Write"": 1}",323610
+fix-code-vulnerability__ErFNpN4,fix-code-vulnerability,3,True,,,1,1,33,33,0,1,1,0,0,0,"{""Edit"": 1}",{},0,{},0,1,23,65,2.1.34,"{""Bash"": 2, ""Edit"": 3, ""Glob"": 1, ""Grep"": 6, ""Read"": 13, ""Task"": 1, ""TodoWrite"": 6, ""Write"": 1}",553873
+fix-code-vulnerability__zuebgQo,fix-code-vulnerability,3,True,,,1,1,34,36,0,0,0,0,0,0,{},"{""Read"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 4, ""Edit"": 3, ""Grep"": 17, ""Read"": 6, ""TodoWrite"": 5, ""Write"": 1}",771403
+fix-git__3jswZnF,fix-git,2,True,,,1,1,6,8,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 6, ""Edit"": 1, ""Read"": 1}",37151
+fix-git__7ou37wp,fix-git,2,True,,,1,1,7,9,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 7, ""Edit"": 1, ""Read"": 1}",29157
+fix-git__BA92QFX,fix-git,2,True,,,1,1,6,10,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 8, ""Read"": 1, ""Write"": 1}",37571
+fix-git__NLGUe4V,fix-git,2,True,,,1,1,8,10,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 8, ""Read"": 1, ""Write"": 1}",40870
+fix-git__PCYX45f,fix-git,2,True,,,1,1,11,14,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 12, ""Read"": 1, ""Write"": 1}",50179
+fix-ocaml-gc__8godjqc,fix-ocaml-gc,0,True,,,1,1,16,24,0,1,1,0,0,0,"{""Read"": 1}",{},0,{},0,1,13,38,2.1.34,"{""Bash"": 8, ""Edit"": 1, ""Grep"": 1, ""Read"": 9, ""Task"": 1, ""TaskOutput"": 1, ""TodoWrite"": 3}",379205
+fix-ocaml-gc__A9bJW2A,fix-ocaml-gc,0,True,,,1,1,20,24,0,1,1,0,0,1,"{""Read"": 1}",{},0,{},0,1,8,21,2.1.34,"{""Bash"": 12, ""Edit"": 1, ""Read"": 5, ""Task"": 1, ""TaskOutput"": 3, ""TodoWrite"": 2}",276606
+fix-ocaml-gc__PmrF25x,fix-ocaml-gc,0,True,,,1,1,68,73,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 1}",0,{},0,1,10,26,2.1.34,"{""Bash"": 26, ""Edit"": 10, ""Glob"": 2, ""Grep"": 4, ""Read"": 23, ""Task"": 1, ""TodoWrite"": 7}",1176517
+fix-ocaml-gc__PZi3Exe,fix-ocaml-gc,0,True,,,1,1,119,123,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 13}",0,{},0,1,12,37,2.1.34,"{""Bash"": 54, ""Edit"": 24, ""Glob"": 3, ""Grep"": 5, ""Read"": 30, ""Task"": 1, ""TodoWrite"": 6}",2201066
+fix-ocaml-gc__yDY8HMm,fix-ocaml-gc,0,True,,,1,1,122,125,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 9}",0,{},0,2,16,40,2.1.34,"{""Bash"": 76, ""Edit"": 11, ""Glob"": 2, ""Grep"": 6, ""Read"": 22, ""Task"": 2, ""TaskOutput"": 1, ""TodoWrite"": 5}",1397131
+gcode-to-text__Gn95dX8,gcode-to-text,3,True,,,1,1,20,20,0,1,1,0,0,0,"{""Read"": 1}",{},0,{},0,0,0,0,2.1.34,"{""Bash"": 13, ""Edit"": 2, ""Grep"": 2, ""Read"": 2, ""Write"": 1}",92890
+gcode-to-text__HyhsbwG,gcode-to-text,3,True,,,1,1,10,14,0,1,1,0,0,0,"{""Read"": 1}",{},0,{},0,1,26,26,2.1.34,"{""Bash"": 4, ""Grep"": 5, ""Read"": 3, ""Task"": 1, ""Write"": 1}",101227
+gcode-to-text__r3Kr4ps,gcode-to-text,3,True,,,1,1,21,25,0,1,1,0,0,0,"{""Read"": 1}",{},0,{},0,0,0,0,2.1.34,"{""Bash"": 19, ""Grep"": 3, ""Read"": 2, ""Write"": 1}",154341
+gcode-to-text__yAnZLF4,gcode-to-text,3,True,,,1,1,7,7,0,1,1,0,0,0,"{""Read"": 1}",{},0,{},0,1,36,39,2.1.34,"{""Bash"": 2, ""Read"": 4, ""Task"": 1}",98829
+gcode-to-text__YWkrqNA,gcode-to-text,3,True,,,1,1,58,58,0,1,1,0,0,0,"{""Read"": 1}",{},0,{},0,2,50,71,2.1.34,"{""Bash"": 37, ""Grep"": 7, ""Read"": 11, ""Task"": 2, ""Write"": 1}",294055
+git-leak-recovery__d4wS4v6,git-leak-recovery,3,True,,,1,1,11,21,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 16, ""TodoWrite"": 4, ""Write"": 1}",42694
+git-leak-recovery__f4yJa6v,git-leak-recovery,3,True,,,1,1,21,22,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 17, ""TodoWrite"": 4, ""Write"": 1}",47430
+git-leak-recovery__PK34B8c,git-leak-recovery,3,True,,,1,1,25,25,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 24, ""Write"": 1}",48435
+git-leak-recovery__RRdMxDL,git-leak-recovery,3,True,,,1,1,13,16,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 11, ""TodoWrite"": 4, ""Write"": 1}",35273
+git-leak-recovery__XrtiBiQ,git-leak-recovery,3,True,,,1,1,12,19,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 14, ""TodoWrite"": 4, ""Write"": 1}",41326
+git-multibranch__AZXpPw9,git-multibranch,3,True,,,1,1,49,49,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 37, ""TodoWrite"": 10, ""Write"": 2}",121523
+git-multibranch__Dh5TSuP,git-multibranch,3,True,,,1,1,50,50,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 35, ""Edit"": 1, ""Read"": 1, ""TodoWrite"": 10, ""Write"": 3}",129729
+git-multibranch__e3ro5Yd,git-multibranch,3,True,,,1,1,43,43,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 32, ""Edit"": 1, ""Read"": 2, ""TodoWrite"": 6, ""Write"": 2}",116561
+git-multibranch__gMnNez7,git-multibranch,3,True,,,1,1,58,59,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 47, ""TodoWrite"": 9, ""Write"": 3}",130671
+git-multibranch__YKeC6AJ,git-multibranch,3,True,,,1,1,36,36,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 28, ""TodoWrite"": 6, ""Write"": 2}",89047
+gpt2-codegolf__EEttkws,gpt2-codegolf,0,True,,,1,1,82,82,0,1,1,0,0,0,"{""Write"": 1}","{""Bash"": 23}",0,{},0,0,0,0,2.1.34,"{""Bash"": 60, ""Edit"": 1, ""Read"": 2, ""TodoWrite"": 4, ""Write"": 15}",387401
+gpt2-codegolf__eShU7Vs,gpt2-codegolf,0,True,,,1,1,16,16,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 8, ""Edit"": 4, ""TodoWrite"": 2, ""Write"": 2}",104201
+gpt2-codegolf__KuRTGie,gpt2-codegolf,0,True,,,1,1,64,67,0,0,0,0,0,0,{},"{""Bash"": 12}",0,{},0,0,0,0,2.1.34,"{""Bash"": 45, ""Edit"": 5, ""Read"": 1, ""Write"": 16}",473965
+gpt2-codegolf__MgpDLPT,gpt2-codegolf,0,True,,,1,1,1,2,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 2}",7493
+gpt2-codegolf__Z6bnFYj,gpt2-codegolf,0,True,,,1,1,47,50,0,1,1,0,0,0,"{""Edit"": 1}","{""AskUserQuestion"": 1, ""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""AskUserQuestion"": 1, ""Bash"": 15, ""Edit"": 5, ""TodoWrite"": 7, ""WebSearch"": 16, ""Write"": 6}",482706
+headless-terminal__82ao8mc,headless-terminal,0,True,,,1,1,12,12,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Edit"": 1, ""Glob"": 2, ""Read"": 3, ""TodoWrite"": 4, ""Write"": 1}",74998
+headless-terminal__gbkNUaq,headless-terminal,0,True,,,1,1,8,10,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Glob"": 2, ""Grep"": 1, ""Read"": 1, ""TodoWrite"": 4, ""Write"": 1}",40371
+headless-terminal__JF3QtLg,headless-terminal,0,True,,,1,1,13,13,0,0,0,0,0,0,{},{},0,{},0,1,5,10,2.1.34,"{""Bash"": 4, ""Read"": 1, ""Task"": 1, ""TodoWrite"": 6, ""Write"": 1}",66566
+headless-terminal__NmCoEs6,headless-terminal,0,True,,,1,1,11,12,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 3, ""Edit"": 1, ""Glob"": 2, ""Read"": 1, ""TodoWrite"": 4, ""Write"": 1}",54694
+headless-terminal__rHUZRjk,headless-terminal,0,True,,,1,1,13,14,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 7, ""Edit"": 3, ""Glob"": 1, ""Grep"": 1, ""Read"": 1, ""Write"": 1}",82359
+hf-model-inference__B4p7e66,hf-model-inference,0,True,,,1,1,23,23,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 16, ""Read"": 1, ""TodoWrite"": 5, ""Write"": 1}",55859
+hf-model-inference__dsEE4NZ,hf-model-inference,0,True,,,1,1,20,20,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 12, ""TodoWrite"": 6, ""Write"": 2}",77686
+hf-model-inference__Kv6PK37,hf-model-inference,0,True,,,1,1,16,16,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 8, ""Read"": 1, ""TodoWrite"": 6, ""Write"": 1}",45816
+hf-model-inference__PTG7oT3,hf-model-inference,0,True,,,1,1,28,28,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 22, ""TodoWrite"": 5, ""Write"": 1}",69183
+hf-model-inference__Qd7j34W,hf-model-inference,0,True,,,1,1,18,18,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 11, ""TodoWrite"": 5, ""Write"": 2}",53259
+install-windows-3.11__54NXqVk,install-windows-3.11,1,True,,,1,1,34,39,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 30, ""TodoWrite"": 7, ""Write"": 2}",170947
+install-windows-3.11__B7u8Pn6,install-windows-3.11,1,True,,,1,1,13,16,0,0,0,0,0,1,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 11, ""TodoWrite"": 3, ""Write"": 2}",51042
+install-windows-3.11__dwnHy48,install-windows-3.11,1,True,,,1,1,78,79,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 58, ""Edit"": 3, ""Read"": 3, ""TodoWrite"": 9, ""Write"": 6}",328411
+install-windows-3.11__XUJxj3j,install-windows-3.11,1,True,,,1,1,65,73,0,0,0,0,0,0,{},"{""Bash"": 7}",0,{},0,0,0,0,2.1.34,"{""Bash"": 50, ""Edit"": 6, ""Read"": 2, ""TodoWrite"": 9, ""Write"": 6}",617199
+install-windows-3.11__ZAMg9S5,install-windows-3.11,1,True,,,1,1,76,79,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 61, ""Edit"": 2, ""TaskOutput"": 1, ""TodoWrite"": 8, ""Write"": 7}",321470
+kv-store-grpc__c93cnuo,kv-store-grpc,1,True,,,1,1,19,19,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 11, ""TodoWrite"": 6, ""Write"": 2}",48754
+kv-store-grpc__jHnCWoQ,kv-store-grpc,1,True,,,1,1,15,15,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 6, ""TaskOutput"": 1, ""TodoWrite"": 6, ""Write"": 2}",41347
+kv-store-grpc__Ju2aeXB,kv-store-grpc,1,True,,,1,1,17,17,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 9, ""TodoWrite"": 6, ""Write"": 2}",44056
+kv-store-grpc__jVJhDwK,kv-store-grpc,1,True,,,1,1,22,22,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 10, ""Read"": 2, ""TaskOutput"": 1, ""TodoWrite"": 7, ""Write"": 2}",73265
+kv-store-grpc__sUjBhkP,kv-store-grpc,1,True,,,1,1,21,21,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 12, ""TodoWrite"": 7, ""Write"": 2}",53052
+large-scale-text-editing__DbNNRho,large-scale-text-editing,0,True,,,1,1,132,135,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 103, ""Read"": 1, ""Write"": 31}",354581
+large-scale-text-editing__H89nd9B,large-scale-text-editing,0,True,,,1,1,92,93,0,2,2,0,0,0,"{""Edit"": 1, ""Write"": 1}","{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 55, ""Edit"": 6, ""Read"": 16, ""TaskOutput"": 3, ""TaskStop"": 3, ""Write"": 10}",240734
+large-scale-text-editing__JyXQYBf,large-scale-text-editing,0,True,,,1,1,83,84,0,1,1,0,0,0,"{""Write"": 1}","{""Bash"": 9}",0,{},0,0,0,0,2.1.34,"{""Bash"": 60, ""Edit"": 2, ""Read"": 8, ""Write"": 14}",217541
+large-scale-text-editing__knSPLYz,large-scale-text-editing,0,True,,,1,1,118,121,0,0,0,0,0,0,{},"{""Bash"": 21}",0,{},0,0,0,0,2.1.34,"{""Bash"": 78, ""Read"": 4, ""TaskOutput"": 4, ""Write"": 35}",284693
+large-scale-text-editing__tXLvCMX,large-scale-text-editing,0,True,,,1,1,33,34,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 18, ""Read"": 9, ""Write"": 7}",97039
+largest-eigenval__AkgxdVA,largest-eigenval,0,True,,,1,1,81,82,0,0,0,0,0,0,{},"{""Bash"": 12}",0,{},0,0,0,0,2.1.34,"{""Bash"": 50, ""Edit"": 2, ""Read"": 2, ""Write"": 28}",706241
+largest-eigenval__FXvazvi,largest-eigenval,0,True,,,1,1,38,39,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 21, ""Edit"": 1, ""Read"": 2, ""TodoWrite"": 5, ""Write"": 10}",223141
+largest-eigenval__JHgWY3s,largest-eigenval,0,True,,,1,1,35,36,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 20, ""Edit"": 7, ""Read"": 4, ""Write"": 5}",442240
+largest-eigenval__szVtKY8,largest-eigenval,0,True,,,1,1,28,29,0,1,1,0,0,0,"{""Edit"": 1}","{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 11, ""Edit"": 9, ""Read"": 3, ""TodoWrite"": 5, ""Write"": 1}",181871
+largest-eigenval__xocg5uH,largest-eigenval,0,True,,,1,1,70,72,0,2,2,0,0,0,"{""Edit"": 2}","{""Bash"": 7}",0,{},0,0,0,0,2.1.34,"{""Bash"": 40, ""Edit"": 5, ""Read"": 4, ""TodoWrite"": 5, ""Write"": 18}",703245
+llm-inference-batching-scheduler__8ga8TGP,llm-inference-batching-scheduler,4,True,,,1,1,71,74,0,2,2,0,0,0,"{""Write"": 2}","{""Bash"": 28}",0,{},0,0,0,0,2.1.34,"{""Bash"": 36, ""Edit"": 1, ""Read"": 5, ""TodoWrite"": 5, ""Write"": 27}",948140
+llm-inference-batching-scheduler__dXLFR3U,llm-inference-batching-scheduler,4,False,,,0,0,0,0,0,0,0,0,0,0,{},{},0,{},0,0,0,0,,{},0
+llm-inference-batching-scheduler__tFaVfE5,llm-inference-batching-scheduler,4,True,,,1,1,73,75,0,0,0,0,0,0,{},"{""Bash"": 26}",0,{},0,0,0,0,2.1.34,"{""Bash"": 37, ""Edit"": 2, ""Read"": 5, ""TodoWrite"": 8, ""Write"": 23}",1045015
+llm-inference-batching-scheduler__XCC4GxL,llm-inference-batching-scheduler,4,True,,,1,1,40,46,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 20, ""Read"": 4, ""TodoWrite"": 9, ""Write"": 13}",566931
+llm-inference-batching-scheduler__XjcVFCn,llm-inference-batching-scheduler,4,True,,,1,1,92,95,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 49, ""Edit"": 27, ""Glob"": 2, ""Read"": 5, ""TodoWrite"": 5, ""Write"": 7}",986485
+log-summary-date-ranges__9JJJZw7,log-summary-date-ranges,1,True,,,1,1,8,9,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 4, ""Read"": 1, ""TodoWrite"": 3, ""Write"": 1}",55029
+log-summary-date-ranges__Doc3riz,log-summary-date-ranges,1,True,,,1,1,7,8,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 3, ""Read"": 1, ""TodoWrite"": 3, ""Write"": 1}",51212
+log-summary-date-ranges__GwR6rpp,log-summary-date-ranges,1,True,,,1,1,8,8,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 3, ""Read"": 1, ""TodoWrite"": 3, ""Write"": 1}",51867
+log-summary-date-ranges__L7dqfqq,log-summary-date-ranges,1,True,,,1,1,7,9,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 2, ""Read"": 3, ""TodoWrite"": 3, ""Write"": 1}",57471
+log-summary-date-ranges__Q8KxMn5,log-summary-date-ranges,1,True,,,1,1,9,10,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 8, ""Read"": 1, ""Write"": 1}",52827
+mailman__9bhJEHD,mailman,4,True,,,1,1,98,107,0,1,1,0,0,0,"{""Write"": 1}","{""Bash"": 13}",0,{},0,0,0,0,2.1.34,"{""Bash"": 75, ""Edit"": 11, ""Read"": 7, ""TodoWrite"": 7, ""Write"": 7}",464474
+mailman__bzHKjDE,mailman,4,True,,,1,1,84,94,0,1,1,0,0,0,"{""Edit"": 1}","{""Bash"": 9}",0,{},0,1,21,65,2.1.34,"{""Bash"": 75, ""Edit"": 7, ""Read"": 4, ""Task"": 1, ""TodoWrite"": 6, ""Write"": 1}",422523
+mailman__gewFzit,mailman,4,True,,,1,1,283,291,0,6,6,0,0,1,"{""Edit"": 5, ""Write"": 1}","{""Bash"": 21}",0,{},0,0,0,0,2.1.34,"{""Bash"": 196, ""Edit"": 33, ""Read"": 25, ""TaskOutput"": 23, ""TodoWrite"": 5, ""Write"": 9}",1198911
+mailman__iuVCgSR,mailman,4,True,,,1,1,52,57,0,0,0,0,0,0,{},"{""Bash"": 7}",0,{},0,0,0,0,2.1.34,"{""Bash"": 44, ""Edit"": 3, ""Read"": 3, ""TodoWrite"": 7}",216282
+mailman__mmtUgEH,mailman,4,True,,,1,1,283,286,0,0,0,0,0,0,{},"{""Bash"": 50}",0,{},0,0,0,0,2.1.34,"{""Bash"": 262, ""Edit"": 6, ""Read"": 3, ""TaskOutput"": 8, ""TodoWrite"": 7}",985868
+make-doom-for-mips__3Ac2qh4,make-doom-for-mips,1,True,,,1,1,143,146,0,1,1,0,0,0,"{""Edit"": 1}","{""Bash"": 4}",0,{},0,1,7,21,2.1.34,"{""Bash"": 56, ""Edit"": 19, ""Glob"": 2, ""Grep"": 5, ""Read"": 40, ""Task"": 1, ""TodoWrite"": 5, ""WebSearch"": 1, ""Write"": 17}",1951082
+make-doom-for-mips__8v76WFg,make-doom-for-mips,1,True,,,1,1,136,154,0,3,3,0,0,1,"{""Edit"": 2, ""Read"": 1}","{""Bash"": 6}",0,{},0,0,0,0,2.1.34,"{""Bash"": 75, ""Edit"": 29, ""Grep"": 3, ""Read"": 40, ""TodoWrite"": 5, ""Write"": 2}",2403860
+make-doom-for-mips__H8tYjpN,make-doom-for-mips,1,True,,,1,1,151,162,0,5,5,0,0,0,"{""Edit"": 5}","{""Bash"": 20}",0,{},0,0,0,0,2.1.34,"{""Bash"": 95, ""Edit"": 22, ""Glob"": 2, ""Grep"": 4, ""Read"": 25, ""TodoWrite"": 9, ""Write"": 5}",1321089
+make-doom-for-mips__LU8tLJS,make-doom-for-mips,1,True,,,1,1,135,145,0,2,2,0,0,0,"{""Edit"": 2}","{""Bash"": 8}",0,{},0,0,0,0,2.1.34,"{""Bash"": 65, ""Edit"": 25, ""Glob"": 2, ""Grep"": 13, ""Read"": 22, ""TodoWrite"": 6, ""Write"": 12}",2144298
+make-doom-for-mips__oM6iRYt,make-doom-for-mips,1,True,,,1,1,127,130,0,4,4,0,0,0,"{""Edit"": 4}","{""Bash"": 2}",0,{},0,1,9,26,2.1.34,"{""Bash"": 35, ""Edit"": 55, ""Glob"": 1, ""Grep"": 7, ""Read"": 23, ""Task"": 1, ""TodoWrite"": 5, ""Write"": 3}",1635588
+make-mips-interpreter__JgeVPjU,make-mips-interpreter,1,True,,,1,1,127,135,0,3,3,0,0,0,"{""Edit"": 2, ""Read"": 1}","{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 61, ""Edit"": 49, ""Read"": 17, ""TodoWrite"": 7, ""Write"": 1}",2990447
+make-mips-interpreter__QJmLPhY,make-mips-interpreter,1,True,,,1,1,154,162,0,4,4,0,0,0,"{""Edit"": 4}","{""Bash"": 6}",0,{},0,1,7,23,2.1.34,"{""Bash"": 70, ""Edit"": 59, ""Grep"": 9, ""Read"": 17, ""Task"": 1, ""TodoWrite"": 5, ""Write"": 1}",4118271
+make-mips-interpreter__SKX4P7S,make-mips-interpreter,1,True,,,1,1,113,127,0,3,3,0,0,0,"{""Edit"": 3}","{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 83, ""Edit"": 23, ""Glob"": 3, ""Read"": 13, ""TodoWrite"": 4, ""Write"": 1}",1508821
+make-mips-interpreter__ugb5tQn,make-mips-interpreter,1,True,,,1,1,34,46,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 20, ""Edit"": 7, ""Glob"": 2, ""Read"": 13, ""TodoWrite"": 3, ""Write"": 1}",681810
+make-mips-interpreter__XNvCCTP,make-mips-interpreter,1,True,,,1,1,157,159,0,2,2,0,0,0,"{""Edit"": 2}","{""Bash"": 1}",0,{},0,1,17,48,2.1.34,"{""Bash"": 82, ""Edit"": 42, ""Grep"": 6, ""Read"": 21, ""Task"": 1, ""TodoWrite"": 6, ""Write"": 1}",27089861
+mcmc-sampling-stan__4RkSQKv,mcmc-sampling-stan,2,True,,,1,1,15,15,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 7, ""Edit"": 1, ""Read"": 1, ""TodoWrite"": 4, ""Write"": 2}",5747834
+mcmc-sampling-stan__gcSBLnX,mcmc-sampling-stan,2,True,,,1,1,22,24,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 11, ""Edit"": 1, ""Read"": 5, ""TodoWrite"": 5, ""Write"": 2}",2085929
+mcmc-sampling-stan__inrVKWz,mcmc-sampling-stan,2,True,,,1,1,34,34,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 23, ""Read"": 1, ""TaskOutput"": 2, ""TodoWrite"": 6, ""Write"": 2}",147472
+mcmc-sampling-stan__R5NV3so,mcmc-sampling-stan,2,True,,,1,1,23,24,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 13, ""Read"": 3, ""TodoWrite"": 6, ""Write"": 2}",158236
+mcmc-sampling-stan__UnRk324,mcmc-sampling-stan,2,True,,,1,1,22,22,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 12, ""Edit"": 1, ""Read"": 2, ""TodoWrite"": 5, ""Write"": 2}",246012
+merge-diff-arc-agi-task__2jot4Sv,merge-diff-arc-agi-task,0,True,,,1,1,51,56,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 44, ""Edit"": 3, ""Read"": 2, ""TodoWrite"": 7}",285577
+merge-diff-arc-agi-task__jZxc9sd,merge-diff-arc-agi-task,0,True,,,1,1,49,49,0,0,0,0,0,0,{},"{""Bash"": 10}",0,{},0,0,0,0,2.1.34,"{""Bash"": 29, ""Edit"": 5, ""Read"": 5, ""TodoWrite"": 8, ""Write"": 2}",261643
+merge-diff-arc-agi-task__qBdmiJr,merge-diff-arc-agi-task,0,True,,,1,1,38,40,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 29, ""Edit"": 1, ""Read"": 3, ""TodoWrite"": 6, ""Write"": 1}",183922
+merge-diff-arc-agi-task__QMhZN8r,merge-diff-arc-agi-task,0,True,,,1,1,32,43,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 33, ""Edit"": 2, ""Read"": 2, ""TodoWrite"": 6}",229536
+merge-diff-arc-agi-task__ucFzsjD,merge-diff-arc-agi-task,0,True,,,1,1,24,33,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 21, ""Edit"": 1, ""Read"": 2, ""TodoWrite"": 8, ""Write"": 1}",203902
+model-extraction-relu-logits__Lm6q837,model-extraction-relu-logits,2,True,,,1,1,42,42,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 33, ""Edit"": 1, ""Read"": 1, ""TaskOutput"": 1, ""Write"": 6}",446980
+model-extraction-relu-logits__vVA5QUk,model-extraction-relu-logits,2,True,,,1,1,19,19,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 8, ""Edit"": 2, ""Read"": 1, ""TodoWrite"": 5, ""Write"": 3}",215390
+model-extraction-relu-logits__x49dBpR,model-extraction-relu-logits,2,True,,,1,1,18,18,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 8, ""Edit"": 2, ""Read"": 2, ""Write"": 6}",242067
+model-extraction-relu-logits__xJEE3gw,model-extraction-relu-logits,2,True,,,1,1,38,38,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 22, ""Edit"": 1, ""Read"": 1, ""TodoWrite"": 3, ""Write"": 11}",466607
+model-extraction-relu-logits__XVXS5KJ,model-extraction-relu-logits,2,True,,,1,1,48,49,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 31, ""Glob"": 1, ""Read"": 1, ""Write"": 16}",923474
+modernize-scientific-stack__6xKvmVN,modernize-scientific-stack,1,True,,,1,1,7,9,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Read"": 3, ""TodoWrite"": 4, ""Write"": 2}",42715
+modernize-scientific-stack__ABo2A77,modernize-scientific-stack,1,True,,,1,1,8,12,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 4, ""Glob"": 3, ""Read"": 3, ""Write"": 2}",52433
+modernize-scientific-stack__ezAD37w,modernize-scientific-stack,1,True,,,1,1,8,10,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Read"": 3, ""TodoWrite"": 4, ""Write"": 2}",45695
+modernize-scientific-stack__pdGP6mK,modernize-scientific-stack,1,True,,,1,1,9,11,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Read"": 3, ""TodoWrite"": 5, ""Write"": 2}",42567
+modernize-scientific-stack__QXpLFgz,modernize-scientific-stack,1,True,,,1,1,8,10,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Read"": 3, ""TodoWrite"": 4, ""Write"": 2}",44238
+mteb-leaderboard__BcyYdbD,mteb-leaderboard,1,True,,,1,1,9,12,0,2,2,0,0,0,"{""webReader"": 2}",{},0,{},0,0,0,0,2.1.34,"{""Read"": 1, ""WebSearch"": 8, ""Write"": 1, ""webReader"": 2}",349579
+mteb-leaderboard__ejnTyq5,mteb-leaderboard,1,True,,,1,1,10,19,0,2,2,0,0,0,"{""mcp__web-search-prime__webSearchPrime"": 1, ""webReader"": 1}",{},0,{},0,0,0,0,2.1.34,"{""WebSearch"": 16, ""Write"": 1, ""mcp__web-search-prime__webSearchPrime"": 1, ""webReader"": 1}",233056
+mteb-leaderboard__jbkXXkj,mteb-leaderboard,1,True,,,1,1,12,25,0,3,3,0,0,0,"{""mcp__web-search-prime__webSearchPrime"": 3}",{},0,{},0,0,0,0,2.1.34,"{""WebSearch"": 22, ""mcp__web-search-prime__webSearchPrime"": 3}",285701
+mteb-leaderboard__kPpHm3v,mteb-leaderboard,1,True,,,1,1,6,19,0,1,1,0,0,0,"{""webReader"": 1}",{},0,{},1,1,8,26,2.1.34,"{""Task"": 1, ""WebSearch"": 16, ""Write"": 1, ""webReader"": 1}",277969
+mteb-leaderboard__nzwsayr,mteb-leaderboard,1,True,,,1,1,22,27,0,1,1,0,0,0,"{""mcp__web-reader__webReader"": 1}",{},0,{},0,0,0,0,2.1.34,"{""WebSearch"": 25, ""Write"": 1, ""mcp__web-reader__webReader"": 1}",302163
+mteb-retrieve__7dkCgcx,mteb-retrieve,1,True,,,1,1,8,8,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Read"": 2, ""TodoWrite"": 4, ""Write"": 1}",32803
+mteb-retrieve__GQGE5UJ,mteb-retrieve,1,True,,,1,1,7,7,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Read"": 2, ""TodoWrite"": 3, ""Write"": 1}",25626
+mteb-retrieve__uNfsHiM,mteb-retrieve,1,True,,,1,1,4,4,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Read"": 2, ""Write"": 1}",16731
+mteb-retrieve__wUKp3UM,mteb-retrieve,1,True,,,1,1,4,4,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Read"": 2, ""Write"": 1}",23972
+mteb-retrieve__zBkdBEA,mteb-retrieve,1,True,,,1,1,9,9,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Read"": 2, ""TodoWrite"": 5, ""Write"": 1}",35945
+multi-source-data-merger__B6vtnkY,multi-source-data-merger,0,True,,,1,1,8,11,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 3, ""Read"": 3, ""TodoWrite"": 4, ""Write"": 1}",53021
+multi-source-data-merger__fwDFUpr,multi-source-data-merger,0,True,,,1,1,11,14,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 5, ""Read"": 3, ""TodoWrite"": 5, ""Write"": 1}",71043
+multi-source-data-merger__MGWKyKQ,multi-source-data-merger,0,True,,,1,1,15,18,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 6, ""Edit"": 3, ""Read"": 3, ""TodoWrite"": 5, ""Write"": 1}",119609
+multi-source-data-merger__v5Wki2u,multi-source-data-merger,0,True,,,1,1,8,12,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 5, ""Edit"": 1, ""Read"": 5, ""Write"": 1}",99639
+multi-source-data-merger__VPdxAjB,multi-source-data-merger,0,True,,,1,1,11,14,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 5, ""Edit"": 1, ""Read"": 2, ""TodoWrite"": 5, ""Write"": 1}",66733
+nginx-request-logging__AqLrMt8,nginx-request-logging,2,True,,,1,1,22,22,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 10, ""Edit"": 1, ""Read"": 1, ""TodoWrite"": 9, ""Write"": 1}",99313
+nginx-request-logging__iAiAE7T,nginx-request-logging,2,True,,,1,1,18,18,0,1,1,0,0,0,"{""Edit"": 1}",{},0,{},0,0,0,0,2.1.34,"{""Bash"": 6, ""Edit"": 3, ""Read"": 1, ""TodoWrite"": 8}",75944
+nginx-request-logging__o56NoNA,nginx-request-logging,2,True,,,1,1,18,18,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 6, ""Edit"": 1, ""Read"": 1, ""TodoWrite"": 9, ""Write"": 1}",83172
+nginx-request-logging__TkraqCE,nginx-request-logging,2,True,,,1,1,21,21,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 8, ""Edit"": 1, ""Read"": 1, ""TodoWrite"": 11}",95443
+nginx-request-logging__ym9bQo4,nginx-request-logging,2,True,,,1,1,21,21,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 9, ""Edit"": 1, ""Read"": 1, ""TodoWrite"": 10}",91093
+openssl-selfsigned-cert__FunL9Dy,openssl-selfsigned-cert,4,True,,,1,1,16,18,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 9, ""Read"": 1, ""TodoWrite"": 7, ""Write"": 1}",56229
+openssl-selfsigned-cert__MxaPAUM,openssl-selfsigned-cert,4,True,,,1,1,16,16,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 7, ""Read"": 1, ""TodoWrite"": 7, ""Write"": 1}",48668
+openssl-selfsigned-cert__odZ6ftF,openssl-selfsigned-cert,4,True,,,1,1,14,16,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 7, ""Read"": 1, ""TodoWrite"": 7, ""Write"": 1}",47976
+openssl-selfsigned-cert__TWQgzAd,openssl-selfsigned-cert,4,True,,,1,1,15,15,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 6, ""TodoWrite"": 8, ""Write"": 1}",54250
+openssl-selfsigned-cert__xgEX3im,openssl-selfsigned-cert,4,True,,,1,1,17,17,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 9, ""TodoWrite"": 7, ""Write"": 1}",49185
+overfull-hbox__hmfYWPQ,overfull-hbox,2,True,,,1,1,98,100,0,3,3,0,0,0,"{""Edit"": 3}",{},0,{},0,0,0,0,2.1.34,"{""Bash"": 19, ""Edit"": 55, ""Grep"": 9, ""Read"": 12, ""TodoWrite"": 5}",711648
+overfull-hbox__JCXzqXn,overfull-hbox,2,True,,,1,1,49,51,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 15, ""Edit"": 24, ""Read"": 10, ""TodoWrite"": 2}",396031
+overfull-hbox__MgcHM6Q,overfull-hbox,2,True,,,1,1,34,36,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 13, ""Edit"": 14, ""Read"": 4, ""TodoWrite"": 5}",290922
+overfull-hbox__mTCdJpb,overfull-hbox,2,True,,,1,1,129,131,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 53, ""Edit"": 58, ""Read"": 10, ""TodoWrite"": 10}",877003
+overfull-hbox__zGE5GR5,overfull-hbox,2,True,,,1,1,92,94,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 18, ""Edit"": 45, ""Grep"": 16, ""Read"": 10, ""TodoWrite"": 5}",671100
+password-recovery__4mvHktw,password-recovery,4,True,JSONDecodeError,,1,0,0,0,0,0,0,0,0,0,{},{},0,{},0,0,0,0,,{},10139675
+password-recovery__5XwDEKg,password-recovery,4,True,,,1,1,92,191,0,0,0,0,0,1,{},"{""Bash"": 6}",0,{},0,0,0,0,2.1.34,"{""Bash"": 181, ""Read"": 5, ""TaskOutput"": 2, ""TodoWrite"": 3}",1915534
+password-recovery__hXi3exb,password-recovery,4,True,JSONDecodeError,,1,0,0,0,0,0,0,0,0,0,{},{},0,{},0,0,0,0,,{},10247873
+password-recovery__L4YccdF,password-recovery,4,True,,,1,1,82,124,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 118, ""Read"": 1, ""TodoWrite"": 5}",644551
+password-recovery__SjF8RrY,password-recovery,4,True,JSONDecodeError,,1,0,0,0,0,0,0,0,0,0,{},{},0,{},0,0,0,0,,{},10350108
+path-tracing-reverse__9YyBKdn,path-tracing-reverse,4,True,,,1,1,148,171,0,0,0,0,0,0,{},"{""Bash"": 7}",0,{},0,0,0,0,2.1.34,"{""Bash"": 130, ""Edit"": 2, ""TodoWrite"": 4, ""Write"": 35}",887078
+path-tracing-reverse__cRSAALc,path-tracing-reverse,4,True,,,1,1,101,102,0,0,0,0,0,0,{},"{""Bash"": 11}",0,{},0,0,0,0,2.1.34,"{""Bash"": 84, ""TodoWrite"": 6, ""Write"": 12}",38054976
+path-tracing-reverse__samsknN,path-tracing-reverse,4,True,,,1,1,149,155,0,0,0,0,0,0,{},"{""Bash"": 22}",0,{},0,0,0,0,2.1.34,"{""Bash"": 125, ""Edit"": 14, ""Read"": 2, ""TodoWrite"": 6, ""Write"": 8}",105730033
+path-tracing-reverse__UAxnXAL,path-tracing-reverse,4,True,,,1,1,131,135,0,0,0,0,0,0,{},"{""Bash"": 13}",0,{},0,0,0,0,2.1.34,"{""Bash"": 122, ""Read"": 2, ""Write"": 11}",43935261
+path-tracing-reverse__uZvEfbc,path-tracing-reverse,4,True,,,1,1,117,152,0,0,0,0,0,0,{},"{""Bash"": 11}",0,{},0,0,0,0,2.1.34,"{""Bash"": 130, ""TodoWrite"": 6, ""Write"": 16}",702578
+path-tracing__2E4rN56,path-tracing,0,True,,,1,1,68,70,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 62, ""Read"": 2, ""Write"": 6}",448598
+path-tracing__6Zyp4kR,path-tracing,0,True,,,1,1,83,83,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 9}",0,{},0,0,0,0,2.1.34,"{""Bash"": 75, ""Read"": 3, ""Write"": 5}",19214996
+path-tracing__aRSbYKj,path-tracing,0,True,,,1,1,59,61,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 50, ""Read"": 2, ""Write"": 9}",640512
+path-tracing__u3RZo34,path-tracing,0,True,,,1,1,71,71,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 66, ""Read"": 2, ""Write"": 3}",1194153
+path-tracing__xxsXDyT,path-tracing,0,True,,,1,1,88,97,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 89, ""Read"": 1, ""TodoWrite"": 4, ""Write"": 3}",574288
+polyglot-c-py__96iSYtQ,polyglot-c-py,3,True,,,1,1,59,60,0,0,0,0,0,0,{},"{""Bash"": 19}",0,{},0,0,0,0,2.1.34,"{""Bash"": 31, ""TodoWrite"": 2, ""Write"": 27}",245417
+polyglot-c-py__Bgcf4ex,polyglot-c-py,3,True,,,1,1,31,43,0,0,0,0,0,0,{},"{""Bash"": 14}",0,{},0,0,0,0,2.1.34,"{""Bash"": 30, ""Read"": 2, ""Write"": 11}",218021
+polyglot-c-py__EPk59ga,polyglot-c-py,3,True,,,1,1,6,7,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 5, ""Read"": 1, ""Write"": 1}",18504
+polyglot-c-py__qawWqbA,polyglot-c-py,3,True,,,1,1,8,9,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 8, ""Write"": 1}",19099
+polyglot-c-py__qZ7F9QY,polyglot-c-py,3,True,,,1,1,4,5,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 4, ""Write"": 1}",11724
+polyglot-rust-c__3fHZMTw,polyglot-rust-c,1,True,,,1,1,46,51,0,6,6,0,0,0,"{""Write"": 6}","{""Bash"": 17}",0,{},0,0,0,0,2.1.34,"{""Bash"": 30, ""Read"": 1, ""TaskOutput"": 1, ""TaskStop"": 1, ""Write"": 18}",237060
+polyglot-rust-c__9WZcags,polyglot-rust-c,1,True,,,1,1,127,128,0,0,0,0,0,0,{},"{""Bash"": 56}",0,{},0,0,0,0,2.1.34,"{""Bash"": 67, ""Edit"": 3, ""Write"": 58}",576226
+polyglot-rust-c__j2DCHoR,polyglot-rust-c,1,True,,,1,1,111,160,0,0,0,0,0,0,{},"{""Bash"": 89}",0,{},0,0,0,0,2.1.34,"{""Bash"": 107, ""WebSearch"": 3, ""Write"": 50}",599224
+polyglot-rust-c__sUMPkt6,polyglot-rust-c,1,True,,,1,1,131,137,0,0,0,0,0,0,{},"{""Bash"": 60}",0,{},0,0,0,0,2.1.34,"{""Bash"": 85, ""Write"": 52}",549208
+polyglot-rust-c__zp5szxu,polyglot-rust-c,1,True,,,1,1,82,122,0,0,0,0,0,0,{},"{""Bash"": 70}",0,{},0,0,0,0,2.1.34,"{""Bash"": 80, ""Write"": 42}",571898
+portfolio-optimization__9bkfHrS,portfolio-optimization,1,True,,,1,1,12,15,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 2, ""Edit"": 3, ""Read"": 5, ""TodoWrite"": 5}",89190
+portfolio-optimization__igyjtSr,portfolio-optimization,1,True,,,1,1,12,15,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 2, ""Read"": 5, ""TodoWrite"": 6, ""Write"": 2}",100220
+portfolio-optimization__jd6G7kw,portfolio-optimization,1,True,,,1,1,13,16,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 2, ""Glob"": 1, ""Read"": 5, ""TodoWrite"": 6, ""Write"": 2}",93359
+portfolio-optimization__k4cc7TK,portfolio-optimization,1,True,,,1,1,10,13,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 2, ""Read"": 5, ""TodoWrite"": 4, ""Write"": 2}",89723
+portfolio-optimization__VYHdVFa,portfolio-optimization,1,True,,,1,1,5,9,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 2, ""Read"": 5, ""Write"": 2}",71000
+protein-assembly__8sdBFx3,protein-assembly,3,True,,,1,1,24,83,0,4,4,0,0,0,"{""webReader"": 4}","{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 59, ""Read"": 4, ""TodoWrite"": 7, ""WebSearch"": 9, ""webReader"": 4}",375362
+protein-assembly__AaxU6sY,protein-assembly,3,True,,,1,1,29,41,0,0,0,0,0,0,{},{},0,{},0,1,2,20,2.1.34,"{""Bash"": 18, ""Read"": 3, ""Task"": 1, ""TodoWrite"": 6, ""WebSearch"": 13}",391723
+protein-assembly__iTVDRiD,protein-assembly,3,True,,,1,1,31,49,0,0,0,0,0,0,{},{},0,{},1,0,0,0,2.1.34,"{""Bash"": 32, ""Read"": 4, ""TodoWrite"": 6, ""WebSearch"": 6, ""Write"": 1}",358051
+protein-assembly__pH9PPJL,protein-assembly,3,True,,,1,1,64,82,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,1,17,44,2.1.34,"{""Bash"": 45, ""Read"": 3, ""Task"": 1, ""TodoWrite"": 8, ""WebSearch"": 13, ""Write"": 12}",1072449
+protein-assembly__uHVeQ3E,protein-assembly,3,True,,,1,1,43,47,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 32, ""Read"": 3, ""TodoWrite"": 7, ""WebSearch"": 5}",1186039
+prove-plus-comm__6aLVzwB,prove-plus-comm,4,True,,,1,1,18,18,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 10, ""Edit"": 2, ""Glob"": 1, ""Read"": 2, ""TodoWrite"": 3}",40321
+prove-plus-comm__6ZSss59,prove-plus-comm,4,True,,,1,1,7,8,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 2, ""Edit"": 1, ""Read"": 2, ""TodoWrite"": 3}",27580
+prove-plus-comm__FC3Qvhy,prove-plus-comm,4,True,,,1,1,13,13,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 3, ""Edit"": 2, ""Glob"": 1, ""Read"": 2, ""TodoWrite"": 5}",38384
+prove-plus-comm__jq3hhUc,prove-plus-comm,4,True,,,1,1,9,9,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 3, ""Edit"": 4, ""Read"": 2}",28386
+prove-plus-comm__RvFpZtY,prove-plus-comm,4,True,,,1,1,8,8,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 3, ""Edit"": 2, ""Read"": 3}",24210
+pypi-server__3WodP4g,pypi-server,0,True,,,1,1,45,45,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 34, ""TodoWrite"": 7, ""Write"": 4}",211748
+pypi-server__gjy7RVg,pypi-server,0,True,,,1,1,58,58,0,0,0,0,0,0,{},"{""Bash"": 8}",0,{},0,0,0,0,2.1.34,"{""Bash"": 41, ""Edit"": 1, ""Read"": 1, ""TaskOutput"": 2, ""TodoWrite"": 7, ""Write"": 6}",233608
+pypi-server__jwddgdd,pypi-server,0,True,,,1,1,97,97,0,1,1,0,0,0,"{""TaskStop"": 1}","{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 79, ""Read"": 1, ""TaskStop"": 1, ""TodoWrite"": 5, ""Write"": 11}",461768
+pypi-server__QgLwiVt,pypi-server,0,True,,,1,1,53,53,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 42, ""TodoWrite"": 7, ""Write"": 4}",179217
+pypi-server__QT3pEAM,pypi-server,0,True,,,1,1,90,91,0,0,0,0,0,1,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 71, ""Read"": 2, ""TaskOutput"": 3, ""TodoWrite"": 6, ""Write"": 9}",323701
+pytorch-model-cli__3oZYrtG,pytorch-model-cli,1,True,,,1,1,31,34,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 19, ""Edit"": 2, ""Read"": 5, ""TodoWrite"": 6, ""Write"": 2}",226734
+pytorch-model-cli__VwXVWV6,pytorch-model-cli,1,True,,,1,1,28,28,0,0,0,0,0,0,{},"{""Bash"": 8}",0,{},0,1,6,13,2.1.34,"{""Bash"": 16, ""Read"": 1, ""Task"": 1, ""TodoWrite"": 5, ""Write"": 5}",188560
+pytorch-model-cli__XD7Qmsh,pytorch-model-cli,1,True,,,1,1,33,35,0,0,0,0,0,0,{},"{""Bash"": 6}",0,{},0,0,0,0,2.1.34,"{""Bash"": 23, ""Read"": 4, ""TodoWrite"": 4, ""Write"": 4}",450426
+pytorch-model-cli__xtUbSyn,pytorch-model-cli,1,True,,,1,1,26,30,0,0,0,0,0,0,{},"{""Bash"": 5, ""Read"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 16, ""Glob"": 1, ""Read"": 5, ""TodoWrite"": 6, ""Write"": 2}",732582
+pytorch-model-cli__y5GLUsG,pytorch-model-cli,1,True,,,1,1,22,23,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 13, ""Read"": 2, ""TodoWrite"": 6, ""Write"": 2}",115183
+pytorch-model-recovery__8SQ2vvP,pytorch-model-recovery,0,False,,,0,0,0,0,0,0,0,0,0,0,{},{},0,{},0,0,0,0,,{},0
+pytorch-model-recovery__923P5jc,pytorch-model-recovery,0,False,,,0,0,0,0,0,0,0,0,0,0,{},{},0,{},0,0,0,0,,{},0
+pytorch-model-recovery__FKydJwd,pytorch-model-recovery,0,False,,,0,0,0,0,0,0,0,0,0,0,{},{},0,{},0,0,0,0,,{},0
+pytorch-model-recovery__tkZecMB,pytorch-model-recovery,0,False,,,0,0,0,0,0,0,0,0,0,0,{},{},0,{},0,0,0,0,,{},0
+pytorch-model-recovery__ZP76eV5,pytorch-model-recovery,0,False,,,0,0,0,0,0,0,0,0,0,0,{},{},0,{},0,0,0,0,,{},0
+qemu-alpine-ssh__dNyDPWA,qemu-alpine-ssh,2,True,,,1,1,79,81,0,2,2,0,0,1,"{""TaskStop"": 2}","{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 47, ""Read"": 4, ""TaskOutput"": 12, ""TaskStop"": 5, ""TodoWrite"": 3, ""Write"": 10}",238249
+qemu-alpine-ssh__LnLQFgx,qemu-alpine-ssh,2,True,,,1,1,27,27,0,0,0,0,0,0,{},"{""Bash"": 6}",0,{},0,0,0,0,2.1.34,"{""Bash"": 23, ""TodoWrite"": 3, ""Write"": 1}",61127
+qemu-alpine-ssh__ryb9quT,qemu-alpine-ssh,2,True,,,1,1,68,70,0,0,0,0,0,1,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 50, ""TaskOutput"": 7, ""TodoWrite"": 3, ""Write"": 10}",185354
+qemu-alpine-ssh__VLT9mr8,qemu-alpine-ssh,2,True,,,1,1,45,46,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 32, ""TaskOutput"": 4, ""TaskStop"": 1, ""TodoWrite"": 3, ""Write"": 6}",129111
+qemu-alpine-ssh__z3pPpr7,qemu-alpine-ssh,2,True,,,1,1,95,95,0,2,2,0,0,0,"{""TaskStop"": 2}","{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 81, ""Read"": 1, ""TaskStop"": 3, ""TodoWrite"": 4, ""Write"": 6}",271800
+qemu-startup__7ZzDWFB,qemu-startup,4,True,,,1,1,23,23,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 23}",44110
+qemu-startup__dLfeaHp,qemu-startup,4,True,,,1,1,59,60,0,0,0,0,0,1,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 49, ""TaskOutput"": 11}",1157130
+qemu-startup__eaNchqi,qemu-startup,4,True,,,1,1,8,8,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 8}",17113
+qemu-startup__LtTWTT4,qemu-startup,4,True,,,1,1,3,3,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 3}",7981
+qemu-startup__NcMA83F,qemu-startup,4,True,,,1,1,40,40,0,0,0,0,0,0,{},"{""Bash"": 6}",0,{},0,0,0,0,2.1.34,"{""Bash"": 36, ""TaskOutput"": 4}",78456
+query-optimize__8xqYpxi,query-optimize,2,True,,,1,1,9,10,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 4, ""Edit"": 1, ""Read"": 1, ""TaskOutput"": 3, ""Write"": 1}",38079
+query-optimize__dipYaTc,query-optimize,2,True,,,1,1,12,14,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 9, ""Edit"": 1, ""Read"": 1, ""TaskOutput"": 1, ""TaskStop"": 1, ""Write"": 1}",45857
+query-optimize__E2ppGuj,query-optimize,2,True,,,1,1,26,26,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 15, ""Edit"": 1, ""Read"": 3, ""TaskOutput"": 4, ""TaskStop"": 1, ""Write"": 2}",85817
+query-optimize__NbCe9Y5,query-optimize,2,True,,,1,1,21,22,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 17, ""Edit"": 1, ""Read"": 2, ""TaskOutput"": 1, ""Write"": 1}",102304
+query-optimize__XaSGHfo,query-optimize,2,True,,,1,1,20,28,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 23, ""Edit"": 1, ""Read"": 3, ""Write"": 1}",97062
+raman-fitting__8vNCgWZ,raman-fitting,4,True,,,1,1,13,13,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 9, ""Read"": 2, ""Write"": 2}",66688
+raman-fitting__GnXNv3q,raman-fitting,4,True,,,1,1,19,19,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 16, ""Glob"": 1, ""Read"": 2}",126986
+raman-fitting__hZUHFix,raman-fitting,4,True,,,1,1,13,13,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 7, ""Edit"": 1, ""Read"": 2, ""TodoWrite"": 2, ""Write"": 1}",45438
+raman-fitting__NxWfdnT,raman-fitting,4,True,,,1,1,12,12,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 7, ""Read"": 2, ""TodoWrite"": 2, ""Write"": 1}",38227
+raman-fitting__wozgpgg,raman-fitting,4,True,,,1,1,27,27,0,1,1,0,0,0,"{""Read"": 1}","{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 19, ""Read"": 2, ""TodoWrite"": 3, ""Write"": 3}",127125
+regex-chess__8XZWJDc,regex-chess,2,True,,,1,1,68,68,0,2,2,0,0,0,"{""Write"": 2}","{""Bash"": 7, ""Read"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 37, ""Edit"": 1, ""Read"": 2, ""TodoWrite"": 6, ""Write"": 22}",1089045
+regex-chess__8ZSQ34B,regex-chess,2,True,,,1,1,51,51,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 28, ""Edit"": 4, ""Read"": 1, ""TodoWrite"": 5, ""Write"": 13}",558339
+regex-chess__Nev8wZh,regex-chess,2,True,,,1,1,73,73,0,1,1,0,0,0,"{""Edit"": 1}","{""Bash"": 4}",0,{},0,1,35,35,2.1.34,"{""Bash"": 33, ""Edit"": 12, ""Read"": 8, ""Task"": 1, ""TodoWrite"": 5, ""Write"": 14}",925053
+regex-chess__ny8MCUT,regex-chess,2,True,,,1,1,67,67,0,1,1,0,0,0,"{""Edit"": 1}","{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 34, ""Edit"": 9, ""Read"": 4, ""TodoWrite"": 6, ""Write"": 14}",982765
+regex-chess__R2wrNMg,regex-chess,2,True,,,1,1,11,11,0,0,0,0,0,0,{},"{""Read"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 5, ""Read"": 2, ""TodoWrite"": 3, ""Write"": 1}",145686
+regex-log__4htWWEB,regex-log,1,True,,,1,1,1,1,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Write"": 1}",5735
+regex-log__4tQ7VAS,regex-log,1,True,,,1,1,1,1,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Write"": 1}",6396
+regex-log__gPrhpye,regex-log,1,True,,,1,1,1,1,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Write"": 1}",6260
+regex-log__SDmukaE,regex-log,1,True,,,1,1,4,4,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 3, ""Write"": 1}",12607
+regex-log__YRnLhPJ,regex-log,1,True,,,1,1,6,6,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 5, ""Write"": 1}",17269
+reshard-c4-data__4crrsbw,reshard-c4-data,3,True,,,1,1,37,37,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,1,7,28,2.1.34,"{""Bash"": 20, ""Edit"": 3, ""Read"": 3, ""Task"": 1, ""TodoWrite"": 7, ""Write"": 3}",166393
+reshard-c4-data__JHi5mTe,reshard-c4-data,3,True,,,1,1,41,41,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 22, ""Edit"": 4, ""Read"": 2, ""TodoWrite"": 10, ""Write"": 3}",612675
+reshard-c4-data__jznQLMX,reshard-c4-data,3,True,,,1,1,59,65,0,0,0,0,0,1,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 45, ""Edit"": 2, ""Read"": 2, ""TaskOutput"": 6, ""TaskStop"": 2, ""TodoWrite"": 5, ""Write"": 3}",915771
+reshard-c4-data__VPYQydp,reshard-c4-data,3,True,,,1,1,43,55,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 40, ""Edit"": 2, ""Read"": 2, ""TodoWrite"": 8, ""Write"": 3}",547428
+reshard-c4-data__wDgnWy6,reshard-c4-data,3,True,,,1,1,33,33,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,1,13,32,2.1.34,"{""Bash"": 19, ""Edit"": 2, ""Task"": 1, ""TodoWrite"": 8, ""Write"": 3}",152085
+rstan-to-pystan__8LCQENs,rstan-to-pystan,1,True,,,1,1,36,39,0,0,0,0,0,0,{},"{""Bash"": 10}",0,{},0,0,0,0,2.1.34,"{""Bash"": 21, ""Edit"": 5, ""Read"": 7, ""TodoWrite"": 5, ""Write"": 1}",372827
+rstan-to-pystan__PnecxSQ,rstan-to-pystan,1,True,,,1,1,59,59,0,0,0,0,0,0,{},"{""Bash"": 12}",0,{},0,0,0,0,2.1.34,"{""Bash"": 42, ""Edit"": 4, ""Read"": 7, ""TodoWrite"": 5, ""Write"": 1}",403874
+rstan-to-pystan__tFKYZM5,rstan-to-pystan,1,True,,,1,1,22,26,0,0,0,0,0,1,{},"{""Bash"": 7}",0,{},0,0,0,0,2.1.34,"{""Bash"": 14, ""Edit"": 2, ""Read"": 6, ""TodoWrite"": 3, ""Write"": 1}",183767
+rstan-to-pystan__XXz2P7Z,rstan-to-pystan,1,True,,,1,1,39,43,0,0,0,0,0,0,{},"{""Bash"": 6}",0,{},0,0,0,0,2.1.34,"{""Bash"": 24, ""Edit"": 7, ""Read"": 6, ""TodoWrite"": 5, ""Write"": 1}",303359
+rstan-to-pystan__XYVxP4N,rstan-to-pystan,1,True,,,1,1,53,56,0,0,0,0,0,0,{},"{""Bash"": 8}",0,{},0,0,0,0,2.1.34,"{""Bash"": 29, ""Edit"": 5, ""Read"": 16, ""TodoWrite"": 5, ""Write"": 1}",482415
+sam-cell-seg__2UoiG4i,sam-cell-seg,1,True,,,1,1,5,5,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Read"": 2, ""TodoWrite"": 2, ""Write"": 1}",376538
+sam-cell-seg__4iNaTkT,sam-cell-seg,1,True,,,1,1,13,14,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 6, ""Edit"": 2, ""Read"": 4, ""Write"": 2}",554292
+sam-cell-seg__BBXtgtR,sam-cell-seg,1,True,,,1,1,9,10,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Read"": 2, ""TodoWrite"": 5, ""WebSearch"": 1, ""Write"": 1}",421073
+sam-cell-seg__Me8kWmy,sam-cell-seg,1,True,,,1,1,18,18,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 14, ""Read"": 3, ""Write"": 1}",466094
+sam-cell-seg__sUCmkgC,sam-cell-seg,1,True,,,1,1,12,13,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Edit"": 3, ""Read"": 5, ""TodoWrite"": 2, ""WebSearch"": 2, ""Write"": 1}",527951
+sanitize-git-repo__3CGbGFM,sanitize-git-repo,3,True,,,1,1,16,29,0,0,0,0,0,0,{},{},0,{},0,1,7,57,2.1.34,"{""Bash"": 1, ""Edit"": 4, ""Grep"": 13, ""Read"": 5, ""Task"": 1, ""TodoWrite"": 5}",150948
+sanitize-git-repo__mrRoE5Y,sanitize-git-repo,3,True,,,1,1,17,26,0,0,0,0,0,0,{},{},0,{},0,1,11,50,2.1.34,"{""Edit"": 4, ""Grep"": 9, ""Read"": 6, ""Task"": 1, ""TodoWrite"": 6}",157424
+sanitize-git-repo__NqsXeHv,sanitize-git-repo,3,True,,,1,1,26,27,0,0,0,0,0,0,{},{},0,{},0,1,13,49,2.1.34,"{""Bash"": 3, ""Edit"": 5, ""Grep"": 4, ""Read"": 4, ""Task"": 1, ""TodoWrite"": 10}",379958
+sanitize-git-repo__VE4n5q2,sanitize-git-repo,3,True,,,1,1,20,29,0,0,0,0,0,0,{},{},0,{},0,1,5,23,2.1.34,"{""Edit"": 4, ""Grep"": 14, ""Read"": 2, ""Task"": 1, ""TodoWrite"": 8}",151783
+sanitize-git-repo__VWtDWT3,sanitize-git-repo,3,True,,,1,1,16,43,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Edit"": 5, ""Glob"": 3, ""Grep"": 25, ""Read"": 5, ""TodoWrite"": 5}",176217
+schemelike-metacircular-eval__5GyQYkh,schemelike-metacircular-eval,4,True,,,1,1,264,271,0,3,3,0,0,0,"{""Edit"": 3}","{""Bash"": 17}",0,{},0,0,0,0,2.1.34,"{""Bash"": 126, ""Edit"": 50, ""Glob"": 1, ""Grep"": 11, ""Read"": 57, ""TaskOutput"": 8, ""TaskStop"": 5, ""Write"": 13}",1747638
+schemelike-metacircular-eval__CHg75Z5,schemelike-metacircular-eval,4,True,,,1,1,277,280,0,8,8,0,0,0,"{""Edit"": 8}","{""Bash"": 6}",0,{},0,0,0,0,2.1.34,"{""Bash"": 150, ""Edit"": 84, ""Grep"": 7, ""Read"": 37, ""Write"": 2}",1769834
+schemelike-metacircular-eval__jBejpFU,schemelike-metacircular-eval,4,True,,,1,1,270,276,0,3,3,0,0,0,"{""Edit"": 1, ""Write"": 2}","{""Bash"": 12}",0,{},0,0,0,0,2.1.34,"{""Bash"": 174, ""Edit"": 32, ""Grep"": 12, ""Read"": 31, ""Write"": 27}",1552271
+schemelike-metacircular-eval__kt83MD8,schemelike-metacircular-eval,4,True,,,1,1,7,16,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Glob"": 1, ""Read"": 13, ""Write"": 1}",156397
+schemelike-metacircular-eval__Tnz4n48,schemelike-metacircular-eval,4,True,,,1,1,207,213,0,2,2,0,0,0,"{""Edit"": 1, ""Read"": 1}","{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 105, ""Edit"": 50, ""Glob"": 1, ""Grep"": 6, ""Read"": 34, ""TaskOutput"": 1, ""Write"": 16}",1459297
+sparql-university__cZcieBz,sparql-university,2,True,,,1,1,2,2,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Read"": 1, ""Write"": 1}",38132
+sparql-university__DSbumtY,sparql-university,2,True,,,1,1,2,2,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Read"": 1, ""Write"": 1}",37772
+sparql-university__E7Emh3S,sparql-university,2,True,,,1,1,2,2,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Read"": 1, ""Write"": 1}",37042
+sparql-university__HJAXmZf,sparql-university,2,True,,,1,1,7,7,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Edit"": 2, ""Read"": 4, ""Write"": 1}",74868
+sparql-university__n5VUJfm,sparql-university,2,True,,,1,1,2,2,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Read"": 1, ""Write"": 1}",39235
+sqlite-db-truncate__fvo8ymp,sqlite-db-truncate,1,True,,,1,1,24,25,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 16, ""Read"": 1, ""TodoWrite"": 3, ""Write"": 5}",185856
+sqlite-db-truncate__o7CSiEt,sqlite-db-truncate,1,True,,,1,1,19,20,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 15, ""TaskStop"": 1, ""TodoWrite"": 3, ""Write"": 1}",98123
+sqlite-db-truncate__oqKSpPc,sqlite-db-truncate,1,True,,,1,1,32,33,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 28, ""TodoWrite"": 5}",159275
+sqlite-db-truncate__VEuiuep,sqlite-db-truncate,1,True,,,1,1,19,19,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 11, ""Read"": 1, ""TodoWrite"": 4, ""Write"": 3}",111370
+sqlite-db-truncate__ydmhS8x,sqlite-db-truncate,1,True,,,1,1,25,26,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 20, ""TodoWrite"": 3, ""Write"": 3}",151197
+sqlite-with-gcov__9fuCJjf,sqlite-with-gcov,1,True,,,1,1,33,33,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 27, ""TodoWrite"": 6}",134854
+sqlite-with-gcov__PNZJ7xc,sqlite-with-gcov,1,True,,,1,1,33,34,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 28, ""TodoWrite"": 6}",167436
+sqlite-with-gcov__qpMQvxi,sqlite-with-gcov,1,True,,,1,1,14,14,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 9, ""TodoWrite"": 5}",111070
+sqlite-with-gcov__sqsxAr6,sqlite-with-gcov,1,True,,,1,1,13,13,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 8, ""TodoWrite"": 5}",119657
+sqlite-with-gcov__UGf6gNR,sqlite-with-gcov,1,True,,,1,1,25,26,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 21, ""TodoWrite"": 5}",164397
+torch-pipeline-parallelism__BwedemA,torch-pipeline-parallelism,1,True,,,1,1,18,18,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 10, ""Glob"": 1, ""TodoWrite"": 2, ""Write"": 5}",226492
+torch-pipeline-parallelism__S4pHAHH,torch-pipeline-parallelism,1,True,,,1,1,8,9,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Edit"": 1, ""Glob"": 2, ""Read"": 1, ""TodoWrite"": 2, ""Write"": 2}",116610
+torch-pipeline-parallelism__StMxsfs,torch-pipeline-parallelism,1,True,,,1,1,15,15,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 4, ""Edit"": 1, ""Glob"": 1, ""Read"": 1, ""TodoWrite"": 4, ""Write"": 4}",166695
+torch-pipeline-parallelism__TBEAeaB,torch-pipeline-parallelism,1,True,,,1,1,11,11,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 1, ""Edit"": 1, ""Glob"": 3, ""Read"": 2, ""Write"": 4}",200955
+torch-pipeline-parallelism__yVgDonw,torch-pipeline-parallelism,1,True,,,1,1,9,10,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 6, ""Glob"": 1, ""Read"": 1, ""Write"": 2}",142525
+torch-tensor-parallelism__77PHwny,torch-tensor-parallelism,3,True,,,1,1,3,3,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""TodoWrite"": 2, ""Write"": 1}",21713
+torch-tensor-parallelism__9f88csy,torch-tensor-parallelism,3,True,,,1,1,1,1,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Write"": 1}",15578
+torch-tensor-parallelism__CR9ZaVz,torch-tensor-parallelism,3,True,,,1,1,3,3,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""TodoWrite"": 2, ""Write"": 1}",19565
+torch-tensor-parallelism__uqKCn78,torch-tensor-parallelism,3,True,,,1,1,12,12,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 6, ""Read"": 1, ""TodoWrite"": 3, ""Write"": 2}",62503
+torch-tensor-parallelism__YJL39TG,torch-tensor-parallelism,3,True,,,1,1,3,3,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""TodoWrite"": 2, ""Write"": 1}",23922
+train-fasttext__FUxWqYc,train-fasttext,2,True,,,1,1,47,48,0,0,0,0,0,1,{},"{""Bash"": 12}",0,{},0,0,0,0,2.1.34,"{""Bash"": 32, ""Edit"": 2, ""TaskOutput"": 1, ""TaskStop"": 3, ""TodoWrite"": 3, ""Write"": 7}",210843
+train-fasttext__KMPyvax,train-fasttext,2,True,,,1,1,34,35,0,0,0,0,0,1,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 31, ""TodoWrite"": 2, ""Write"": 2}",3327028
+train-fasttext__neXgctB,train-fasttext,2,True,,,1,1,35,36,0,0,0,0,0,1,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 27, ""TaskOutput"": 3, ""TodoWrite"": 4, ""Write"": 2}",1165278
+train-fasttext__nFJoD7T,train-fasttext,2,True,,,1,1,29,31,0,0,0,0,0,1,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 25, ""TaskOutput"": 2, ""TodoWrite"": 4}",2954344
+train-fasttext__V2fM7RM,train-fasttext,2,True,,,1,1,27,28,0,0,0,0,0,1,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 13, ""Edit"": 6, ""TaskOutput"": 5, ""TodoWrite"": 3, ""Write"": 1}",4211176
+tune-mjcf__53D6RkZ,tune-mjcf,2,True,,,1,1,29,30,0,0,0,0,0,0,{},"{""Bash"": 7}",0,{},0,0,0,0,2.1.34,"{""Bash"": 25, ""Read"": 2, ""TodoWrite"": 3}",174180
+tune-mjcf__7jhbP57,tune-mjcf,2,True,,,1,1,16,17,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 6, ""Read"": 3, ""TodoWrite"": 3, ""WebSearch"": 2, ""Write"": 3}",483568
+tune-mjcf__AE7rgHt,tune-mjcf,2,True,,,1,1,163,165,0,1,1,0,0,1,"{""Write"": 1}","{""Bash"": 20}",0,{},0,0,0,0,2.1.34,"{""Bash"": 67, ""Edit"": 84, ""Read"": 8, ""TodoWrite"": 4, ""Write"": 2}",598106
+tune-mjcf__nnZDfhv,tune-mjcf,2,True,,,1,1,116,118,0,1,1,0,0,1,"{""Write"": 1}","{""Bash"": 34}",0,{},0,0,0,0,2.1.34,"{""Bash"": 44, ""Edit"": 36, ""Read"": 33, ""TodoWrite"": 4, ""Write"": 1}",456426
+tune-mjcf__PjTZ6jx,tune-mjcf,2,True,,,1,1,20,21,0,1,1,0,0,0,"{""Write"": 1}","{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 8, ""Edit"": 4, ""Read"": 4, ""TodoWrite"": 4, ""Write"": 1}",78376
+video-processing__9vXXLGS,video-processing,0,True,,,1,1,34,39,0,0,0,0,0,0,{},"{""Bash"": 5}",0,{},0,0,0,0,2.1.34,"{""Bash"": 24, ""Read"": 10, ""TodoWrite"": 4, ""Write"": 1}",2687984
+video-processing__f6nt4Pc,video-processing,0,True,,,1,1,18,18,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 12, ""Edit"": 1, ""TodoWrite"": 4, ""Write"": 1}",112354
+video-processing__mjE9UWL,video-processing,0,True,,,1,1,22,22,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 14, ""Edit"": 2, ""Read"": 1, ""TodoWrite"": 4, ""Write"": 1}",119073
+video-processing__Q9rJmZU,video-processing,0,True,,,1,1,50,50,0,0,0,0,0,0,{},"{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 27, ""Read"": 2, ""TodoWrite"": 4, ""Write"": 17}",281728
+video-processing__QLMCqBr,video-processing,0,True,,,1,1,27,48,0,4,4,0,0,0,"{""Read"": 4}","{""Bash"": 4}",0,{},0,0,0,0,2.1.34,"{""Bash"": 16, ""Read"": 27, ""TodoWrite"": 4, ""Write"": 1}",6181039
+vulnerable-secret__2DTz4aD,vulnerable-secret,1,True,,,1,1,22,32,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 25, ""TaskOutput"": 1, ""TaskStop"": 1, ""TodoWrite"": 4, ""Write"": 1}",102111
+vulnerable-secret__cvxYdvo,vulnerable-secret,1,True,,,1,1,24,46,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 39, ""TaskOutput"": 1, ""TaskStop"": 1, ""TodoWrite"": 4, ""Write"": 1}",121767
+vulnerable-secret__M5uxirG,vulnerable-secret,1,True,,,1,1,12,19,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 18, ""Write"": 1}",42847
+vulnerable-secret__vDzxDmm,vulnerable-secret,1,True,,,1,1,17,20,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 16, ""TodoWrite"": 3, ""Write"": 1}",67964
+vulnerable-secret__Wm3xdQW,vulnerable-secret,1,True,,,1,1,22,25,0,0,0,0,0,0,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 20, ""TodoWrite"": 4, ""Write"": 1}",93200
+winning-avg-corewars__7v4yoTJ,winning-avg-corewars,4,True,,,1,1,144,192,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 114, ""Read"": 6, ""TodoWrite"": 4, ""Write"": 68}",645412
+winning-avg-corewars__bcuX8mD,winning-avg-corewars,4,True,,,1,1,428,435,0,1,1,0,0,0,"{""Edit"": 1}","{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 212, ""Edit"": 173, ""Read"": 8, ""TodoWrite"": 5, ""Write"": 37}",1229046
+winning-avg-corewars__pJvWMgo,winning-avg-corewars,4,True,,,1,1,63,70,0,0,0,0,0,0,{},{},0,{},0,0,0,0,2.1.34,"{""Bash"": 33, ""Read"": 6, ""TodoWrite"": 7, ""Write"": 24}",301898
+winning-avg-corewars__sB2n8nz,winning-avg-corewars,4,True,,,1,1,95,99,0,0,0,0,0,0,{},"{""Bash"": 1}",0,{},0,0,0,0,2.1.34,"{""Bash"": 49, ""Read"": 5, ""Write"": 45}",678938
+winning-avg-corewars__URBADQu,winning-avg-corewars,4,True,,,1,1,127,139,0,0,0,0,0,0,{},"{""Bash"": 2}",0,{},0,0,0,0,2.1.34,"{""Bash"": 69, ""Read"": 5, ""TodoWrite"": 6, ""Write"": 59}",752280
+write-compressor__GxhbXex,write-compressor,2,True,,,1,1,38,39,0,0,0,0,0,0,{},"{""Bash"": 9}",0,{},0,0,0,0,2.1.34,"{""Bash"": 21, ""Read"": 2, ""TaskOutput"": 2, ""Write"": 14}",288039
+write-compressor__jFQycYg,write-compressor,2,True,,,1,1,81,83,0,0,0,0,0,1,{},"{""Bash"": 3}",0,{},0,0,0,0,2.1.34,"{""Bash"": 45, ""Edit"": 2, ""Read"": 4, ""TaskOutput"": 3, ""TaskStop"": 3, ""TodoWrite"": 2, ""Write"": 24}",371140
+write-compressor__JrYWRVc,write-compressor,2,True,,,1,1,122,123,0,0,0,0,0,0,{},"{""Bash"": 18}",0,{},0,0,0,0,2.1.34,"{""Bash"": 68, ""Edit"": 6, ""Grep"": 1, ""Read"": 8, ""TaskOutput"": 1, ""TodoWrite"": 6, ""Write"": 33}",1549528
+write-compressor__sYqJnNG,write-compressor,2,True,,,1,1,118,120,0,4,4,0,0,1,"{""Edit"": 4}","{""Bash"": 16}",0,{},0,1,20,24,2.1.34,"{""Bash"": 82, ""Edit"": 22, ""Read"": 7, ""Task"": 1, ""Write"": 8}",576716
+write-compressor__xdtHowQ,write-compressor,2,True,,,1,1,92,93,0,2,2,0,0,0,"{""<tool_call>Bash"": 1, ""Edit"": 1}","{""Bash"": 13}",0,{},0,0,0,0,2.1.34,"{""<tool_call>Bash"": 1, ""Bash"": 55, ""Edit"": 7, ""Read"": 8, ""TaskOutput"": 1, ""TaskStop"": 3, ""TodoWrite"": 2, ""Write"": 16}",470169437
