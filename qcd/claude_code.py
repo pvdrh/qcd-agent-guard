@@ -79,3 +79,74 @@ def parse_transcript(lines):
     for r in runs:
         del r["_ix"]
     return runs
+
+
+from qcd.adapters import Step
+
+KIND = {"Bash": "shell", "PowerShell": "shell", "Read": "view", "Glob": "view", "Grep": "view", "LS": "view", "NotebookRead": "view",
+        "Edit": "edit", "MultiEdit": "edit", "Write": "edit", "NotebookEdit": "edit"}  # tool khác → other (G2)
+EXIT = re.compile(r"\AExit code (-?\d+)")
+READ_ARROW = re.compile(r"^(\s*\d+)→", re.M)
+
+
+def _path(p):
+    return p.replace("\\", "/") if isinstance(p, str) else ""
+
+
+def to_step(tool_name, tool_input, text):
+    """Một tool call → Step theo amendment 5 G2; text: nội dung tool_result mà model thấy; message luôn rỗng (S1).
+
+    Không nhận cờ lỗi: payload PostToolBatch không có trường lỗi (spike), nên cả hai đường chỉ dựa vào văn bản.
+    Call bị chặn (BLOCKED): edit/view thêm tiền tố "ERROR: " (EDITOR_ERR); shell và other thành kind "rejected", exit code None, như
+    adapters làm với lệnh không chạy trong dữ liệu train (p_err = 1, không trích thao tác sửa) (G2; I1, N1).
+    """
+    a = tool_input if isinstance(tool_input, dict) else {}
+    s = lambda k: v if isinstance(v := a.get(k), str) else None
+    kind, text, command, args, code = KIND.get(tool_name, "other"), (text or "").replace("\r\n", "\n"), "", {}, None
+    blocked = bool(BLOCKED.match(text))
+    if kind == "shell":
+        command, m = s("command") or "", EXIT.match(text)
+        code = int(m.group(1)) if m else 0
+    elif tool_name == "Write":
+        args = {"command": "create", "path": _path(a.get("file_path")), "file_text": s("content")}
+    elif tool_name == "Edit":
+        args = {"command": "str_replace", "path": _path(a.get("file_path")), "old_str": s("old_string"), "new_str": s("new_string")}
+    elif tool_name == "MultiEdit":
+        es = [e for e in a.get("edits") or [] if isinstance(e, dict)]
+        j = lambda k: "\n".join(e[k] for e in es if isinstance(e.get(k), str))
+        args = {"command": "str_replace", "path": _path(a.get("file_path")), "old_str": j("old_string"), "new_str": j("new_string")}
+    elif tool_name == "NotebookEdit":
+        args = {"command": "edit", "path": _path(a.get("notebook_path")), "new_str": s("new_source")}
+    elif kind == "view":
+        args = {"command": "view", "path": _path(a.get("file_path") or a.get("path") or a.get("notebook_path"))}
+        command = " ".join(x for x in (tool_name, s("pattern")) if x)
+        if tool_name == "Read":
+            text = READ_ARROW.sub(r"\1\t", text)
+    else:
+        args = {k: v for k, v in a.items() if isinstance(v, (str, int, float, bool))}
+    if blocked and kind in ("edit", "view"):
+        text = "ERROR: " + text
+    elif blocked:
+        kind, code = "rejected", None
+    return Step(kind, tool_name, command, args, "", text, code, 0)
+
+
+def runs_steps(runs):
+    """Run (parse_transcript, tb2.main_runs) → [(prompt, [Step])]; bỏ call bị ngắt hoặc không có kết quả, giữ call bị chặn làm step lỗi (G2)."""
+    return [(r["prompt"], [to_step(c["tool_name"], c["tool_input"], c["text"]) for b in r["batches"] for c in b
+                           if c["text"] is not None and not c["interrupted"]]) for r in runs]
+
+
+def transcript_steps(lines):
+    """Một session JSONL → [(prompt, [Step])]."""
+    return runs_steps(parse_transcript(lines))
+
+
+def batch_steps(payload):
+    """Payload PostToolBatch → [Step] theo thứ tự tool_calls; cùng quy tắc bỏ như transcript_steps (bỏ call bị ngắt)."""
+    out = []
+    for c in payload.get("tool_calls") or []:
+        text = text_of(c.get("tool_response"))
+        if not INTERRUPTED.search(text):
+            out.append(to_step(c.get("tool_name", ""), c.get("tool_input"), text))
+    return out
