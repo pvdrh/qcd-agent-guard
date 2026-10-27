@@ -88,7 +88,7 @@ def main(run, artifact=None):
                                                                if k in ("code_commit", "code_dirty", "finished_at", "input_sha256")}}
     doc = docs()
     page = (HERE / "template.html").read_text(encoding="utf-8").replace("__RESULTS__", results(doc))
-    page = page.replace("__P5_SPLIT__", p5(doc, "Bảng 1")).replace("__P5_RES__", p5(doc, "Bảng 3", "Bảng 8", "Bảng 10", "Bảng 11"))
+    page = page.replace("__P5_SPLIT__", p5(doc, "Bảng 1")).replace("__P5_RES__", p5(doc, "Bảng 3", "Bảng 5", "Bảng 6", "Bảng 7", "Bảng 8", "Bảng 10", "Bảng 11", "Bảng 14"))
     page = re.sub(r"<!--doc:([\w-]+)-->", lambda m: doc[m.group(1)], page)
     page = page.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
     out = HERE.parent / "bao-cao-du-lieu.html"
