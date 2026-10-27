@@ -663,6 +663,25 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 
 ---
 
+## #30 — Duyệt báo cáo số liệu RQ4 của P5; trung bình 5 seed của Bảng 5; số phát lại theo từng phần (2026-10-27)
+
+- **Căn cứ:** báo cáo `docs/2026-10-27-p5-results/report.md` và `bang.md` (Task 13 của plan P5), đã qua review 3 vòng; vòng 3 bằng subagent context sạch (mục 8 của báo cáo). Hai run: `results/p5-rq4/20261027-141314_seed0` và `results/rq4-latency/20261027-172338_seed0`, cùng code `1e8ef5e`, `code_dirty: false`, diff `qcd/` và `plugin/` từ mốc đóng băng `36cf0f4` (#29) rỗng.
+- **Quyết định 1 — user duyệt số liệu của báo cáo** (2026-10-27). Báo cáo không kết luận phương pháp nào tốt hơn (CLAUDE.md §4); lý do đóng gói M1 vẫn là #0, không phải số RQ4 (design §11).
+- **Quyết định 2 — trung bình 5 seed của Bảng 5 (amendment 5 G5.4 b).**
+  - Code `p5.rq4_rows` ghi tỷ lệ báo động trên F và PFA thực đạt của oracle theo từng seed, nhưng không làm bước "rồi lấy trung bình 5 seed". Theo nguyên văn G9, đây là lỗi code.
+  - **Phương án:** (A) sửa `rq4_rows` kèm test, chạy lại RQ4 thành run mới, báo cả hai run; (B) sửa ở bước render, vì mọi giá trị từng seed đã có trong `table.csv`.
+  - **User chọn B.** `docs/2026-10-27-p5-results/scripts/render.py` lấy trung bình cộng 5 giá trị từng seed; không số nào khác đổi. `render.py` commit cùng `bang.md`. Theo tiền lệ #19.1.
+- **Quyết định 3 — tổng hợp thời gian từng phần của phép phát lại** (G6.4, G7), quyết trước khi có phiên thật.
+  - Log của hook ở phép đo độ trễ tính toán chỉ nằm ở thư mục tạm; controller đã chép sang `D:\paper_ai_data\processed\p5-latency-hook-logs\20261027-172338_seed0\` (4 lượt, kèm `SHA256SUMS` khớp bản gốc; không commit).
+  - **Phương án:** (A) tổng hợp ngay bằng hàm `p5.py real` đã đóng băng trên log observe; (B) không tổng hợp; (C) viết amendment 6.
+  - **User chọn A.** Run `results/p5-real-sessions/20261027-180820_seed0` (code `38c9c42`, `code_dirty: false`), `log_dir` là log observe của phép phát lại. Tên run là `p5-real-sessions` vì dùng đúng hàm của G7; `params.json` ghi nguồn. Ở Task 14, thời gian từng phần của phiên thật được đặt cạnh run này, cùng hàm, cùng trường.
+- **Ruling của Claude trong lúc review, ghi lại:** danh sách "các ô mà B0 hoặc M1-DS có số thuận chiều hơn M1-6" (mục 7 của báo cáo) không xét tỷ lệ báo động trên F, như báo cáo P4 §7 và amendment 5 G5.1, G5.7.
+- **Hệ quả:**
+  - Commit báo cáo, `decisions.md` và run tổng hợp phát lại; sang Task 14 (cài qua marketplace private).
+  - Glossary cần bổ sung "trial", "lô", "hook", "MDE" và sửa mục "độ trễ tính toán" (RQ4 đo trọn tiến trình hook) trước khi đưa RQ4 vào bản thảo.
+
+---
+
 ## Đang chờ quyết định (chưa đánh số)
 
 - **Q5 — Tạp chí cụ thể:** quyết sau, khi có kết quả sơ bộ (user, 2026-10-20). Tạm thời viết plan theo chuẩn tạp chí SE chung.
