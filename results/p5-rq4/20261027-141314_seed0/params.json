@@ -1,0 +1,85 @@
+{
+  "sessions_run": "results/p5-download/20261027-102718_seed0",
+  "outcomes_run": "results/p5-download/20261027-140019_seed0",
+  "train": {
+    "M1-6": {
+      "run": "results/p5-train/20261027-105428_seed0",
+      "selected": {
+        "config_id": 8,
+        "num_leaves": 15,
+        "learning_rate": 0.1,
+        "n_estimators": 600,
+        "min_child_samples": 50,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 0,
+        "delta": 0,
+        "c": 3
+      },
+      "outputs_sha256": {
+        "m1_s0.json": "25fbbfb96490ab19d44e098ff4ba2c075719a17b3c08a52cadb73e761b77e050",
+        "m1_s0.bin": "acae504962b4352e6e59f4ee54cccaf57748c27cb787aa5bbb5d07c7046434bb",
+        "m1_s1.json": "152d788f62814a4392c3e859e483919f07620c0e44416dbdef2c494c63fcaaea",
+        "m1_s1.bin": "3778bdc7db6e6e5564ae294491cf6206a0f4b898f555052ac146722615b6fa10",
+        "m1_s2.json": "1859b23b7e6ad6d59ca076d9639c6a6c3479f7a7469bd534d4936fee53fdff9a",
+        "m1_s2.bin": "896394523418281a033ea657d112fc8763a8aa082da1392eebead228566735a5",
+        "m1_s3.json": "feb1d6e5e939039541950007edb94dad8d0a837509947f23c3244bba98c9ac9e",
+        "m1_s3.bin": "d24ca145dcf36bdd8af932ba76dcad07c7e8098978002e4248aaa73605f6ca74",
+        "m1_s4.json": "820fac464f98515fe9f340da48b732e79601b8ba80914b4afa32ce5df0cb1d64",
+        "m1_s4.bin": "8aa69c5fcb57480e68ad6e9526e470c8b70dd4c1ecdd24718b3649a1fd4c61dd"
+      }
+    },
+    "M1-DS": {
+      "run": "results/p5-train/20261027-110119_seed0",
+      "selected": {
+        "config_id": 20,
+        "num_leaves": 63,
+        "learning_rate": 0.03,
+        "n_estimators": 600,
+        "min_child_samples": 20,
+        "feature_fraction": 1.0,
+        "bagging_fraction": 0.7,
+        "lambda_l2": 1,
+        "delta": 0,
+        "c": Infinity
+      },
+      "outputs_sha256": {
+        "m1_s0.json": "82751915eb7bc59b62d033ed0b3fb1e3875232c871e973fbd0b711684a4e78a9",
+        "m1_s0.bin": "af8bf31e959af3d87a698dc5c59608d32be44117b6229dc7134b1d370f2a17f1",
+        "m1_s1.json": "c4b3477a56b4f5376621fce6f72a40a3e3d906c930800f86a93c77b7f41c3b1b",
+        "m1_s1.bin": "518a8da0392dd0ce73a02c0d421d56f7378c16984b793776e3981e83ba5ec0ec",
+        "m1_s2.json": "cd4aef14561aef1c2f82b1766cffdf9ed4cb9b5bfadf26740321c7f550343ea1",
+        "m1_s2.bin": "81d095c4e4f1c3875cda5d9fc3cda71f874d6fe485bd9c75817ae8752b2445c1",
+        "m1_s3.json": "d8ecb84656b1afb024139679c706a56739179966ccc4401cdf968620a7b36ca4",
+        "m1_s3.bin": "28b350818b033ba266e8fdfa0c85f189038f60e3f3af35a0778dea055e4040e1",
+        "m1_s4.json": "105858860953d15c5c0667e54457a326afe3da507c7ee0b8adb4ee1b8f431a64",
+        "m1_s4.bin": "8e0c3477b96d3b4099b9a6970b3ca798e642986f4bfb0f2b23cce39e25f19bc3"
+      }
+    }
+  },
+  "ruff": "ruff 0.15.12",
+  "inputs_sha256": {
+    "results/p5-download/20261027-102718_seed0/params.json": "9ab1b54517716e95777d33a1db0ebd63c6d065603407bf9b366eb6e291f47c28",
+    "results/p5-download/20261027-102718_seed0/table.csv": "e1cd1ec79d66e6fb28018f2010f4296fbfb1df2147e2bd622999da06b807cc05",
+    "results/p5-download/20261027-140019_seed0/params.json": "202bf223cfb1b7370344fcac6da86d222b5b14ecb1da795e4f6bd7ffc91ce968",
+    "results/p5-download/20261027-140019_seed0/table.csv": "bfa0eaaaf41ddecbccc4501ce7bd0b30da3512ae8f0889b8e3e5918e53e0828b"
+  },
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "dubey_python": "3.13.10",
+    "dubey_numpy": "2.4.6",
+    "dubey_scipy": "1.17.1",
+    "dubey_commit": "d756e2d509f7e01967aee43b713112ef29eb89ba",
+    "dubey_threads": "OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1"
+  },
+  "code_commit": "1e8ef5e4b5708f4b5a2d68e827e9b3fe331bc211",
+  "code_dirty": false,
+  "code_commit_start": "1e8ef5e4b5708f4b5a2d68e827e9b3fe331bc211",
+  "code_dirty_start": false,
+  "started_at": "2026-10-27T14:02:13",
+  "finished_at": "2026-10-27T14:13:16"
+}
