@@ -35,6 +35,10 @@ def _model_dir(env):
     return pathlib.Path(env.get("QCD_MODEL_DIR") or ROOT / "model")
 
 
+class _Subagent(Exception):
+    pass
+
+
 def _write(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -55,7 +59,7 @@ def _load_state(path):
 def _purge_old(sdir, keep):
     """Xóa state không cập nhật quá STATE_TTL_DAYS ngày (#28), trừ file của phiên hiện tại."""
     cutoff = time.time() - STATE_TTL_DAYS * 86400
-    for f in sdir.glob("*.json"):
+    for f in [*sdir.glob("*.json"), *sdir.glob("*.tmp")]:  # .tmp: bản ghi dở của tiến trình bị ngắt
         try:  # một file lỗi (đang khóa, bị xóa giữa chừng) không được chặn việc mở run mới
             if f != keep and f.stat().st_mtime < cutoff:
                 f.unlink()
@@ -71,14 +75,18 @@ def _new_state(run, prompt, old=None):
 
 
 def _ruff(st):
-    """Design §4.4: thiếu ruff hoặc khác RUFF_VERSION → xử lý như thiếu ruff (5 feature lint để trống)."""
-    if "ruff_ok" not in st:
+    """Design §4.4: thiếu ruff hoặc khác RUFF_VERSION → xử lý như thiếu ruff (5 feature lint để trống). → ruff dùng được cho lô này không."""
+    ok = st.get("ruff_ok")
+    if ok is None:
         try:
-            st["ruff_ok"] = textops.RUFF_VERSION in subprocess.run([textops.RUFF, "--version"], capture_output=True, text=True, timeout=10).stdout
-        except (OSError, subprocess.TimeoutExpired):
-            st["ruff_ok"] = False
-    if not st["ruff_ok"]:
+            ok = st["ruff_ok"] = textops.RUFF_VERSION in subprocess.run([textops.RUFF, "--version"], capture_output=True, text=True, timeout=10).stdout
+        except FileNotFoundError:
+            ok = st["ruff_ok"] = False
+        except (OSError, subprocess.TimeoutExpired):  # lỗi tạm thời (ví dụ ruff khởi động chậm): lô này coi như thiếu ruff, lô sau kiểm lại
+            ok = False
+    if not ok:
         textops.ruff_findings = lambda code: None
+    return ok
 
 
 def prelint(steps):
@@ -134,8 +142,9 @@ def main(stdin_text, env):
     try:
         p = json.loads(stdin_text)
         rec["event"], sid = p.get("hook_event_name"), str(p.get("session_id", ""))
-        sub = bool(p.get("agent_id"))  # lô của subagent: không ghi state (tránh ghi đè state của luồng chính)
         rec["session"] = sid
+        if p.get("agent_id"):  # lô của subagent: hook thoát sớm (amendment 5 G6), không đọc hay ghi state
+            raise _Subagent
         spath = data / "state" / f"{hashlib.sha256(sid.encode()).hexdigest()[:16]}.json"
         t = time.perf_counter()
         meta = json.loads((_model_dir(env) / "meta.json").read_text(encoding="utf-8"))
@@ -150,7 +159,7 @@ def main(stdin_text, env):
                 out = json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": status_text(st, meta, mode, alpha)}})
             else:
                 st = _new_state((st or {"run": 0})["run"] + 1, prompt, st)
-        elif rec["event"] == "PostToolBatch" and not p.get("agent_id"):
+        elif rec["event"] == "PostToolBatch":
             st = st or _new_state(1, "")
             t = time.perf_counter()
             if env.get("QCD_BASELINE_B0") == "1":  # chỉ để đo độ trễ của B0 (design §5.5): W = số step của run, không nạp model
@@ -162,8 +171,7 @@ def main(stdin_text, env):
                 p = {}
             steps = claude_code.batch_steps(p) if p else []
             if p:
-                _ruff(st)
-                if st["ruff_ok"]:
+                if _ruff(st):
                     prelint(steps)
             rec["t_lint_ms"] = (time.perf_counter() - t) * 1000
             blob = (_model_dir(env) / "m1.bin").read_bytes() if p else None
@@ -191,11 +199,12 @@ def main(stdin_text, env):
             elif newly and mode == "strict":
                 out = json.dumps({"continue": False, "stopReason": msg})
         if st is not None:
-            if not sub:
-                t = time.perf_counter()
-                _write(spath, {**st, "tracker": st["tracker"].to_dict()})
-                rec["t_state_ms"] = (time.perf_counter() - t) * 1000
+            t = time.perf_counter()
+            _write(spath, {**st, "tracker": st["tracker"].to_dict()})
+            rec["t_state_ms"] = (time.perf_counter() - t) * 1000
             rec.update(run=st["run"], k=st["k"], alarm=st["alarm"])
+    except _Subagent:
+        pass
     except Exception as e:  # fail-open (S2)
         rec["error"], out = type(e).__name__, ""
     rec["t_total_ms"] = (time.perf_counter() - T0) * 1000

@@ -92,7 +92,9 @@ def test_subagent_batch_is_ignored(env):
     call(env, {"hook_event_name": "UserPromptSubmit", "session_id": "s1", "prompt": "p"})
     before = state_file(env).read_bytes()
     call(env, {**bash("ls", "a"), "agent_id": "sub1"})
-    assert logs(env)[-1]["k"] == 0 and state_file(env).read_bytes() == before  # không ghi state
+    rec = logs(env)[-1]
+    assert rec["event"] == "PostToolBatch" and rec["k"] is None and not rec["error"]  # thoát sớm: không đọc state
+    assert state_file(env).read_bytes() == before  # không ghi state
 
 
 def test_qcd_status_prompt_does_not_reset_and_reports(env):
@@ -190,6 +192,19 @@ def test_prelint_one_ruff_call_gives_same_features(monkeypatch):
     tr = Tracker("p")
     f2 = [tr.update(x) for x in PRELINT_STEPS]
     assert f2 == f1 and misses == []  # cùng 49 feature, mọi chuỗi lấy từ cache
+
+
+def test_ruff_transient_failure_is_not_cached(monkeypatch):
+    monkeypatch.setattr(textops, "ruff_findings", textops.ruff_findings)  # _ruff thay hàm này khi thiếu ruff; monkeypatch trả lại
+    spec = importlib.util.spec_from_file_location("qcd_hook", HOOK)
+    hook = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hook)
+
+    def slow(*a, **k):
+        raise subprocess.TimeoutExpired("ruff", 10)
+    monkeypatch.setattr(hook.subprocess, "run", slow)
+    st = {}
+    assert hook._ruff(st) is False and "ruff_ok" not in st  # lô sau kiểm lại, không mất lint cả phiên
 
 
 def test_b0_mode_counts_steps_without_model(env):

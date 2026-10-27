@@ -26,7 +26,7 @@ def export(out, train_run, rq4_run, seed=0):
     dst = out / "plugins" / "qcd-monitor"
     if dst.exists():
         shutil.rmtree(dst)
-    shutil.copytree(REPO / "plugin", dst, ignore=shutil.ignore_patterns("export.py", "__pycache__"))
+    shutil.copytree(REPO / "plugin", dst, ignore=shutil.ignore_patterns("export.py", "__pycache__", "model", "vendor"))
     (dst / "vendor" / "qcd").mkdir(parents=True)
     for n in VENDOR:
         shutil.copy(REPO / "qcd" / n, dst / "vendor" / "qcd" / n)
