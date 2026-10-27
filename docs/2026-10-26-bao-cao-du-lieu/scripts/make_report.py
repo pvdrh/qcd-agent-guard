@@ -1,4 +1,4 @@
-"""Dựng trang báo cáo dữ liệu: nhúng table.csv của run data-splits, Bảng A2 (49 feature) và các bảng chương 07 vào template.html.
+"""Dựng trang báo cáo dữ liệu: nhúng table.csv của run data-splits, Bảng A2 (49 feature), các bảng chương 07 và các bảng RQ4 của P5 vào template.html.
 
 Không tính số nào: trang tự xoay bảng từ dữ liệu nhúng; số ghi tay trong template đều ghi nguồn.
 Chạy từ gốc repo:
@@ -52,6 +52,14 @@ def results():
     return "\n".join(out)
 
 
+def p5(*names):
+    """Các bảng RQ4 (docs/2026-10-27-p5-results/bang.md) theo tên "Bảng N", nguyên văn → HTML."""
+    secs = re.split(r"(?m)^## ", (ROOT / "docs/2026-10-27-p5-results/bang.md").read_text(encoding="utf-8"))[1:]
+    out = [md_html("### " + s) for s in secs if s.split(" — ", 1)[0] in names]
+    assert len(out) == len(names), f"bang.md thiếu bảng trong {names}"
+    return "\n".join(out).replace("<p>Nguồn: ", "<p>Nguồn (<code>docs/2026-10-27-p5-results/bang.md</code>): ")
+
+
 def main(run, artifact=None):
     run = pathlib.Path(run)
     with open(run / "table.csv", encoding="utf-8") as f:
@@ -63,6 +71,7 @@ def main(run, artifact=None):
             "run": run.as_posix().split("results/", 1)[-1], **{k: v for k, v in json.loads((run / "params.json").read_text(encoding="utf-8")).items()
                                                                if k in ("code_commit", "code_dirty", "finished_at", "input_sha256")}}
     page = (HERE / "template.html").read_text(encoding="utf-8").replace("__RESULTS__", results())
+    page = page.replace("__P5_SPLIT__", p5("Bảng 1")).replace("__P5_RES__", p5("Bảng 3", "Bảng 8", "Bảng 10", "Bảng 11"))
     page = page.replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
     out = HERE.parent / "bao-cao-du-lieu.html"
     out.write_text('<!DOCTYPE html>\n<html lang="vi">\n<meta charset="UTF-8">\n'

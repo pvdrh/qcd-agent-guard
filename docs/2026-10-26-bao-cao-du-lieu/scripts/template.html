@@ -61,8 +61,9 @@
   button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   details { margin: .6rem 0; } summary { cursor: pointer; font-size: .85rem; color: var(--muted); }
   .pi { font-size: .8rem; color: var(--muted); }
-  #results h3 { font-size: .98rem; margin: 2rem 0 .3rem; } #results h4 { font-size: .86rem; margin: 1rem 0 .2rem; }
-  #results p { font-size: .76rem; color: var(--soft); } #results li { font-size: .8rem; }
+  .res h3 { font-size: .98rem; margin: 2rem 0 .3rem; } .res h4 { font-size: .86rem; margin: 1rem 0 .2rem; }
+  .res p { font-size: .76rem; color: var(--soft); } .res li { font-size: .8rem; }
+  .res blockquote { border-left: 3px solid var(--rule); padding-left: .8rem; margin: .5rem 0; }
   a { color: var(--accent); }
   .gloss { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; font-size: .88rem; max-width: 86ch; margin: .5rem 0 1rem; }
   .gloss dt { font-weight: 700; }
@@ -75,9 +76,9 @@
   .footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .74rem; color: var(--soft); }
 </style>
 <div class="wrap">
-  <p class="eyebrow">Báo cáo dữ liệu · bản dễ đọc · 2026-10-26</p>
+  <p class="eyebrow">Báo cáo dữ liệu · bản dễ đọc · 2026-10-26 · thêm mục 5 (P5) ngày 2026-10-27</p>
   <h1>Dữ liệu của detector M1</h1>
-  <p class="sub">Trang này trả lời bốn câu: dữ liệu lấy từ đâu, mô hình nhìn thấy gì ở mỗi bước, dữ liệu được chia thành các tập train / validation / hiệu chỉnh / test ra sao và mỗi tập lớn bao nhiêu, và kết quả chính trên tập test là gì. Phần chi tiết kỹ thuật được thu gọn, bấm vào để mở. Mọi bảng kích thước sinh từ run <code id="run-path"></code>.</p>
+  <p class="sub">Trang này trả lời bốn câu: dữ liệu lấy từ đâu, mô hình nhìn thấy gì ở mỗi bước, dữ liệu được chia thành các tập train / validation / hiệu chỉnh / test ra sao và mỗi tập lớn bao nhiêu, và kết quả chính trên tập test là gì. Mục 5 trả lời bốn câu đó cho P5, khi M1 được đóng gói thành plugin cho Claude Code và đánh giá trên dữ liệu TB2 (RQ4). Phần chi tiết kỹ thuật được thu gọn, bấm vào để mở. Mọi bảng kích thước sinh từ run <code id="run-path"></code>.</p>
   <div class="kpis" id="kpis"></div>
 
   <h2>0. Đọc nhanh</h2>
@@ -294,7 +295,120 @@
       <li><b>G3:</b> OpenHands, SWE-agent, Terminus2, ba scaffold đọc lại được nội dung code (bỏ mini-SWE-agent).</li>
     </ul></div>
   </div>
-  <div id="results">__RESULTS__</div>
+  <div id="results" class="res">__RESULTS__</div>
+
+  <h2>5. P5: M1 chạy trong Claude Code (RQ4)</h2>
+  <p>P5 đóng gói M1 thành plugin <code>qcd-monitor</code> cho Claude Code. Plugin chấm điểm sau mỗi lô tool call của agent, cộng dồn và báo động như mục 0 mô tả. RQ4 hỏi hai câu. Thứ nhất, trên phiên Claude Code, tỷ lệ báo động giả của M1 có ở quanh mức α không, và tỷ lệ báo động trên run thất bại so với B0 ra sao. Thứ hai, mỗi lần hook chạy mất bao lâu, so với ngân sách đặt trước là p95 ≤ 200 ms mỗi tool call.</p>
+  <div class="note"><b>Báo cáo đầy đủ:</b> <code>docs/2026-10-27-p5-results/report.md</code>, user duyệt 2026-10-27 (quyết định #30); các bảng ở <code>docs/2026-10-27-p5-results/bang.md</code>. Thủ tục được chốt trước khi tải kết cục của TB2, ở amendment 5 của Phần B (#27, <code>docs/2026-10-26-p5-design/preregistration-part-b-amendment-5.md</code>); code đóng băng ở commit <code>36cf0f4</code> (#29). Mục này chỉ chép số, không diễn giải.</div>
+  <h3>Từ cần biết thêm</h3>
+  <dl class="gloss">
+    <dt>Claude Code, plugin, hook</dt><dd>Claude Code là coding agent chạy trong terminal. Plugin là gói mở rộng cài vào Claude Code. Hook là lệnh Claude Code tự gọi ở một số thời điểm. Plugin dùng hai thời điểm: khi người dùng gửi prompt (<code>UserPromptSubmit</code>) và sau mỗi lô tool call (<code>PostToolBatch</code>).</dd>
+    <dt>Tool call, lô</dt><dd>Tool call là một hành động của agent: chạy lệnh, đọc file, sửa file, …. Agent có thể gửi nhiều tool call cùng lúc; nhóm đó là một lô. Hook chạy một lần cho mỗi lô.</dd>
+    <dt>Trial</dt><dd>Một lần agent giải một task TB2, tương đương một run ở các mục trên. TB2 chỉ cho biết trial giải được task (S) hay không (F). TB2 không có nhãn từng step, nên không có τ.</dd>
+    <dt>Tỷ lệ báo động trên F</dt><dd>Phần trial F có báo động. Vì không có τ, số này không phải tỷ lệ phát hiện của mục 4.</dd>
+    <dt>M1-6, M1-DS</dt><dd>Hai bản M1 train lại cho P5 (mục 5.3). B0 vẫn là baseline đếm step.</dd>
+    <dt>Ngưỡng đóng gói</dt><dd>Ngưỡng ghi vào plugin, đặt trên trial S của mọi task TB2 (mục 5.4).</dd>
+    <dt>observe, warn, strict</dt><dd>Ba chế độ của plugin khi báo động. <b>observe</b>: chỉ ghi log. <b>warn</b>: hiện cảnh báo và thêm cảnh báo vào ngữ cảnh của agent. <b>strict</b>: dừng agent.</dd>
+  </dl>
+
+  <h3>5.1 Dữ liệu đánh giá: TB2</h3>
+  <p>CodeTraceBench không có phiên Claude Code, nên RQ4 dùng nguồn khác: bảng xếp hạng công khai của Terminal-Bench 2.0, gọi tắt là TB2. Trong 75 bài nộp, chỉ một bài chạy bằng Claude Code: <code>ClaudeCode__GLM-4.7</code>, với model GLM-4.7 bên dưới. Bài nộp này có 445 trial trên 89 task, mỗi trial kèm transcript của phiên Claude Code. Đề tài không tự chạy agent. TB2 chỉ dùng để đánh giá, không dùng để train.</p>
+  <ul>
+    <li><b>Tải hai đợt.</b> Đợt 1 chỉ có transcript, để quy tắc đọc dữ liệu và code đánh giá được chốt trước khi thấy kết cục. Đợt 2 tải kết cục (S hay F), chỉ sau commit đóng băng.</li>
+    <li><b>Hai tập.</b> Tập đánh giá PFA có 433 trial. Tập phát lại để đo độ trễ tính toán có 436 trial, là mọi trial có transcript đọc được, kể cả 3 trial bị loại vì kết cục.</li>
+  </ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Bước lọc</th><th class="n">Trial bị bỏ</th><th class="n">Còn lại</th></tr></thead>
+    <tbody>
+      <tr><th>Ban đầu</th><td class="n">—</td><td class="n">445</td></tr>
+      <tr><th>Không có transcript</th><td class="n">6</td><td class="n">439</td></tr>
+      <tr><th>Transcript hỏng (<code>JSONDecodeError</code>)</th><td class="n">3</td><td class="n">436 (tập phát lại)</td></tr>
+      <tr><th>Kết cục không dùng được (verifier hết giờ 2, không có điểm 1)</th><td class="n">3</td><td class="n">433</td></tr>
+      <tr class="sum"><th>Tập đánh giá</th><td class="n"></td><td class="n">S 147 trial (45 task) · F 286 trial (69 task)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">Nguồn: data card TB2 (<code>docs/2026-10-26-p5-design/data-card-tb2.md</code>), run tải <code>results/p5-download/20261027-102718_seed0</code> (đợt 1) và <code>results/p5-download/20261027-140019_seed0</code> (đợt 2).</p>
+  <div class="note"><b>Hạn chế cần biết.</b> Chỉ một harness (Claude Code), một model (GLM-4.7) và task TB2; phiên dùng thật khác model, loại task và độ dài run. Transcript sinh từ Claude Code 2.1.34, cũ hơn phiên bản mà plugin nhắm tới. Có vài cặp tên task gần nhau giữa dữ liệu train và TB2, ví dụ <code>install-windows-xp</code> và <code>install-windows-3.11</code>; nội dung có trùng không thì chưa kiểm (report mục 6.1).</div>
+  <details class="tech"><summary>Chi tiết kỹ thuật: phiên bản, lưu trữ, giấy phép</summary>
+    <ul>
+      <li>Repo Hugging Face <code>harborframework/terminal-bench-2-leaderboard</code>, ghim revision <code>572b2614be2c0cb2527e14f5b1e4026f1072e6c1</code>, thư mục <code>submissions/terminal-bench/2.0/ClaudeCode__GLM-4.7/2026-02-06__13-08-08/</code>. Giấy phép Apache-2.0 theo amendment 5 G1.1; điều khoản dùng output của model chưa kiểm xong.</li>
+      <li>Checksum: <code>data/tb2-572b261.sessions.sha256</code> (918 file, đợt 1) và <code>data/tb2-572b261.outcomes.sha256</code> (đợt 2).</li>
+      <li>Dữ liệu thô ở ổ D: qua junction <code>data/raw/tb2</code>, không commit. Tải lại: <code>python -I -X utf8 qcd/tb2.py download --stage sessions</code>, rồi <code>--stage outcomes --freeze 36cf0f4</code>.</li>
+      <li>Kết cục: S khi reward = 1; F khi reward = 0 và không có exception, hoặc exception là agent hết giờ (<code>AgentTimeoutError</code>); còn lại bị loại, như thiếu reward hay reward = 0 kèm exception khác (amendment 5 G1.5).</li>
+    </ul>
+  </details>
+
+  <h3>5.2 Từ tool call của Claude Code thành step</h3>
+  <p>Mỗi tool call thành một step của chuỗi step chung ở mục 2. Từ đó M1 tính đúng 49 feature như trên CodeTraceBench, bằng cùng code: module <code>qcd</code> được chép nguyên vào plugin. Một bộ chuyển đổi dùng cho cả hai đường: dữ liệu hook nhận khi chạy thật, và transcript TB2 khi phát lại.</p>
+  <ul>
+    <li><b>Loại step:</b> Bash, PowerShell → shell; Read, Glob, Grep, LS, NotebookRead → view; Edit, MultiEdit, Write, NotebookEdit → edit; mọi tool khác (TodoWrite, WebSearch, Task, …) → other.</li>
+    <li><b>Call bị chặn</b> (lỗi kiểm đầu vào, bị từ chối quyền) được giữ làm step lỗi. Call bị ngắt giữa chừng bị bỏ.</li>
+    <li><b>Lời giải thích của agent</b> không có trong dữ liệu hook, nên để trống ở cả hai đường.</li>
+    <li><b>Mỗi prompt của người dùng mở một đoạn mới.</b> CUSUM bắt đầu lại từ W = 0, và prompt đó làm mô tả task cho kênh bám yêu cầu. Mọi trial TB2 chỉ có một prompt.</li>
+    <li><b>Tool call trong subagent</b> không vào chuỗi step. Khi đo độ trễ, hook vẫn được gọi cho các lô này rồi thoát sớm.</li>
+    <li><b>Lint</b> dùng ruff 0.15.12 như dữ liệu train. Máy không có ruff, hoặc có phiên bản khác, thì không có đảm bảo PFA.</li>
+  </ul>
+  <p class="src">Kiểm tra: khi phát lại ở chế độ observe, chuỗi W mà hook ghi khớp chuỗi tính offline của M1-6 seed 0, sai lệch lớn nhất 0,0 (report mục 1.3). Quy tắc đầy đủ ở amendment 5 G2.</p>
+
+  <h3>5.3 Model đóng gói: M1-6 và M1-DS</h3>
+  <p>P5 train lại M1 trên CodeTraceBench, sau khi bỏ mọi run của 89 task trùng tên với task TB2, để task TB2 không lọt vào dữ liệu train. TB2 là tập test, nên không cần giữ fold test nào của CodeTraceBench. Model đóng gói vì vậy khác 25 model của mục 4.</p>
+  <ul>
+    <li><b>M1-6</b> dùng run của cả 6 tên model nguồn: 5 backbone ở mục 1, trong đó DeepSeek có hai tên.</li>
+    <li><b>M1-DS</b> chỉ dùng run DeepSeek. Đây là ứng viên phát hành nếu điều khoản của các model khác không cho dùng output của chúng để train. Điều khoản chưa kiểm xong; bản phát hành được chọn ở bước cuối của P5.</li>
+    <li><b>Chọn tham số:</b> CV 5 fold trên dữ liệu train, cùng 30 cấu hình và cùng mục tiêu như inner CV ở mục 3.2. Sau đó fit lại trên cả 5 fold với seed 0–4.</li>
+    <li><b>Model gọn:</b> cây của LightGBM được xuất sang dạng chấm được bằng Python thuần, nên plugin không cần cài LightGBM. Điểm của bản gọn khớp LightGBM, sai lệch lớn nhất 0,0.</li>
+    <li>Plugin hiện đóng gói M1-6 seed 0.</li>
+  </ul>
+  <div class="scroll"><table>
+    <thead><tr><th>Scaffold</th><th class="n">M1-6: S</th><th class="n">M1-6: F⁺</th><th class="n">M1-DS: S</th><th class="n">M1-DS: F⁺</th></tr></thead>
+    <tbody>
+      <tr><th>OpenHands</th><td class="n">441</td><td class="n">221</td><td class="n">55</td><td class="n">29</td></tr>
+      <tr><th>SWE-agent</th><td class="n">94</td><td class="n">15</td><td class="n">0</td><td class="n">0</td></tr>
+      <tr><th>Terminus2</th><td class="n">215</td><td class="n">163</td><td class="n">58</td><td class="n">21</td></tr>
+      <tr><th>mini-SWE-agent</th><td class="n">231</td><td class="n">205</td><td class="n">18</td><td class="n">61</td></tr>
+      <tr class="sum"><th>Tổng</th><td class="n">981</td><td class="n">604</td><td class="n">131</td><td class="n">111</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">Nguồn: data card TB2, mục "Dữ liệu train M1-6 và M1-DS"; run <code>results/p5-train/20261027-105428_seed0</code> (M1-6) và <code>results/p5-train/20261027-110119_seed0</code> (M1-DS). Bài chính dùng S 1.214, F⁺ 1.012 (mục 1). M1-DS không có run SWE-agent vì CodeTraceBench không có run DeepSeek nào với SWE-agent.</p>
+  <details class="tech"><summary>Chi tiết kỹ thuật: cấu hình được chọn</summary>
+    <ul>
+      <li>M1-6: config_id 8 (num_leaves 15, lr 0,1, n_estimators 600, min_child_samples 50, feature_fraction 1,0, bagging_fraction 0,7, lambda_l2 0, δ = 0, c = 3); π = 0,339.</li>
+      <li>M1-DS: config_id 20 (num_leaves 63, lr 0,03, n_estimators 600, min_child_samples 20, feature_fraction 1,0, bagging_fraction 0,7, lambda_l2 1, δ = 0, c = ∞); π = 0,323.</li>
+      <li>Tune không có ràng buộc D13 của P3, vì CodeTraceBench ở đây không có fold test hay fold hiệu chỉnh (amendment 5 G3).</li>
+    </ul>
+  </details>
+
+  <h3>5.4 Chia TB2: năm lượt</h3>
+  <p>Task TB2 được chia vào 5 fold bằng cùng quy tắc của mục 3: fold(task) = sha256(<code>task_name</code>) mod 5. Model đã train xong trên CodeTraceBench, nên TB2 chỉ cần tập hiệu chỉnh và tập test. Ở lượt j, fold j làm test, 4 fold còn lại làm hiệu chỉnh. Sau 5 lượt, mỗi trial được chấm đúng một lần ở mỗi seed.</p>
+  <div class="scroll" id="g-p5"></div>
+  <ul>
+    <li><b>Hiệu chỉnh</b> (4 fold): chỉ trial S, mỗi task 1 trial rút theo seed, như mục 3.1. Ngưỡng chung, không theo scaffold, vì chỉ có một harness. M1-6, M1-DS và B0 dùng cùng tập hiệu chỉnh.</li>
+    <li><b>Test</b> (1 fold): mọi trial S và F.</li>
+    <li><b>Ngưỡng đóng gói</b> đặt trên trial S của cả 5 fold (45 task), seed 0. Với M1-6, h = 15,664 ở α = 0,1 và 35,195 ở α = 0,05. Ngưỡng này không dùng cho metric nào, nên không có ước lượng PFA trên dữ liệu chưa thấy cho đúng ngưỡng mà plugin dùng.</li>
+  </ul>
+  <div class="res">__P5_SPLIT__</div>
+
+  <h3>5.5 Kết quả RQ4</h3>
+  <ul>
+    <li><b>Một ô <code>a ± b [c; d]</code></b> đọc như mục 4: trung bình 5 seed ± độ lệch chuẩn [CI 95% bootstrap theo cụm task]. Cột s0 là seed của model đóng gói.</li>
+    <li><b>Cờ</b> được đặt khi cận dưới CI của PFA theo trọng số task lớn hơn α. CI tính trên 45 task có trial S nên rộng; báo cáo không đọc "PFA ≤ α" từ ước lượng điểm.</li>
+    <li><b>Kiểm định duy nhất</b> đã đăng ký là tỷ lệ báo động trên F, M1-6 − B0, ở α = 0,1. Các so sánh khác chỉ mô tả.</li>
+    <li><b>Độ trễ tính toán</b> ở đây là trọn một lần chạy hook, gồm khởi động Python, ruff và model; mục 3.6 chỉ đo phần tính của M1 mỗi step. Mỗi lần gọi hook là một tiến trình mới, phát lại tuần tự trên một máy Windows, bấm giờ từ bên ngoài. Ở đơn vị tool call, mỗi tool call nhận thời gian của lô chứa nó.</li>
+  </ul>
+  <div id="p5res" class="res">__P5_RES__</div>
+  <h3>Phiên thật</h3>
+  <p>Chưa có. Bước tiếp theo của P5 là cài plugin qua marketplace và dùng ở chế độ observe ít nhất 3 ngày làm việc, rồi đặt số của phiên thật cạnh số phát lại. Phần này chỉ mô tả: log phiên thật không có nhãn, nên không kiểm được PFA.</p>
+  <h3>Giới hạn chính</h3>
+  <ul>
+    <li>PFA của RQ4 chỉ đúng cho quần thể Claude Code + GLM-4.7 + task TB2. Không có đảm bảo cho phiên dùng thật, vì khác model, loại task và độ dài run.</li>
+    <li>Với α = 0,1 theo run, một ngày có nhiều run sẽ có báo động giả.</li>
+    <li>M1-6 có ít hơn khoảng 40% run F⁺ so với bài chính.</li>
+    <li>Độ trễ đo trên một máy, một lượt mỗi chế độ, theo thứ tự observe → warn → strict → B0. Vì vậy chênh lệch giữa các chế độ, và giữa M1-6 với B0, lẫn với thứ tự đo.</li>
+    <li>Kết quả về ngân sách phụ thuộc tỷ lệ loại tool của TB2: Bash chiếm 12.972/22.096 tool call. Riêng Write có p95 188,4–192,4 ms (report Bảng 12).</li>
+    <li>Hook không có hạn chót bên trong. Khi ruff chậm, một lần chạy có thể vượt timeout 30 s; lô đó không vào state.</li>
+    <li>Chỉ thử trên Windows, với Python 3.10.</li>
+  </ul>
+  <p class="src">Nguồn: report mục 4, 6.1 và 6.3.</p>
 
   <p class="footer" id="footer"></p>
 </div>
@@ -342,8 +456,8 @@ function piLine(el, scenario, text) {
   const xs = R.filter(r => r.scenario === scenario && r.role === 'train' && r.scaffold === 'all' && r.pop === 'all');
   document.getElementById(el).textContent = text + xs.map(r => `outer ${r.outer} = ${nf3.format(r.pos_steps / r.steps)}`).join(' · ');
 }
-function grid(el, roleOf, names) {
-  let h = '<table class="grid"><thead><tr><th>Outer k</th>' + [0, 1, 2, 3, 4].map(f => `<th>Fold ${f}</th>`).join('') + '</tr></thead><tbody>';
+function grid(el, roleOf, names, head = 'Outer k') {
+  let h = `<table class="grid"><thead><tr><th>${head}</th>` + [0, 1, 2, 3, 4].map(f => `<th>Fold ${f}</th>`).join('') + '</tr></thead><tbody>';
   for (let k = 0; k < 5; k++) h += `<tr><th>${k}</th>` + [0, 1, 2, 3, 4].map(f => { const r = roleOf(k, f); return `<td class="r-${r}">${names[r]}</td>`; }).join('') + '</tr>';
   document.getElementById(el).innerHTML = h + '</tbody></table>';
 }
@@ -386,6 +500,7 @@ document.getElementById('feat-defs').innerHTML = D.defs.map(x => `<li>${x}</li>`
 const N = {train: 'Train', cal: 'Hiệu chỉnh', test: 'Test'};
 grid('g-main', (k, f) => f === k ? 'test' : f === (k + 1) % 5 ? 'cal' : 'train', N);
 grid('g-rq3', (k, f) => f === k ? 'test' : (f === (k + 1) % 5 || f === (k + 2) % 5) ? 'cal' : 'train', {train: 'Train + tune', cal: 'Hiệu chỉnh', test: 'Test (đích)'});
+grid('g-p5', (k, f) => f === k ? 'test' : 'cal', {cal: 'Hiệu chỉnh', test: 'Test'}, 'Lượt j');
 pivot('t-folds', {scenario: 'folds'}, ['pop'], ['outer'], {total: true, colLabel: c => 'Fold ' + c[0]});
 pivot('t-main', {scenario: 'main'}, ['role', 'pop'], ['outer']);
 pivot('t-inner', {scenario: 'main_inner'}, ['outer', 'split'], ['role', 'pop']);
