@@ -94,7 +94,11 @@ Lệnh slash trong giao diện tương tác được thay bằng lệnh CLI tư�
   - cách giao diện hiển thị `systemMessage` của warn và `stopReason` của strict.
 
   Phiên `-p` cho thấy Claude Code nhận và xử lý đúng hai output này: có sự kiện `informational` và `terminal_reason: "hook_stopped"`. DoD 9 ghi lệnh slash; bước này dùng lệnh CLI tương ứng.
-- **Cài ở scope `user`:** chưa thử. Step 4 cần plugin bật ở mọi thư mục làm việc.
+- **Cài ở scope `user`:** làm sau phép thử, cùng ngày, để bắt đầu Step 4.
+  - Lệnh: `claude plugin install qcd-monitor@qcd-monitor --scope user --config mode=observe --config alpha=0.1`.
+  - `claude plugin list` báo plugin bật ở cả scope `user` lẫn `local`.
+  - `QCD_TEST_FORCE_ALARM` không được đặt ở biến môi trường User lẫn Machine.
+  - Chưa chạy phiên kiểm nào ở scope `user`, để không thêm phiên giả vào log của Step 4. Phiên dùng thật đầu tiên sẽ tạo file log đầu tiên.
 
 ## 5. Lưu trữ
 
