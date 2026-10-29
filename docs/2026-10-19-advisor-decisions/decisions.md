@@ -682,6 +682,31 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 
 ---
 
+## #31 — Bỏ phép đo phiên thật (amendment 5 G7; plan P5 Task 14 Step 4) (2026-10-29)
+
+- **Căn cứ:**
+  - Task 14 Step 3 đã xong: cài qua marketplace private, 3 chế độ đúng (`docs/2026-10-29-p5-results/cai-dat.md`).
+  - Plugin đã bật ở scope `user`, chế độ observe, từ 2026-10-29. Có 2 dòng log phiên thật.
+- **Vấn đề:** user không có đủ thời gian cho tối thiểu 3 ngày làm việc (plan, Task 14 Step 4).
+- **Phương án:**
+  - (A) rút ngắn đến hết 2026-10-30;
+  - (B) rút ngắn đến hết 2026-10-29;
+  - (C) bỏ phiên thật.
+- **User chọn C** (2026-10-29).
+- **Thủ tục:**
+  - Bỏ G7 là thay đổi phạm vi sau run RQ4, nên theo amendment 5 G9 phải viết thành amendment 6.
+  - Amendment 6 ở `docs/2026-10-29-p5-results/preregistration-part-b-amendment-6.md`: bản nháp, chờ user duyệt câu chữ. Bản này ghi những gì đã thấy, gồm 2 dòng log phiên thật.
+- **Thay đổi một phần:** #26, ở design P5 §1 "đo trên phiên dùng thật" và B9 phần "đo trên phiên thật".
+- **Hệ quả:**
+  - Plan P5: Task 14 Step 4 ghi "bỏ theo #31". Task 14 xong khi amendment 6 chốt.
+  - Bài:
+    - ghi giới hạn "độ trễ tính toán chỉ đo khi phát lại, chưa đo trên phiên dùng thật";
+    - khi trích run `results/p5-real-sessions/20261027-180820_seed0`, ghi rõ đó là số phát lại.
+  - Không số RQ4 nào đổi.
+  - Plugin vẫn cài ở scope `user`. Gỡ hay tắt plugin là việc của user. Lệnh `disable` giữ log; `uninstall` xóa log.
+
+---
+
 ## Đang chờ quyết định (chưa đánh số)
 
 - **Q5 — Tạp chí cụ thể:** quyết sau, khi có kết quả sơ bộ (user, 2026-10-20). Tạm thời viết plan theo chuẩn tạp chí SE chung.
