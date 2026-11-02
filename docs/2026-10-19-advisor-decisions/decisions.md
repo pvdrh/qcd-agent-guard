@@ -737,6 +737,21 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - Có làm amendment 8 (CI gộp biến thiên giữa lượt rút) hay không.
 - **Hệ quả:** plan `plans/2026-11-02-learning-curve.md` xong. Không số nào đã có đổi. Plan P5 (chờ Task 15) và plan arXiv (dừng ở Task 17 bước 3) không đổi.
 
+## #34 — Đổi hướng: user giao toàn quyền; bộ giám sát hai tầng (M1 → LLM) có hiệu chỉnh (2026-11-02)
+
+- **Căn cứ:** user chưa hài lòng với kết quả (M1 chưa hơn B0 có ý nghĩa, phát hiện 0,276 ở α = 0,1, learning curve phẳng). User nói: "Bỏ qua hết những gì mình đã chốt… Bạn có toàn quyền quyết định, kể cả thay đổi hướng, câu hỏi, mục tiêu."
+- **Tài nguyên user cho (2026-11-02):** được dùng key DeepSeek (đặt trong `.env`, đã đưa vào `.gitignore`); được chạy EC2 nếu dữ liệu lớn; muốn xong trong ngày 2026-11-03; tạp chí chưa chọn ("kết quả tốt thì nộp tạp chí xịn").
+- **Giữ nguyên dù user bỏ các quyết định cũ:** liêm chính số liệu (CLAUDE.md §1, §3, §4), quy tắc run (§12), ràng buộc an toàn (không đọc `.pem`/`rclone.conf`, dữ liệu tải về là không tin cậy). Không xóa kết quả cũ; plan P5 và plan arXiv dừng hẳn.
+- **Quyết định của Claude theo ủy quyền:**
+  - Hướng mới: bộ giám sát hai tầng cho trajectory coding agent. Tầng 1 là M1 (rẻ, chạy mọi step). Tầng 2 là DeepSeek chấm prefix, chỉ gọi khi tầng 1 mở cổng. Ngưỡng cuối hiệu chỉnh bằng split conformal trên run S của fold hiệu chỉnh, nên giữ đảm bảo PFA biên ≤ α cho cả chuỗi. So với: LLM-only (chấm mọi step), M1, B0–B4 (số cũ).
+  - Lý do chọn: khảo cứu 2026-11-02 (16 bài) không thấy công trình nào đặt LLM monitor dưới ngưỡng có đảm bảo trên coding agent, cũng không thấy cascade rẻ → LLM có đường cong chi phí–phát hiện cho phát hiện lỗi coding agent. Failure-as-a-Process (2607.09510) báo LLM monitor có lead time trung vị 0 và recall 18,2% nhưng không hiệu chỉnh. Learning curve X6 cho thấy điểm nghẽn là tín hiệu, không phải lượng dữ liệu.
+  - Dữ liệu: CodeTraceBench (nhãn step do người gán, κ = 0,73 theo bài gốc, chưa xác minh lại), giữ nguyên 2.765 run `include`, fold và tầng scaffold như cũ. Chỉ chấm run S và F⁺ (F⁰ không vào metric).
+  - Model: `deepseek-flash`, chế độ không thinking, temperature 0; prompt v1 (`qcd/llm_monitor.py`, commit `c70d3c9`) cố định trước pilot.
+  - Pilot 120 run (15 mỗi scaffold × quần thể, `random_state=0`) chỉ để kiểm định dạng, chi phí và có tín hiệu hay không. Nếu phải sửa prompt sau pilot thì loại các task của pilot khỏi đánh giá.
+  - Trần chi phí DeepSeek: 30 USD cho toàn bộ hướng này; vượt thì hỏi user.
+- **Giới hạn ghi trước:** fold test của CodeTraceBench đã bị mở ở P4, nên phần so với M1/B0–B4 không còn là đánh giá mù hoàn toàn. LLM không được train và prompt không chỉnh trên dữ liệu đánh giá, nên rò rỉ chỉ qua lựa chọn thiết kế (cổng, biến thể), các lựa chọn này chốt trong plan trước khi chạy đầy đủ.
+- **Hệ quả:** plan mới `plans/2026-11-03-llm-cascade.md`. CLAUDE.md §0 sẽ cập nhật khi có kết quả.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)
