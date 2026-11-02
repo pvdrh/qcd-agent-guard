@@ -3,7 +3,7 @@
 - **Trạng thái:** Claude tự duyệt theo ủy quyền của user (#34), 2026-11-03. Thay plan P5 và plan arXiv (dừng hẳn).
 - **Hạn:** 2026-11-03 (user).
 - **Thực thi (2026-11-03):** bước 0–6 xong (#35).
-  - Run chính `results/cascade-eval/20261103-010859_seed0`.
+  - Run chính `results/cascade-eval/20261103-013308_seed0`.
   - Báo cáo `docs/2026-11-03-llm-cascade/report.md`, chờ user duyệt.
   - Bản thảo `manuscript/en/` mục 0–10. Số đã đối chiếu bằng script ở scratchpad; bảng kết quả sinh từ `render.py`.
 

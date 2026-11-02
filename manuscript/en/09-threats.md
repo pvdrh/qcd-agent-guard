@@ -17,7 +17,13 @@
 - 352 steps (0.38%) had no parseable score, and 61 steps in 4 runs were refused by the content filter.
 - In both cases the last score was carried forward. Excluding the 4 runs changed detection by at most 0.0005.
 
-**Post hoc analysis.** The threshold counts of §7.4 and the mechanism of §8.1 were examined after the first evaluation run, and they remain descriptive.
+**Gate level.**
+- $\gamma^*$ was selected on pilot runs that are also calibration or test runs in some splits, so Proposition 1's precondition holds only approximately for $C_{0.5}$.
+- The same rule without the pilot selected $\gamma = 2$ in every split. We report $C_2$ next to $C_{0.5}$ (§7.6).
+
+**Post hoc analysis.**
+- The threshold counts of §7.4 and all analyses of §7.6 were added after the main results were known: control gates, M1k, $C_{0.5}$+L2, oracle thresholds and the selection check.
+- They remain descriptive. The mechanism of §8.1 is a hypothesis.
 
 ### 9.2 Construct validity
 
@@ -34,8 +40,13 @@
 - A false alarm is any alarm on a successful run. Successful runs can contain mistakes that the agent later repairs.
 - As an auxiliary check, the run-level PFA on successful runs with no step labelled `incorrect` was 0.063 for $C_{0.5}$ and 0.067 for M1 at $\alpha = 0.1$.
 
+**Population.**
+- The 539 failed runs without an onset ($F^{0}$) were neither scored nor evaluated.
+- "Failed runs" in our metrics means $F^{+}$ only. Alarm rates on $F^{0}$ are unknown.
+
 **Cost.**
-- The split into cache hits and misses follows the model of §5.4, not provider invoices. Measured cache hits at the account level were 96.6% of prompt tokens.
+- The per-run split into cache hits and misses follows the model of §5.4, not provider invoices.
+- Against the measured split, the model underestimated the cost of L by about 19%. Measured cache hits were 96.6% of prompt tokens.
 - Prices are the list prices of one date.
 
 ### 9.3 External validity
@@ -53,7 +64,13 @@
 - We did not examine whether the monitor judges these runs differently.
 
 **Contamination.**
-- CodeTraceBench and its source trajectories are public, and we cannot rule out that they were in the monitor's training data.
+- CodeTraceBench and its source trajectories are public, and so are the gold patches of the SWE-bench-style tasks.
+- We cannot rule out that any of them were in the monitor's training data.
+
+**Comparators.**
+- No LLM monitor from prior work was run on the same data.
+- The periodic gate is close in spirit to monitors that judge every few steps, but it is not a reimplementation of any of them.
+- M1k, the strongest cheap detector, was not part of the test family.
 
 **Drift.**
 - The model behind the API can change without notice. We release the per-step scores so that the evaluation can be reproduced without new queries.
@@ -69,3 +86,9 @@
 - The family at $\alpha = 0.05$ is secondary.
 - Results per scaffold, for other values of $\gamma$, and for L2 are descriptive.
 - All tests condition on the fold assignment and the trained M1 models.
+
+**Intervals and dependence.**
+- The bootstrap resamples tasks but keeps the calibrated thresholds fixed, so the intervals omit the variability of the calibration draw.
+- The calibration fold of split $k$ is the test fold of split $k + 1$, so the pooled test outcomes are not independent across splits.
+
+**Deviation from the plan.** The change from one-sided to two-sided alternatives (§6.5) deviates from the study plan, although it was made before the evaluation.

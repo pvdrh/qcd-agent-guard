@@ -29,13 +29,13 @@ The 12 features derived from edit content are therefore left empty for this scaf
 **Step model and LLR.**
 The training label of step $k$ is $y_k = 1$ if the run is in $F^{+}$ and $k \ge \tau$, and $y_k = 0$ otherwise; $F^{0}$ runs have no $\tau$ and are not used.
 The GBDT is LightGBM 4.6.0 \cite{ke2017} with the binary objective, no class weights and no early stopping.
-For the feature vector $x_k$ it returns a margin $m_k = \operatorname{logit} q_k$, where $q_k$ is the predicted probability that $y_k = 1$.
+For the feature vector $x_k$ it returns a margin $m_k = \operatorname{logit} \rho_k$, where $\rho_k$ is the predicted probability that $y_k = 1$.
 Let $\pi$ be the share of positive steps in the training set of the same fit.
 The increment is
 $$\ell_k = \operatorname{clip}(m_k - \operatorname{logit}\pi,\, -c,\, c), \qquad \operatorname{clip}(x, -c, c) = \max(-c, \min(x, c)).$$
-If $q_k$ were the exact posterior probability of $y_k = 1$ given $x_k$ and $\pi$ the prior, Bayes' rule would give $m_k - \operatorname{logit}\pi = \log f_1(x_k) / f_0(x_k)$, where $f_1$ and $f_0$ are the feature densities after and before the change.
+If $\rho_k$ were the exact posterior probability of $y_k = 1$ given $x_k$ and $\pi$ the prior, Bayes' rule would give $m_k - \operatorname{logit}\pi = \log f_1(x_k) / f_0(x_k)$, where $f_1$ and $f_0$ are the feature densities after and before the change.
 This is the per-step LLR, the increment of the classical CUSUM (§2).
-Here $\ell_k$ is only an approximation of it, because $q_k$ is not separately calibrated and the steps of a run are not independent.
+Here $\ell_k$ is only an approximation of it, because $\rho_k$ is not separately calibrated and the steps of a run are not independent.
 
 **CUSUM.**
 The statistic is $W_0 = 0$, $W_k = \max(0, W_{k-1} + \ell_k - \delta)$ \cite{page1954}.

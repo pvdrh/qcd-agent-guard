@@ -1,35 +1,72 @@
 ## 8 Discussion
 
-### 8.1 Why gating changed detection: maxima of a saturating score
+### 8.1 What limits an LLM monitor under calibrated control
 
-A detector calibrated by split conformal prediction on run maxima is limited by the upper tail of its statistic on successful runs. A single high value anywhere in a successful run raises that run's maximum, and with it the threshold. The LLM score is an integer from 0 to 100 that saturates. On 12.0% of the successful runs, some step scored 100. This share is above both levels of $\alpha$, so for L the calibrated threshold sat at the ceiling in 84 of 100 cells at $\alpha = 0.1$. At $\alpha = 0.05$ it sat at the ceiling in 85 cells and was infinite in the other 15. Under such a threshold, L alarms only on a run that reaches 100, and only when the run's tie-breaking variable exceeds $u_h$. Detection is then limited by the resolution of the scale rather than by how well the scores rank runs. This is consistent with the reversal between the two levels: at $\alpha = 0.05$ L detected fewer failed runs than M1.
+A detector calibrated by split conformal prediction on run maxima depends on the upper tail of its statistic on successful runs. One high value anywhere in a successful run raises that run's maximum, and with it the threshold.
 
-Both the gate and the two-step rule remove isolated peaks on successful runs. The gate drops the LLM score at steps where the cheap detector is quiet, and L2 requires two consecutive high scores. Both lowered the number of ceiling thresholds at $\alpha = 0.1$ (51 for $C_{0.5}$ and 50 for L2, against 84 for L). Both also had higher point estimates of detection than L at both levels (Tables \ref{tab:main} and \ref{tab:profile}). Only $C_{0.5}$ − L was tested.
+The LLM score is an integer from 0 to 100 that saturates. On 12.0% of the successful runs, some step scored 100. This share exceeds both levels of $\alpha$. Consequently, for L the calibrated threshold sat at the ceiling:
+- in 84 of 100 cells at $\alpha = 0.1$;
+- in 85 cells at $\alpha = 0.05$, with the other 15 infinite.
 
-We read this as a hypothesis about mechanism, not a demonstrated cause. The threshold counts were added after the first evaluation run, and no experiment varied the score scale. One test would replace the integer score with a continuous one, for example from token probabilities, or average repeated queries. If the hypothesis holds, a continuous score would raise the detection of L at small $\alpha$ without a gate.
+Under such a threshold, a run that reaches 100 alarms only when its tie-breaking variable exceeds $u_h$. The decision among these runs is randomised. A deployed monitor calibrated this way would ignore a random subset of its own "100%" verdicts.
 
-A practical consequence for LLM monitors concerns the score distribution on successful runs. Under calibrated false-alarm control, its upper tail determines power more directly than average separation does. The mean scores separated the populations clearly (9.13 on $S$ runs against 51.30 on $F^{+}$ runs after the onset), yet L detected only 0.140 of the failed runs at $\alpha = 0.05$. Reporting the share of successful runs that reach the top of the scale would make such monitors easier to compare.
+We hypothesise that this resolution limit, rather than the ranking of runs, is what held L below M1 at $\alpha = 0.05$. Three observations are consistent with the hypothesis.
+1. Every variant that lowered the share of successful runs reaching 100 also raised detection at $\alpha = 0.05$ relative to L (§7.6). This includes variants that use no information from the run:
+   - the random gate (share 0.070, detection 0.194);
+   - the periodic gate (0.074; 0.181);
+   - L2 (0.067; 0.207);
+   - $C_{0.5}$ (0.083; 0.212).
+2. Under oracle thresholds, the gap between L and M1 at the smaller level almost vanished (0.220 against 0.212).
+3. The mean scores separate the populations clearly (9.13 on $S$ runs against 51.30 on $F^{+}$ runs after the onset), yet L detected 0.140 at $\alpha = 0.05$.
 
-### 8.2 Cost and latency in a harness
+The observations do not rule out a second explanation: the model may be confident that some successful runs have failed, and no change of scale would fix such errors in ranking. A continuous score, for example the expected value of the first output token's distribution, would separate the two explanations. We have not run it.
 
-At $\alpha = 0.1$ the gated monitor made 7.7 LLM calls per successful run, at about 0.001 USD per run at off-peak prices. On failed runs it made 18.6 calls per run, at about 0.0023 USD. Scoring every step of all 2,226 runs once cost 8.86 USD.
+The practical point holds under either explanation. Under calibrated false-alarm control, the share of successful runs that reach the top of the scale is a property of an LLM monitor to report alongside average separation.
 
-Prefix caching accounts for most of the difference from a naive estimate. Of the prompt tokens, 96.6% were billed as cache hits. Billing the same tokens at the cache-miss price would have cost about 164 USD, 18.5 times the measured total. The saving depends on two properties of the design: stateless calls whose prompts extend one another (§5.2), and a provider that caches by prefix. With the gate, prompts extend one another less often, which is why the cost per successful run fell to 53% of L while calls fell to 26%.
+### 8.2 What the gate contributes
 
-The median latency was 0.79 s per call. This is measured under 200 concurrent requests and does not include agent time. Whether this is acceptable depends on the harness. A monitor that scores asynchronously would not block the agent, but its alarm would arrive at least one step later. We did not evaluate this variant.
+The M1 gate has two effects, and the control gates of §7.6 separate them.
 
-### 8.3 What the guarantee does and does not cover
+First, it reduces the number of queries. Any gate that opens on about a quarter of the steps does this. Fewer queried steps also mean fewer chances for an isolated peak on a successful run, and at $\alpha = 0.05$ this effect alone accounts for most of the difference between L and $C_{0.5}$.
 
-Proposition 1 bounds the expected probability of a false alarm on a new successful run. The bound is marginal over the calibration draw and holds per scaffold, for a run drawn the way calibration runs are drawn, i.e., one run per task. The task-weighted PFA estimates this quantity, and at the pooled level it stayed at or below $\alpha$ for every detector. Three gaps remain.
+Second, the M1 gate chooses which steps to query. With a similar call budget on successful runs, $C_{0.5}$ exceeded the random gate:
+- by 0.033 at $\alpha = 0.1$ (0.370 against 0.337);
+- by 0.017 at $\alpha = 0.05$ (0.212 against 0.194).
 
-First, individual cells can exceed $\alpha$, as some per-scaffold point estimates did. The run-level PFA, which gives more weight to tasks with many successful runs, can also exceed $\alpha$: it was 0.1005 for $C_{0.5}$ at $\alpha = 0.1$.
+At $\alpha = 0.1$ this difference came mostly from OpenHands, and it was not tested. On failed runs, the M1 gate queried more often than the random gate (18.6 against 9.8 calls per run at $\alpha = 0.1$). This is expected if it opens where evidence of failure accumulates.
 
-Second, the guarantee says nothing about premature alarms on runs that will fail. $C_{0.5}$ alarmed before the labelled onset on 0.083 of the $F^{+}$ runs at $\alpha = 0.1$. Such an alarm still flags a run that will fail, but before the step that the annotators marked. Our metrics count it as a non-detection.
+The strongest cheap detector in our data, M1k, is a natural candidate for the first tier, and so is the two-step rule on open steps ($C_{0.5}$+L2, which had the highest point estimate at $\alpha = 0.05$). Both were identified after the main results and require confirmation on new data.
 
-Third, the guarantee needs enough calibration tasks: a finite threshold requires at least $1/\alpha - 1$ tasks per scaffold. With 15–17 calibration tasks, SWE-agent could not alarm at $\alpha = 0.05$ in 15 of 25 seed–split pairs. The guarantee also assumes that the deployed model and prompt match those used in calibration. A provider-side model update breaks this assumption and requires rescoring the calibration runs.
+### 8.3 Cost and latency in a harness
 
-### 8.4 Practical reading of the effect sizes
+At $\alpha = 0.1$, the gated monitor made 7.7 LLM calls per successful run and 18.6 per failed run. Under the cost model, this costs about 0.001 and 0.0023 USD per run at off-peak prices. The model underestimated the measured cost of L by about 19%, so these figures are approximate. Scoring every step of all 2,226 runs once cost 8.86 USD as measured.
 
-The gains are large relative to the cheap detectors but leave most failures undetected. At $\alpha = 0.1$, $C_{0.5}$ missed 0.548 of the $F^{+}$ runs, and at $\alpha = 0.05$ it missed 0.754. Detection also varied by scaffold at $\alpha = 0.1$: from 0.227 on SWE-agent (15 runs) and 0.255 on Terminus2 to 0.508 on OpenHands. At $\alpha = 0.05$ the difference between $C_{0.5}$ and M1 was not significant.
+Prefix caching explains most of the difference from a naive estimate:
+- 96.6% of the prompt tokens were billed as cache hits;
+- billing the same tokens at the cache-miss price would have cost about 164 USD, 18.5 times the measured total.
 
-At these rates, an alarm is better suited to a low-cost action than to terminating the run. Examples are asking the agent to re-check its last step, requesting confirmation, or flagging the run for a human. Even then, a monitor tuned to one scaffold should be recalibrated before it is used on another.
+The saving depends on two conditions: stateless calls whose prompts extend one another (§5.2), and a provider that caches by prefix.
+
+The median latency was 0.79 s per call. It was measured under 200 concurrent requests, includes retry waits, and excludes agent time. A monitor that scores asynchronously would not block the agent, but its alarm would arrive at least one step later. We did not evaluate this variant.
+
+### 8.4 What the guarantee does and does not cover
+
+Proposition 1 bounds the expected probability of a false alarm on a new successful run. The bound is marginal over the calibration draw and holds per scaffold, for a run drawn the way calibration runs are drawn, one per task. The task-weighted PFA estimates this quantity, and at the pooled level it stayed at or below $\alpha$ for every detector. Four gaps remain.
+
+1. **Selection of the gate level.**
+   - The proposition assumes a gate level fixed independently of the calibration and test runs. Our $\gamma^*$ was chosen on pilot runs that also serve as calibration or test runs.
+   - The same rule applied without them selected $\gamma = 2$. $C_2$ had detection 0.354 and 0.208, between L and $C_{0.5}$ at $\alpha = 0.1$.
+2. **Individual cells.** Single cells can exceed $\alpha$: 6 of 20 per-scaffold cells did at $\alpha = 0.1$, all with intervals covering $\alpha$. The run-level PFA can also exceed $\alpha$; it was 0.1005 for $C_{0.5}$.
+3. **Premature alarms.** The guarantee says nothing about alarms before the onset on runs that will fail. $C_{0.5}$ raised such alarms on 0.083 of the $F^{+}$ runs at $\alpha = 0.1$.
+4. **Enough calibration tasks, and an unchanged model.**
+   - A finite threshold needs at least $1/\alpha - 1$ calibration tasks per scaffold. SWE-agent, with 15–17, could not alarm at $\alpha = 0.05$ in 15 of 25 seed–split pairs.
+   - A provider-side model update breaks exchangeability and requires rescoring the calibration runs.
+
+### 8.5 Practical reading of the effect sizes
+
+All detectors leave most failures undetected:
+- At $\alpha = 0.1$, $C_{0.5}$ missed 0.548 of the $F^{+}$ runs; at $\alpha = 0.05$ it missed 0.754.
+- A correct alarm left on average 12.2% of a failed run's steps still to come at $\alpha = 0.1$. An alarm exactly at the onset would leave 55.9%.
+- Detection varied by scaffold at $\alpha = 0.1$: from 0.227 on SWE-agent (15 runs) and 0.255 on Terminus2 to 0.508 on OpenHands.
+
+At these rates, an alarm suits a low-cost action better than termination. Examples are a prompt to re-check the last step, a confirmation request, or flagging the run for a human. A monitor calibrated on one scaffold should be recalibrated before use on another.

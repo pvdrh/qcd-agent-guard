@@ -40,7 +40,7 @@ Every run is a test run in exactly one split, and metrics pool the test predicti
 Thresholds follow the split-conformal rule of §5.3, separately for each split, scaffold, seed and $\alpha \in \{0.05, 0.1\}$, with one $S$ run per task of the calibration fold drawn using the seed.
 The tie-breaking variable $U$ is a hash of seed and run; it matters here because LLM scores are integers and $C_\gamma$ sets every closed step to $-1$.
 The number of calibration tasks $n$ ranges from 15 to 81 across scaffolds and calibration folds (computed from the run table).
-A finite threshold requires $n \ge 9$ at $\alpha = 0.1$, which every bank satisfies, and $n \ge 19$ at $\alpha = 0.05$, which fails for SWE-agent in three calibration folds (15–17 tasks); at that level no detector can alarm on the SWE-agent runs of the corresponding test folds.
+A finite threshold requires $n \ge 9$ at $\alpha = 0.1$, which every calibration set satisfies, and $n \ge 19$ at $\alpha = 0.05$, which fails for SWE-agent in three calibration folds (15–17 tasks); at that level no detector can alarm on the SWE-agent runs of the corresponding test folds.
 
 We use five seeds (0–4).
 A seed fixes the calibration draw, the variables $U$ and, for M1 and hence $C_\gamma$, the random elements of model training.
@@ -54,21 +54,30 @@ Leakage through these design choices cannot be excluded (§9).
 ### 6.3 Compared detectors
 
 - **M1**: $s_k = W_k$ (§5.1), with per-step statistics reused from the earlier study; the evaluation aborts unless its pooled detection rate and task-weighted PFA for M1 and B0 match the earlier evaluation to within $10^{-9}$.
-- **B0**: the step counter $s_k = k$. Since $F^{+}$ runs are longer than $S$ runs, a detector that does not outperform B0 may only reflect run length. Baselines B1–B4 of the earlier study are not repeated.
+- **B0**: the step counter $s_k = k$. Since $F^{+}$ runs are longer than $S$ runs, a detector that does not outperform B0 may only reflect run length. Baselines B1–B4 of the earlier study are not repeated. In that study none of them exceeded B0; the best was B4, with 0.237 at $\alpha = 0.1$ against 0.245 for B0.
 - **L**: $s_k = p_k$, the Tier 2 score at every step (§5.2).
 - **L2**: $s_k = \min(p_{k-1}, p_k)$ with $s_1 = p_1$, a sensitivity variant that requires two consecutive high scores.
-- **$C_\gamma$**: $s_k = p_k$ if $W_k \ge \gamma$, else $s_k = -1$; alarms occur only at open steps (§5.3). The grid is $\gamma \in \{0, 0.5, 1, 2, 4, 8\}$. Since $W_k \ge 0$, $C_0$ coincides with L.
+- **$C_\gamma$**: $s_k = p_k$ if $W_k \ge \gamma$, else $s_k = -1$; alarms occur only at open steps (§5.3). The grid is $\gamma \in \{0, 0.5, 1, 2, 4, 8\}$. Since $W_k \ge 0$, $C_0$ coincides with L. The primary level is $\gamma^* = 0.5$, so $C_{\gamma^*}$ and $C_{0.5}$ denote the same detector.
+
+After two independent reviews of a first draft, we added four descriptive comparators to the evaluation run. None of them is part of the test family:
+- **M1k**: M1 with the step index $k$ as an additional feature, a sensitivity variant of the earlier study, with its per-step statistics reused from there. It is the strongest cheap detector we have.
+- **Random gate**: the gate opens at each step independently with probability 0.24, the open share of $C_{0.5}$ on the pilot. The draw is fixed by seed, run and step.
+- **Periodic gate**: the gate opens at every fourth step.
+- **$C_{0.5}$+L2**: the M1 gate with the two-step rule applied to open steps, $s_k = \min(p_{k'}, p_k)$, where $k'$ is the previous open step.
+
+The two control gates use no information from the run, so they show how much of the effect of the M1 gate comes from querying fewer steps.
 
 The primary gate level $\gamma^*$ was fixed by a cost rule on a pilot of 120 runs, 15 per scaffold × population stratum ($S$, $F^{+}$), drawn with a fixed random state.
 The rule takes the smallest $\gamma$ in the grid for which the gate is open at no more than 25% of the steps of the 60 $S$ pilot runs (1,852 steps), pooled over seeds, with $W_k$ from the M1 model of the split in which the run is a test run.
-The open share was 1.000 at $\gamma = 0$ and 0.240 at $\gamma = 0.5$, giving $\gamma^* = 0.5$.
+The open share was 1.000 at $\gamma = 0$ and 0.240 at $\gamma = 0.5$, giving $\gamma^* = 0.5$. The study plan described the share as an average over splits and seeds (0.225); the code pools steps (0.240). Both give the same $\gamma^*$.
+The pilot runs are not independent of the evaluation, because each of them is a calibration or test run in some split. We therefore also report, as a descriptive check, the rule applied to each split $k$ on the $S$ runs of its three training folds, without the pilot, with $W_k$ taken from the split in which each run is a test run. This check gives $\gamma = 2$ in all five splits (§7.6).
 The rule reads only the success flag and M1 statistics, never LLM scores, onsets or detection outcomes, and $\gamma^*$ was recorded before the evaluation run.
 The pilot also checked the response format (10 of 4,419 responses had no parseable integer). We also inspected an in-sample detection check on the pilot for every $\gamma$ in the grid before applying the rule; the rule itself had been written into the study plan before the pilot finished and depends only on open shares, so this inspection could not change $\gamma^*$. No design element was changed after the pilot, and the pilot runs remain in the evaluation set.
 
 ### 6.4 Metrics
 
 Outcomes, delay, cost and PFA are defined in §4.3–§4.4.
-On $F^{+}$ we report the detection, premature and missed rates; the delay $a - \tau$ on detected runs, by median and mean; and the share of $F^{+}$ runs detected within $d \in \{3, 10\}$ steps after $\tau$.
+On $F^{+}$ we report the detection, premature and missed rates; the delay $a - \tau$ on detected runs, by median, mean and interquartile range; and the share of $F^{+}$ runs detected within $d \in \{3, 10\}$ steps after $\tau$.
 On $S$ we report the run-level and task-weighted PFA and, as an auxiliary metric, the run-level PFA on $S$ runs with no step labelled `incorrect`.
 LLM calls per run count the queried steps from step 1 up to and including the first alarm, or up to $T$ without one; for $C_\gamma$ only open steps count.
 USD per run applies the cost model of §5.4 to the measured tokens at DeepSeek's off-peak and peak prices of 2026-11-02.
@@ -93,7 +102,7 @@ The effect size $\Delta$ is the mean of $d_r$ over $F^{+}$ runs, with a task-clu
 The family has five contrasts: L − M1, $C_{\gamma^*}$ − M1, L − B0, $C_{\gamma^*}$ − B0 and $C_{\gamma^*}$ − L.
 Holm's procedure \cite{holm1979} is applied within the family at each level of $\alpha$; the family at $\alpha = 0.1$ is primary.
 A difference is called significant when its Holm-adjusted p-value is below 0.05.
-The study plan specified one-sided alternatives for the four contrasts against M1 and B0; we report two-sided p-values for all five, the more conservative choice.
+This is a deviation from the study plan, which specified one-sided alternatives for the four contrasts against M1 and B0. We changed to two-sided p-values for all five before the evaluation run, as the more conservative choice.
 L2, other values of $\gamma$, PFA, delay and cost are descriptive.
 All tests are conditional on the fold assignment and the trained M1 models.
 
@@ -117,6 +126,6 @@ Section 7.5 reports a sensitivity analysis without these runs.
 $C_\gamma$ is evaluated by replay, its calls being the recorded calls at open steps; this is exact only if the API returns the same score for the same prefix, which temperature 0 does not guarantee over time (§9).
 
 Each evaluation run records its parameters, prices, library versions, SHA-256 digests of the score file and of the reused M1 and B0 predictions, the code commit and a flag for uncommitted changes.
-All numbers in this paper come from runs with a clean working tree: the $\gamma^*$ selection run `cascade-gamma/20261103-000441_seed0` (commit `3830700`) and the evaluation run `cascade-eval/20261103-010859_seed0` (commit `5dcb08f`).
-An earlier evaluation run (`cascade-eval/20261103-005244_seed0`, commit `c8f7694`) produced identical metrics, cost and test rows; the later run only adds the descriptive threshold counts of §7.4.
+All numbers in this paper come from runs with a clean working tree: the $\gamma^*$ selection run `cascade-gamma/20261103-000441_seed0` (commit `3830700`) and the evaluation run `cascade-eval/20261103-013308_seed0` (commit `7f8e54d`).
+Two earlier evaluation runs, `cascade-eval/20261103-005244_seed0` (commit `c8f7694`) and `cascade-eval/20261103-010859_seed0` (commit `5dcb08f`), produced identical values in every row they share with it. The later runs only add descriptive rows: the threshold counts of §7.4 and the analyses of §7.6.
 Code, prompt and per-step LLM scores are released at {{ARTIFACT_URL}}.

@@ -8,7 +8,7 @@ Two families of monitors have been studied, and each covers only half of this re
 
 This paper combines the two families under one guarantee. We call a cheap detector at every step and escalate to an LLM only when the detector is elevated. The final alarm threshold is calibrated on successful runs with split conformal prediction. Because the whole two-tier procedure is fixed before calibration, the probability that it raises any alarm on a new successful run is at most α, per scaffold and marginally over the calibration draw (Proposition 1). The same calibration applies unchanged to an LLM-only monitor, which lets us compare the three options, cheap only, LLM only, and gated, at the same nominal false-alarm level.
 
-We evaluate on CodeTraceBench, whose onset labels were assigned by human annotators, with 2,226 runs from four agent scaffolds (OpenHands, SWE-agent, Terminus 2, mini-SWE-agent) on SWE-bench-style and Terminal-Bench-style tasks. We ask:
+We evaluate on CodeTraceBench, whose onset labels were assigned by human annotators, with 2,226 runs from four agent scaffolds (OpenHands, SWE-agent, Terminus2, mini-SWE-agent) on SWE-bench-style and Terminal-Bench-style tasks. We ask:
 
 - **RQ1.** How well does an LLM prefix monitor detect the onset of a decisive mistake when it is held to the same calibrated false-alarm control as cheap detectors?
 - **RQ2.** How much of that detection does a two-tier monitor keep, and at what fraction of the LLM calls?
@@ -16,15 +16,23 @@ We evaluate on CodeTraceBench, whose onset labels were assigned by human annotat
 
 At $\alpha = 0.1$:
 - The LLM-only monitor detected 0.327 of failed runs at or after the onset, against 0.276 for M1.
-- The gated monitor detected 0.370, using 26% of the LLM-only calls on successful runs (7.7 calls, about 0.001 USD per run).
+- The gated monitor detected 0.370. It used 26% of the LLM-only calls on successful runs (7.7 calls, about 0.001 USD per run) and 44% on failed runs.
 - All five pre-specified contrasts were significant after Holm adjustment.
 
-At $\alpha = 0.05$, the LLM-only monitor detected fewer failed runs than M1, and the gain of the gated monitor over M1 was not significant. Descriptive analyses trace this pattern to the saturating score scale. Some step scores 100 on 12% of successful runs, which places most calibrated thresholds at the ceiling, and the gate removes many of these isolated peaks. Even the gated monitor missed 55% of failed runs at $\alpha = 0.1$, so we see it as a triage signal rather than a guard.
+At $\alpha = 0.05$, the LLM-only monitor detected fewer failed runs than M1, and the difference between the gated monitor and M1 was not significant.
+
+Post hoc analyses qualify the picture:
+- A cheap detector with an added step-index feature (M1k) detected 0.329 at $\alpha = 0.1$ and 0.220 at $\alpha = 0.05$ without any LLM call.
+- At $\alpha = 0.05$, a random gate with the same call budget reproduced most of the gated monitor's gain over the LLM-only monitor.
+
+The pattern is consistent with a limit set by the score scale. Some step scored 100 on 12% of successful runs. This places most calibrated thresholds at the ceiling, and any gate that queries fewer steps lets fewer such peaks through.
+
+Every detector missed more than half of the failed runs.
 
 This paper makes four contributions:
 
 1. To our knowledge, the first evaluation of an LLM prefix monitor for coding-agent runs under a finite-sample false-alarm guarantee, on human-labelled onsets, with a descriptive analysis that links its power at small α to the saturating score scale.
-2. A two-tier calibrated escalation monitor (cheap CUSUM gate → LLM judge) with a validity argument and an explicit token-level cost model.
+2. A two-tier calibrated escalation monitor (cheap CUSUM gate → LLM judge) with a validity argument, an explicit token-level cost model, and control gates. The controls separate the effect of querying fewer steps from that of choosing which steps to query.
 3. Evidence that a cheap feature-based detector saturates on this task (a flat learning curve), which motivates escalation rather than more training data.
 4. Code, the frozen prompt, and the per-step LLM scores for all 2,226 runs, so that other monitors can be calibrated and compared on the same prefixes.
 

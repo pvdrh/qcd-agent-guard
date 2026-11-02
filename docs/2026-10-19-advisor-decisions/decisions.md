@@ -756,7 +756,7 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 
 - **Run:**
   - Chọn γ\*: `results/cascade-gamma/20261103-000441_seed0`.
-  - Đánh giá chính: `results/cascade-eval/20261103-010859_seed0` (commit `5dcb08f`, `code_dirty: false`).
+  - Đánh giá chính: `results/cascade-eval/20261103-013308_seed0` (commit `7f8e54d`, `code_dirty: false`). Run trước `…/20261103-010859_seed0` trùng ở mọi hàng chung.
   - Run đầu `…/20261103-005244_seed0` có metric trùng hoàn toàn với run chính.
 - **Báo cáo:** `docs/2026-11-03-llm-cascade/report.md` (chờ user duyệt).
 - **Lựa chọn theo ủy quyền #34**, đều ghi trong plan trước khi chạy đánh giá, trừ mục cuối:
@@ -768,9 +768,15 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - Phát hiện: L 0,327; C0,5 0,370; M1 0,276; B0 0,245.
   - Cả 5 so sánh có p Holm ≤ 0,013.
   - Ở α = 0,05 (mô tả): L thấp hơn M1; C0,5 − M1 = 0,021 [−0,013; 0,053].
-- **Chi phí DeepSeek:** 8,86 USD (token đo × giá thấp điểm), dưới trần 30 USD.
+- **Sau 2 review độc lập (Claude quyết theo #34):** thêm phân tích mô tả hậu nghiệm vào run chính (báo cáo §2.8). Kết quả làm yếu thông điệp, và đã đưa vào tóm tắt, mở đầu, kết luận của bản thảo:
+  - M1k (không LLM) đạt 0,329 / 0,220.
+  - Cổng ngẫu nhiên cùng ngân sách lời gọi đạt 0,337 / 0,194.
+  - Quy tắc γ\* áp theo split, không dùng pilot, cho γ = 2.
+  - Mô hình chi phí thấp hơn hóa đơn khoảng 19%.
+- **Chi phí DeepSeek:** 8,86 USD (token đo × giá thấp điểm), dưới trần 30 USD. Số dư còn 3,75 USD.
 - **Chờ user:**
   - duyệt báo cáo;
+  - có nạp thêm khoảng 10 USD cho thí nghiệm điểm liên tục hay không (plan `plans/2026-11-03-llm-continuous-score.md`; chạy được trong ngày);
   - chọn tạp chí (Q5);
   - tra các citation đánh dấu `[CITE: …]`/NOT-IN-BIB;
   - quyết có công bố code và điểm theo step (`{{ARTIFACT_URL}}`) hay không — việc công bố ra ngoài cần user cho phép.

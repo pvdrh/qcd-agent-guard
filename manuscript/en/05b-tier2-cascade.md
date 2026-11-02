@@ -6,7 +6,7 @@ The user message contains the task statement and every step 1, …, k, followed 
 
 Two design choices keep the monitor cheap. First, the monitor is stateless: each call sees the prefix, not the monitor's own earlier answers, so the score at step k does not depend on which earlier steps were scored. This lets us simulate any calling policy, including the gated policy below, from one pass that scores every step. Second, the message for step k is a textual prefix of the message for step k+1 up to the trailing question. Providers that cache prompts by prefix, as the DeepSeek API does, then bill most of each call at the cache-hit rate.
 
-We use `deepseek-flash` (DeepSeek-V4.1-Flash) through the provider's API. We did not tune the prompt on evaluation data. The prompt was written once and frozen before a pilot of 120 runs (Section 6.3), and the pilot only checked the output format and the cost.
+We use `deepseek-flash` (DeepSeek-V4.1-Flash) through the provider's API. We did not tune the prompt on evaluation data. The prompt was written once and frozen before a pilot of 120 runs (Section 6.3). The pilot checked the output format and the cost, and an in-sample detection check on it was also inspected (Section 6.3).
 
 ### 5.3 Calibrated escalation
 
@@ -22,8 +22,12 @@ The threshold (h, u_h) is set by split conformal calibration on successful runs,
 
 *Proof sketch.* Let M* = max_k s_k on the new run. By exchangeability and the a.s. distinct pairs, the rank of (M*, U*) among the n + 1 pairs is uniform, so P[(M*, U*) > (h, u_h)] ≤ 1 − q/(n+1) ≤ α. An alarm requires some open step with (s_k, U*) > (h, u_h), which implies (M*, U*) > (h, u_h). Restricting alarms to open steps can only remove alarms. ∎
 
-Three remarks bound the scope of this guarantee. It is marginal over the draw of the calibration set, not conditional on it, and it holds per scaffold. It needs the same model and prompt at calibration and at deployment; a provider-side model update breaks exchangeability and requires recalibration. And it says nothing about detection power, which we measure empirically.
+Four remarks bound the scope of this guarantee.
+- It requires γ to be fixed independently of the calibration and test runs. Our $\gamma^*$ was chosen on pilot runs that serve as calibration or test runs in some splits. A rule that avoids them selects a different level (§6.3, §7.6).
+- It is marginal over the draw of the calibration set, not conditional on it, and it holds per scaffold.
+- It needs the same model and prompt at calibration and at deployment; a provider-side model update breaks exchangeability and requires recalibration.
+- It says nothing about detection power, which we measure empirically.
 
 ### 5.4 Cost model
 
-Each LLM call at step k is billed for its prompt tokens P_k and its output tokens O_k. Prompt tokens are split into cache hits and misses. For the gated policy we estimate, for a call at step k whose previous call in the same run was at step k′, P_{k′} hit tokens and P_k − P_{k′} miss tokens (all tokens are misses for the first call of a run). This is conservative: it ignores the shared system prompt and any cache entries left by other runs. Calls stop at the first alarm. We price tokens with the provider's list prices on 2026-11-02 for `deepseek-flash` (per million tokens: cache hit 0.003 USD, miss 0.15 USD, output 0.6 USD off-peak; twice that at peak) and report USD per run for both tiers. Tier 1 costs no API calls; its CPU latency is reported separately.
+Each LLM call at step k is billed for its prompt tokens P_k and its output tokens O_k. Prompt tokens are split into cache hits and misses. For the gated policy we estimate, for a call at step k whose previous call in the same run was at step k′, P_{k′} hit tokens and P_k − P_{k′} miss tokens (all tokens are misses for the first call of a run). This is an approximation, not a bound. Applied to every step of every run, it gives 7.21 USD, while the cache split reported by the provider for the same calls gives 8.86 USD, so it underestimates the cost by about 19% (§7.6). Calls stop at the first alarm. We price tokens with the provider's list prices on 2026-11-02 for `deepseek-flash` (per million tokens: cache hit 0.003 USD, miss 0.15 USD, output 0.6 USD off-peak; twice that at peak) and report USD per run for both tiers. Tier 1 costs no API calls; its CPU latency is reported separately.
