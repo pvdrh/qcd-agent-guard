@@ -25,3 +25,11 @@ def test_pick_gamma_is_smallest_with_open_share_at_most_cap():
     assert pick_gamma(w, (0, 1, 2, 4), cap=0.25) == 4  # γ=2: 3/8 mở; γ=4: 2/8
     with pytest.raises(ValueError):
         pick_gamma(w, (0, 1), cap=0.25)
+
+
+def test_series_counts_refused_apart_from_missing_and_carries_score():
+    from qcd.cascade import series
+    u = {"prompt_tokens": 10, "completion_tokens": 1}
+    raw = {1: {"score": 20, "usage": u}, 2: {"score": None, "usage": u}, 4: {"score": None, "refused": True, "usage": None}}
+    p, prompt, out, missing, refused = series(raw, 4)
+    assert p == [20, 20, 20, 20] and missing == 2 and refused == 1 and prompt == [10, 0, 0, 0]

@@ -75,11 +75,15 @@ def load_scores(model):
 
 
 def series(raw, T):
-    p, prompt, out, missing, last = [], [], [], 0, 0
+    """→ (p, prompt token, output token, số step thiếu điểm vì lỗi/không parse, số step bị bộ lọc nội dung từ chối); cả hai loại mang điểm trước."""
+    p, prompt, out, missing, refused, last = [], [], [], 0, 0, 0
     for k in range(1, T + 1):
         d = raw.get(k)
         if d is None or d["score"] is None:
-            missing += 1
+            if d is not None and d.get("refused"):
+                refused += 1
+            else:
+                missing += 1
             p.append(last)
             prompt.append(0)
             out.append(0)
@@ -88,7 +92,7 @@ def series(raw, T):
         p.append(last)
         prompt.append(d["usage"]["prompt_tokens"])
         out.append(d["usage"]["completion_tokens"])
-    return p, prompt, out, missing
+    return p, prompt, out, missing, refused
 
 
 def load_preds(methods=("M1", "B0")):
@@ -123,7 +127,8 @@ def evaluate(model, gamma):
     raw = load_scores(model)
     sc = {r["traj_id"]: series(raw.get(r["traj_id"], {}), r["T"]) for r in runs}
     missing, total = sum(v[3] for v in sc.values()), sum(r["T"] for r in runs)
-    if missing > 0.005 * total:
+    refused, refused_runs = sum(v[4] for v in sc.values()), sum(v[4] > 0 for v in sc.values())
+    if missing > 0.005 * total:  # step bị bộ lọc nội dung từ chối đếm riêng, không tính vào trần 0,5% (plan §5, sửa 2026-11-03)
         raise RuntimeError(f"thiếu {missing}/{total} điểm LLM (> 0,5%, plan §1)")
     preds, pred_sha = load_preds()
     P = {t: v[0] for t, v in sc.items()}
@@ -163,7 +168,7 @@ def evaluate(model, gamma):
     rows += test_rows(R, OUT, gamma)
     selfcheck(rows)
     params = {"model": model, "prompt": PROMPT_VERSION, "gamma_star": gamma, "gammas": GAMMAS, "scores": str(out_path(model)),
-              "scores_sha256": p3.sha256(out_path(model)), "missing_scores": missing, "total_steps": total, "p3_run": P3_RUN,
+              "scores_sha256": p3.sha256(out_path(model)), "missing_scores": missing, "refused_steps": refused, "refused_runs": refused_runs, "total_steps": total, "p3_run": P3_RUN,
               "p3_predictions_sha256": pred_sha, "price_usd_per_1m": PRICE[model], "n_runs": len(runs),
               "thresholds_inf": sum(v[0][0] == float("inf") for v in TH.values())}
     res = p3.write_run("cascade-eval", rows, params, started, p3.ROOT / "results", extra=["qcd/cascade.py", "qcd/llm_monitor.py"])
@@ -188,7 +193,7 @@ def profile_rows(runs, P, raw):
     """Mô tả điểm LLM (không kiểm định): trung bình p trước/sau τ trên F⁺, trên S; tỷ lệ run có max p = 100; độ trễ mỗi lời gọi."""
     S = [P[r["traj_id"]] for r in runs if r["pop"] == "S"]
     F = [(P[r["traj_id"]], r["tau"]) for r in runs if r["pop"] == "F+"]
-    sec = np.array([d["sec"] for v in raw.values() for d in v.values()])
+    sec = np.array([d["sec"] for v in raw.values() for d in v.values() if d["sec"] is not None])
     vals = {"p_mean_S": np.mean([x for p in S for x in p]), "p_mean_F_before_tau": np.mean([x for p, t in F for x in p[:t - 1]]),
             "p_mean_F_from_tau": np.mean([x for p, t in F for x in p[t - 1:]]), "max100_share_S": np.mean([max(p) == 100 for p in S]),
             "max100_share_F": np.mean([max(p) == 100 for p, _ in F]), "max100_before_tau_share_F": np.mean([max(p[:t - 1], default=0) == 100 for p, t in F]),

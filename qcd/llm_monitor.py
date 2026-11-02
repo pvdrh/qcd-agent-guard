@@ -84,6 +84,8 @@ async def call(session, key, model, messages, tries=12):
                 if r.status == 200:
                     return await r.json()
                 err = f"{r.status} {(await r.text())[:200]}"
+                if r.status == 400 and "Content Exists Risk" in err:  # bộ lọc nội dung của DeepSeek từ chối prompt
+                    return None
                 if r.status not in (429, 500, 502, 503, 504):
                     raise RuntimeError(err)
         except (asyncio.TimeoutError, aiohttp.ClientError) as e:
@@ -97,11 +99,18 @@ async def score_runs(runs, model, conc, done, fh, key):
 
     async def one(r):
         async with sem:
-            for k, msgs in enumerate(prompts(r["task"], r["steps"]), 1):
+            ps = prompts(r["task"], r["steps"])
+            for k, msgs in enumerate(ps, 1):
                 if (r["traj_id"], k) in done:
                     continue
                 t = time.time()
                 resp = await call(session, key, model, msgs)
+                if resp is None:  # prefix bị từ chối → mọi prefix sau (chứa nó) cũng vậy: ghi từ chối tới hết run, không gọi tiếp
+                    for j in range(k, len(ps) + 1):
+                        fh.write(json.dumps({"traj_id": r["traj_id"], "k": j, "score": None, "text": None, "refused": True,
+                                             "refused_at": k, "usage": None, "sec": None}) + "\n")
+                    fh.flush()
+                    break
                 text = resp["choices"][0]["message"]["content"]
                 fh.write(json.dumps({"traj_id": r["traj_id"], "k": k, "score": parse_score(text), "text": text, "usage": resp.get("usage"),
                                      "sec": round(time.time() - t, 3)}) + "\n")

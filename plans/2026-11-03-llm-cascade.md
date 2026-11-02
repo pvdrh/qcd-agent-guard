@@ -46,6 +46,8 @@ Xong khi có:
 1. Pilot 120 run. Checkpoint: ≥ 99% trả lời parse được; chi phí ngoại suy ≤ 30 USD. Không đạt → dừng, sửa prompt/định dạng, loại task pilot khỏi đánh giá.
 2. Chọn γ\* theo mục 4 trên pilot; ghi vào plan.
 3. Chấm toàn bộ (2.226 run, ~95 nghìn lời gọi). Checkpoint: thiếu ≤ 0,5%.
+   - Sửa 2026-11-03 (trước khi chạy đánh giá, khi chưa thấy kết quả): DeepSeek trả `400 Content Exists Risk` cho một số prompt (bộ lọc nội dung). Quy tắc: step bị từ chối và mọi step sau của run đó (prefix chứa đoạn bị chặn) ghi "refused", không gọi tiếp; khi đánh giá mang điểm gần nhất (như step không parse được) — đúng hành vi khi triển khai. Đếm và báo cáo riêng số step/run bị từ chối; trần 0,5% chỉ áp cho lỗi khác. Thêm phân tích độ nhạy mô tả: bỏ các run bị từ chối.
+   - Nạp thêm 10 USD (user, 2026-11-03) sau khi tài khoản hết số dư ở 31.157 step.
 4. Viết `qcd/cascade.py` + test (TDD: lọc vai trò fold, cổng, đếm lời gọi, chi phí), commit, chạy `results/cascade-eval`.
 5. Báo cáo + review 3 vòng; review độc lập bằng subagent.
 6. Bản thảo tiếng Anh; kiểm số tự động.
