@@ -43,3 +43,26 @@ def test_threshold_rows_count_infinite_and_ceiling_cells():
     r = {x["scope"]: x for x in threshold_rows(TH)}
     assert (r["all"]["n_cells"], r["all"]["n_inf"], r["all"]["n_at_100"]) == (3, 1, 1)
     assert (r["A"]["n_cells"], r["A"]["n_inf"], r["A"]["n_at_100"]) == (2, 1, 1) and r["B"]["n_at_100"] == 0
+
+
+def test_cost_check_compares_simulated_and_measured_cache_split():
+    from qcd.cascade import cost_check
+    u = lambda p, h: {"prompt_tokens": p, "completion_tokens": 1, "prompt_cache_hit_tokens": h, "prompt_cache_miss_tokens": p - h}
+    raw = {"r": {1: {"score": 5, "usage": u(100, 0)}, 2: {"score": 7, "usage": u(150, 64)}}}
+    sc = {"r": ([5, 7], [100, 150], [1, 1], 0, 0)}
+    r = {x["metric"]: x["mean"] for x in cost_check(raw, sc, "deepseek-flash")}
+    assert (r["hit_sim"], r["miss_sim"], r["hit_meas"], r["miss_meas"]) == (100, 150, 64, 186)  # mô phỏng: bước 2 trúng cả prompt bước 1
+    assert abs(r["usd_meas_offpeak"] - (64 * 0.003 + 186 * 0.15 + 2 * 0.6) / 1e6) < 1e-15
+
+
+def test_gated_l2_takes_min_over_last_two_open_steps():
+    from qcd.cascade import gated_l2
+    # cổng mở ở bước 1, 3, 4: bước 3 so với bước 1 (bước mở trước đó), không với bước 2 (không gọi LLM)
+    assert gated_l2([90, 99, 80, 95], [1.0, 0.0, 1.0, 1.0], 0.5) == [90.0, -1.0, 80.0, 80.0]
+
+
+def test_rand_w_is_deterministic_and_opens_about_q():
+    from qcd.cascade import rand_w
+    w = rand_w(0, "run-a", 4000, 0.24)
+    assert w == rand_w(0, "run-a", 4000, 0.24) and w != rand_w(1, "run-a", 4000, 0.24)
+    assert set(w) <= {0.0, 1.0} and abs(sum(w) / 4000 - 0.24) < 0.03

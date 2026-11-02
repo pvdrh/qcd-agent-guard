@@ -9,6 +9,7 @@ import json
 import os
 import sys
 from collections import defaultdict
+from functools import lru_cache
 
 if __name__ == "__main__":  # -I không thêm thư mục nào vào sys.path; thêm gốc repo (đáng tin) để import qcd
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -21,16 +22,37 @@ from qcd.llm_monitor import PROMPT_VERSION, out_path
 
 P3_RUN = "results/p3-final/20261022-003359_seed0"
 P4_EVAL = "results/p4-eval/20261022-201757_seed0"
+P4_ABLATE = "results/p4-ablate-final/20261022-135006_seed0"  # M1k (P4 biến thể 8): so sánh mô tả, thêm sau run đầu
 PILOT = p3.PROCESSED / "llm" / "pilot_ids.txt"
 GAMMAS = (0, 0.5, 1, 2, 4, 8)
 CAP = 0.25  # plan §4: γ* nhỏ nhất có cổng mở ở ≤ 25% số step của run S pilot
 PRICE = {"deepseek-flash": {"offpeak": (0.003, 0.15, 0.6), "peak": (0.006, 0.3, 1.2)}}  # USD/1M token: cache hit, cache miss, output (2026-11-02)
 SCOPES = ("all", *p3.AGENTS)
+NO_LLM = ("M1", "B0", "M1k")
+RAND_Q = 0.24  # tỷ lệ cổng mở ở γ* trên run S pilot (results/cascade-gamma/20261103-000441_seed0)
 
 
 def gated(p, w, gamma):
     """Cổng M1: điểm LLM khi W^M1_k ≥ γ, ngược lại −1 (không gọi LLM)."""
     return [float(x) if wk >= gamma else -1.0 for x, wk in zip(p, w)]
+
+
+def gated_l2(p, w, gamma):
+    """Cổng M1 ∧ L2 (đối chứng mô tả, thêm sau review): ở bước cổng mở, min(điểm bước mở trước đó, p_k); bước mở đầu tiên giữ p_k."""
+    out, prev = [], None
+    for x, wk in zip(p, w):
+        if wk >= gamma:
+            out.append(float(x if prev is None else min(prev, x)))
+            prev = x
+        else:
+            out.append(-1.0)
+    return out
+
+
+@lru_cache(maxsize=None)
+def rand_w(seed, traj_id, T, q):
+    """Cổng ngẫu nhiên (đối chứng mô tả): W giả = 1 ở bước k khi U(seed, run:k) < q, ngược lại 0; tất định theo (seed, run, k)."""
+    return tuple([1.0 if tie_u(seed, f"{traj_id}:{k}") < q else 0.0 for k in range(1, T + 1)])
 
 
 def l2(p):
@@ -95,9 +117,9 @@ def series(raw, T):
     return p, prompt, out, missing, refused
 
 
-def load_preds(methods=("M1", "B0")):
+def load_preds(methods=("M1", "B0"), run=P3_RUN):
     import pandas as pd
-    path = p4_eval.pred_path(P3_RUN, p4_eval._params(P3_RUN))
+    path = p4_eval.pred_path(run, p4_eval._params(run))
     out = {}
     for r in pd.read_parquet(path, columns=["method", "seed", "outer", "traj_id", "stats"], filters=[("method", "in", list(methods))]).itertuples(index=False):
         out.setdefault((r.method, int(r.seed), int(r.outer)), {})[r.traj_id] = [float(x) for x in r.stats]
@@ -131,10 +153,17 @@ def evaluate(model, gamma):
     if missing > 0.005 * total:  # step bị bộ lọc nội dung từ chối đếm riêng, không tính vào trần 0,5% (plan §5, sửa 2026-11-03)
         raise RuntimeError(f"thiếu {missing}/{total} điểm LLM (> 0,5%, plan §1)")
     preds, pred_sha = load_preds()
+    ab, ab_sha = load_preds(("M1k",), P4_ABLATE)
+    preds.update(ab)
     P = {t: v[0] for t, v in sc.items()}
     methods = {"M1": lambda s, k, t: preds[("M1", s, k)][t], "B0": lambda s, k, t: preds[("B0", s, k)][t],
+               "M1k": lambda s, k, t: preds[("M1k", s, k)][t],
                "L": lambda s, k, t: P[t], "L2": lambda s, k, t: l2(P[t]),
-               **{f"C{g}": (lambda s, k, t, g=g: gated(P[t], preds[("M1", s, k)][t], g)) for g in GAMMAS}}
+               **{f"C{g}": (lambda s, k, t, g=g: gated(P[t], preds[("M1", s, k)][t], g)) for g in GAMMAS},
+               # đối chứng mô tả (thêm sau review độc lập 2026-11-03): cổng ngẫu nhiên 24% (tỷ lệ mở của pilot ở γ*), cổng mỗi 4 step, cổng M1 ∧ L2
+               "Grand": lambda s, k, t: gated(P[t], rand_w(s, t, len(P[t]), RAND_Q), 0.5),
+               "Gper4": lambda s, k, t: gated(P[t], [float(i % 4 == 0) for i in range(1, len(P[t]) + 1)], 0.5),
+               f"C{gamma}L2": lambda s, k, t: gated_l2(P[t], preds[("M1", s, k)][t], gamma)}
     OUT, COST, TH = defaultdict(list), [], {}
     for m, stat in methods.items():
         for alpha in p3.ALPHAS:
@@ -150,7 +179,7 @@ def evaluate(model, gamma):
                             i, t = R.pos[r["traj_id"]], r["traj_id"]
                             x = stat(s, k, t)
                             a[i] = alarm(x, tie_u(s, t), TH[(m, s, k, r["agent"], alpha)][0])
-                            if m[0] in "LC":
+                            if m not in NO_LLM:
                                 COST.append((m, alpha, s, r["pop"], r["agent"], *calls_tokens(x, int(a[i]), sc[t][1], sc[t][2])))
                 OUT[(m, alpha)].append((a, np.zeros(len(runs), bool), np.zeros(len(runs), np.int64)))
     rows, refused_mask = [], np.array([sc[r["traj_id"]][4] > 0 for r in runs])
@@ -167,10 +196,13 @@ def evaluate(model, gamma):
     rows += profile_rows(runs, P, raw)
     rows += test_rows(R, OUT, gamma)
     rows += threshold_rows(TH)  # mô tả, thêm 2026-11-03 sau run 20261103-005244 (metric không đổi)
+    rows += cost_check(raw, sc, model) + oracle_rows(R, runs, methods)  # mô tả, thêm sau review độc lập (2026-11-03)
+    rows += ceiling_rows(runs, methods) + saved_rows(R, OUT) + gamma_check(runs, preds)
     selfcheck(rows)
     params = {"model": model, "prompt": PROMPT_VERSION, "gamma_star": gamma, "gammas": GAMMAS, "scores": str(out_path(model)),
               "scores_sha256": p3.sha256(out_path(model)), "missing_scores": missing, "refused_steps": refused, "refused_runs": refused_runs, "total_steps": total, "p3_run": P3_RUN,
-              "p3_predictions_sha256": pred_sha, "price_usd_per_1m": PRICE[model], "n_runs": len(runs),
+              "p3_predictions_sha256": pred_sha, "p4_ablate_run": P4_ABLATE, "p4_ablate_predictions_sha256": ab_sha,
+              "price_usd_per_1m": PRICE[model], "n_runs": len(runs),
               "thresholds_inf": sum(v[0][0] == float("inf") for v in TH.values())}
     res = p3.write_run("cascade-eval", rows, params, started, p3.ROOT / "results", extra=["qcd/cascade.py", "qcd/llm_monitor.py"])
     print("→", res)
@@ -198,6 +230,74 @@ def cost_rows(COST, model):
         for tier, (ph, pm, po) in PRICE[model].items():
             rec[f"usd_per_run_{tier}"] = float(((per_seed["hit"] * ph + per_seed["miss"] * pm + per_seed["out"] * po) / 1e6).mean())
         rows.append(rec)
+    return rows
+
+
+def cost_check(raw, sc, model):
+    """Mô tả (thêm sau run đầu): tách cache hit/miss theo mô hình calls_tokens cho L chấm mọi step, so với số API báo trong usage."""
+    sim = np.sum([calls_tokens(v[0], 0, v[1], v[2])[1:] for v in sc.values()], axis=0)
+    us = [d["usage"] for v in raw.values() for d in v.values() if d.get("usage")]
+    meas = [sum(u.get(k, 0) for u in us) for k in ("prompt_cache_hit_tokens", "prompt_cache_miss_tokens", "completion_tokens")]
+    ph, pm, po = PRICE[model]["offpeak"]
+    vals = {"hit_sim": sim[0], "miss_sim": sim[1], "out_sim": sim[2], "usd_sim_offpeak": (sim[0] * ph + sim[1] * pm + sim[2] * po) / 1e6,
+            "hit_meas": meas[0], "miss_meas": meas[1], "out_meas": meas[2], "usd_meas_offpeak": (meas[0] * ph + meas[1] * pm + meas[2] * po) / 1e6}
+    return [{"section": "cost_check", "method": "L", "scope": "all", "metric": k, "mean": float(v)} for k, v in vals.items()]
+
+
+def oracle_rows(R, runs, methods):
+    """P4-D19 (mô tả, thêm sau run đầu): ngưỡng oracle trên run S của chính fold test để PFA theo task ≤ β, báo động theo alarm()."""
+    rows = []
+    for m, stat in methods.items():
+        for beta in p3.ALPHAS:
+            O = []
+            for s in range(5):
+                a = np.zeros(len(runs), np.int64)
+                for k in range(5):
+                    for ag in p3.AGENTS:
+                        S = [r for r in runs if r["fold"] == k and r["agent"] == ag and r["pop"] == "S"]
+                        thr, _ = metrics.oracle_threshold([(p3.max_stat(stat(s, k, r["traj_id"])), tie_u(s, r["traj_id"])) for r in S],
+                                                          [r["task_name"] for r in S], [False] * len(S), beta)
+                        for r in runs:
+                            if r["fold"] == k and r["agent"] == ag:
+                                a[R.pos[r["traj_id"]]] = alarm(stat(s, k, r["traj_id"]), tie_u(s, r["traj_id"]), thr)
+                O.append((a, np.zeros(len(runs), bool), np.zeros(len(runs), np.int64)))
+            for scope in SCOPES:
+                sm = R.scope(scope)
+                for r_ in (p4_eval.s_rows("oracle", m, scope, beta, O, R, p4_eval.cell(R, sm & (R.pop == "S")), names=("pfa_task",)) +
+                           p4_eval.f_rows("oracle", m, scope, beta, O, R, p4_eval.cell(R, sm & (R.pop == "F+")), names=("detect",))):
+                    r_.update(lo=None, hi=None, boot_dropped=None)  # không CI: ngưỡng phải đặt lại ở mỗi lần rút (như P4-D19)
+                    rows.append(r_)
+    return rows
+
+
+def ceiling_rows(runs, methods):
+    """Mô tả: tỷ lệ run S có max s_k ≥ 100 (chạm trần điểm), thống kê của split mà run là test, trung bình 5 seed."""
+    S = [r for r in runs if r["pop"] == "S"]
+    return [{"section": "ceiling", "method": m, "scope": "all", "metric": "max100_share_S",
+             "mean": float(np.mean([np.mean([max(stat(s, r["fold"], r["traj_id"])) >= 100 for r in S]) for s in range(5)]))}
+            for m, stat in methods.items() if m not in NO_LLM]
+
+
+def saved_rows(R, OUT):
+    """Mô tả: trên run F⁺, tỷ lệ step sau báo động đúng (a ≥ τ), (T − a)/T (0 nếu không phát hiện); tham chiếu: báo động ngay tại τ."""
+    fp = R.pop == "F+"
+    rows = [{"section": "saved", "method": "at_tau", "scope": "all", "alpha": None, "metric": "post_alarm_share",
+             "mean": float(np.mean(((R.T - R.tau) / R.T)[fp]))}]
+    for (m, alpha), O in OUT.items():
+        v = [np.mean(np.where((a > 0) & (a >= R.tau), (R.T - a) / R.T, 0.0)[fp]) for a, _, _ in O]
+        rows.append({"section": "saved", "method": m, "scope": "all", "alpha": alpha, "metric": "post_alarm_share", "mean": float(np.mean(v))})
+    return rows
+
+
+def gamma_check(runs, preds):
+    """Mô tả: quy tắc γ* (plan §4) áp lại cho từng split k chỉ trên run S thuộc fold ∉ {k, k+1} (W của split mà run là test), không dùng pilot."""
+    rows = []
+    for k in range(5):
+        S = [r for r in runs if r["pop"] == "S" and r["fold"] not in (k, (k + 1) % 5)]
+        w = {(s, r["traj_id"]): preds[("M1", s, r["fold"])][r["traj_id"]] for r in S for s in range(5)}
+        allw = np.concatenate([np.asarray(v) for v in w.values()])
+        g = pick_gamma(w, GAMMAS)
+        rows.append({"section": "gamma_check", "outer": k, "gamma": g, "open_share": float((allw >= g).mean()), "n_runs": len(S)})
     return rows
 
 
@@ -237,14 +337,15 @@ def test_rows(R, OUT, gamma):
 
 
 def selfcheck(rows):
-    """M1, B0 tính lại phải khớp E1 của P4 (section metric, phạm vi all, detect và pfa_task), sai lệch ≤ 1e-9."""
+    """M1, B0, M1k tính lại phải khớp E1 của P4 (section metric, phạm vi all, detect và pfa_task), sai lệch ≤ 1e-9."""
     t = p4_eval._table(P4_EVAL)
+    ms = ("M1", "B0", "M1k")
     ref = {(r.method, float(r.alpha), r.metric): float(r.mean) for r in t[(t["section"] == "metric") & (t["scope"] == "all")].itertuples(index=False)
-           if r.method in ("M1", "B0") and r.metric in ("detect", "pfa_task")}
+           if r.method in ms and r.metric in ("detect", "pfa_task")}
     got = {(r["method"], float(r["alpha"]), r["metric"]): r["mean"] for r in rows
-           if r["section"] == "metric" and r["scope"] == "all" and r["method"] in ("M1", "B0") and r["metric"] in ("detect", "pfa_task")}
+           if r["section"] == "metric" and r["scope"] == "all" and r["method"] in ms and r["metric"] in ("detect", "pfa_task")}
     bad = {k: (ref[k], got.get(k)) for k in ref if got.get(k) is None or abs(ref[k] - got[k]) > 1e-9}
-    if bad or len(ref) != 8:
+    if bad or len(ref) != 12:
         raise RuntimeError(f"tự kiểm M1/B0 so với P4 lệch: {bad} (số khóa {len(ref)})")
 
 

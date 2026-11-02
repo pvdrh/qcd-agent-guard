@@ -244,7 +244,7 @@ Phần này chỉ trình bày số và suy luận. Kết luận thắng–thua t
 4. **Nhãn τ** do người gán theo bài gốc CodeTraceBench (κ = 0,73 theo bài gốc; chưa xác minh lại).
 5. **Chi phí:**
    - Tính theo bảng giá DeepSeek ngày 2026-11-02.
-   - Với C_γ, tách hit/miss là mô phỏng từ prompt của L, không phải hóa đơn của một lần chạy hai tầng thật.
+   - Chi phí mỗi run, cho cả L và C_γ, tách hit/miss theo mô hình chi phí (plan §4, `calls_tokens`) trên số token prompt đo được. Đây không phải hóa đơn của từng chính sách gọi. Tổng 8,86 USD ở §1.1 thì dùng số hit/miss thật do API báo.
    - Thời gian một lời gọi (trung vị 0,79 s) đo khi chạy 200 lời gọi đồng thời.
 6. **Mức phát hiện tuyệt đối còn thấp.** Ở α = 0,1, C0,5 bỏ sót 0,548 và báo sớm 0,083 số run F⁺. Ở α = 0,05 các tỷ lệ này là 0,754 và 0,035.
 7. **SWE-agent:** chỉ có 15 run F⁺, và 15/25 cặp (seed, outer) có h = +∞ ở α = 0,05.
