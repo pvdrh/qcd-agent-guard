@@ -1,7 +1,7 @@
 # Báo cáo X6 — learning curve của M1 (amendment 7)
 
 - **Ngày:** 2026-11-02.
-- **Trạng thái:** chờ user duyệt.
+- **Trạng thái:** user duyệt 2026-11-02 (#33).
 - **Căn cứ:**
   - định nghĩa L1–L5 trong `preregistration-part-b-amendment-7.md` (cùng thư mục), chốt ở commit `b236b15` lúc 14:49:48 (#32);
   - plan `plans/2026-11-02-learning-curve.md`.

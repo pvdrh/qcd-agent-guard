@@ -725,6 +725,18 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - X6 có vào bản thảo hay không: quyết sau khi user duyệt báo cáo.
   - Plan P5 (chờ Task 15) và plan arXiv (dừng ở Task 17 bước 3) không đổi.
 
+## #33 — Duyệt báo cáo X6 (learning curve của M1) (2026-11-02)
+
+- **Căn cứ:** báo cáo `docs/2026-11-02-learning-curve/report.md`, đã qua review 3 vòng và một lượt review độc lập bằng subagent context sạch (mục 6 của báo cáo). Ba run: `results/amend7-tune/20261102-162318_seed0`, `results/amend7-final/20261102-162607_seed0`, `results/amend7-eval/20261102-162639_seed0`, cùng `code_dirty: false`. Tự kiểm L3.1 (sai lệch LC100 so với P3 là 0,0) và L4.3 (0 hàng lệch so với E1) đều qua.
+- **Quyết định — user duyệt báo cáo** (2026-11-02).
+  - Câu đọc theo L5 là câu 2: g = 0,008 [−0,005; 0,021] ở α = 0,1.
+  - CI của g không gồm biến thiên giữa 5 lượt rút (báo cáo §5 mục 3).
+  - Báo cáo không kết luận phương pháp nào tốt hơn (CLAUDE.md §4).
+- **Chưa quyết:**
+  - X6 có vào bản thảo hay không. Nếu có, cần plan sửa chương riêng (mục 7.8 và 9.2 của bản Việt).
+  - Có làm amendment 8 (CI gộp biến thiên giữa lượt rút) hay không.
+- **Hệ quả:** plan `plans/2026-11-02-learning-curve.md` xong. Không số nào đã có đổi. Plan P5 (chờ Task 15) và plan arXiv (dừng ở Task 17 bước 3) không đổi.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)
