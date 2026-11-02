@@ -3,3 +3,6 @@ paper/*.pdf
 __pycache__/
 data/processed/
 paper/related-v2/
+
+.env
+graphify-out/
