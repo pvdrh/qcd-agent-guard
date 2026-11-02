@@ -1,0 +1,53 @@
+{
+  "model": "deepseek-flash",
+  "prompt": "v1",
+  "gamma_star": 0.5,
+  "gammas": [
+    0,
+    0.5,
+    1,
+    2,
+    4,
+    8
+  ],
+  "scores": "E:\\paper_ai\\data\\processed\\codetracebench-aa213b8\\llm\\deepseek-flash-v1\\scores.jsonl",
+  "scores_sha256": "f6b627151024ef9b5050a7c4d228a7a590f0d268f7f678335d8ac6b3728fde10",
+  "missing_scores": 352,
+  "refused_steps": 61,
+  "refused_runs": 4,
+  "total_steps": 92886,
+  "p3_run": "results/p3-final/20261022-003359_seed0",
+  "p3_predictions_sha256": "69346217d53d5c1990082dc2fd6090f87f945a3774fdbc589d71a3f22bcbcfa4",
+  "price_usd_per_1m": {
+    "offpeak": [
+      0.003,
+      0.15,
+      0.6
+    ],
+    "peak": [
+      0.006,
+      0.3,
+      1.2
+    ]
+  },
+  "n_runs": 2226,
+  "thresholds_inf": 150,
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "dubey_python": "3.13.10",
+    "dubey_numpy": "2.4.6",
+    "dubey_scipy": "1.17.1",
+    "dubey_commit": "d756e2d509f7e01967aee43b713112ef29eb89ba",
+    "dubey_threads": "OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1"
+  },
+  "code_commit": "c8f769447fc7e7d71220a1c5a6b471ef267698a5",
+  "code_dirty": false,
+  "code_commit_start": "c8f769447fc7e7d71220a1c5a6b471ef267698a5",
+  "code_dirty_start": false,
+  "started_at": "2026-11-03T00:51:31",
+  "finished_at": "2026-11-03T00:52:45"
+}
