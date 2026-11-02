@@ -705,6 +705,26 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - Không số RQ4 nào đổi.
   - Plugin vẫn cài ở scope `user`. Gỡ hay tắt plugin là việc của user. Lệnh `disable` giữ log; `uninstall` xóa log.
 
+## #32 — Learning curve của M1 (X6), amendment 7 (2026-11-02)
+
+- **Căn cứ:** sau khi thấy mọi kết quả (RQ1–RQ4, X1–X5), user hỏi liệu ít dữ liệu train có phải lý do M1 không phân biệt được với B0 (2026-11-02).
+- **Quyết định (user duyệt plan, chọn thực thi Native):** làm phân tích khám phá X6, theo amendment 7.
+  - Train M1 trên 25/50/75/100% số task của mỗi fold train.
+  - Tune lại ở mỗi tỷ lệ; 5 lượt rút ghép với 5 seed.
+  - Fold hiệu chỉnh và fold test luôn đầy đủ.
+  - Câu đọc theo g = detect(LC100) − detect(LC50), α = 0,1, viết trước khi chạy (L5).
+- **Phương án đã cân nhắc** (plan `plans/2026-11-02-learning-curve.md` A3):
+  - giữ cấu hình P3 cho mọi tỷ lệ: không chọn, vì làm đường cong dốc giả;
+  - một lượt rút: không chọn, vì bỏ qua biến thiên do lấy mẫu;
+  - thêm tỷ lệ 10%: không chọn, vì tune dễ bất định;
+  - đánh giá trên fold validation: không chọn.
+- **Thủ tục:** thay đổi thủ tục đánh giá nên viết thành amendment 7 (Phần B §10): `docs/2026-11-02-learning-curve/preregistration-part-b-amendment-7.md`, chốt 2026-11-02.
+- **Hệ quả:**
+  - Thêm `qcd/amend7.py` và `tests/test_amend7.py`; không sửa file nào có sẵn trong `qcd/`, không đụng code P5 (#27, #29).
+  - Không số nào đã có đổi.
+  - X6 có vào bản thảo hay không: quyết sau khi user duyệt báo cáo.
+  - Plan P5 (chờ Task 15) và plan arXiv (dừng ở Task 17 bước 3) không đổi.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)

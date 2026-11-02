@@ -1,6 +1,6 @@
 # Pre-registration — Phần B, bổ sung 7 (amendment 7): learning curve của M1 (X6)
 
-- **Trạng thái:** NHÁP 2026-11-02, chờ user duyệt cùng plan `plans/2026-11-02-learning-curve.md`. Chốt bằng một commit riêng trước khi chạy bất kỳ lệnh nào của `qcd/amend7.py` trên dữ liệu thật.
+- **Trạng thái:** ĐÃ CHỐT 2026-11-02 (user duyệt cùng plan `plans/2026-11-02-learning-curve.md`, #32). Chốt bằng commit riêng, trước khi viết hay chạy `qcd/amend7.py`.
 - **Bổ sung cho:** Phần B bản chốt `docs/2026-10-21-p2-design/preregistration-part-b.md` (commit `36dbd4c`) và amendment 1–6. Các file đó giữ nguyên.
 - **Thời điểm:** viết sau mọi kết quả đã có:
   - E1 và E2 trên fold test (`results/p4-eval/20261022-201757_seed0`);
