@@ -76,7 +76,7 @@ def out_path(model):
     return PROCESSED / "llm" / f"{model}-{PROMPT_VERSION}" / "scores.jsonl"
 
 
-async def call(session, key, model, messages, tries=6):
+async def call(session, key, model, messages, tries=12):
     body = {"model": model, "messages": messages, "temperature": 0, "max_tokens": 8, "thinking": {"type": "disabled"}}
     for i in range(tries):
         try:
