@@ -76,13 +76,15 @@ def svg(pts, m1, b0, gstar):
             o.append(f'<line x1="{sx(c)}" y1="{sy(lo)}" x2="{sx(c)}" y2="{sy(hi)}" stroke="{ACCENT}" stroke-width="1.5"/>')
             r = 6 if g == gstar else 4
             o.append(f'<circle cx="{sx(c)}" cy="{sy(mean)}" r="{r}" fill="{ACCENT}" stroke="#ffffff" stroke-width="2"/>')
-            lab = "L (γ = 0)" if g == 0 else (f"γ* = {g:g}" if g == gstar else f"γ = {g:g}")
-            bold = ' font-weight="700"' if g == gstar else ""
-            o.append(f'<text x="{sx(c) + 7}" y="{sy(hi) - 4}" fill="#000000"{bold}>{lab}</text>')
+            # các γ khác nằm sát nhau → chỉ ghi nhãn L và γ*; thứ tự còn lại nêu trong chú thích hình
+            if g == 0:
+                o.append(f'<text x="{sx(c)}" y="{sy(lo) + 14}" fill="#000000" text-anchor="middle">L (γ = 0)</text>')
+            elif g == gstar:
+                o.append(f'<text x="{sx(c) + 9}" y="{sy(mean) + 4}" fill="#000000" font-weight="700">γ* = {g:g}</text>')
         mm, ml, mh = m1[a]
         o.append(f'<line x1="{sx(0)}" y1="{sy(ml)}" x2="{sx(0)}" y2="{sy(mh)}" stroke="#000000" stroke-width="1.5"/>')
         o.append(f'<rect x="{sx(0) - 4}" y="{sy(mm) - 4}" width="8" height="8" fill="#000000" stroke="#ffffff" stroke-width="2"/>')
-        o.append(f'<text x="{sx(0) + 7}" y="{sy(mm) + 14}" fill="#000000">M1</text>')
+        o.append(f'<text x="{sx(0)}" y="{sy(mh) - 6}" fill="#000000" text-anchor="middle">M1</text>')
     o.append(f'<text x="14" y="{TOP + H / 2}" fill="{MUTED}" text-anchor="middle" transform="rotate(-90 14 {TOP + H / 2})">Detection rate (F⁺)</text>')
     o.append("</svg>")
     return "\n".join(o) + "\n"

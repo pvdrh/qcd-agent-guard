@@ -1,0 +1,98 @@
+<svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig-g-title fig-g-desc" font-family="Arial, Helvetica, sans-serif" font-size="11">
+<title id="fig-g-title">Cost–detection trade-off of the gated monitor</title>
+<desc id="fig-g-desc">Detection rate on failed runs (mean over 5 seeds, 95% CI) against the mean number of LLM calls per successful run, for gate levels gamma in {0, 0.5, 1, 2, 4, 8}, at alpha = 0.1 (left) and 0.05 (right). The square at zero calls is M1; the dashed line is B0; gamma = 0 is the LLM-only monitor L.</desc>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="60" y="24" font-weight="700">α = 0.1</text>
+<line x1="60" y1="240.0" x2="320" y2="240.0" stroke="#000000" stroke-opacity="0.08"/>
+<text x="54" y="244.0" fill="#555555" text-anchor="end">0.10</text>
+<line x1="60" y1="211.4" x2="320" y2="211.4" stroke="#000000" stroke-opacity="0.08"/>
+<text x="54" y="215.4" fill="#555555" text-anchor="end">0.15</text>
+<line x1="60" y1="182.9" x2="320" y2="182.9" stroke="#000000" stroke-opacity="0.08"/>
+<text x="54" y="186.9" fill="#555555" text-anchor="end">0.20</text>
+<line x1="60" y1="154.3" x2="320" y2="154.3" stroke="#000000" stroke-opacity="0.08"/>
+<text x="54" y="158.3" fill="#555555" text-anchor="end">0.25</text>
+<line x1="60" y1="125.7" x2="320" y2="125.7" stroke="#000000" stroke-opacity="0.08"/>
+<text x="54" y="129.7" fill="#555555" text-anchor="end">0.30</text>
+<line x1="60" y1="97.1" x2="320" y2="97.1" stroke="#000000" stroke-opacity="0.08"/>
+<text x="54" y="101.1" fill="#555555" text-anchor="end">0.35</text>
+<line x1="60" y1="68.6" x2="320" y2="68.6" stroke="#000000" stroke-opacity="0.08"/>
+<text x="54" y="72.6" fill="#555555" text-anchor="end">0.40</text>
+<line x1="60" y1="40.0" x2="320" y2="40.0" stroke="#000000" stroke-opacity="0.08"/>
+<text x="54" y="44.0" fill="#555555" text-anchor="end">0.45</text>
+<line x1="60" y1="240" x2="320" y2="240" stroke="#bdbdbd"/>
+<text x="70.0" y="254" fill="#555555" text-anchor="middle">0</text>
+<text x="106.8" y="254" fill="#555555" text-anchor="middle">5</text>
+<text x="143.6" y="254" fill="#555555" text-anchor="middle">10</text>
+<text x="180.4" y="254" fill="#555555" text-anchor="middle">15</text>
+<text x="217.2" y="254" fill="#555555" text-anchor="middle">20</text>
+<text x="254.0" y="254" fill="#555555" text-anchor="middle">25</text>
+<text x="290.8" y="254" fill="#555555" text-anchor="middle">30</text>
+<text x="190.0" y="274" fill="#555555" text-anchor="middle">LLM calls per successful run</text>
+<line x1="60" y1="156.9" x2="320" y2="156.9" stroke="#555555" stroke-width="1.5" stroke-dasharray="5,4"/>
+<text x="324" y="160.9" fill="#555555">B0</text>
+<polyline fill="none" stroke="#b2182b" stroke-width="2" points="82.9,106.3 96.3,102.9 108.3,94.8 118.2,87.0 126.4,86.0 286.5,110.0"/>
+<line x1="82.9" y1="128.2" x2="82.9" y2="85.1" stroke="#b2182b" stroke-width="1.5"/>
+<circle cx="82.9" cy="106.3" r="4" fill="#b2182b" stroke="#ffffff" stroke-width="2"/>
+<line x1="96.3" y1="123.4" x2="96.3" y2="83.1" stroke="#b2182b" stroke-width="1.5"/>
+<circle cx="96.3" cy="102.9" r="4" fill="#b2182b" stroke="#ffffff" stroke-width="2"/>
+<line x1="108.3" y1="114.5" x2="108.3" y2="75.4" stroke="#b2182b" stroke-width="1.5"/>
+<circle cx="108.3" cy="94.8" r="4" fill="#b2182b" stroke="#ffffff" stroke-width="2"/>
+<line x1="118.2" y1="106.5" x2="118.2" y2="68.1" stroke="#b2182b" stroke-width="1.5"/>
+<circle cx="118.2" cy="87.0" r="4" fill="#b2182b" stroke="#ffffff" stroke-width="2"/>
+<line x1="126.4" y1="105.6" x2="126.4" y2="66.6" stroke="#b2182b" stroke-width="1.5"/>
+<circle cx="126.4" cy="86.0" r="6" fill="#b2182b" stroke="#ffffff" stroke-width="2"/>
+<text x="135.4" y="90.0" fill="#000000" font-weight="700">γ* = 0.5</text>
+<line x1="286.5" y1="128.7" x2="286.5" y2="91.7" stroke="#b2182b" stroke-width="1.5"/>
+<circle cx="286.5" cy="110.0" r="4" fill="#b2182b" stroke="#ffffff" stroke-width="2"/>
+<text x="286.5" y="142.7" fill="#000000" text-anchor="middle">L (γ = 0)</text>
+<line x1="70.0" y1="160.9" x2="70.0" y2="118.8" stroke="#000000" stroke-width="1.5"/>
+<rect x="66.0" y="135.6" width="8" height="8" fill="#000000" stroke="#ffffff" stroke-width="2"/>
+<text x="70.0" y="112.8" fill="#000000" text-anchor="middle">M1</text>
+<text x="390" y="24" font-weight="700">α = 0.05</text>
+<line x1="390" y1="240.0" x2="650" y2="240.0" stroke="#000000" stroke-opacity="0.08"/>
+<text x="384" y="244.0" fill="#555555" text-anchor="end">0.10</text>
+<line x1="390" y1="211.4" x2="650" y2="211.4" stroke="#000000" stroke-opacity="0.08"/>
+<text x="384" y="215.4" fill="#555555" text-anchor="end">0.15</text>
+<line x1="390" y1="182.9" x2="650" y2="182.9" stroke="#000000" stroke-opacity="0.08"/>
+<text x="384" y="186.9" fill="#555555" text-anchor="end">0.20</text>
+<line x1="390" y1="154.3" x2="650" y2="154.3" stroke="#000000" stroke-opacity="0.08"/>
+<text x="384" y="158.3" fill="#555555" text-anchor="end">0.25</text>
+<line x1="390" y1="125.7" x2="650" y2="125.7" stroke="#000000" stroke-opacity="0.08"/>
+<text x="384" y="129.7" fill="#555555" text-anchor="end">0.30</text>
+<line x1="390" y1="97.1" x2="650" y2="97.1" stroke="#000000" stroke-opacity="0.08"/>
+<text x="384" y="101.1" fill="#555555" text-anchor="end">0.35</text>
+<line x1="390" y1="68.6" x2="650" y2="68.6" stroke="#000000" stroke-opacity="0.08"/>
+<text x="384" y="72.6" fill="#555555" text-anchor="end">0.40</text>
+<line x1="390" y1="40.0" x2="650" y2="40.0" stroke="#000000" stroke-opacity="0.08"/>
+<text x="384" y="44.0" fill="#555555" text-anchor="end">0.45</text>
+<line x1="390" y1="240" x2="650" y2="240" stroke="#bdbdbd"/>
+<text x="400.0" y="254" fill="#555555" text-anchor="middle">0</text>
+<text x="436.8" y="254" fill="#555555" text-anchor="middle">5</text>
+<text x="473.6" y="254" fill="#555555" text-anchor="middle">10</text>
+<text x="510.4" y="254" fill="#555555" text-anchor="middle">15</text>
+<text x="547.2" y="254" fill="#555555" text-anchor="middle">20</text>
+<text x="584.0" y="254" fill="#555555" text-anchor="middle">25</text>
+<text x="620.8" y="254" fill="#555555" text-anchor="middle">30</text>
+<text x="520.0" y="274" fill="#555555" text-anchor="middle">LLM calls per successful run</text>
+<line x1="390" y1="199.5" x2="650" y2="199.5" stroke="#555555" stroke-width="1.5" stroke-dasharray="5,4"/>
+<text x="654" y="203.5" fill="#555555">B0</text>
+<polyline fill="none" stroke="#b2182b" stroke-width="2" points="418.2,170.1 432.8,178.5 445.6,178.1 455.5,170.5 464.2,176.2 622.2,217.3"/>
+<line x1="418.2" y1="187.7" x2="418.2" y2="152.8" stroke="#b2182b" stroke-width="1.5"/>
+<circle cx="418.2" cy="170.1" r="4" fill="#b2182b" stroke="#ffffff" stroke-width="2"/>
+<line x1="432.8" y1="193.9" x2="432.8" y2="163.0" stroke="#b2182b" stroke-width="1.5"/>
+<circle cx="432.8" cy="178.5" r="4" fill="#b2182b" stroke="#ffffff" stroke-width="2"/>
+<line x1="445.6" y1="193.2" x2="445.6" y2="162.5" stroke="#b2182b" stroke-width="1.5"/>
+<circle cx="445.6" cy="178.1" r="4" fill="#b2182b" stroke="#ffffff" stroke-width="2"/>
+<line x1="455.5" y1="186.2" x2="455.5" y2="154.6" stroke="#b2182b" stroke-width="1.5"/>
+<circle cx="455.5" cy="170.5" r="4" fill="#b2182b" stroke="#ffffff" stroke-width="2"/>
+<line x1="464.2" y1="190.0" x2="464.2" y2="162.4" stroke="#b2182b" stroke-width="1.5"/>
+<circle cx="464.2" cy="176.2" r="6" fill="#b2182b" stroke="#ffffff" stroke-width="2"/>
+<text x="473.2" y="180.2" fill="#000000" font-weight="700">γ* = 0.5</text>
+<line x1="622.2" y1="226.4" x2="622.2" y2="208.2" stroke="#b2182b" stroke-width="1.5"/>
+<circle cx="622.2" cy="217.3" r="4" fill="#b2182b" stroke="#ffffff" stroke-width="2"/>
+<text x="622.2" y="240.4" fill="#000000" text-anchor="middle">L (γ = 0)</text>
+<line x1="400.0" y1="206.9" x2="400.0" y2="168.8" stroke="#000000" stroke-width="1.5"/>
+<rect x="396.0" y="183.9" width="8" height="8" fill="#000000" stroke="#ffffff" stroke-width="2"/>
+<text x="400.0" y="162.8" fill="#000000" text-anchor="middle">M1</text>
+<text x="14" y="140.0" fill="#555555" text-anchor="middle" transform="rotate(-90 14 140.0)">Detection rate (F⁺)</text>
+</svg>

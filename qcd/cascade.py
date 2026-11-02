@@ -166,6 +166,7 @@ def evaluate(model, gamma):
     rows += cost_rows(COST, model)
     rows += profile_rows(runs, P, raw)
     rows += test_rows(R, OUT, gamma)
+    rows += threshold_rows(TH)  # mô tả, thêm 2026-11-03 sau run 20261103-005244 (metric không đổi)
     selfcheck(rows)
     params = {"model": model, "prompt": PROMPT_VERSION, "gamma_star": gamma, "gammas": GAMMAS, "scores": str(out_path(model)),
               "scores_sha256": p3.sha256(out_path(model)), "missing_scores": missing, "refused_steps": refused, "refused_runs": refused_runs, "total_steps": total, "p3_run": P3_RUN,
@@ -174,6 +175,17 @@ def evaluate(model, gamma):
     res = p3.write_run("cascade-eval", rows, params, started, p3.ROOT / "results", extra=["qcd/cascade.py", "qcd/llm_monitor.py"])
     print("→", res)
     return res
+
+
+def threshold_rows(TH):
+    """TH[(m, s, k, scaffold, α)] = ((h, u), n, lý do) → hàng mô tả theo (m, α, scaffold | all): số ô, ô h = +∞, ô h = 100 (trần điểm LLM)."""
+    agg = defaultdict(lambda: [0, 0, 0])
+    for (m, _, _, ag, alpha), ((h, _), _, _) in TH.items():
+        for sc in (ag, "all"):
+            a = agg[(m, alpha, sc)]
+            a[0], a[1], a[2] = a[0] + 1, a[1] + (h == float("inf")), a[2] + (h == 100)
+    return [{"section": "threshold", "method": m, "alpha": alpha, "scope": sc, "n_cells": a[0], "n_inf": a[1], "n_at_100": a[2]}
+            for (m, alpha, sc), a in sorted(agg.items())]
 
 
 def cost_rows(COST, model):

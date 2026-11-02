@@ -33,3 +33,13 @@ def test_series_counts_refused_apart_from_missing_and_carries_score():
     raw = {1: {"score": 20, "usage": u}, 2: {"score": None, "usage": u}, 4: {"score": None, "refused": True, "usage": None}}
     p, prompt, out, missing, refused = series(raw, 4)
     assert p == [20, 20, 20, 20] and missing == 2 and refused == 1 and prompt == [10, 0, 0, 0]
+
+
+def test_threshold_rows_count_infinite_and_ceiling_cells():
+    from qcd.cascade import threshold_rows
+    inf = float("inf")
+    TH = {("L", 0, 0, "A", 0.1): ((100.0, 0.3), 30, ""), ("L", 0, 1, "A", 0.1): ((inf, inf), 15, "few"),
+          ("L", 0, 0, "B", 0.1): ((70.0, 0.5), 40, "")}
+    r = {x["scope"]: x for x in threshold_rows(TH)}
+    assert (r["all"]["n_cells"], r["all"]["n_inf"], r["all"]["n_at_100"]) == (3, 1, 1)
+    assert (r["A"]["n_cells"], r["A"]["n_inf"], r["A"]["n_at_100"]) == (2, 1, 1) and r["B"]["n_at_100"] == 0
