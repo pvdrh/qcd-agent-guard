@@ -1,0 +1,34 @@
+{
+  "model": "deepseek-flash",
+  "prompt": "v1",
+  "cap": 0.25,
+  "gammas": [
+    0,
+    0.5,
+    1,
+    2,
+    4,
+    8
+  ],
+  "pilot": "E:\\paper_ai\\data\\processed\\codetracebench-aa213b8\\llm\\pilot_ids.txt",
+  "gamma_star": 0.5,
+  "p3_run": "results/p3-final/20261022-003359_seed0",
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "dubey_python": "3.13.10",
+    "dubey_numpy": "2.4.6",
+    "dubey_scipy": "1.17.1",
+    "dubey_commit": "d756e2d509f7e01967aee43b713112ef29eb89ba",
+    "dubey_threads": "OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1"
+  },
+  "code_commit": "38307002a039b13f78bf4ffe4c8fb9bd64862dc3",
+  "code_dirty": false,
+  "code_commit_start": "38307002a039b13f78bf4ffe4c8fb9bd64862dc3",
+  "code_dirty_start": false,
+  "started_at": "2026-11-03T00:04:39",
+  "finished_at": "2026-11-03T00:04:43"
+}
