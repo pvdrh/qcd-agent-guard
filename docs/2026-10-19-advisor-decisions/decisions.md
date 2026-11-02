@@ -752,6 +752,32 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 - **Giới hạn ghi trước:** fold test của CodeTraceBench đã bị mở ở P4, nên phần so với M1/B0–B4 không còn là đánh giá mù hoàn toàn. LLM không được train và prompt không chỉnh trên dữ liệu đánh giá, nên rò rỉ chỉ qua lựa chọn thiết kế (cổng, biến thể), các lựa chọn này chốt trong plan trước khi chạy đầy đủ.
 - **Hệ quả:** plan mới `plans/2026-11-03-llm-cascade.md`. CLAUDE.md §0 sẽ cập nhật khi có kết quả.
 
+## #35 — Kết quả bộ giám sát hai tầng; các lựa chọn Claude làm khi thực thi (2026-11-03)
+
+- **Run:**
+  - Chọn γ\*: `results/cascade-gamma/20261103-000441_seed0`.
+  - Đánh giá chính: `results/cascade-eval/20261103-010859_seed0` (commit `5dcb08f`, `code_dirty: false`).
+  - Run đầu `…/20261103-005244_seed0` có metric trùng hoàn toàn với run chính.
+- **Báo cáo:** `docs/2026-11-03-llm-cascade/report.md` (chờ user duyệt).
+- **Lựa chọn theo ủy quyền #34**, đều ghi trong plan trước khi chạy đánh giá, trừ mục cuối:
+  - Họ kiểm định dùng p hai phía cho cả 5 so sánh (bản đầu của plan ghi một phía cho 4 so sánh).
+  - Step bị bộ lọc nội dung DeepSeek từ chối: step đó và mọi step sau của run mang điểm gần nhất, đếm riêng, không tính vào trần 0,5%.
+  - Họ kiểm định chỉ so với B0. Lý do: B1–B4 đều thấp hơn B0 ở P4. Điều này khác với cụm "B0–B4" ghi ở #34.
+  - Sau run đầu: thêm hàng mô tả ngưỡng (ô h = +∞, ô h = 100) rồi chạy lại để có run sạch. Metric không đổi. Phần cơ chế "trần điểm" trong báo cáo là suy luận hậu nghiệm.
+- **Kết quả chính** (α = 0,1, họ chính, p Holm):
+  - Phát hiện: L 0,327; C0,5 0,370; M1 0,276; B0 0,245.
+  - Cả 5 so sánh có p Holm ≤ 0,013.
+  - Ở α = 0,05 (mô tả): L thấp hơn M1; C0,5 − M1 = 0,021 [−0,013; 0,053].
+- **Chi phí DeepSeek:** 8,86 USD (token đo × giá thấp điểm), dưới trần 30 USD.
+- **Chờ user:**
+  - duyệt báo cáo;
+  - chọn tạp chí (Q5);
+  - tra các citation đánh dấu `[CITE: …]`/NOT-IN-BIB;
+  - quyết có công bố code và điểm theo step (`{{ARTIFACT_URL}}`) hay không — việc công bố ra ngoài cần user cho phép.
+- **Hệ quả:**
+  - Bản thảo tiếng Anh `manuscript/en/` có đủ mục 0–10 và phụ lục A.
+  - Bản Việt cũ (`manuscript/vi/`, hướng M1) không sửa.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)
