@@ -1,0 +1,556 @@
+{
+  "fracs": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "draws": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "configs": [
+    {
+      "num_leaves": 31,
+      "learning_rate": 0.1,
+      "n_estimators": 100,
+      "min_child_samples": 20,
+      "feature_fraction": 1.0,
+      "bagging_fraction": 1.0,
+      "lambda_l2": 0,
+      "delta": 0,
+      "c": Infinity
+    },
+    {
+      "num_leaves": 31,
+      "learning_rate": 0.03,
+      "n_estimators": 600,
+      "min_child_samples": 50,
+      "feature_fraction": 1.0,
+      "bagging_fraction": 1.0,
+      "lambda_l2": 0,
+      "delta": 1,
+      "c": Infinity
+    },
+    {
+      "num_leaves": 31,
+      "learning_rate": 0.1,
+      "n_estimators": 100,
+      "min_child_samples": 100,
+      "feature_fraction": 1.0,
+      "bagging_fraction": 1.0,
+      "lambda_l2": 1,
+      "delta": 0.5,
+      "c": 3
+    },
+    {
+      "num_leaves": 7,
+      "learning_rate": 0.03,
+      "n_estimators": 300,
+      "min_child_samples": 50,
+      "feature_fraction": 1.0,
+      "bagging_fraction": 0.7,
+      "lambda_l2": 1,
+      "delta": 0,
+      "c": Infinity
+    },
+    {
+      "num_leaves": 15,
+      "learning_rate": 0.1,
+      "n_estimators": 100,
+      "min_child_samples": 100,
+      "feature_fraction": 0.7,
+      "bagging_fraction": 1.0,
+      "lambda_l2": 10,
+      "delta": 0.5,
+      "c": Infinity
+    },
+    {
+      "num_leaves": 63,
+      "learning_rate": 0.03,
+      "n_estimators": 300,
+      "min_child_samples": 50,
+      "feature_fraction": 0.7,
+      "bagging_fraction": 0.7,
+      "lambda_l2": 10,
+      "delta": 0,
+      "c": Infinity
+    },
+    {
+      "num_leaves": 63,
+      "learning_rate": 0.03,
+      "n_estimators": 100,
+      "min_child_samples": 50,
+      "feature_fraction": 0.7,
+      "bagging_fraction": 1.0,
+      "lambda_l2": 0,
+      "delta": 0.5,
+      "c": Infinity
+    },
+    {
+      "num_leaves": 31,
+      "learning_rate": 0.1,
+      "n_estimators": 100,
+      "min_child_samples": 50,
+      "feature_fraction": 0.7,
+      "bagging_fraction": 0.7,
+      "lambda_l2": 1,
+      "delta": 0,
+      "c": 3
+    },
+    {
+      "num_leaves": 15,
+      "learning_rate": 0.1,
+      "n_estimators": 600,
+      "min_child_samples": 50,
+      "feature_fraction": 1.0,
+      "bagging_fraction": 0.7,
+      "lambda_l2": 0,
+      "delta": 0,
+      "c": 3
+    },
+    {
+      "num_leaves": 63,
+      "learning_rate": 0.03,
+      "n_estimators": 100,
+      "min_child_samples": 20,
+      "feature_fraction": 0.7,
+      "bagging_fraction": 0.7,
+      "lambda_l2": 10,
+      "delta": 1,
+      "c": Infinity
+    },
+    {
+      "num_leaves": 31,
+      "learning_rate": 0.03,
+      "n_estimators": 300,
+      "min_child_samples": 50,
+      "feature_fraction": 1.0,
+      "bagging_fraction": 0.7,
+      "lambda_l2": 10,
+      "delta": 1,
+      "c": Infinity
+    },
+    {
+      "num_leaves": 63,
+      "learning_rate": 0.1,
+      "n_estimators": 300,
+      "min_child_samples": 20,
+      "feature_fraction": 0.7,
+      "bagging_fraction": 1.0,
+      "lambda_l2": 1,
+      "delta": 1,
+      "c": 3
+    },
+    {
+      "num_leaves": 15,
+      "learning_rate": 0.03,
+      "n_estimators": 600,
+      "min_child_samples": 20,
+      "feature_fraction": 1.0,
+      "bagging_fraction": 1.0,
+      "lambda_l2": 1,
+      "delta": 0,
+      "c": Infinity
+    },
+    {
+      "num_leaves": 63,
+      "learning_rate": 0.03,
+      "n_estimators": 300,
+      "min_child_samples": 20,
+      "feature_fraction": 0.7,
+      "bagging_fraction": 1.0,
+      "lambda_l2": 10,
+      "delta": 0,
+      "c": Infinity
+    },
+    {
+      "num_leaves": 7,
+      "learning_rate": 0.1,
+      "n_estimators": 600,
+      "min_child_samples": 20,
+      "feature_fraction": 1.0,
+      "bagging_fraction": 1.0,
+      "lambda_l2": 1,
+      "delta": 0,
+      "c": 3
+    },
+    {
+      "num_leaves": 15,
+      "learning_rate": 0.1,
+      "n_estimators": 300,
+      "min_child_samples": 100,
+      "feature_fraction": 0.7,
+      "bagging_fraction": 0.7,
+      "lambda_l2": 0,
+      "delta": 1,
+      "c": 3
+    },
+    {
+      "num_leaves": 7,
+      "learning_rate": 0.1,
+      "n_estimators": 600,
+      "min_child_samples": 20,
+      "feature_fraction": 1.0,
+      "bagging_fraction": 1.0,
+      "lambda_l2": 1,
+      "delta": 1,
+      "c": 3
+    },
+    {
+      "num_leaves": 7,
+      "learning_rate": 0.1,
+      "n_estimators": 100,
+      "min_child_samples": 50,
+      "feature_fraction": 1.0,
+      "bagging_fraction": 1.0,
+      "lambda_l2": 0,
+      "delta": 0.5,
+      "c": 3
+    },
+    {
+      "num_leaves": 63,
+      "learning_rate": 0.1,
+      "n_estimators": 600,
+      "min_child_samples": 50,
+      "feature_fraction": 0.7,
+      "bagging_fraction": 1.0,
+      "lambda_l2": 1,
+      "delta": 0.5,
+      "c": 3
+    },
+    {
+      "num_leaves": 15,
+      "learning_rate": 0.1,
+      "n_estimators": 100,
+      "min_child_samples": 50,
+      "feature_fraction": 1.0,
+      "bagging_fraction": 0.7,
+      "lambda_l2": 0,
+      "delta": 0,
+      "c": 3
+    },
+    {
+      "num_leaves": 63,
+      "learning_rate": 0.03,
+      "n_estimators": 600,
+      "min_child_samples": 20,
+      "feature_fraction": 1.0,
+      "bagging_fraction": 0.7,
+      "lambda_l2": 1,
+      "delta": 0,
+      "c": Infinity
+    },
+    {
+      "num_leaves": 63,
+      "learning_rate": 0.1,
+      "n_estimators": 300,
+      "min_child_samples": 100,
+      "feature_fraction": 0.7,
+      "bagging_fraction": 1.0,
+      "lambda_l2": 10,
+      "delta": 1,
+      "c": Infinity
+    },
+    {
+      "num_leaves": 7,
+      "learning_rate": 0.1,
+      "n_estimators": 600,
+      "min_child_samples": 50,
+      "feature_fraction": 1.0,
+      "bagging_fraction": 0.7,
+      "lambda_l2": 10,
+      "delta": 0.5,
+      "c": Infinity
+    },
+    {
+      "num_leaves": 15,
+      "learning_rate": 0.1,
+      "n_estimators": 600,
+      "min_child_samples": 100,
+      "feature_fraction": 0.7,
+      "bagging_fraction": 1.0,
+      "lambda_l2": 0,
+      "delta": 0.5,
+      "c": 3
+    },
+    {
+      "num_leaves": 7,
+      "learning_rate": 0.1,
+      "n_estimators": 100,
+      "min_child_samples": 100,
+      "feature_fraction": 0.7,
+      "bagging_fraction": 0.7,
+      "lambda_l2": 10,
+      "delta": 1,
+      "c": Infinity
+    },
+    {
+      "num_leaves": 7,
+      "learning_rate": 0.03,
+      "n_estimators": 600,
+      "min_child_samples": 100,
+      "feature_fraction": 0.7,
+      "bagging_fraction": 1.0,
+      "lambda_l2": 1,
+      "delta": 1,
+      "c": 3
+    },
+    {
+      "num_leaves": 31,
+      "learning_rate": 0.03,
+      "n_estimators": 100,
+      "min_child_samples": 50,
+      "feature_fraction": 1.0,
+      "bagging_fraction": 0.7,
+      "lambda_l2": 0,
+      "delta": 1,
+      "c": 3
+    },
+    {
+      "num_leaves": 31,
+      "learning_rate": 0.1,
+      "n_estimators": 600,
+      "min_child_samples": 100,
+      "feature_fraction": 1.0,
+      "bagging_fraction": 0.7,
+      "lambda_l2": 10,
+      "delta": 1,
+      "c": 3
+    },
+    {
+      "num_leaves": 63,
+      "learning_rate": 0.1,
+      "n_estimators": 100,
+      "min_child_samples": 20,
+      "feature_fraction": 1.0,
+      "bagging_fraction": 0.7,
+      "lambda_l2": 10,
+      "delta": 0.5,
+      "c": 3
+    },
+    {
+      "num_leaves": 7,
+      "learning_rate": 0.1,
+      "n_estimators": 100,
+      "min_child_samples": 100,
+      "feature_fraction": 0.7,
+      "bagging_fraction": 1.0,
+      "lambda_l2": 10,
+      "delta": 0.5,
+      "c": 3
+    }
+  ],
+  "selected": {
+    "LC25:0": {
+      "0": 11,
+      "1": 0,
+      "2": 29,
+      "3": 19,
+      "4": 5
+    },
+    "LC25:1": {
+      "0": 14,
+      "1": 16,
+      "2": 5,
+      "3": 19,
+      "4": 27
+    },
+    "LC25:2": {
+      "0": 28,
+      "1": 25,
+      "2": 5,
+      "3": 4,
+      "4": 19
+    },
+    "LC25:3": {
+      "0": 18,
+      "1": 14,
+      "2": 8,
+      "3": 8,
+      "4": 4
+    },
+    "LC25:4": {
+      "0": 14,
+      "1": 15,
+      "2": 11,
+      "3": 3,
+      "4": 2
+    },
+    "LC50:0": {
+      "0": 14,
+      "1": 19,
+      "2": 5,
+      "3": 3,
+      "4": 13
+    },
+    "LC50:1": {
+      "0": 7,
+      "1": 12,
+      "2": 0,
+      "3": 19,
+      "4": 14
+    },
+    "LC50:2": {
+      "0": 12,
+      "1": 4,
+      "2": 0,
+      "3": 0,
+      "4": 7
+    },
+    "LC50:3": {
+      "0": 12,
+      "1": 5,
+      "2": 3,
+      "3": 5,
+      "4": 1
+    },
+    "LC50:4": {
+      "0": 8,
+      "1": 27,
+      "2": 13,
+      "3": 13,
+      "4": 3
+    },
+    "LC75:0": {
+      "0": 6,
+      "1": 5,
+      "2": 19,
+      "3": 12,
+      "4": 20
+    },
+    "LC75:1": {
+      "0": 13,
+      "1": 5,
+      "2": 14,
+      "3": 3,
+      "4": 3
+    },
+    "LC75:2": {
+      "0": 29,
+      "1": 17,
+      "2": 3,
+      "3": 19,
+      "4": 12
+    },
+    "LC75:3": {
+      "0": 19,
+      "1": 8,
+      "2": 5,
+      "3": 19,
+      "4": 7
+    },
+    "LC75:4": {
+      "0": 8,
+      "1": 13,
+      "2": 14,
+      "3": 7,
+      "4": 3
+    }
+  },
+  "n_runs": {
+    "LC25:0": {
+      "S": 349,
+      "F+": 292
+    },
+    "LC25:1": {
+      "S": 279,
+      "F+": 194
+    },
+    "LC25:2": {
+      "S": 278,
+      "F+": 204
+    },
+    "LC25:3": {
+      "S": 323,
+      "F+": 227
+    },
+    "LC25:4": {
+      "S": 282,
+      "F+": 256
+    },
+    "LC50:0": {
+      "S": 641,
+      "F+": 548
+    },
+    "LC50:1": {
+      "S": 603,
+      "F+": 476
+    },
+    "LC50:2": {
+      "S": 602,
+      "F+": 480
+    },
+    "LC50:3": {
+      "S": 611,
+      "F+": 477
+    },
+    "LC50:4": {
+      "S": 592,
+      "F+": 474
+    },
+    "LC75:0": {
+      "S": 942,
+      "F+": 749
+    },
+    "LC75:1": {
+      "S": 929,
+      "F+": 758
+    },
+    "LC75:2": {
+      "S": 911,
+      "F+": 733
+    },
+    "LC75:3": {
+      "S": 911,
+      "F+": 722
+    },
+    "LC75:4": {
+      "S": 893,
+      "F+": 746
+    }
+  },
+  "seconds": {
+    "LC25:0": 185.2,
+    "LC25:1": 163.7,
+    "LC25:2": 157.8,
+    "LC25:3": 166.4,
+    "LC25:4": 169.1,
+    "LC50:0": 250.1,
+    "LC50:1": 234.2,
+    "LC50:2": 238.5,
+    "LC50:3": 235.2,
+    "LC50:4": 227.8,
+    "LC75:0": 297.1,
+    "LC75:1": 299.4,
+    "LC75:2": 285.6,
+    "LC75:3": 292.3,
+    "LC75:4": 287.7
+  },
+  "inputs_sha256": {
+    "runs.parquet": "05b8d175975465be25766b87cc8c1d99b91a12acfca9373977e9463cad52b7de",
+    "steps.parquet": "03c5d3697bf58d4a9a016fd355590893acd9435445639e1bba6f8c67168bd5e5",
+    "features.parquet": "0bb92e6cd57a671a9845f56ef4a36cf5a8f865db26fa4714af5121345152d3c9"
+  },
+  "cache": "E:\\paper_ai\\data\\processed\\codetracebench-aa213b8\\p4\\cache-b85eeb2abf8b46ae",
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "dubey_python": "3.13.10",
+    "dubey_numpy": "2.4.6",
+    "dubey_scipy": "1.17.1",
+    "dubey_commit": "d756e2d509f7e01967aee43b713112ef29eb89ba",
+    "dubey_threads": "OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1"
+  },
+  "code_commit": "cfe012587e97fbb3d93ddb54709f6b555921ff52",
+  "code_dirty": false,
+  "code_commit_start": "cfe012587e97fbb3d93ddb54709f6b555921ff52",
+  "code_dirty_start": false,
+  "started_at": "2026-11-02T15:25:08",
+  "finished_at": "2026-11-02T16:23:18"
+}

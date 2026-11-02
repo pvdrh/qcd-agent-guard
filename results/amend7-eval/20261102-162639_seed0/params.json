@@ -1,0 +1,40 @@
+{
+  "inputs": {
+    "final": "results/amend7-final/20261102-162607_seed0",
+    "e1": "E:\\paper_ai\\results\\p4-eval\\20261022-201757_seed0"
+  },
+  "inputs_sha256": {
+    "runs.parquet": "05b8d175975465be25766b87cc8c1d99b91a12acfca9373977e9463cad52b7de",
+    "predictions": "6f0838059e820f90a4dbab26e98106a9bd5025865256e9a0a7f6203338e4123a",
+    "e1_table": "b76dd8f30ebf207ce6e147420852c1212e85ccd48ff2f3c92dd0755fbf7038c4"
+  },
+  "methods": [
+    "LC100",
+    "LC25",
+    "LC50",
+    "LC75"
+  ],
+  "selfcheck": {
+    "thresholds_mismatch": 0,
+    "regression_mismatch": 0
+  },
+  "reps": 10000,
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "dubey_python": "3.13.10",
+    "dubey_numpy": "2.4.6",
+    "dubey_scipy": "1.17.1",
+    "dubey_commit": "d756e2d509f7e01967aee43b713112ef29eb89ba",
+    "dubey_threads": "OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1"
+  },
+  "code_commit": "cfe012587e97fbb3d93ddb54709f6b555921ff52",
+  "code_dirty": false,
+  "code_commit_start": "cfe012587e97fbb3d93ddb54709f6b555921ff52",
+  "code_dirty_start": false,
+  "started_at": "2026-11-02T16:26:35",
+  "finished_at": "2026-11-02T16:26:39"
+}
