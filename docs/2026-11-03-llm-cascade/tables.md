@@ -1,4 +1,4 @@
-<!-- sinh bằng docs/2026-11-03-llm-cascade/render.py từ results/cascade-eval/20261103-010859_seed0 (commit 5dcb08ff7d7ff6798cc40235f39948940b39a960, dirty False) -->
+<!-- sinh bằng docs/2026-11-03-llm-cascade/render.py từ results/cascade-eval/20261103-013308_seed0 (commit 7f8e54d27246358ee4ff66dd93720ee326db5d3f, dirty False) -->
 
 
 **Table: main results, all scaffolds, α = 0.1.** Mean over 5 seeds [95% task-cluster bootstrap CI]. Calls and USD per run are means over runs (USD at off-peak prices).
@@ -102,4 +102,4 @@
 | sec_p90 | 1.166 |
 | n_calls | 92825.000 |
 
-Run facts: n_runs 2226; total steps 92886; missing LLM scores 352; infinite thresholds 150; γ* 0.5; model deepseek-flash; prompt v1.
+Run facts: n_runs 2226; total steps 92886; missing LLM scores 352; infinite thresholds 210; γ* 0.5; model deepseek-flash; prompt v1.
