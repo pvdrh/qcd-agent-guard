@@ -159,6 +159,7 @@ def evaluate(model, gamma):
                 rows += p4_eval.f_rows("metric", m, scope, alpha, O, R, cf, names=("detect", "premature", "missed", "edd_median", "edd_mean",
                                                                                   "detect_within_3", "detect_within_10")) if cf["n"] else []
     rows += cost_rows(COST, model)
+    rows += profile_rows(runs, P, raw)
     rows += test_rows(R, OUT, gamma)
     selfcheck(rows)
     params = {"model": model, "prompt": PROMPT_VERSION, "gamma_star": gamma, "gammas": GAMMAS, "scores": str(out_path(model)),
@@ -181,6 +182,18 @@ def cost_rows(COST, model):
             rec[f"usd_per_run_{tier}"] = float(((per_seed["hit"] * ph + per_seed["miss"] * pm + per_seed["out"] * po) / 1e6).mean())
         rows.append(rec)
     return rows
+
+
+def profile_rows(runs, P, raw):
+    """Mô tả điểm LLM (không kiểm định): trung bình p trước/sau τ trên F⁺, trên S; tỷ lệ run có max p = 100; độ trễ mỗi lời gọi."""
+    S = [P[r["traj_id"]] for r in runs if r["pop"] == "S"]
+    F = [(P[r["traj_id"]], r["tau"]) for r in runs if r["pop"] == "F+"]
+    sec = np.array([d["sec"] for v in raw.values() for d in v.values()])
+    vals = {"p_mean_S": np.mean([x for p in S for x in p]), "p_mean_F_before_tau": np.mean([x for p, t in F for x in p[:t - 1]]),
+            "p_mean_F_from_tau": np.mean([x for p, t in F for x in p[t - 1:]]), "max100_share_S": np.mean([max(p) == 100 for p in S]),
+            "max100_share_F": np.mean([max(p) == 100 for p, _ in F]), "max100_before_tau_share_F": np.mean([max(p[:t - 1], default=0) == 100 for p, t in F]),
+            "sec_median": np.median(sec), "sec_p90": np.percentile(sec, 90), "n_calls": len(sec)}
+    return [{"section": "profile", "method": "L", "scope": "all", "metric": k, "mean": float(v)} for k, v in vals.items()]
 
 
 def test_rows(R, OUT, gamma):

@@ -42,7 +42,8 @@ Xong khi có:
 
 ## 5. Các bước và checkpoint
 
-1. Pilot 120 run (đang chạy). Checkpoint: ≥ 99% trả lời parse được; chi phí ngoại suy ≤ 30 USD. Không đạt → dừng, sửa prompt/định dạng, loại task pilot khỏi đánh giá.
+0. **Kết quả pilot (2026-11-03):** 4.419 lời gọi, 10 không parse được (0,23%), 0,40 USD (giờ thấp điểm), 3 phút. γ\* = 0,5 (cổng mở ở 24,0% số step run S pilot; run `results/cascade-gamma/20261103-000441_seed0`). Kiểm tín hiệu trong mẫu (mô tả, không đổi thiết kế): phát hiện M1 0,26; L 0,35; L2 0,42; C0,5 0,45.
+1. Pilot 120 run. Checkpoint: ≥ 99% trả lời parse được; chi phí ngoại suy ≤ 30 USD. Không đạt → dừng, sửa prompt/định dạng, loại task pilot khỏi đánh giá.
 2. Chọn γ\* theo mục 4 trên pilot; ghi vào plan.
 3. Chấm toàn bộ (2.226 run, ~95 nghìn lời gọi). Checkpoint: thiếu ≤ 0,5%.
 4. Viết `qcd/cascade.py` + test (TDD: lọc vai trò fold, cổng, đếm lời gọi, chi phí), commit, chạy `results/cascade-eval`.
