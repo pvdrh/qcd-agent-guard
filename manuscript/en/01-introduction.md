@@ -14,11 +14,16 @@ We evaluate on CodeTraceBench, whose onset labels were assigned by human annotat
 - **RQ2.** How much of that detection does a two-tier monitor keep, and at what fraction of the LLM calls?
 - **RQ3.** How do detection, delay, and cost change with the gate level, and across scaffolds?
 
-{{RESULTS_SUMMARY}}
+At $\alpha = 0.1$:
+- The LLM-only monitor detected 0.327 of failed runs at or after the onset, against 0.276 for M1.
+- The gated monitor detected 0.370, using 26% of the LLM-only calls on successful runs (7.7 calls, about 0.001 USD per run).
+- All five pre-specified contrasts were significant after Holm adjustment.
+
+At $\alpha = 0.05$, the LLM-only monitor detected fewer failed runs than M1, and the gain of the gated monitor over M1 was not significant. Descriptive analyses trace this pattern to the saturating score scale. Some step scores 100 on 12% of successful runs, which places most calibrated thresholds at the ceiling, and the gate removes many of these isolated peaks. Even the gated monitor missed 55% of failed runs at $\alpha = 0.1$, so we see it as a triage signal rather than a guard.
 
 This paper makes four contributions:
 
-1. To our knowledge, the first evaluation of an LLM prefix monitor for coding-agent runs under a finite-sample false-alarm guarantee, on human-labelled onsets.
+1. To our knowledge, the first evaluation of an LLM prefix monitor for coding-agent runs under a finite-sample false-alarm guarantee, on human-labelled onsets, with a descriptive analysis that links its power at small α to the saturating score scale.
 2. A two-tier calibrated escalation monitor (cheap CUSUM gate → LLM judge) with a validity argument and an explicit token-level cost model.
 3. Evidence that a cheap feature-based detector saturates on this task (a flat learning curve), which motivates escalation rather than more training data.
 4. Code, the frozen prompt, and the per-step LLM scores for all 2,226 runs, so that other monitors can be calibrated and compared on the same prefixes.

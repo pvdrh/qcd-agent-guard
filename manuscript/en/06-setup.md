@@ -105,10 +105,18 @@ Tier 2 queries the DeepSeek chat-completions API with model `deepseek-flash`, th
 The prompt (version v1, Appendix A) was fixed before the pilot.
 The steps of a run are sent in order, each as a separate request whose prompt is a prefix of the next one (§5.2); runs are processed concurrently.
 The score is the first integer in the response, capped at 100; a response without an integer counts as missing.
-Every step of every $S$ and $F^{+}$ run was scored once: {{N_CALLS_TOTAL}} requests for 92,886 steps on {{SCORING_DATES}}, costing {{COST_TOTAL}} USD in total.
-A missing score is replaced by the previous step's score (0 at step 1); the evaluation aborts if more than 0.5% of steps lack a score, and {{N_MISSING}} ({{PCT_MISSING}}%) did.
+Every step of every $S$ and $F^{+}$ run was scored once, on 2 November 2026 between 16:59 and 17:50 UTC, which falls in the provider's off-peak window.
+There were 92,825 requests for 92,886 steps, with 1.055 billion cache-hit, 37.6 million cache-miss and 95,324 output tokens.
+At off-peak list prices this costs 8.86 USD, including the pilot.
+A missing score is replaced by the previous step's score (0 at step 1).
+The evaluation aborts if more than 0.5% of steps lack a score; 352 steps (0.38%) did.
+The provider's content filter refused the prompts of 61 steps in 4 runs (HTTP 400, "Content Exists Risk").
+Every later prompt of such a run contains the refused prefix, so the refused step and all later steps are not queried and carry the last score forward, as a deployed monitor would.
+Refused steps are counted apart from the 0.5% limit; this rule was added to the study plan before the evaluation was run.
+Section 7.5 reports a sensitivity analysis without these runs.
 $C_\gamma$ is evaluated by replay, its calls being the recorded calls at open steps; this is exact only if the API returns the same score for the same prefix, which temperature 0 does not guarantee over time (§9).
 
 Each evaluation run records its parameters, prices, library versions, SHA-256 digests of the score file and of the reused M1 and B0 predictions, the code commit and a flag for uncommitted changes.
-All numbers in this paper come from runs with a clean working tree: the $\gamma^*$ selection run `cascade-gamma/20261103-000441_seed0` (commit `3830700`) and the evaluation run {{EVAL_RUN}} (commit {{EVAL_COMMIT}}).
+All numbers in this paper come from runs with a clean working tree: the $\gamma^*$ selection run `cascade-gamma/20261103-000441_seed0` (commit `3830700`) and the evaluation run `cascade-eval/20261103-010859_seed0` (commit `5dcb08f`).
+An earlier evaluation run (`cascade-eval/20261103-005244_seed0`, commit `c8f7694`) produced identical metrics, cost and test rows; the later run only adds the descriptive threshold counts of §7.4.
 Code, prompt and per-step LLM scores are released at {{ARTIFACT_URL}}.
