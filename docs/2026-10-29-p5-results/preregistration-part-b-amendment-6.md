@@ -1,6 +1,6 @@
 # Pre-registration — Phần B, bổ sung 6 (amendment 6): không thực hiện G7 (phiên thật)
 
-- **Trạng thái:** BẢN NHÁP, chờ user duyệt câu chữ. Việc bỏ G7 là lựa chọn của user ngày 2026-10-29 (#31).
+- **Trạng thái:** ĐÃ CHỐT 2026-11-02 (user duyệt câu chữ). Việc bỏ G7 là lựa chọn của user ngày 2026-10-29 (#31).
 - **Bổ sung cho:** amendment 5, `docs/2026-10-26-p5-design/preregistration-part-b-amendment-5.md`, mục G7. File amendment 5 giữ nguyên.
 - **Căn cứ thủ tục:** amendment 5 G9. Sau run RQ4, mọi thay đổi phạm vi phải viết thành amendment 6, ghi rõ "đã thấy kết quả RQ4" và hỏi user.
 - **Phạm vi:** chỉ G7. Không đổi G1–G6, G8, G9.

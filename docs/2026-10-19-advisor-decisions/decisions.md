@@ -695,10 +695,10 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 - **User chọn C** (2026-10-29).
 - **Thủ tục:**
   - Bỏ G7 là thay đổi phạm vi sau run RQ4, nên theo amendment 5 G9 phải viết thành amendment 6.
-  - Amendment 6 ở `docs/2026-10-29-p5-results/preregistration-part-b-amendment-6.md`: bản nháp, chờ user duyệt câu chữ. Bản này ghi những gì đã thấy, gồm 2 dòng log phiên thật.
+  - Amendment 6 ở `docs/2026-10-29-p5-results/preregistration-part-b-amendment-6.md`: user duyệt câu chữ, chốt 2026-11-02. Bản này ghi những gì đã thấy, gồm 2 dòng log phiên thật.
 - **Thay đổi một phần:** #26, ở design P5 §1 "đo trên phiên dùng thật" và B9 phần "đo trên phiên thật".
 - **Hệ quả:**
-  - Plan P5: Task 14 Step 4 ghi "bỏ theo #31". Task 14 xong khi amendment 6 chốt.
+  - Plan P5: Task 14 Step 4 ghi "bỏ theo #31". Task 14 xong khi amendment 6 chốt (xong 2026-11-02).
   - Bài:
     - ghi giới hạn "độ trễ tính toán chỉ đo khi phát lại, chưa đo trên phiên dùng thật";
     - khi trích run `results/p5-real-sessions/20261027-180820_seed0`, ghi rõ đó là số phát lại.
