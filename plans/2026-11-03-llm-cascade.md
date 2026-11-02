@@ -37,7 +37,7 @@ Xong khi có:
 - **L:** s_k = p_k (điểm LLM 0–100). **L2** (độ nhạy): s_k = min(p_{k−1}, p_k).
 - **C_γ:** s_k = p_k nếu W_k^{M1} ≥ γ, ngược lại −1; γ ∈ {0, 0,5, 1, 2, 4, 8} (lưới cố định). Số lời gọi = số step có cổng mở cho tới báo động hoặc hết run.
 - **γ chính (γ\*)**: chọn trên 120 run pilot theo tiêu chí chi phí, không nhìn kết quả phát hiện: γ nhỏ nhất làm cổng mở ở ≤ 25% số step của run S trong pilot (trung bình qua outer, seed). Ghi γ\* vào params trước khi chạy đánh giá.
-- **Họ kiểm định chính (α = 0,1; Holm):** Δ phát hiện L − M1, C_γ\* − M1, L − B0, C_γ\* − B0 (một phía, H1: > 0) và C_γ\* − L (hai phía). Kiểm định hoán vị dấu theo task, như P4 (`qcd/metrics.perm_test`). α = 0,05 và các γ khác: mô tả.
+- **Họ kiểm định chính (α = 0,1; Holm):** Δ phát hiện L − M1, C_γ\* − M1, L − B0, C_γ\* − B0 và C_γ\* − L, cả năm đều p hai phía. (Sửa 2026-11-03, trước khi chạy đánh giá đầy đủ: bản đầu ghi một phía cho bốn so sánh đầu, nhưng code `qcd/cascade.py` từ commit `3830700` dùng `metrics.perm_test` hai phía như P4; giữ hai phía vì chặt hơn.) Kiểm định hoán vị dấu theo task, như P4 (`qcd/metrics.perm_test`). α = 0,05 và các γ khác: mô tả.
 - Chi phí: USD theo bảng giá DeepSeek ngày 2026-11-02 (giờ thấp điểm và cao điểm), token đo thật; với C_γ, token cache-miss ước bằng phần prompt mới kể từ lời gọi trước của chính run đó (cận trên hợp lý).
 
 ## 5. Các bước và checkpoint

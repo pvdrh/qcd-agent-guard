@@ -156,7 +156,7 @@ def evaluate(model, gamma):
             for alpha in p3.ALPHAS:
                 O = OUT[(m, alpha)]
                 rows += p4_eval.s_rows("metric", m, scope, alpha, O, R, cs) if cs["n"] else []
-                rows += p4_eval.f_rows("metric", m, scope, alpha, O, R, cf, names=("detect", "premature", "missed", "edd_median", "edd_mean",
+                rows += p4_eval.f_rows("metric", m, scope, alpha, O, R, cf, names=("detect", "premature", "missed", "edd_median", "edd_mean", "edd_iqr",
                                                                                   "detect_within_3", "detect_within_10")) if cf["n"] else []
     rows += cost_rows(COST, model)
     rows += profile_rows(runs, P, raw)

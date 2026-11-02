@@ -16,11 +16,11 @@ The cascade calls the LLM only when the cheap detector is elevated. With tier-1 
 
 and an alarm is raised at the first step k with an open gate (s_k ≥ 0) and (s_k, U) > (h, u_h). Because W_k is a CUSUM, the gate tends to stay open for several consecutive steps once evidence accumulates, which also keeps the prompt cache warm. γ = 0 opens the gate at every step and recovers the LLM-only monitor L.
 
-The threshold (h, u_h) is set by split conformal calibration on successful runs, exactly as for tier-1 detectors: for each scaffold, one successful run per task is drawn from the calibration fold, each run i contributes the pair (M_i, U_i) with M_i = max_k s_k(i), and (h, u_h) is the r-th smallest pair with r = ⌈(n+1)(1−α)⌉ (h = +∞ when r > n).
+The threshold (h, u_h) is set by split conformal calibration on successful runs, exactly as for tier-1 detectors: for each scaffold, one successful run per task is drawn from the calibration fold, each run i contributes the pair (M_i, U_i) with M_i = max_k s_k(i), and (h, u_h) is the q-th smallest pair with q = ⌈(n+1)(1−α)⌉ (h = +∞ when q > n).
 
 **Proposition 1 (false-alarm control of the cascade).** Fix α, γ, the tier-1 model, and the tier-2 model and prompt, all independently of the calibration and test runs. Suppose the calibration runs and a new successful run of the same scaffold are exchangeable, and the tie-breaking variables U are i.i.d. uniform and independent of the runs. Then the probability that the cascade raises any alarm on the new successful run is at most α.
 
-*Proof sketch.* Let M* = max_k s_k on the new run. By exchangeability and the a.s. distinct pairs, the rank of (M*, U*) among the n + 1 pairs is uniform, so P[(M*, U*) > (h, u_h)] ≤ 1 − r/(n+1) ≤ α. An alarm requires some open step with (s_k, U*) > (h, u_h), which implies (M*, U*) > (h, u_h). Restricting alarms to open steps can only remove alarms. ∎
+*Proof sketch.* Let M* = max_k s_k on the new run. By exchangeability and the a.s. distinct pairs, the rank of (M*, U*) among the n + 1 pairs is uniform, so P[(M*, U*) > (h, u_h)] ≤ 1 − q/(n+1) ≤ α. An alarm requires some open step with (s_k, U*) > (h, u_h), which implies (M*, U*) > (h, u_h). Restricting alarms to open steps can only remove alarms. ∎
 
 Three remarks bound the scope of this guarantee. It is marginal over the draw of the calibration set, not conditional on it, and it holds per scaffold. It needs the same model and prompt at calibration and at deployment; a provider-side model update breaks exchangeability and requires recalibration. And it says nothing about detection power, which we measure empirically.
 

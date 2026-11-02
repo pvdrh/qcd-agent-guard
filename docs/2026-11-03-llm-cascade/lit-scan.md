@@ -23,7 +23,11 @@
 | 2507.15886 | Hua et al. (2025) | Kết hợp monitor dưới ngân sách chi phí, AI control, review code | – | Recall hơn gấp đôi; hai monitor Pareto-trội từng cái | – |
 | 2607.06503 | Doomed from the Start (2026) | Cascade probe hidden-state kiểm soát recall (white-box); TextCraft, WebShop | Prefix | – | – |
 
-Chỉ thấy trong snippet, chưa mở (CHƯA XÁC MINH): "What the Monitor Saw" (NeurIPS 2026), FinHarness 2605.27333, Calibrate-Then-Delegate 2604.14251.
+Chỉ thấy trong snippet, chưa mở (CHƯA XÁC MINH): "What the Monitor Saw" (NeurIPS 2026), FinHarness 2605.27333.
+
+Bổ sung 2026-11-03 (Claude mở trang abs): **Calibrate-Then-Delegate** (arXiv 2604.14251, E. Pona et al., v1 2026-04-15, v2 2026-08-21) — cascade cho giám sát an toàn LLM: probe rẻ trên biểu diễn trong của model sàng mọi input, probe "delegation value" dự đoán lợi ích gọi expert đắt hơn; ngưỡng hiệu chỉnh bằng dữ liệu giữ lại + kiểm định đa giả thuyết, có đảm bảo mẫu hữu hạn cho chi phí hoặc hiệu năng an toàn. Quyết định theo từng input (không tuần tự trên prefix trajectory), white-box, không phải coding agent. Đã thêm vào §3.4 bản tiếng Anh.
+
+Bổ sung từ agent soạn §3 (đọc PDF/ghi chú related-work-v2): số của Dubey (0,71; AUROC 0,872) là từ mô phỏng; Dubey có mô phỏng leo thang tới LLM judge (83% phát hiện ở 8% lời gọi với oracle nhiễu; 43% ở 6% với rate đo của gemini-2.5-flash) — tiền lệ gần nhất cho cascade, không có đảm bảo báo giả, không coding. StopLoss: judge đắt hơn 8–326× (PDF Bảng 6), 99% giữ lời giải chỉ ở một cấu hình (cấu hình khác 72,2%). AgentForesight "+19,9%" là điểm phần trăm; "3× lỗi thấp hơn" chỉ so với DeepSeek.
 
 ## Trả lời ba câu hỏi
 1. **LLM monitor có ngưỡng báo giả được hiệu chỉnh trên coding agent?** Chưa thấy. Failure-as-a-Process báo FP 2–3% nhưng ngưỡng không hiệu chỉnh; E-valuator có đảm bảo nhưng chỉ math/QA; PrefixGuard có TerminalBench nhưng detector là GRU và chỉ đảm bảo kỳ vọng; CURA có chứng nhận nhưng không LLM, không coding; StopLoss/Fail-Fast nhắm FPR không đảm bảo.
