@@ -54,10 +54,19 @@ def subset(runs, f, d):
 
 
 def max_diff(a, b):
-    """L3.1: sai lệch tuyệt đối lớn nhất giữa hai {traj_id: list | None}; khác tập run, khác chỗ None hay khác độ dài → inf."""
+    """L3.1: sai lệch tuyệt đối lớn nhất giữa hai {traj_id: list | None}; khác tập run, khác chỗ None, khác độ dài hay NaN một phía → inf."""
     if set(a) != set(b) or any((a[t] is None) != (b[t] is None) or (a[t] is not None and len(a[t]) != len(b[t])) for t in a):
         return math.inf
-    return max((abs(u - v) for t in a if a[t] is not None for u, v in zip(a[t], b[t])), default=0.0)
+    pairs = [(u, v) for t in a if a[t] is not None for u, v in zip(a[t], b[t])]
+    if any(math.isnan(u) != math.isnan(v) for u, v in pairs):
+        return math.inf
+    return max((abs(u - v) for u, v in pairs if not math.isnan(u)), default=0.0)
+
+
+def _same(x, y):
+    """L4.3: hai ô bằng nhau sau khi làm tròn 9 chữ số; None/NaN chỉ bằng None/NaN."""
+    nx, ny = x is None or math.isnan(float(x)), y is None or math.isnan(float(y))
+    return nx and ny or (not nx and not ny and round(float(x), 9) == round(float(y), 9))
 
 
 def tune(runs, inputs, workdir, results_root=p3.ROOT / "results"):
@@ -100,9 +109,7 @@ def final(tune_run, runs, inputs, workdir, results_root=p3.ROOT / "results", p3_
             for k in range(5):
                 roles = outer_roles(k)
                 cal, test = p3.pick(runs, (roles["cal"],), ("S",)), p3.pick(runs, (k,), ("S", "F+", "F0"))
-                train = [r for r in p3.pick(runs, roles["train"]) if keep is None or r["task_name"] in keep]
-                if any(r["fold"] not in roles["train"] for r in train):
-                    raise ValueError(f"{m} outer {k}: run ngoài fold train (L1.5)")
+                train = [r for r in p3.pick(runs, roles["train"]) if keep is None or r["task_name"] in keep]  # L1.5: cal, test đầy đủ
                 cfg = P["selected"]["M1"][str(k)] if f == 1.0 else cfgs[prev["selected"][f"{m}:{s}"][str(k)]]
                 out = p3.method_stats("M1", [cfg], train, cal + test, (s,))[(0, s)]
                 if "error" in out:
@@ -149,7 +156,7 @@ def regress(rows, e1):
             bad.append(f"{r['alpha']} {r['metric']}: {len(hit)} hàng E1")
             continue
         bad += [f"{r['alpha']} {r['metric']} {col}" for col in ("mean", "lo", "hi", *(f"s{i}" for i in range(5)))
-                if round(float(r[col]), 9) != round(float(hit.iloc[0][col]), 9)]
+                if not _same(r[col], hit.iloc[0][col])]
     return bad
 
 

@@ -46,6 +46,9 @@ def test_max_diff():
     assert amend7.max_diff(a, {"x": [0.0, 1.0], "y": [1.0]}) == math.inf  # khác chỗ None
     assert amend7.max_diff(a, {"x": [0.0], "y": None}) == math.inf  # khác độ dài
     assert amend7.max_diff(a, {"x": [0.0, 1.0]}) == math.inf  # khác tập run
+    for x, y in (([1.0, math.nan], [1.0, 0.5]), ([math.nan, 1.0], [0.5, 1.0])):  # NaN một phía là lệch, ở mọi vị trí
+        assert amend7.max_diff({"x": x}, {"x": y}) == math.inf
+    assert amend7.max_diff({"x": [math.nan, 1.0]}, {"x": [math.nan, 1.0]}) == 0.0  # NaN cả hai phía là trùng
 
 
 def test_regress_flags_mismatch_and_missing_rows():
@@ -57,6 +60,9 @@ def test_regress_flags_mismatch_and_missing_rows():
     assert amend7.regress(ok, e1) == []
     assert len(amend7.regress([{**ok[0], "hi": 0.3 + 1e-6}, *ok[1:]], e1)) == 1
     assert amend7.regress(ok[1:], e1) == ["cần 4 hàng LC100, có 3"]
+    e1n = e1.assign(lo=[math.nan, 0.1, 0.1, 0.1])  # CI không báo (metrics.summary → None; CSV → NaN)
+    assert amend7.regress([{**ok[0], "lo": None}, *ok[1:]], e1n) == []
+    assert len(amend7.regress([{**ok[0], "lo": None}, *ok[1:]], e1)) == 1  # None một phía là lệch, không TypeError
 
 
 from test_p4_eval import e2e  # noqa: E402,F401 — fixture: P3 và E1 trên dữ liệu tổng hợp (REPS = 200)
@@ -68,7 +74,7 @@ def am7(e2e, tmp_path_factory):
     real, real_ms, seen = p3.configs, p3.method_stats, []
 
     def spy(method, cfgs, train, score, *a, **kw):
-        seen.append(({r["traj_id"] for r in train}, {r["traj_id"] for r in score}, a))
+        seen.append(({r["traj_id"] for r in train}, {r["traj_id"] for r in score}, a, cfgs))
         return real_ms(method, cfgs, train, score, *a, **kw)
 
     with pytest.MonkeyPatch.context() as mp:
@@ -88,9 +94,15 @@ def test_final_fits_on_train_folds_of_the_seed_draw_and_scores_full_folds(am7, e
     by = {r["traj_id"]: r for r in runs}
     seen = am7["seen"]
     assert len(seen) == 4 * 5 * 5  # (LC100, LC25, LC50, LC75) × seed × outer
-    for i, (train, score, a) in enumerate(seen):
+    sel = json.loads((am7["tune"] / "params.json").read_text(encoding="utf-8"))["selected"]
+    p3sel = json.loads((e2e["fin"] / "params.json").read_text(encoding="utf-8"))["selected"]["M1"]
+    cfgs_all = p3.configs("M1")[:2]
+    for i, (train, score, a, cfgs) in enumerate(seen):
         f = (1.0, *amend7.FRACS)[i // 25]
         s, k = a[0][0], i % 5  # thứ tự gọi: f → seed → outer
+        assert s == (i // 5) % 5
+        want = p3sel[str(k)] if f == 1.0 else cfgs_all[sel[f"{amend7.mid(f)}:{s}"][str(k)]]
+        assert len(cfgs) == 1 and json.dumps(cfgs[0], sort_keys=True) == json.dumps(want, sort_keys=True)  # L2, L3.1–L3.2
         folds = {by[t]["fold"] for t in train}
         assert k not in folds and (k + 1) % 5 not in folds  # không fold test, không fold hiệu chỉnh
         keep = amend7.keep_tasks(runs, f, s)

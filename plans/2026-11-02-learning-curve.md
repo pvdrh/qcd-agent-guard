@@ -132,7 +132,7 @@ Kịch bản thất bại khả dĩ nhất: g có CI rộng chứa 0 (U7), và k
 
 Kịch bản thứ hai: lỗi code làm rò rỉ fold hiệu chỉnh hoặc fold test vào train ở tỷ lệ nhỏ. Kết quả khi đó đẹp giả. Plan phòng ở ba chỗ:
 - test spy ở Task 2;
-- danh sách trắng fold trong `final`;
+- `train` trong `final` chỉ lọc từ `p3.pick(runs, roles["train"])`, còn `cal` và `test` lấy từ `runs` đầy đủ (guard fold riêng ở bản đầu luôn đúng nên đã bỏ sau code review, Task 3);
 - guard D13 sẵn có trong `p3.objective` và `p3.calibrate`.
 
 Kịch bản thứ ba: LightGBM không tất định giữa hai lần chạy, làm tự kiểm LC100 thất bại dù code đúng. Nếu xảy ra, phải debug, không được nới ngưỡng 1e-9. Nới ngưỡng là đổi amendment, cần hỏi user.
@@ -697,6 +697,6 @@ Expected: in đường dẫn `results/amend7-eval/<run>`. Tự kiểm lệch th�
 4. **Chỗ "nghe xuôi tai nhưng chưa có bằng chứng":** câu "M1-DS thấp hơn M1-6 trên TB2 vì ít dữ liệu" ở phần động cơ chỉ là quan sát mô tả, bị nhiễu bởi thành phần model nguồn. Amendment 7 ghi nó ở mục "Đã thấy", không dùng làm căn cứ.
 
 **Đã sửa trong lúc review:**
-- Thêm danh sách trắng fold vào `final` (vòng 1, mục 3).
+- Thêm danh sách trắng fold vào `final` (vòng 1, mục 3). Sau code review ở Task 3, guard này bị bỏ vì luôn đúng theo cấu tạo.
 - Thêm edge case SWE-agent (vòng 3).
 - Thêm câu "không nới ngưỡng 1e-9" vào pre-mortem.
