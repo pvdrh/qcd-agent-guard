@@ -153,9 +153,9 @@ def evaluate(model, gamma):
                             if m[0] in "LC":
                                 COST.append((m, alpha, s, r["pop"], r["agent"], *calls_tokens(x, int(a[i]), sc[t][1], sc[t][2])))
                 OUT[(m, alpha)].append((a, np.zeros(len(runs), bool), np.zeros(len(runs), np.int64)))
-    rows = []
-    for scope in SCOPES:
-        sm = R.scope(scope)
+    rows, refused_mask = [], np.array([sc[r["traj_id"]][4] > 0 for r in runs])
+    for scope in (*SCOPES, "no_refused"):  # no_refused: độ nhạy mô tả, bỏ run có step bị bộ lọc nội dung từ chối (ngưỡng giữ nguyên)
+        sm = ~refused_mask if scope == "no_refused" else R.scope(scope)
         cs, cf = (p4_eval.cell(R, sm & (R.pop == p)) for p in ("S", "F+"))
         for m in methods:
             for alpha in p3.ALPHAS:
