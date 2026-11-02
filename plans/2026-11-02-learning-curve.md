@@ -86,7 +86,7 @@
 | U4 | `method_stats` với `seeds=(s,)` cho đúng model như khi P3 fit cả 5 seed | Tự kiểm LC100 | Đã đọc code: M1 fit riêng theo khóa (cấu hình, seed). Tự kiểm L3.1 xác nhận trên dữ liệu thật |
 | U5 | `p3-final` lưu cấu hình đã chọn dạng dict trong `params.json` | LC100 đọc cấu hình | Đã kiểm: `selected.M1` có cấu hình của cả 5 outer |
 | U6 | Hàng M1 của E1 nằm ở section `metric` | Tự kiểm hồi quy | Đã kiểm: section `metric`, α 0,1: detect 0,275692; pfa_task 0,071639 |
-| U7 | Độ nhạy: CI của g rộng bao nhiêu | Cách đọc | Chưa biết trước. Tham khảo: hiệu ghép cặp M1 − M1-out ở X5 có CI rộng khoảng 0,04. g có thêm biến thiên do lấy mẫu, nên CI có thể rộng hơn. Một mức tăng dưới khoảng 0,02–0,03 nhiều khả năng không phân biệt được với 0. Câu đọc L5 nhánh "chứa 0" đã ghi giới hạn này |
+| U7 | Độ nhạy: CI của g rộng bao nhiêu | Cách đọc | Chưa biết trước. Tham khảo: hiệu ghép cặp M1 − M1-out ở X5 có CI rộng khoảng 0,04. g có thêm biến thiên do lấy mẫu, nên CI có thể rộng hơn. Một mức tăng dưới khoảng 0,02–0,03 nhiều khả năng không phân biệt được với 0. Câu đọc L5 nhánh "chứa 0" đã ghi giới hạn này. **Sau run (review cuối):** giả định "5 lượt rút đưa biến thiên do lấy mẫu vào CI" sai. CI của g theo L4.2 là bootstrap theo task trên p_r đã lấy trung bình 5 lượt rút, nên không gồm biến thiên giữa lượt rút. Báo cáo ghi giới hạn này (report §5, ý 3) |
 | U8 | X6 có vào bản thảo không | Phạm vi viết | Không quyết ở plan này. User quyết sau khi duyệt báo cáo; khi đó cần plan sửa chương riêng |
 
 ### A3. Phương án đã cân nhắc
