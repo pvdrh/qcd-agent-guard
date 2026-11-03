@@ -121,7 +121,8 @@
     - 86% báo động của Gt trên mini-SWE-agent rơi đúng vào bước 34 ở α = 0,1 (76% ở α = 0,05).
     - Trên scaffold này, Gt thực chất là luật độ dài "báo khi run dài tới bước 34".
   - **Phần của mini-SWE-agent trong Δ gộp phụ thuộc α:**
-    - ở α = 0,1, mini-SWE-agent chiếm 71% tổng Δ trên run F⁺; bỏ scaffold này thì Δ = 0,030 [−0,011; 0,070];
+    - ở α = 0,1, mini-SWE-agent chiếm 71% tổng Δ ròng trên run F⁺; bỏ scaffold này thì Δ = 0,030 [−0,011; 0,070];
+    - "tổng Δ ròng" cộng cả run có Δ âm, nên đây không phải tỷ lệ của phần lợi và không bị chặn trong [0, 1];
     - ở α = 0,05, chỉ chiếm 17%; bỏ scaffold này thì Δ = 0,052 [0,027; 0,077], vẫn dương, chủ yếu từ OpenHands.
   - **Trên Terminus2, cổng M1 mở nhiều bước hơn Gt mà vẫn thua.** Cổng M1 (γ = 0,5) mở ở 41,0% số bước run S của Terminus2, Gt ở 34,9%; Gt thắng ở cả hai mức α.
     - Bản 2 viết "trên Terminus2, Gt mở nhiều hơn cổng M1"; câu đó sai và không có run làm căn cứ.
@@ -426,6 +427,8 @@ Review của subagent context sạch: `review-independent.md`, gồm 2 High, 8 M
 - Plan `plans/2026-11-03-ktp-supplement.md` (user duyệt 2026-11-03, #39). Run `results/cascade-supp/20261103-185251_seed0` và `results/cascade-retest/20261103-185306_seed0`, commit `6fbc11f`, `code_dirty: false`.
 - **Tự kiểm của run bổ sung** (lệch thì lệnh dừng, không ghi run): Δ(C₀.₅ − Gt) gộp trùng hàng `test_post` của `cascade-post`; hiệu nhãn thô trùng hàng `labels` (≤ 1e-12).
 - **Run retest mới:** 39/39 hàng của run cũ trùng (≤ 1e-12), kiểm bằng script; thêm 21 hàng.
+- **CI bootstrap theo task** của run bổ sung dùng 10.000 lần rút (`p4_eval.cell`, `metrics.REPS`, cố định trong code ở commit `6fbc11f`), như CI cũ ở §2. `params.json` không ghi số này; plan bản duyệt ghi nhầm 2.000.
+- **Review code độc lập** (subagent, context sạch): không thấy lỗi định nghĩa hay ước lượng; tự tính lại `strat_diff` bằng cách nhân bản run theo W khớp bảng. Các điểm nhỏ về nhãn hàng (`n_runs`, `method`) ghi ở sổ thực thi, không đổi số.
 
 **Đối chiếu [KTP] → run:**
 
@@ -435,7 +438,7 @@ Review của subagent context sạch: `review-independent.md`, gồm 2 High, 8 M
 | Trung vị T; tỷ lệ T ≥ 34 (run S mini-SWE-agent) | 16; 8,7% | 16; 8,7% | |
 | Ô h = −1 của Gt trên mini-SWE-agent, α = 0,1 | 9/25 | 9/25 | thêm α = 0,05: 3/25 |
 | Báo động của Gt rơi đúng bước 34 (mini-SWE-agent) | 86% | 86% (α = 0,1) | thêm α = 0,05: 76% |
-| Phần của mini-SWE-agent trong Δ(C₀.₅ − Gt); Δ khi bỏ | khoảng 70%; ≈ 0,030 | 71%; 0,030 [−0,011; 0,070] (α = 0,1) | **mới:** ở α = 0,05 chỉ 17%, Δ khi bỏ 0,052 [0,027; 0,077] |
+| Phần của mini-SWE-agent trong tổng Δ(C₀.₅ − Gt) ròng; Δ khi bỏ | khoảng 70%; ≈ 0,030 | 71%; 0,030 [−0,011; 0,070] (α = 0,1) | **mới:** ở α = 0,05 chỉ 17%, Δ khi bỏ 0,052 [0,027; 0,077] |
 | Số giá trị điểm khác nhau khi chấm lại (§3.4) | khoảng 12 | 46 (lần gốc 44) | **sửa:** bản 2 đọc nhầm (script in 12 giá trị phổ biến nhất) |
 | Tỷ lệ bước điểm 0 / 100 khi chấm lại | 66% / 15,5% | 66,0% / 15,5% | trên 23.463 bước so được |
 | Trung vị T có / không `incorrect`, Terminus2 | 38 / 26 | 38 / 26 | |

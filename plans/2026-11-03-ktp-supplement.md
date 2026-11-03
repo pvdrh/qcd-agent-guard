@@ -47,7 +47,7 @@
 
 ## 4. Thiết kế (chốt trước khi chạy)
 
-Chung cho S1–S4: ngưỡng của run chính (đường `slow`), 5 seed, α ∈ {0,1; 0,05}, CI 95% bootstrap theo task (`p4_eval.cell`, 2.000 lần rút như các run trước).
+Chung cho S1–S4: ngưỡng của run chính (đường `slow`), 5 seed, α ∈ {0,1; 0,05}, CI 95% bootstrap theo task (`p4_eval.cell`, 10.000 lần rút = `metrics.REPS`, như các hàng `subgroup`/`p1_scaffold`). Bản duyệt ghi nhầm 2.000; sửa sau review code 2026-11-03.
 
 ### S1. Cổng thời gian theo scaffold (`gt_scaffold`)
 
