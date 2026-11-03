@@ -130,7 +130,7 @@
   - Tỷ lệ mở của cổng M1 trên run S theo scaffold: OpenHands 22,9%, SWE-agent 17,7%, Terminus2 41,0%, mini-SWE-agent 37,0%. SWE-agent chỉ có 15 run F⁺, CI rất rộng.
   - k₀ theo scaffold theo cùng quy tắc pilot (mô tả, chưa đánh giá): OpenHands 25, SWE-agent 29, Terminus2 72, mini-SWE-agent 13.
   - Tiền đề "cùng tỷ lệ mở" chỉ đúng trên pilot. Trên dữ liệu đánh giá ở α = 0,1, số lời gọi / run S là 5,06 (Gt) so với 7,66 (C₀.₅).
-- **Vế cổng ngẫu nhiên (C₀.₅ − Grand̄) chỉ đến từ OpenHands.**
+- **Vế cổng ngẫu nhiên (C₀.₅ − Grand̄) chủ yếu đến từ OpenHands** (đính chính sau bản 3: ở α = 0,05 SWE-agent cũng dương, +0,169 [0,014; 0,347], 15 run).
   - Theo scaffold, α = 0,1: OpenHands 0,086 [0,049; 0,123]; Terminus2 −0,038 [−0,064; −0,012].
   - Theo scaffold, α = 0,05: OpenHands 0,100; Terminus2 −0,035 [−0,047; −0,024]; mini-SWE-agent −0,018 [−0,034; −0,002].
   - CI tính lại calibration chứa 0 ở cả hai mức α.
@@ -340,7 +340,7 @@
 | Câu hỏi | Kết quả | Cách đọc |
 |---|---|---|
 | Q-clock | C₀.₅ − M1k = 0,040, p 0,042, p Holm 0,084 (α = 0,1); L − M1k ≈ 0 (α = 0,1), −0,080 (α = 0,05) | **Không chứng minh được** (suýt đạt với C₀.₅; L không hơn M1k) |
-| Q-gate | C₀.₅ − Gt = 0,067 (p Holm 0,001); C₀.₅ − Grand̄ = 0,027 (p Holm 0,030) | **Có**, nhưng không đồng đều theo scaffold: vế Gt dương nhờ OpenHands và mini-SWE-agent (nơi Gt suy biến thành luật độ dài ở α = 0,1), còn trên Terminus2 Gt thắng dù mở ít bước hơn; vế Grand̄ chỉ từ OpenHands, CI tính lại chứa 0, và đảo chiều trên 2 scaffold ở α = 0,05 |
+| Q-gate | C₀.₅ − Gt = 0,067 (p Holm 0,001); C₀.₅ − Grand̄ = 0,027 (p Holm 0,030) | **Có**, nhưng không đồng đều theo scaffold: vế Gt dương nhờ OpenHands và mini-SWE-agent (nơi Gt suy biến thành luật độ dài ở α = 0,1), còn trên Terminus2 Gt thắng dù mở ít bước hơn; vế Grand̄ chủ yếu từ OpenHands (và SWE-agent ở α = 0,05, 15 run), CI tính lại chứa 0, và đảo chiều trên 2 scaffold ở α = 0,05 |
 | Q-ceiling | Lm − L = 0,062; Lcs − L = 0,092 (α = 0,05; p Holm < 10⁻⁴) | **Phù hợp với** giới hạn độ phân giải; trần ràng buộc L ở cả hai mức α |
 | Q-robust | CI tính lại của L − M1 (α = 0,1) chứa 0 | **L > M1 nhạy với calibration theo công cụ định trước**; công cụ chưa được kiểm chứng ở vùng α này |
 | Retest | R1 = 0,845; 2–5% run đổi kết cục (run S 0,5–3,3%, run F⁺ 2,8–7,4%); PFA của L tăng khi chấm lại | **Replay chỉ gần đúng**; có dấu hiệu lệch giữa hai phiên, nên bộ chấm có thể không dừng |
@@ -349,7 +349,7 @@
 - **L (LLM chấm mọi bước) không hơn M1k:** ngang ở α = 0,1, thua có ý nghĩa ở α = 0,05.
 - **C₀.₅ hơn M1k 0,040 ở α = 0,1 nhưng không qua ngưỡng Holm định trước,** và không hơn ở α = 0,05. Chưa có bằng chứng vững cho phần hơn này. Không được viết thành "không có khác biệt".
 - **Giới hạn của L phù hợp với độ phân giải của thang điểm, ở cả hai mức α.** Phá hòa hoặc tích lũy điểm (Lm, Lcs) tăng phát hiện 0,05–0,10 so với L. Kết quả hậu nghiệm, cần dữ liệu mới.
-- **Cổng M1 hơn cổng ngẫu nhiên chỉ trên OpenHands.** So với cổng thời gian: hơn trên OpenHands, thua trên Terminus2 dù mở nhiều bước hơn; trên mini-SWE-agent so sánh bị nhiễu vì Gt suy biến.
+- **Cổng M1 hơn cổng ngẫu nhiên rõ trên OpenHands** (và SWE-agent ở α = 0,05, 15 run); thua trên Terminus2. So với cổng thời gian: hơn trên OpenHands, thua trên Terminus2 dù mở nhiều bước hơn; trên mini-SWE-agent so sánh bị nhiễu vì Gt suy biến.
 - **Trên task SWE, không detector nào phân biệt được;** kết luận chủ yếu là về Terminal-Bench.
 - **Bộ chấm LLM chấm lại cho điểm khác ở 15% số bước,** và có dấu hiệu lệch giữa hai phiên. Đảm bảo conformal cần bộ chấm dừng.
 - **Báo động giả của detector LLM liên quan tới các run có lỗi tự sửa,** và còn sau khi phân tầng theo độ dài (CI không chứa 0 với L và C₀.₅; chứa 0 với M1 và M1k). Phân tầng chưa khử hết độ dài (B0 còn 0,040). Mô tả, không kiểm định.
@@ -463,3 +463,7 @@ Review của subagent context sạch: `review-independent.md`, gồm 2 High, 8 M
    - "Bản 3 đổi cách đọc Q-gate sau khi thấy run bổ sung?" Phần mô tả theo scaffold đổi vì bản 2 có một câu sai; cách đọc định trước (Q-gate "có") không đổi.
    - "Hiệu nhãn còn sau phân tầng có phải do độ dài còn sót?" Có thể một phần: B0 còn 0,040. Đã ghi ở §3.4.
    - "Gt thắng trên Terminus2 có phải vì PFA cao hơn?" Ở α = 0,1 thì có thể một phần: PFA theo task của Gt trên Terminus2 là 0,114, của C₀.₅ là 0,096. Ở α = 0,05 hai PFA gần bằng nhau (0,038 và 0,037) mà Gt vẫn thắng, Δ = −0,043 [−0,068; −0,018].
+
+**Đính chính sau bản 3** (checkpoint của plan sửa bản thảo, `docs/2026-11-03-manuscript-b/review.md` §1):
+- "Cổng M1 hơn cổng ngẫu nhiên chỉ trên OpenHands" sai: ở α = 0,05, CI của SWE-agent cũng loại 0 (+0,169 [0,014; 0,347], 15 run). Đã sửa ở §3.3, bảng §4 và gợi ý định vị.
+- Câu "cổng lợi chủ yếu nhờ gọi ít bước hơn" (trong plan sửa bản thảo, không ở báo cáo này) chỉ đúng ở α = 0,05. Ở α = 0,1, phần chọn bước (C₀.₅ − Grand̄ = 0,027) lớn hơn phần gọi ít bước (Grand̄ − L = 0,016).

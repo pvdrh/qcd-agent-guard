@@ -17,7 +17,7 @@ EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 ROOT = Path(__file__).resolve().parents[2]
 
 META = r"""---
-title: "{prefix}Calibrated Escalation: Gating LLM Monitors with a Cheap Change Detector for Early Failure Detection in Coding-Agent Trajectories"
+title: "{prefix}What Limits LLM Monitors of Coding-Agent Runs under Calibrated False-Alarm Control? An Empirical Study"
 documentclass: IEEEtran
 classoption: [journal]
 mainfont: TeX Gyre Termes

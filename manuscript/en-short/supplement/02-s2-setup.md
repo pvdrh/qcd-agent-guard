@@ -1,6 +1,6 @@
 ## S2 Additional setup details
 
-### S2.1 Tier 1 (M1)
+### S2.1 Cheap detectors (M1, M1k)
 
 **Table S2.** Feature channels of M1.
 
@@ -29,6 +29,8 @@ Tuning used $\alpha = 0.1$ only, and the selected configuration serves both leve
 The selection set $\delta = 0$ in all five outer splits and $c = 3$ in two of them (Appendix {{APPX_M1_CONFIG}}).
 The final model of each outer split was refit on all three training folds with each of the five seeds.
 
+**M1k.** M1k adds the step index $k$ as a 50th feature and is otherwise identical to M1, including the tuning procedure; it was a sensitivity variant of the earlier study, whose 25 trained models and per-step statistics we reuse. It is the strongest cheap detector of that study, which is why it serves as the main cheap comparator; this choice favours the cheap side of the comparison.
+
 **Run-time cost.**
 Each trained model is exported to JSON and evaluated by a pure-Python module, so that the detector can run inside a harness hook without LightGBM.
 After each final fit, the margins of this module and of LightGBM were compared on every step of 50 test-fold runs; the largest absolute difference was 0 for all 25 models.
@@ -41,7 +43,7 @@ Each of its 3,316 manifest rows is one run of an agent (a scaffold with a backbo
 The four scaffolds are mini-SWE-agent and SWE-agent \cite{yang2024sweagent}, Terminus2 \cite{merrill2026terminalbench} and OpenHands \cite{wang2025openhands}.
 Tasks come from SWE-bench-style repository-issue benchmarks \cite{jimenez2024swebench} (SWE) and Terminal-Bench-style command-line benchmarks \cite{merrill2026terminalbench} (TB).
 The backbones are Claude Sonnet 4 (thinking), GPT-5, DeepSeek-V3.2 (with a few DeepSeek-Chat runs), Kimi K2 and Qwen3-Coder-480B; all SWE-agent runs use GPT-5.
-In 394 of the 2,226 evaluated runs, the backbone comes from the same provider as the Tier 2 monitor (§9).
+In 394 of the 2,226 evaluated runs, the backbone comes from the same provider as the LLM monitor; all of them are TB runs.
 
 The inclusion filter, fixed in the earlier study [CITE: own earlier report — TBD], keeps runs with at least 5 steps, with $\tau \le T$ whenever $\tau$ exists, and aligned, i.e., whose reconstructed step count equals the manifest's `step_count`, which the step labels index.
 Of the 3,316 rows, 2,939 are aligned; removing 106 Terminus2 runs with an undefined success flag, 32 duplicate trajectories and 36 runs in duplicate groups with conflicting labels leaves 2,765 runs: 1,214 in $S$, 1,012 in $F^{+}$ and 539 in $F^{0}$.
@@ -69,17 +71,17 @@ This $\kappa$ does not refer to $\tau$, which is our operational definition; the
 
 The primary gate level $\gamma^*$ was fixed by a cost rule on a pilot of 120 runs, 15 per scaffold × population stratum ($S$, $F^{+}$), drawn with a fixed random state.
 The rule takes the smallest $\gamma$ in the grid for which the gate is open at no more than 25% of the steps of the 60 $S$ pilot runs (1,852 steps), pooled over seeds, with $W_k$ from the M1 model of the split in which the run is a test run.
-The open share was 1.000 at $\gamma = 0$ and 0.240 at $\gamma = 0.5$, giving $\gamma^* = 0.5$. The study plan described the share as an average over splits and seeds (0.225); the code pools steps (0.240). Both give the same $\gamma^*$.
-The pilot runs are not independent of the evaluation, because each of them is a calibration or test run in some split. We therefore also report, as a descriptive check, the rule applied to each split $k$ on the $S$ runs of its three training folds, without the pilot, with $W_k$ taken from the split in which each run is a test run. This check gives $\gamma = 2$ in all five splits (§7.6).
+The open share was 1.000 at $\gamma = 0$ and 0.240 at $\gamma = 0.5$, giving $\gamma^* = 0.5$. The study plan described the share as an average over splits and seeds, while the code pools steps; both give the same $\gamma^*$.
+The pilot runs are not independent of the evaluation, because each of them is a calibration or test run in some split. We therefore also report, as a descriptive check, the rule applied to each split $k$ on the $S$ runs of its three training folds, without the pilot, with $W_k$ taken from the split in which each run is a test run. This check gives $\gamma = 2$ in all five splits. It is not fully clean either: $W_k$ of a run in the training folds of split $k$ comes from the model of another split, which may have been trained on the test fold of split $k$.
 The rule reads only the success flag and M1 statistics, never LLM scores, onsets or detection outcomes, and $\gamma^*$ was recorded before the evaluation run.
-The pilot also checked the response format (10 of 4,419 responses had no parseable integer). We also inspected an in-sample detection check on the pilot for every $\gamma$ in the grid before applying the rule; the rule itself had been written into the study plan before the pilot finished and depends only on open shares, so this inspection could not change $\gamma^*$. No design element was changed after the pilot, and the pilot runs remain in the evaluation set.
+The pilot also checked the response format: 10 of its 4,419 responses had no parseable integer (counted in the score file). We also inspected an in-sample detection check on the pilot for every $\gamma$ in the grid before applying the rule; the rule itself had been written into the study plan before the pilot finished and depends only on open shares, so this inspection could not change $\gamma^*$. No design element was changed after the pilot, and the pilot runs remain in the evaluation set.
 
 ### S2.4 Metrics, intervals and implementation
 
 On $F^{+}$ we report the detection, premature and missed rates; the delay $a - \tau$ on detected runs, by median, mean and interquartile range; and the share of $F^{+}$ runs detected within $d \in \{3, 10\}$ steps after $\tau$.
 On $S$ we report the run-level and task-weighted PFA and, as an auxiliary metric, the run-level PFA on $S$ runs with no step labelled `incorrect`.
 LLM calls per run count the queried steps from step 1 up to and including the first alarm, or up to $T$ without one; for $C_\gamma$ only open steps count.
-USD per run applies the cost model of §5.4 to the measured tokens at DeepSeek's off-peak and peak prices of 2026-11-02.
+USD per run applies the cost model of §5.5 to the measured tokens at DeepSeek's off-peak and peak prices of 2026-11-02.
 Calls and cost depend on $\alpha$, since queries stop at the alarm, and are reported separately for $S$ and $F^{+}$.
 
 Every metric is computed per seed on the pooled test predictions and summarised as mean ± SD over the five seeds; a metric undefined in some seed is not averaged.
@@ -89,24 +91,44 @@ Confidence intervals are 95% percentile bootstrap intervals of the five-seed mea
 Each replicate computes the metric per seed on the runs of the drawn tasks and averages over seeds.
 All detectors share the same resampled tasks, so intervals are paired; if more than 5% of replicates are undefined in some seed, no interval is reported.
 
-The code uses Python 3.10.0, LightGBM 4.6.0, scikit-learn 1.7.1, NumPy 1.26.4, pandas 2.3.1, PyArrow 21.0.0 and ruff 0.15.12; local computation ran on a laptop (Intel Core i5-8300H, 16 GB RAM, Windows 10).
+The code uses Python 3.10.0, LightGBM 4.6.0, scikit-learn 1.7.1, NumPy 1.26.4, pandas 2.3.1, PyArrow 21.0.0 and ruff 0.15.12; local computation ran on a laptop (Intel Core i5-8300H, Windows 10).
 
-Tier 2 queries the DeepSeek chat-completions API with model `deepseek-flash`, thinking mode disabled, temperature 0 and at most 8 output tokens.
+The LLM monitor queries the DeepSeek chat-completions API with model `deepseek-flash`, thinking mode disabled, temperature 0 and at most 8 output tokens.
 The prompt (version v1, Section S4) was fixed before the pilot.
 The steps of a run are sent in order, each as a separate request whose prompt is a prefix of the next one (§5.2); runs are processed concurrently.
 The score is the first integer in the response, capped at 100; a response without an integer counts as missing.
-Every step of every $S$ and $F^{+}$ run was scored once, on 2 November 2026 between 16:59 and 17:50 UTC, which falls in the provider's off-peak window.
-There were 92,825 requests for 92,886 steps, with 1.055 billion cache-hit, 37.6 million cache-miss and 95,324 output tokens.
+Every step of every $S$ and $F^{+}$ run was scored once, on 2 November 2026; costs are computed at off-peak prices, and the exact time window of the scoring was not logged.
+The API returned 92,825 responses for 92,886 steps, with 1.055 billion cache-hit, 37.6 million cache-miss and 95,324 output tokens.
 At off-peak list prices this costs 8.86 USD, including the pilot.
 A missing score is replaced by the previous step's score (0 at step 1).
 The evaluation aborts if more than 0.5% of steps lack a score; 352 steps (0.38%) did.
-The provider's content filter refused the prompts of 61 steps in 4 runs (HTTP 400, "Content Exists Risk").
-Every later prompt of such a run contains the refused prefix, so the refused step and all later steps are not queried and carry the last score forward, as a deployed monitor would.
+The provider's content filter refused one prompt in each of 4 runs (HTTP 400, "Content Exists Risk").
+Every later prompt of such a run contains the refused prefix, so the 57 later steps of these runs were not sent; the refused step and all later steps (61 in total) carry the last score forward, as a deployed monitor would.
+In the cost and call counts, these 61 steps are counted as LLM calls, and the measured latency includes waiting time before retries; both effects are small and were not corrected, because correcting them would change the recorded evaluation.
 Refused steps are counted apart from the 0.5% limit; this rule was added to the study plan before the evaluation was run.
-Section 7.5 reports a sensitivity analysis without these runs.
+Section S3.6 reports a sensitivity analysis without these runs.
 $C_\gamma$ is evaluated by replay, its calls being the recorded calls at open steps; this is exact only if the API returns the same score for the same prefix, which temperature 0 does not guarantee over time (§9).
 
-Each evaluation run records its parameters, prices, library versions, SHA-256 digests of the score file and of the reused M1 and B0 predictions, the code commit and a flag for uncommitted changes.
-All numbers in this paper come from runs with a clean working tree: the $\gamma^*$ selection run `cascade-gamma/20261103-000441_seed0` (commit `3830700`) and the evaluation run `cascade-eval/20261103-013308_seed0` (commit `7f8e54d`).
-Two earlier evaluation runs, `cascade-eval/20261103-005244_seed0` (commit `c8f7694`) and `cascade-eval/20261103-010859_seed0` (commit `5dcb08f`), produced identical values in every row they share with it. The later runs only add descriptive rows: the threshold counts of §7.4 and the analyses of §7.6.
-Code, prompt and per-step LLM scores are released at {{ARTIFACT_URL}}.
+Each run records its parameters, prices, library versions, SHA-256 digests of the score files and of the reused M1, M1k and B0 predictions, the code commit and a flag for uncommitted changes. All numbers in this paper come from runs with a clean working tree:
+- the $\gamma^*$ selection run `cascade-gamma/20261103-000441_seed0` (commit `3830700`);
+- the main evaluation run `cascade-eval/20261103-013308_seed0` (commit `7f8e54d`);
+- the post hoc run `cascade-post/20261103-162445_seed0` (commit `91ac794`);
+- the rescoring run `cascade-retest/20261103-185306_seed0` and the supplementary run `cascade-supp/20261103-185251_seed0` (commit `6fbc11f`);
+- the supplementary run `cascade-extra/20261103-195545_seed0` (commit `269af9e`).
+
+Two earlier evaluation runs, `cascade-eval/20261103-005244_seed0` (commit `c8f7694`) and `cascade-eval/20261103-010859_seed0` (commit `5dcb08f`), produced identical values in every row they share with the main evaluation run; the later run only adds descriptive rows. An earlier rescoring run, `cascade-retest/20261103-175059_seed0` (commit `91ac794`), produced the same values in all of its rows; the later run adds rows. Before writing new numbers, the post hoc run reproduced the detection, premature, missed and PFA values of every detector of the main evaluation run exactly, and each supplementary run checks one quantity against an earlier run.
+Code, prompt and per-step LLM scores of both sessions are released at {{ARTIFACT_URL}}.
+
+### S2.5 Post hoc analyses
+
+These procedures were fixed in a plan written after the main results were known and before they were run.
+
+- **Random gate.** At each step the gate opens if a uniform variable, generated deterministically from the seed, the draw and the step, falls below $q$. Results average 100 draws per seed; draw 0 reproduces the single random gate of the main evaluation run. The grid of $q$ is 0.05, 0.1, 0.15, 0.2, 0.24, 0.3, 0.4, 0.5 and 0.75.
+- **Time gate.** The gate opens at steps $k \ge k_0$. The shared $k_0 = 34$ is the smallest value for which the gate is open at no more than 25% of the steps of the 60 successful pilot runs (open share 0.242). The grid of $k_0$ is 1, 2, 3, 5, 8, 12, 16, 20, 25, 30 and 40.
+- **M1k gate.** The gate opens when the M1k statistic is at least $\gamma_K$; the same pilot rule gives $\gamma_K = 0.5$ (open share 0.171).
+- **Lm and Lcs.** Lm adds the running mean of the scores divided by 101, so it keeps the order of $p_k$ and only breaks ties. Lcs is a CUSUM of $p_k/100 - 0.5$; the drift 0.5 was fixed without tuning.
+- **Families.** P1 contains $C_{0.5}$ − M1k, L − M1k, $C_{0.5}$ − time gate and $C_{0.5}$ − random gate (averaged over draws); P2 contains Lm − L and Lcs − L. Each family uses the sign-flip test of §6.3 with Holm adjustment within the family and level of $\alpha$. The reading rules are stated in §6.3 of the main text.
+- **Recalibrating bootstrap.** In each of 2,000 draws, the tasks of every calibration fold are resampled with replacement; the per-task choice of one successful run follows the seed, as in the main evaluation, and each threshold is recomputed as a weighted order statistic. Because every fold is the calibration fold of one split and the test fold of another, the same resampled tasks enter both roles. A check with all counts equal to 1 reproduces the point estimates exactly.
+- **Exact oracle.** In each scaffold, seed and split, the oracle mixes the two adjacent thresholds at random, so that the task-weighted PFA of the cell equals $\beta$ exactly; a run alarms only through an open step, as in the alarm rule.
+- **Rescoring.** The sample is 25% of the runs in each scaffold × population stratum, shuffled with a fixed seed and interleaved; it was scored in this order with the configuration of the main pass, under a spending cap.
+- **Late alarms and agreement on non-zero steps.** A correct alarm counts as before the last three steps if $a \le T - 3$. Agreement on non-zero steps uses the steps scored in both sessions that scored above 0 in at least one of them, with a run-cluster bootstrap interval (2,000 draws).
