@@ -1,6 +1,10 @@
 # Plan — Bậc 2 sau review độc lập: phân tích lại trên điểm đã có và test–retest DeepSeek
 
 - **Trạng thái:** user duyệt 2026-11-03; thực thi native trên `main`.
+- **Thực thi (2026-11-03):** bước 0–7 xong.
+  - Run `results/cascade-post/20261103-162445_seed0` và `results/cascade-retest/20261103-175059_seed0` (commit `91ac794`, `code_dirty: false`).
+  - Chấm lại tốn 1,47 USD.
+  - Báo cáo `docs/2026-11-03-post-review/report.md` (bản 2, sau review độc lập `review-independent.md`) chờ user duyệt và chọn cách định vị.
 - **Căn cứ:**
   - Review độc lập `docs/2026-11-03-paper-review/summary.md`, các chủ đề T1–T3 và T5–T7.
   - Quyết định của user (#38, 2026-11-03): làm Bậc 2 trước, rồi mới chọn cách định vị bài; dùng 3,75 USD DeepSeek còn lại cho test–retest trên một tập con.

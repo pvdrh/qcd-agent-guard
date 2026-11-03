@@ -18,6 +18,7 @@
   - không nạp thêm tiền DeepSeek (#36), nên plan điểm liên tục `plans/2026-11-03-llm-continuous-score.md` không chạy;
   - bản thảo tiếng Anh theo hướng mới ở `manuscript/en/` (bản đầy đủ, giữ làm hồ sơ);
   - bản nộp 15 trang hai cột (#37): `manuscript/en-short/main/` (13 trang) và tài liệu bổ sung `manuscript/en-short/supplement/`; dựng PDF bằng `python -X utf8 manuscript/scripts/build_pdf.py <thư mục>` (ra `manuscript/build/`; chỉ commit hai PDF `en-short-main.pdf` và `en-short-supplement.pdf`);
+  - review độc lập 5 người (`docs/2026-11-03-paper-review/`) cho major revision; user chọn làm Bậc 2 trước khi định vị lại (#38): plan `plans/2026-11-03-post-review-analyses.md`, run `results/cascade-post/20261103-162445_seed0` và `results/cascade-retest/20261103-175059_seed0`, báo cáo `docs/2026-11-03-post-review/report.md` chờ user duyệt;
   - plan P5 và plan arXiv dừng hẳn.
 - Dữ liệu thô đặt ở ổ D: (ổ E: chỉ còn ~16 GB trống), xem decisions #7.
 
