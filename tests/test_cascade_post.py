@@ -4,8 +4,8 @@ import random
 import numpy as np
 
 from qcd.cascade import alarm, calls_tokens
-from qcd.cascade_post import (exact_oracle, flat_alarm, flat_calls, flat_prepost, interp_at, lcs, lm, pick_k0, rand_u,
-                              strat_diff, time_gate, wthreshold)
+from qcd.cascade_post import (cluster_ci, detect_before_end, exact_oracle, flat_alarm, flat_calls, flat_prepost, interp_at, lcs, lm,
+                              pick_k0, rand_u, strat_diff, time_gate, wthreshold)
 from qcd.detect import conformal_threshold, tie_u
 
 INF = float("inf")
@@ -142,3 +142,20 @@ def test_interp_at_interpolates_inside_increasing_curve_else_nan():
     assert math.isclose(interp_at(x, y, 0.04), 0.35)
     assert math.isnan(interp_at(x, y, 0.06))
     assert math.isnan(interp_at([0.01, 0.03, 0.03], y, 0.02))
+
+
+def test_detect_before_end_counts_correct_alarms_before_the_last_three_steps():
+    a = np.array([7, 8, 0, 3, 10, 5])
+    tau = np.array([5, 5, 2, 4, 10, 6])
+    T = np.array([10, 10, 9, 9, 12, 8])
+    # a = T − 3 tính; a = T − 2 không; không báo; báo sớm (a < τ); a = τ = T − 2 không; a < τ
+    assert detect_before_end(a, tau, T).tolist() == [True, False, False, False, False, False]
+
+
+def test_cluster_ci_resamples_whole_groups():
+    v = np.array([1.0, 1.0, 0.0, 0.0])
+    g = np.array([0, 0, 1, 1])
+    lo, hi = cluster_ci(np.ones(4), g, reps=200, seed=0)
+    assert lo == hi == 1.0
+    lo, hi = cluster_ci(v, g, reps=2000, seed=0)
+    assert lo == 0.0 and hi == 1.0  # chỉ có hai cụm: mỗi lần rút cho 0, 0,5 hoặc 1

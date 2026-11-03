@@ -4,6 +4,7 @@
   python -I -X utf8 qcd/cascade_post.py retest   # mục 4H → results/cascade-retest
   python -I -X utf8 qcd/cascade_post.py qual     # mục 4I: in đoạn trajectory của 30 run mẫu (không ghi run)
   python -I -X utf8 qcd/cascade_post.py supp     # plans/2026-11-03-ktp-supplement.md S1–S6 → results/cascade-supp
+  python -I -X utf8 qcd/cascade_post.py extra    # plans/2026-11-03-manuscript-b.md §9 → results/cascade-extra
 Mọi biến thể, tham số, họ kiểm định chốt trong plan §4 trước khi chạy. Thống kê, fold, hiệu chỉnh như run chính
 results/cascade-eval/20261103-013308_seed0; trước khi ghi số mới phải tái tạo đúng mọi detector của run đó (plan DoD 1).
 """
@@ -168,6 +169,21 @@ def interp_at(x, y, target):
     """Nội suy tuyến tính y tại x = target (plan bổ sung S5); NaN khi x không tăng chặt hoặc target nằm ngoài [x₀, x_last]."""
     x = np.asarray(x, float)
     return float(np.interp(target, x, y)) if np.all(np.diff(x) > 0) and x[0] <= target <= x[-1] else math.nan
+
+
+def detect_before_end(a, tau, T, last=3):
+    """Báo động đúng (a ≥ τ) không rơi vào `last` bước cuối (a ≤ T − last); plan sửa bản thảo B §9 (a)."""
+    a, tau, T = (np.asarray(x) for x in (a, tau, T))
+    return (a > 0) & (a >= tau) & (a <= T - last)
+
+
+def cluster_ci(vals, groups, reps=2000, seed=0):
+    """CI 95% percentile của trung bình `vals` khi rút có hoàn lại cả cụm (`groups`), như CI của R1 trong retest_cmd."""
+    vals, groups = np.asarray(vals, float), np.asarray(groups)
+    ids, inv = np.unique(groups, return_inverse=True)
+    s, n = np.bincount(inv, weights=vals), np.bincount(inv)
+    W = metrics.boot_counts(len(ids), reps, seed)
+    return tuple(float(x) for x in np.percentile((W @ s) / (W @ n), [2.5, 97.5]))
 
 
 # ---------- dữ liệu và detector ----------
@@ -805,6 +821,64 @@ def supp_cmd():
     print("→", res)
 
 
+# ---------- run nhỏ sau checkpoint (plans/2026-11-03-manuscript-b.md §9) ----------
+
+EXTRA = ("M1", "M1k", "B0", "L", "L2", CS)
+RETEST_RUN = "results/cascade-retest/20261103-185306_seed0"
+
+
+def extra_cmd():
+    """(a) phát hiện không tính báo động ở 3 bước cuối; (b) độ trùng điểm chấm lại trên bước có điểm > 0 → results/cascade-extra."""
+    started = p3._now()
+    X = load()
+    OUT, _, _ = slow(X, stat_fns(X), EXTRA)
+    R, rows = X.R, []
+    main = p4_eval._table(MAIN)
+    main["a"] = main.alpha.map(lambda v: float(v) if v != "" else math.nan)
+    c = p4_eval.cell(R, R.pop == "F+")
+    ix = c["ix"]
+    tau, T = R.tau[ix], R.T[ix]
+    D = {}
+    for m in EXTRA:
+        for alpha in p3.ALPHAS:
+            a = np.stack([o[0][ix] for o in OUT[(m, alpha)]])
+            ref = main[(main.section == "metric") & (main.method == m) & (main.scope == "all") & (main.metric == "detect") & (main.a == alpha)]
+            if abs(((a > 0) & (a >= tau)).mean(1).mean() - float(ref["mean"].iloc[0])) > 1e-12:
+                raise RuntimeError(f"phát hiện tính lại không trùng run chính ({m}, α={alpha})")
+            D[(m, alpha)] = detect_before_end(a, tau, T).astype(float)
+            rows.append(p4_eval.row("late", m, "all", alpha, "detect_before_last3", *metrics.ratio(D[(m, alpha)], np.ones_like(D[(m, alpha)]), c["idx"],
+                                                                                                       c["n"], c["W"]), c=c))
+    for alpha in p3.ALPHAS:
+        for m, ref in (("L", "M1"), (CS, "M1"), ("L", "M1k"), (CS, "M1k")):
+            d = D[(m, alpha)] - D[(ref, alpha)]
+            rows.append(p4_eval.row("late", m, "all", alpha, "delta_detect_before_last3", *metrics.ratio(d, np.ones_like(d), c["idx"], c["n"], c["W"]),
+                                    c=c, ref=ref))
+    rows.append({"section": "late", "scope": "all", "metric": "tau_in_last3_share", "mean": float(np.mean(tau > T - 3)), "n_runs": len(ix)})
+    path = out_path("deepseek-flash", RETEST)
+    raw2 = defaultdict(dict)
+    for line in path.read_text(encoding="utf-8").splitlines():
+        d = json.loads(line)
+        raw2[d["traj_id"]][d["k"]] = d
+    pairs = [(t, X.raw[t][k]["score"], d["score"]) for t, v in raw2.items() for k, d in v.items()
+             if X.raw.get(t, {}).get(k, {}).get("score") is not None and d["score"] is not None]
+    r1 = np.mean([a_ == b_ for _, a_, b_ in pairs])
+    rt = p4_eval._table(RETEST_RUN)
+    if abs(r1 - float(rt[rt.metric == "R1_exact_agree"]["mean"].iloc[0])) > 1e-12:
+        raise RuntimeError("R1 tính lại không trùng run retest")
+    nz = [(t, float(a_ == b_)) for t, a_, b_ in pairs if a_ > 0 or b_ > 0]
+    lo, hi = cluster_ci([e for _, e in nz], [t for t, _ in nz], BOOT, 0)
+    rows.append({"section": "retest_nonzero", "metric": "R1_exact_agree_nonzero", "mean": float(np.mean([e for _, e in nz])), "lo": lo, "hi": hi,
+                 "n_steps": len(nz), "n_runs": len({t for t, _ in nz})})
+    params = {"plan": "plans/2026-11-03-manuscript-b.md §9", "main_run": MAIN, "retest_run": RETEST_RUN, "methods": EXTRA, "last_steps": 3,
+              "definition_a": "F+ run có a ≥ τ và a ≤ T − 3; trung bình 5 seed; CI bootstrap theo task (p4_eval.cell, metrics.REPS)",
+              "definition_b": "bước có điểm ở cả hai lần và > 0 ở ít nhất một lần; CI rút cả run có hoàn lại (cluster_ci, BOOT lần, seed 0)",
+              "selfcheck": "phát hiện không giới hạn trùng run chính; R1 trùng run retest (≤ 1e-12)", "boot_reps_task": metrics.REPS, "boot_reps_run": BOOT,
+              "retest_scores_sha256": p3.sha256(path), "scores_sha256": p3.sha256(C.out_path("deepseek-flash")), "p3_predictions_sha256": X.pred_sha,
+              "p4_ablate_predictions_sha256": X.ab_sha, "n_runs": len(X.runs)}
+    res = p3.write_run("cascade-extra", rows, params, started, p3.ROOT / "results", extra=["qcd/cascade_post.py", "qcd/cascade.py"])
+    print("→", res)
+
+
 # ---------- test–retest (plan §4H) ----------
 
 RETEST = "retest"
@@ -955,9 +1029,9 @@ def qual_cmd():
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["check", "all", "order", "retest", "qual", "supp"])
+    ap.add_argument("cmd", choices=["check", "all", "order", "retest", "qual", "supp", "extra"])
     a = ap.parse_args(argv)
-    {"check": check, "all": run_all, "order": order_cmd, "retest": retest_cmd, "qual": qual_cmd, "supp": supp_cmd}[a.cmd]()
+    {"check": check, "all": run_all, "order": order_cmd, "retest": retest_cmd, "qual": qual_cmd, "supp": supp_cmd, "extra": extra_cmd}[a.cmd]()
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Plan — Sửa bản thảo 15 trang theo định vị B (bài đánh giá) và các sửa Bậc 1
 
-- **Trạng thái:** chờ user duyệt.
+- **Trạng thái:** user duyệt 2026-11-03 (tiêu đề (a); bảng chính in cả M1 và M1k); thực thi native trên `main`.
 - **Căn cứ:**
   - Quyết định #39 (2026-11-03): định vị B, bài đánh giá; M1k là comparator rẻ chính; `Lcs`/`CK` chỉ là giả thuyết hậu nghiệm.
   - #37: bản nộp 15 trang hai cột (`manuscript/en-short/main/`, hiện 13 trang) và tài liệu bổ sung (`manuscript/en-short/supplement/`).
@@ -93,7 +93,8 @@
 1. Một đánh giá LLM prefix monitor cho coding agent dưới đảm bảo báo động sai hữu hạn mẫu theo scaffold, trên onset do người gán nhãn. Cùng một quy tắc hiệu chỉnh áp cho bộ dò rẻ, LLM chấm mọi bước và LLM có cổng. Có các đối chứng tách được yếu tố đồng hồ (M1k, cổng thời gian) và yếu tố số lần gọi (cổng ngẫu nhiên).
 2. Kết quả:
    - LLM chấm mọi bước không hơn bộ dò rẻ có đồng hồ: ngang ở α = 0,1, thua có ý nghĩa ở α = 0,05.
-   - Cổng M1 hơn LLM chấm mọi bước chủ yếu nhờ gọi ít bước hơn. Phần chọn bước chỉ hơn cổng ngẫu nhiên trên OpenHands, và thua cổng thời gian trên Terminus2.
+   - Cổng M1 hơn LLM chấm mọi bước. Ở α = 0,05, phần lớn phần hơn đến từ việc gọi ít bước hơn; ở α = 0,1, phần lớn đến từ việc chọn bước (sửa sau checkpoint: bản duyệt viết "chủ yếu nhờ gọi ít bước hơn" cho cả hai mức là sai ở α = 0,1).
+   - So với cổng ngẫu nhiên, CI loại 0 nghiêng về cổng M1 trên OpenHands (và SWE-agent ở α = 0,05, 15 run), nghiêng về cổng ngẫu nhiên trên Terminus2. Cổng thời gian thắng trên Terminus2.
 3. Hai giới hạn có bằng chứng:
    - thang điểm bão hòa đẩy ngưỡng conformal lên trần;
    - bộ chấm không ổn định giữa hai phiên (85% số bước trùng điểm; lệch có hướng ở run S), đe dọa giả định mà đảm bảo dựa vào.
@@ -263,3 +264,20 @@ Phụ thuộc:
 - **Giả định chưa kiểm:** độ lệch giữa hai phiên chấm có thể do snapshot model mà không so được. Bài viết "consistent with a between-session shift", không khẳng định nguyên nhân.
 - **Mâu thuẫn:** bản đầy đủ `en/` sẽ mâu thuẫn với bản mới. Ghi rõ `en/` là hồ sơ của định vị cũ, không phải bản nộp.
 - **Chỗ "nghe xuôi tai":** câu "cổng tiết kiệm lời gọi". Lợi về chi phí nhỏ, khoảng 0,0009 USD mỗi run (T8, D9). Bài phải nói rằng chi phí không phải ràng buộc chính ở mức giá này. Lợi thế thật của cổng là số lần gọi và độ trễ, và cả hai đều phụ thuộc giá và hạ tầng.
+
+## 9. Bổ sung sau checkpoint bước 1 (user duyệt 2026-11-03)
+
+- **Căn cứ:** review checkpoint của outline (subagent context sạch, ghi ở `docs/2026-11-03-manuscript-b/review.md`). User chọn thêm một run nhỏ thay vì chỉ nêu như giới hạn.
+- **Run** `results/cascade-extra/<ts>_seed0`, lệnh `cascade_post.py extra`, không gọi API. Hai số mô tả, hậu nghiệm:
+  - **(a) Phát hiện không tính báo động ở 3 bước cuối:**
+    - định nghĩa: tỷ lệ run F⁺ có báo động đúng (a ≥ τ) và a ≤ T − 3, trung bình 5 seed, CI bootstrap theo task (`p4_eval.cell`);
+    - tính cho M1, M1k, B0, L, L2, C₀.₅ ở hai mức α, kèm Δ (L − M1, C₀.₅ − M1, L − M1k, C₀.₅ − M1k) có CI, không kiểm định;
+    - "3 bước cuối" (a ≥ T − 2) trùng định nghĩa `near_end_share` của `cascade-post`;
+    - run có τ > T − 3 không thể được tính; tỷ lệ này in kèm.
+  - **(b) Độ trùng điểm khi chấm lại, chỉ trên bước có điểm > 0 ở ít nhất một lần:**
+    - tỷ lệ trùng hoàn toàn, CI bootstrap theo run (2.000 lần rút, seed 0, như R1), kèm số bước.
+- **Tự kiểm** (lệch thì không ghi run):
+  - phát hiện không giới hạn tính lại trùng hàng `detect` của run chính (≤ 1e-12);
+  - R1 trên mọi bước tính lại trùng hàng R1 của run retest (≤ 1e-12).
+- **TDD:** hàm thuần `detect_before_end` và `cluster_ci`, có test (ca biên a = T − 2, a = T − 3, a < τ, a = 0).
+- **Chi phí:** 0 USD, CPU vài phút.
