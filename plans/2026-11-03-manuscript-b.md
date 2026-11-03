@@ -1,6 +1,7 @@
 # Plan — Sửa bản thảo 15 trang theo định vị B (bài đánh giá) và các sửa Bậc 1
 
 - **Trạng thái:** user duyệt 2026-11-03 (tiêu đề (a); bảng chính in cả M1 và M1k); thực thi native trên `main`.
+- **Thực thi (2026-11-03):** bước 1–9 xong. Run bổ sung `results/cascade-extra/20261103-195545_seed0` (§9). Bản thảo commit `c7e09f2`; review và kiểm số ở `docs/2026-11-03-manuscript-b/review.md` (#40).
 - **Căn cứ:**
   - Quyết định #39 (2026-11-03): định vị B, bài đánh giá; M1k là comparator rẻ chính; `Lcs`/`CK` chỉ là giả thuyết hậu nghiệm.
   - #37: bản nộp 15 trang hai cột (`manuscript/en-short/main/`, hiện 13 trang) và tài liệu bổ sung (`manuscript/en-short/supplement/`).

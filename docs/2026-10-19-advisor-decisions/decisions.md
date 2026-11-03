@@ -846,6 +846,24 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 
 ---
 
+## #40 — Sửa bản thảo 15 trang theo định vị B: tiêu đề, bảng chính, run nhỏ sau checkpoint (2026-11-03)
+
+- **Căn cứ:** plan `plans/2026-11-03-manuscript-b.md`.
+- **User quyết:**
+  - duyệt plan với tiêu đề (a) *What Limits LLM Monitors of Coding-Agent Runs under Calibrated False-Alarm Control? An Empirical Study*, và bảng chính in cả M1 lẫn M1k;
+  - sau checkpoint outline, chọn thêm một run nhỏ thay vì chỉ nêu như giới hạn: run `results/cascade-extra/20261103-195545_seed0`, gồm phát hiện khi không tính báo động ở 3 bước cuối, và độ trùng điểm chấm lại trên bước có điểm > 0.
+- **Kết quả:**
+  - bản thảo `manuscript/en-short/` theo khung B: bài chính 15 trang, tài liệu bổ sung 16 trang (commit `c7e09f2`);
+  - kiểm toán số độc lập: không ô bảng nào sai giá trị;
+  - review độc lập định vị: major revision, các điểm sửa được bằng văn bản đã sửa (`docs/2026-11-03-manuscript-b/review.md`).
+- **Hệ quả, chờ user:**
+  - có chạy thêm hai phân tích reviewer gợi ý không (miễn phí, ngoài plan): hiệu chỉnh lại theo scaffold × họ task (hoặc so riêng TB); thử ngưỡng 1/3/5 bước và vị trí tương đối cho báo động muộn;
+  - có thu hẹp tiêu đề (một LLM, một prompt) không;
+  - tra trích dẫn (`docs/2026-11-03-manuscript-b/citations-to-verify.md`);
+  - Q5 (tạp chí, ẩn danh hai chiều); `{{ARTIFACT_URL}}` (phát hành code và điểm; cần kiểm điều khoản CodeTraceBench và DeepSeek).
+
+---
+
 ## Đang chờ quyết định (chưa đánh số)
 
 - **Q5 — Tạp chí cụ thể:** quyết sau, khi có kết quả sơ bộ (user, 2026-10-20). Tạm thời viết plan theo chuẩn tạp chí SE chung.
