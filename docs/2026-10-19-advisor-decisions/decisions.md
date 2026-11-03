@@ -827,6 +827,25 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 
 ---
 
+## #39 — Định vị lại bài sau Bậc 2: bài đánh giá, M1k là comparator rẻ chính (2026-11-03)
+
+- **Căn cứ:** báo cáo Bậc 2 bản 2 (`docs/2026-11-03-post-review/report.md`), run `results/cascade-post/20261103-162445_seed0` và `results/cascade-retest/20261103-175059_seed0`.
+  - Q-clock "không chứng minh được": C₀.₅ − M1k = 0,040, p Holm 0,084 ở α = 0,1; L thua M1k có ý nghĩa ở α = 0,05.
+  - Theo cách đọc định trước (plan §4J), kết quả này dẫn tới gợi ý chuyển sang bài đánh giá.
+- **Phương án đã trình:**
+  - A. Giữ khung bộ giám sát hai tầng, thêm cảnh báo. Luận điểm trung tâm không đứng được trước M1k; chọn A là bỏ quy tắc §4J sau khi thấy số.
+  - B. Bài đánh giá: dưới kiểm soát báo động sai bằng conformal, LLM chấm từng bước giúp được gì và điều gì giới hạn nó. Claude khuyến nghị B.
+  - Không khuyến nghị lấy `Lcs` làm phương pháp chính: tìm ra sau khi xem dữ liệu, chưa có dữ liệu mới để kiểm.
+- **User quyết (2026-11-03):** chọn B.
+- **Hệ quả:**
+  - Bộ hai tầng là một thiết kế được đánh giá, không còn là phương pháp đề xuất. M1k là comparator rẻ chính.
+  - `Lcs` và `CK` chỉ nêu như giả thuyết hậu nghiệm, cần kiểm trên dữ liệu mới.
+  - Các số [KTP] của báo cáo Bậc 2 phải thành run trước khi vào bài: plan `plans/2026-11-03-ktp-supplement.md` (chờ user duyệt).
+  - Sau run bổ sung: plan sửa bản thảo theo B, gộp các sửa văn bản Bậc 1 của review độc lập.
+  - Q5 (tạp chí) hỏi GVHD theo khung B.
+
+---
+
 ## Đang chờ quyết định (chưa đánh số)
 
 - **Q5 — Tạp chí cụ thể:** quyết sau, khi có kết quả sơ bộ (user, 2026-10-20). Tạm thời viết plan theo chuẩn tạp chí SE chung.
