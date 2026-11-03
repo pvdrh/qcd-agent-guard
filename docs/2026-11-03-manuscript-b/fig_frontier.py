@@ -30,7 +30,8 @@ def data():
         m = lambda t, meth: float(t[(t.section == "metric") & (t.method == meth) & (t.scope == "all") & (t.metric == "detect") & (t.alpha == a)]["mean"].iloc[0])
         k34 = (float(P[(P.section == "calls") & (P.method == "Gt") & (P.alpha == a) & (P.metric == "calls_S")]["mean"].iloc[0]), m(P, "Gt"))
         gt = sorted(gt + [k34])
-        out[a] = dict(cg=cg, gr=gr, gt=gt, k34=k34, m1=m(E, "M1"), m1k=m(E, "M1k"))
+        ck = f[f.method == "CK0.5"].iloc[0]
+        out[a] = dict(cg=cg, gr=gr, gt=gt, k34=k34, m1=m(E, "M1"), m1k=m(E, "M1k"), ck=(float(ck.calls_S), float(ck.detect)))
     return out
 
 
@@ -57,7 +58,7 @@ def svg(d):
         lx += 40 + 6.2 * len(text)
     for j, a in enumerate((0.1, 0.05)):
         v = d[a]
-        ys = [y for _, y, *_ in v["cg"]] + [y for _, y in v["gt"]] + [x[3] for x in v["gr"]] + [x[2] for x in v["gr"]] + [v["m1"], v["m1k"]]
+        ys = [y for _, y, *_ in v["cg"]] + [y for _, y in v["gt"]] + [x[3] for x in v["gr"]] + [x[2] for x in v["gr"]] + [v["m1"], v["m1k"], v["ck"][1]]
         ymin, ymax = math.floor(min(ys) * 50) / 50, math.ceil(max(ys) * 50) / 50
         xmax = max(c for c, *_ in v["cg"]) * 1.06
         x0 = LEFT + j * (PANEL + GAP)
@@ -87,6 +88,9 @@ def svg(d):
             o.append(f'<path d="M{sx(c)},{sy(y) - r} l{r},{r} l-{r},{r} l-{r},-{r} z" fill="{AQUA}" stroke="#ffffff" stroke-width="1.5"/>')
         for c, y, g in v["cg"]:
             o.append(f'<circle cx="{sx(c)}" cy="{sy(y)}" r="{6 if g == "0.5" else 4}" fill="{BLUE}" stroke="#ffffff" stroke-width="2"/>')
+        cx, cy = v["ck"]  # cổng M1k (hậu nghiệm): vòng rỗng
+        o.append(f'<circle cx="{sx(cx)}" cy="{sy(cy)}" r="5" fill="#ffffff" stroke="{BLUE}" stroke-width="2"/>')
+        o.append(f'<text x="{sx(cx) + 8}" y="{sy(cy) - 6}" fill="{INK}">M1k gate</text>')
         # nhãn trực tiếp
         c5 = [p for p in v["cg"] if p[2] == "0.5"][0]
         o.append(f'<text x="{sx(c5[0]) + 8}" y="{sy(c5[1]) - 9}" fill="{INK}" font-weight="700">γ* = 0.5</text>')

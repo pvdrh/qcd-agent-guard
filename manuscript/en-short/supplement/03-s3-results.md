@@ -34,6 +34,7 @@ At $\alpha = 0.05$: $C_1$ on SWE-agent 0.053 and on mini-SWE-agent 0.054; $C_{0.
 | Detector | Within 3 steps | Within 10 steps | Delay median | Delay mean | Delay IQR |
 |---|---|---|---|---|---|
 | M1 | 0.014 | 0.088 | 15.0 | 23.6 | 17.4 |
+| M1k | 0.028 | 0.113 | 16.4 | 26.4 | 23.4 |
 | B0 | 0.017 | 0.035 | 29.5 | 35.2 | 24.5 |
 | L | 0.080 | 0.157 | 11.6 | 17.6 | 18.2 |
 | L2 | 0.083 | 0.174 | 11.5 | 19.6 | 19.6 |
@@ -43,18 +44,18 @@ At $\alpha = 0.05$: $C_1$ on SWE-agent 0.053 and on mini-SWE-agent 0.054; $C_{0.
 
 **Table S6.** Detection / task-weighted PFA per scaffold (number of $F^{+}$ runs in parentheses).
 
-| Scaffold | $\alpha$ | M1 | B0 | L | L2 | $C_{0.5}$ |
-|---|---|---|---|---|---|---|
-| OpenHands (373) | 0.1 | 0.334 / 0.093 | 0.335 / 0.090 | 0.408 / 0.093 | 0.480 / 0.095 | 0.508 / 0.112 |
-| SWE-agent (15) | 0.1 | 0.067 / 0.066 | 0.133 / 0.074 | 0.120 / 0.064 | 0.120 / 0.038 | 0.227 / 0.087 |
-| Terminus2 (286) | 0.1 | 0.215 / 0.071 | 0.224 / 0.118 | 0.251 / 0.095 | 0.302 / 0.108 | 0.255 / 0.096 |
-| mini-SWE-agent (338) | 0.1 | 0.272 / 0.084 | 0.169 / 0.081 | 0.312 / 0.120 | 0.331 / 0.108 | 0.320 / 0.102 |
-| OpenHands | 0.05 | 0.270 / 0.041 | 0.241 / 0.042 | 0.194 / 0.038 | 0.319 / 0.043 | 0.374 / 0.042 |
-| SWE-agent | 0.05 | 0.067 / 0.038 | 0.200 / 0.021 | 0.067 / 0.021 | 0.080 / 0.011 | 0.267 / 0.038 |
-| Terminus2 | 0.05 | 0.165 / 0.056 | 0.140 / 0.045 | 0.097 / 0.034 | 0.155 / 0.036 | 0.100 / 0.037 |
-| mini-SWE-agent | 0.05 | 0.131 / 0.044 | 0.119 / 0.067 | 0.120 / 0.048 | 0.134 / 0.042 | 0.124 / 0.042 |
+| Scaffold | $\alpha$ | M1 | M1k | B0 | L | L2 | $C_{0.5}$ |
+|---|---|---|---|---|---|---|---|
+| OpenHands (373) | 0.1 | 0.334 / 0.093 | 0.412 / 0.102 | 0.335 / 0.090 | 0.408 / 0.093 | 0.480 / 0.095 | 0.508 / 0.112 |
+| SWE-agent (15) | 0.1 | 0.067 / 0.066 | 0.200 / 0.038 | 0.133 / 0.074 | 0.120 / 0.064 | 0.120 / 0.038 | 0.227 / 0.087 |
+| Terminus2 (286) | 0.1 | 0.215 / 0.071 | 0.238 / 0.082 | 0.224 / 0.118 | 0.251 / 0.095 | 0.302 / 0.108 | 0.255 / 0.096 |
+| mini-SWE-agent (338) | 0.1 | 0.272 / 0.084 | 0.321 / 0.083 | 0.169 / 0.081 | 0.312 / 0.120 | 0.331 / 0.108 | 0.320 / 0.102 |
+| OpenHands | 0.05 | 0.270 / 0.041 | 0.303 / 0.036 | 0.241 / 0.042 | 0.194 / 0.038 | 0.319 / 0.043 | 0.374 / 0.042 |
+| SWE-agent | 0.05 | 0.067 / 0.038 | 0.053 / 0.000 | 0.200 / 0.021 | 0.067 / 0.021 | 0.080 / 0.011 | 0.267 / 0.038 |
+| Terminus2 | 0.05 | 0.165 / 0.056 | 0.174 / 0.054 | 0.140 / 0.045 | 0.097 / 0.034 | 0.155 / 0.036 | 0.100 / 0.037 |
+| mini-SWE-agent | 0.05 | 0.131 / 0.044 | 0.175 / 0.038 | 0.119 / 0.067 | 0.120 / 0.048 | 0.134 / 0.042 | 0.124 / 0.042 |
 
-SWE-agent has only 15 $F^{+}$ runs, so its rates move in steps of 1/15, and at $\alpha = 0.05$ its calibration sets are too small for a finite threshold in 15 of the 25 seed–split pairs.
+Across all detectors evaluated, including the post hoc ones, the smallest missed rate was 0.513 (Lcs at $\alpha = 0.1$, post hoc run), so every monitor missed more than half of the $F^{+}$ runs. SWE-agent has only 15 $F^{+}$ runs, so its rates move in steps of 1/15, and at $\alpha = 0.05$ its calibration sets are too small for a finite threshold in 15 of the 25 seed–split pairs.
 
 ### S3.5 LLM score profile
 
@@ -115,7 +116,7 @@ On $F^{+}$ runs we averaged $(T - a)/T$ over runs with a correct alarm ($a \ge \
 
 ### S3.9 Recalibrating bootstrap
 
-The standard intervals keep the calibrated thresholds fixed. The recalibrating bootstrap (Section S2.5) resamples the calibration tasks within each fold, recomputes every threshold and re-evaluates every detector in each of 2,000 draws. Its coverage at these levels of $\alpha$ is not established. With about $\alpha(n+1)$ calibration pairs above the threshold, between about 1 and 8 here, the threshold is an extreme order statistic. Resampling with replacement repeats pairs, which plausibly lowers the upper order statistics and shifts the detection intervals upwards. At $\alpha = 0.05$ the centre of the detection interval lay above the point estimate by 0.036–0.049 for L, L2, $C_{0.5}$, Lm and Lcs (0.026 for the time gate, 0.033 for the random gate), but only by 0.011–0.014 for M1, M1k and B0. Several point estimates lie at or below the lower end of their intervals, for example L at $\alpha = 0.05$ (0.140, interval [0.134, 0.233]). We report these intervals because the plan specified them, as a rough indication of calibration variability, not as calibrated intervals.
+The standard intervals keep the calibrated thresholds fixed. The recalibrating bootstrap (Section S2.5) resamples the calibration tasks within each fold, recomputes every threshold and re-evaluates every detector in each of 2,000 draws. Its coverage at these levels of $\alpha$ is not established. With about $\alpha(n+1)$ calibration pairs above the threshold, between about 1 and 8 here, the threshold is an extreme order statistic. Resampling with replacement repeats pairs, which plausibly lowers the upper order statistics and shifts the detection intervals upwards. At $\alpha = 0.05$ the centre of the detection interval lay above the point estimate by 0.036–0.049 for L, L2, $C_{0.5}$, Lm and Lcs (0.026 for the time gate, 0.033 for the random gate), but only by 0.011–0.014 for M1, M1k and B0. Some point estimates lie outside their intervals, for example the task-weighted PFA of L at $\alpha = 0.05$ (0.0365 against [0.0376, 0.0682]) and of the random gate (0.0410 against [0.0413, 0.0631]); detection estimates lie close to the lower end, for example L at $\alpha = 0.05$ (0.140 against [0.134, 0.233]). We report these intervals because the plan specified them, as a rough indication of calibration variability, not as calibrated intervals.
 
 **Table S9.** Recalibrating bootstrap (post hoc run): point estimates and 95% percentile intervals over 2,000 draws.
 
@@ -255,4 +256,4 @@ The second session returned model `deepseek-flash` with a single `system_fingerp
 
 ### S3.15 Qualitative sample
 
-A single coder read 30 runs of $C_{0.5}$ at $\alpha = 0.1$ and seed 0, drawn at random: 10 false alarms, 10 detections and 10 misses, with the two steps before the alarm (or before $\tau$ for misses). Eight of the 10 false alarms fell on runs with a mistake that the agent later repaired, four according to the labels and four by the coder's judgement. Seven of the 10 detections followed a mistake that was visible in the middle of the run, and two came at the last or second-to-last step. Six of the 10 misses had a score of 0 at every step, mostly because the error was not visible in the text; two had a score of 100 at an open step but did not alarm because of the ceiling threshold and tie-breaking. [Draft note: the coding was done by the AI assistant used in the analysis, without a second coder (`docs/2026-11-03-post-review/qualitative.md`); the authors must check it before submission.]
+A single coder read 30 runs of $C_{0.5}$ at $\alpha = 0.1$ and seed 0, drawn at random: 10 false alarms, 10 detections and 10 misses, with the two steps before the alarm (or before $\tau$ for misses). Eight of the 10 false alarms fell on runs with a mistake that the agent later repaired: four where the repaired step is labelled `incorrect`, and four by the coder's judgement (two of these have `incorrect` labels at other steps). Seven of the 10 detections followed a mistake that was visible in the middle of the run, and two came at the last or second-to-last step. Six of the 10 misses had a score of 0 at every step, mostly because the error was not visible in the text; two had a score of 100 at an open step but did not alarm because of the ceiling threshold and tie-breaking. [Draft note: the coding was done by the AI assistant used in the analysis, without a second coder (`docs/2026-11-03-post-review/qualitative.md`); the authors must check it before submission.]

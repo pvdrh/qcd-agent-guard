@@ -262,7 +262,7 @@ Ba câu tóm tắt RQ1–RQ3, một câu RQ4, hướng tiếp:
 
 1. **RQ2 theo từng mức α.**
    - Cách đọc định trước của Q-gate là "có" (C₀.₅ − Grand̄ và C₀.₅ − Gt đều dương, Holm < 0,05 ở α = 0,1); nêu điều này trước.
-   - Ở α = 0,1, phần lớn lợi của C₀.₅ so với L (0,042) đến từ việc chọn bước: Grand̄ − L = 0,016, C₀.₅ − Grand̄ = 0,027.
+   - Ở α = 0,1, phần lớn lợi của C₀.₅ so với L (0,042) đến từ việc chọn bước: Grand̄ − L = 0,015 (tính trước khi làm tròn; checkpoint ghi 0,016), C₀.₅ − Grand̄ = 0,027.
    - Ở α = 0,05, phần lớn đến từ việc gọi ít bước: Grand̄ − L = 0,048 trên tổng 0,072.
 2. **Theo scaffold, C₀.₅ − Grand̄** [desc]: CI loại 0 nghiêng về cổng M1 trên OpenHands (cả hai α) và SWE-agent ở α = 0,05 (+0,169 [0,014; 0,347], 15 run); nghiêng về cổng ngẫu nhiên trên Terminus2 (cả hai α) và mini-SWE-agent ở α = 0,05.
 3. **Q-robust vào §7.1 bài chính**, dùng nhất quán:

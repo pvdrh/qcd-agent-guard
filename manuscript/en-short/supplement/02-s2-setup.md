@@ -12,7 +12,7 @@
 | Requirement adherence | — | 4 | Token overlap between the action, or the agent's message, and the task description; a touched path that matches a task token |
 
 No feature accumulates from the start of the run.
-Counters are restricted to windows of at most 20 steps or to streaks ending at step $k$, distances to earlier events are capped at 50, and whole-run properties enter only as 0/1 flags; the step index $k$ is not a feature.
+Counters are restricted to windows of at most 20 steps or to streaks ending at step $k$, distances to earlier events are capped at 50, and properties of the run so far (since its first step, up to step $k$) enter only as 0/1 flags; the step index $k$ is not a feature.
 The reason is that $F^{+}$ runs are longer than $S$ runs (§6.1), so any quantity that grows with $k$ acts as a clock that separates the two populations without recognising a change.
 The cap of 50 exceeds the median run length, so on most runs the distance features still carry some temporal information.
 Features that are undefined at a step are left missing, and LightGBM handles missing values natively.
@@ -42,7 +42,7 @@ We use the `full` split of CodeTraceBench \cite{li2026codetracer} from the Huggi
 Each of its 3,316 manifest rows is one run of an agent (a scaffold with a backbone model) on one task.
 The four scaffolds are mini-SWE-agent and SWE-agent \cite{yang2024sweagent}, Terminus2 \cite{merrill2026terminalbench} and OpenHands \cite{wang2025openhands}.
 Tasks come from SWE-bench-style repository-issue benchmarks \cite{jimenez2024swebench} (SWE) and Terminal-Bench-style command-line benchmarks \cite{merrill2026terminalbench} (TB).
-The backbones are Claude Sonnet 4 (thinking), GPT-5, DeepSeek-V3.2 (with a few DeepSeek-Chat runs), Kimi K2 and Qwen3-Coder-480B; all SWE-agent runs use GPT-5.
+The backbones are Claude Sonnet 4 (thinking), GPT-5, DeepSeek-V3.2 (with a few DeepSeek-Chat runs), Kimi K2 and Qwen3-Coder-480B; every SWE run, including every SWE-agent run, uses GPT-5.
 In 394 of the 2,226 evaluated runs, the backbone comes from the same provider as the LLM monitor; all of them are TB runs.
 
 The inclusion filter, fixed in the earlier study [CITE: own earlier report — TBD], keeps runs with at least 5 steps, with $\tau \le T$ whenever $\tau$ exists, and aligned, i.e., whose reconstructed step count equals the manifest's `step_count`, which the step labels index.
@@ -109,7 +109,7 @@ Refused steps are counted apart from the 0.5% limit; this rule was added to the 
 Section S3.6 reports a sensitivity analysis without these runs.
 $C_\gamma$ is evaluated by replay, its calls being the recorded calls at open steps; this is exact only if the API returns the same score for the same prefix, which temperature 0 does not guarantee over time (§9).
 
-Each run records its parameters, prices, library versions, SHA-256 digests of the score files and of the reused M1, M1k and B0 predictions, the code commit and a flag for uncommitted changes. All numbers in this paper come from runs with a clean working tree:
+The study plan of the main evaluation, including the test family and the rule for $\gamma^*$, was committed to the project repository before the evaluation run (commit `3830700`; the change to two-sided p-values in commit `b6f238a`), and the plan of the post hoc analyses before they were run (commit `e1f15ba`). Each run records its parameters, prices, library versions, SHA-256 digests of the score files and of the reused M1, M1k and B0 predictions, the code commit and a flag for uncommitted changes. All numbers in this paper come from runs with a clean working tree:
 - the $\gamma^*$ selection run `cascade-gamma/20261103-000441_seed0` (commit `3830700`);
 - the main evaluation run `cascade-eval/20261103-013308_seed0` (commit `7f8e54d`);
 - the post hoc run `cascade-post/20261103-162445_seed0` (commit `91ac794`);

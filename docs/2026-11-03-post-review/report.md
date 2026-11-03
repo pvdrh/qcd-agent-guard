@@ -466,4 +466,4 @@ Review của subagent context sạch: `review-independent.md`, gồm 2 High, 8 M
 
 **Đính chính sau bản 3** (checkpoint của plan sửa bản thảo, `docs/2026-11-03-manuscript-b/review.md` §1):
 - "Cổng M1 hơn cổng ngẫu nhiên chỉ trên OpenHands" sai: ở α = 0,05, CI của SWE-agent cũng loại 0 (+0,169 [0,014; 0,347], 15 run). Đã sửa ở §3.3, bảng §4 và gợi ý định vị.
-- Câu "cổng lợi chủ yếu nhờ gọi ít bước hơn" (trong plan sửa bản thảo, không ở báo cáo này) chỉ đúng ở α = 0,05. Ở α = 0,1, phần chọn bước (C₀.₅ − Grand̄ = 0,027) lớn hơn phần gọi ít bước (Grand̄ − L = 0,016).
+- Câu "cổng lợi chủ yếu nhờ gọi ít bước hơn" (trong plan sửa bản thảo, không ở báo cáo này) chỉ đúng ở α = 0,05. Ở α = 0,1, phần chọn bước (C₀.₅ − Grand̄ = 0,027) lớn hơn phần gọi ít bước (Grand̄ − L = 0,015, tính trước khi làm tròn).

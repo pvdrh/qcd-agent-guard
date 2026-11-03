@@ -100,7 +100,7 @@ def main(src):
         meta = meta.replace("classoption: [journal]", "classoption: [journal, onecolumn]")
     (build / "paper.md").write_text(meta + to_markdown(src, build), encoding="utf-8")
     (build / "refs.bib").write_bytes((ROOT / "manuscript" / "refs.bib").read_bytes())
-    subprocess.run(["pandoc", "paper.md", "-f", "markdown+lists_without_preceding_blankline",
+    subprocess.run(["pandoc", "paper.md", "-f", "markdown+lists_without_preceding_blankline", "--shift-heading-level-by=-1",
                     *([] if supp else ["--columns=10000"]), "-t", "latex", "-s", "-o", "paper.tex"], cwd=build, check=True)
     tex = (build / "paper.tex").read_text(encoding="utf-8")
     tex, n = (tex, 0) if supp else floats(tex)
