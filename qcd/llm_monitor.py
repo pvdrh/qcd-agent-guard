@@ -13,6 +13,7 @@ import os
 import re
 import sys
 import time
+from datetime import datetime, timezone
 
 import aiohttp
 
@@ -72,8 +73,30 @@ def api_key():
     raise RuntimeError("thiếu DEEPSEEK_API_KEY (.env)")
 
 
-def out_path(model):
-    return PROCESSED / "llm" / f"{model}-{PROMPT_VERSION}" / "scores.jsonl"
+def out_path(model, tag=""):
+    return PROCESSED / "llm" / f"{model}-{PROMPT_VERSION}{'-' + tag if tag else ''}" / "scores.jsonl"
+
+
+PRICE_OFFPEAK = (0.003, 0.15, 0.6)  # USD/1M token: cache hit, cache miss, output (trang giá DeepSeek, đọc 2026-11-03)
+
+
+def is_peak(t):
+    """Giờ cao điểm DeepSeek (giá gấp đôi): 01:00–04:00 và 06:00–10:00 UTC, thứ Hai–thứ Sáu (trang giá, đọc 2026-11-03)."""
+    return t.weekday() < 5 and (1 <= t.hour < 4 or 6 <= t.hour < 10)
+
+
+def usd(usage):
+    """Chi phí một lời gọi theo giá thấp điểm, từ usage của API."""
+    ph, pm, po = PRICE_OFFPEAK
+    return (usage.get("prompt_cache_hit_tokens", 0) * ph + usage.get("prompt_cache_miss_tokens", 0) * pm + usage.get("completion_tokens", 0) * po) / 1e6
+
+
+def balance(key):
+    """Số dư tài khoản DeepSeek → [(tiền tệ, tổng số dư)]; không in key."""
+    import urllib.request
+    req = urllib.request.Request("https://api.deepseek.com/user/balance", headers={"Authorization": f"Bearer {key}", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return [(b["currency"], b["total_balance"]) for b in json.load(r).get("balance_infos", [])]
 
 
 async def call(session, key, model, messages, tries=12):
@@ -94,15 +117,22 @@ async def call(session, key, model, messages, tries=12):
     raise RuntimeError(f"hết lượt thử: {err}")
 
 
-async def score_runs(runs, model, conc, done, fh, key):
-    sem, t0, n = asyncio.Semaphore(conc), time.time(), [0]
+async def score_runs(runs, model, conc, done, fh, key, budget=None, hard=None):
+    """Chấm các run; trả chi phí (USD giá thấp điểm). budget: không bắt đầu run mới khi đã chi ≥ budget;
+    hard: không gọi thêm khi đã chi ≥ hard (run dở dang); cả hai dừng khi vào giờ cao điểm (plan Bậc 2 §4H)."""
+    sem, t0, n, spent = asyncio.Semaphore(conc), time.time(), [0], [0.0]
+    stop = lambda cap: cap is not None and (spent[0] >= cap or is_peak(datetime.now(timezone.utc)))
 
     async def one(r):
         async with sem:
+            if stop(budget):
+                return
             ps = prompts(r["task"], r["steps"])
             for k, msgs in enumerate(ps, 1):
                 if (r["traj_id"], k) in done:
                     continue
+                if stop(hard):
+                    break
                 t = time.time()
                 resp = await call(session, key, model, msgs)
                 if resp is None:  # prefix bị từ chối → mọi prefix sau (chứa nó) cũng vậy: ghi từ chối tới hết run, không gọi tiếp
@@ -113,13 +143,16 @@ async def score_runs(runs, model, conc, done, fh, key):
                     break
                 text = resp["choices"][0]["message"]["content"]
                 fh.write(json.dumps({"traj_id": r["traj_id"], "k": k, "score": parse_score(text), "text": text, "usage": resp.get("usage"),
-                                     "sec": round(time.time() - t, 3)}) + "\n")
+                                     "sec": round(time.time() - t, 3), "model": resp.get("model"),
+                                     "fingerprint": resp.get("system_fingerprint")}) + "\n")
                 fh.flush()
                 n[0] += 1
-            print(f"{r['traj_id']} xong; {n[0]} lời gọi, {time.time() - t0:.0f}s", flush=True)
+                spent[0] += usd(resp.get("usage") or {})
+            print(f"{r['traj_id']} xong; {n[0]} lời gọi, {spent[0]:.3f} USD, {time.time() - t0:.0f}s", flush=True)
 
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=300)) as session:
         await asyncio.gather(*(one(r) for r in runs))
+    return spent[0]
 
 
 def load_runs(ids=None):
@@ -140,10 +173,18 @@ def main(argv=None):
     ap.add_argument("--runs")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--conc", type=int, default=200)
+    ap.add_argument("--tag", default="", help="thư mục ra <model>-<prompt>-<tag> (test–retest: retest)")
+    ap.add_argument("--order", help="file traj_id theo thứ tự chấm (thay --runs/--all)")
+    ap.add_argument("--budget", type=float, help="USD giá thấp điểm: không bắt đầu run mới khi đã chi ≥ budget")
+    ap.add_argument("--hard", type=float, help="USD giá thấp điểm: không gọi thêm khi đã chi ≥ hard")
     a = ap.parse_args(argv)
-    ids = None if a.all else [x.strip() for x in open(a.runs, encoding="utf-8") if x.strip()]
+    src = a.order or a.runs
+    ids = None if a.all else [x.strip() for x in open(src, encoding="utf-8") if x.strip()]
     runs = load_runs(ids)
-    path = out_path(a.model)
+    if a.order:
+        pos = {t: i for i, t in enumerate(ids)}
+        runs.sort(key=lambda r: pos[r["traj_id"]])
+    path = out_path(a.model, a.tag)
     path.parent.mkdir(parents=True, exist_ok=True)
     done = set()
     if path.exists():
@@ -151,8 +192,19 @@ def main(argv=None):
             d = json.loads(line)
             done.add((d["traj_id"], d["k"]))
     print(f"{len(runs)} run, {sum(len(r['steps']) for r in runs)} step, đã có {len(done)}", flush=True)
+    key = api_key()
+    log = {"start": datetime.now(timezone.utc).isoformat(), "conc": a.conc, "budget": a.budget, "hard": a.hard, "order": src,
+           "balance_before": balance(key) if a.budget is not None else None}
+    if log["balance_before"] is not None:
+        print("số dư trước:", log["balance_before"], flush=True)
     with open(path, "a", encoding="utf-8") as fh:
-        asyncio.run(score_runs(runs, a.model, a.conc, done, fh, api_key()))
+        log["spent_usd_offpeak"] = asyncio.run(score_runs(runs, a.model, a.conc, done, fh, key, budget=a.budget, hard=a.hard))
+    log["end"] = datetime.now(timezone.utc).isoformat()
+    if a.budget is not None:
+        log["balance_after"] = balance(key)
+        print("số dư sau:", log["balance_after"], "| chi (ước theo usage):", round(log["spent_usd_offpeak"], 4), flush=True)
+    with open(path.parent / "run_log.jsonl", "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(log) + "\n")
 
 
 if __name__ == "__main__":
