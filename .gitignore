@@ -6,4 +6,5 @@ paper/related-v2/
 
 .env
 graphify-out/
-manuscript/build/
+manuscript/build/*
+!manuscript/build/en-short-*.pdf
