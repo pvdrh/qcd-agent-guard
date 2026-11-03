@@ -1,6 +1,6 @@
 # Plan — Run bổ sung cho các số kiểm tra phụ [KTP] của Bậc 2
 
-- **Trạng thái:** chờ user duyệt.
+- **Trạng thái:** user duyệt 2026-11-03; thực thi native trên `main`.
 - **Căn cứ:**
   - Quyết định #39 (2026-11-03): user chọn định vị B, bài đánh giá.
   - Báo cáo Bậc 2 bản 2 `docs/2026-11-03-post-review/report.md`. Các số đánh dấu [KTP] đến từ script nháp của người review độc lập (`scratchpad/review-bac2/`), chưa thành run.

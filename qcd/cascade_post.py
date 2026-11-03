@@ -3,6 +3,7 @@
   python -I -X utf8 qcd/cascade_post.py all      # mục 4A–4G → results/cascade-post
   python -I -X utf8 qcd/cascade_post.py retest   # mục 4H → results/cascade-retest
   python -I -X utf8 qcd/cascade_post.py qual     # mục 4I: in đoạn trajectory của 30 run mẫu (không ghi run)
+  python -I -X utf8 qcd/cascade_post.py supp     # plans/2026-11-03-ktp-supplement.md S1–S6 → results/cascade-supp
 Mọi biến thể, tham số, họ kiểm định chốt trong plan §4 trước khi chạy. Thống kê, fold, hiệu chỉnh như run chính
 results/cascade-eval/20261103-013308_seed0; trước khi ghi số mới phải tái tạo đúng mọi detector của run đó (plan DoD 1).
 """
@@ -137,6 +138,36 @@ def exact_oracle(mplus, u, tasks, beta):
             return pair, prev, (beta - cur) / (prev_pfa - cur)
         prev, prev_pfa = pair, cur
     raise AssertionError("không tới được: bỏ hết ứng viên thì PFA = 0 ≤ β")
+
+
+def strat_diff(al, inc, strata, idx, n, W):
+    """Hiệu báo động (có − không có `incorrect`) phân tầng (plan bổ sung S3) → (giá trị từng seed, lần rút × seed).
+
+    Mỗi tầng có cả hai nhóm góp hiệu tỷ lệ của nó, trọng số = số run có `incorrect` của tầng; bootstrap tính lại cả tỷ lệ và trọng số
+    với trọng số task W[b] (al: seed × run; idx: task của run).
+    """
+    al = np.atleast_2d(np.asarray(al, float))
+
+    def one(Wm):
+        tot, wsum = np.zeros((len(Wm), len(al))), np.zeros((len(Wm), 1))
+        for st in np.unique(strata):
+            (n1, d1), (n0, d0) = ((Wm @ metrics._by_task(al * m, idx, n).T, Wm @ np.bincount(idx, weights=m.astype(float), minlength=n))
+                                  for m in ((strata == st) & inc, (strata == st) & ~inc))
+            ok = (d1 > 0) & (d0 > 0)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                diff = np.where(ok[:, None], n1 / d1[:, None] - n0 / d0[:, None], 0.0)
+            w = np.where(ok, d1, 0.0)[:, None]
+            tot, wsum = tot + w * diff, wsum + w
+        with np.errstate(invalid="ignore", divide="ignore"):
+            return np.where(wsum > 0, tot / wsum, np.nan)
+
+    return one(np.ones((1, n)))[0], one(W)
+
+
+def interp_at(x, y, target):
+    """Nội suy tuyến tính y tại x = target (plan bổ sung S5); NaN khi x không tăng chặt hoặc target nằm ngoài [x₀, x_last]."""
+    x = np.asarray(x, float)
+    return float(np.interp(target, x, y)) if np.all(np.diff(x) > 0) and x[0] <= target <= x[-1] else math.nan
 
 
 # ---------- dữ liệu và detector ----------
@@ -465,9 +496,9 @@ def group_masks(X):
     return g
 
 
-def subgroup_rows(X, OUT, names):
+def subgroup_rows(X, OUT, names, masks=None):
     R, rows = X.R, []
-    for scope, sm in group_masks(X).items():
+    for scope, sm in (masks or group_masks(X)).items():
         cs, cf = (p4_eval.cell(R, sm & (R.pop == p)) for p in ("S", "F+"))
         for m in names:
             for alpha in p3.ALPHAS:
@@ -669,6 +700,111 @@ def run_all():
     print("→", res)
 
 
+# ---------- run bổ sung cho các số [KTP] (plans/2026-11-03-ktp-supplement.md) ----------
+
+POST = "results/cascade-post/20261103-162445_seed0"
+SUPP = ("M1", "M1k", "B0", "L", "L2", CS, "Gt")
+MINI = "mini-SWE-agent"
+
+
+def supp_cmd():
+    """S1–S6 của plan bổ sung → results/cascade-supp. Tự kiểm với run cascade-post trước khi ghi; lệch thì dừng."""
+    started = p3._now()
+    X = load()
+    fns = stat_fns(X)
+    OUT, TH, _ = slow(X, fns, SUPP)
+    R, rows = X.R, []
+    post = p4_eval._table(POST)
+    num = lambda v: float(v) if v != "" else math.nan
+    post["a"] = post.alpha.map(num)
+    sp, fp = R.pop == "S", R.pop == "F+"
+    fold = np.array([r["fold"] for r in X.runs])
+    one = lambda sec, ag, metric, v, alpha=None, **kw: rows.append({"section": sec, "method": "Gt", "scope": ag, "alpha": alpha, "metric": metric,
+                                                                    "mean": v, **kw})
+    # S1: cổng thời gian theo scaffold
+    for ag in p3.AGENTS:
+        m = sp & (R.agent == ag)
+        T = R.T[m]
+        Tp = [r["T"] for r in X.runs if r["traj_id"] in X.pilot and r["pop"] == "S" and r["agent"] == ag]
+        k0a = pick_k0(Tp, C.CAP)
+        c05 = [sum(sum(1 for v in fns[CS](s, fold[i], X.runs[i]["traj_id"]) if v >= 0) for i in np.flatnonzero(m)) / T.sum() for s in range(5)]
+        for metric, v in (("open_share_S_Gt", np.maximum(0, T - X.k0 + 1).sum() / T.sum()), ("open_share_S_C0.5", np.mean(c05)),
+                          ("T_median_S", np.median(T)), ("T_ge_k0_share_S", np.mean(T >= X.k0)), ("k0_scaffold_pilot", k0a),
+                          ("k0_scaffold_open_share_pilot", sum(max(0, t - k0a + 1) for t in Tp) / sum(Tp))):
+            one("gt_scaffold", ag, metric, float(v), n_runs=int(m.sum()))
+        for alpha in p3.ALPHAS:
+            hs = [TH[("Gt", s, k, ag, alpha)][0][0] for s in range(5) for k in range(5)]
+            for metric, h in (("h_neg1_cells", -1.0), ("h_100_cells", 100.0), ("h_inf_cells", INF)):
+                one("gt_scaffold", ag, metric, sum(x == h for x in hs), alpha, n_cells=len(hs))
+            a = np.stack([o[0] for o in OUT[("Gt", alpha)]])[:, R.agent == ag]
+            a = a[a > 0]
+            one("gt_scaffold", ag, "alarm_at_k0_share", float(np.mean(a == X.k0)) if a.size else math.nan, alpha, n_alarms=int(a.size))
+    # S2: Δ(C₀.₅ − Gt) khi bỏ mini-SWE-agent
+    Fr = {(m, alpha): det_frac(X, [o[0] for o in OUT[(m, alpha)]]) for m in (CS, "Gt") for alpha in p3.ALPHAS}
+    for alpha in p3.ALPHAS:
+        d = Fr[(CS, alpha)] - Fr[("Gt", alpha)]
+        ref = post[(post.section == "test_post") & (post.method == CS) & (post.ref == "Gt") & (post.a == alpha)]
+        if len(ref) != 1 or abs(d[fp].mean() - float(ref["mean"].iloc[0])) > 1e-12:
+            raise RuntimeError(f"Δ(C0.5 − Gt) gộp không trùng cascade-post (α={alpha})")
+        c = p4_eval.cell(R, fp & (R.agent != MINI))
+        dc = d[c["ix"]][None]
+        rows.append(p4_eval.row("gt_delta", CS, f"excl:{MINI}", alpha, "delta_detect", *metrics.ratio(dc, np.ones_like(dc), c["idx"], c["n"], c["W"]),
+                                c=c, ref="Gt"))
+        rows.append({"section": "gt_delta", "method": CS, "ref": "Gt", "scope": MINI, "alpha": alpha, "metric": "mini_share",
+                     "mean": float(d[fp & (R.agent == MINI)].sum() / d[fp].sum())})
+    # S3: hiệu ứng nhãn phân tầng theo scaffold × tứ phân vị T
+    c = p4_eval.cell(R, sp)
+    ix = c["ix"]
+    inc = ~R.s0[ix]
+    strata = np.zeros(len(ix), np.int64)
+    for j, ag in enumerate(p3.AGENTS):
+        m = R.agent[ix] == ag
+        strata[m] = 4 * j + np.searchsorted(np.quantile(R.T[ix][m], [0.25, 0.5, 0.75]), R.T[ix][m], side="right")
+        for g, gm in (("S_with_incorrect", inc), ("S_no_incorrect", ~inc)):
+            rows.append({"section": "labels_T", "scope": ag, "metric": f"T_median_{g}", "mean": float(np.median(R.T[ix][m & gm])), "n_runs": int((m & gm).sum())})
+    for m_ in ("M1", "M1k", "B0", "L", CS):
+        for alpha in p3.ALPHAS:
+            al = np.stack([(o[0] > 0)[ix] for o in OUT[(m_, alpha)]]).astype(float)
+            raw = strat_diff(al, inc, np.zeros(len(ix), np.int64), c["idx"], c["n"], c["W"])
+            lab = post[(post.section == "labels") & (post.method == m_) & (post.metric == "pfa_run") & (post.a == alpha)]
+            ref = {s: float(v) for s, v in zip(lab.scope, lab["mean"])}
+            if abs(raw[0].mean() - (ref["S_with_incorrect"] - ref["S_no_incorrect"])) > 1e-12:
+                raise RuntimeError(f"hiệu nhãn thô không trùng cascade-post ({m_}, α={alpha})")
+            rows.append(p4_eval.row("labels_strat", m_, "S", alpha, "diff_raw", *raw, c=c))
+            rows.append(p4_eval.row("labels_strat", m_, "S", alpha, "diff_strat", *strat_diff(al, inc, strata, c["idx"], c["n"], c["W"]), c=c))
+    # S4: backbone trong TB; thành phần run theo backbone × họ task
+    model = np.array([X.model_of[r["traj_id"]] for r in X.runs])
+    rows += subgroup_rows(X, OUT, ("M1", "M1k", "B0", "L", "L2", CS), {f"TB&model:{m}": (R.bench == "TB") & (model == m) for m in sorted(set(model))})
+    rows += [{"section": "composition", "scope": f"model:{m}", "metric": f"n_{p}_{b}", "mean": int(((model == m) & (R.bench == b) & (R.pop == p)).sum())}
+             for m in sorted(set(model)) for b in ("SWE", "TB") for p in ("S", "F+")]
+    # S5: oracle nội suy theo PFA gộp (từ bảng cascade-post)
+    o = post[post.section == "oracle_exact"]
+    curve = lambda m: o[o.method == m].assign(b=o.alpha.astype(float)).sort_values("b")
+    for m_, ref in (("L", "M1"), ("L", "M1k"), (CS, "M1"), (CS, "M1k")):
+        x = curve(ref)
+        for beta in (0.05, 0.1):
+            mine = curve(m_)
+            mine = mine[np.isclose(mine.b, beta)]
+            target, det = float(mine.pfa_task.iloc[0]), float(mine.detect.iloc[0])
+            v = interp_at(x.pfa_task.astype(float), x.detect.astype(float), target)
+            rows.append({"section": "oracle_matched", "method": m_, "ref": ref, "scope": "all", "alpha": beta, "metric": "detect_ref_at_pfa",
+                         "mean": v, "target_pfa": target, "detect_method": det, "delta": det - v,
+                         "ref_curve_increasing": bool(np.all(np.diff(x.pfa_task.astype(float)) > 0))})
+    # S6: lệch tâm của bootstrap tính lại calibration (từ bảng cascade-post)
+    for r in post[post.section == "recal"].itertuples(index=False):
+        rows.append({"section": "recal_shift", "method": r.method, "ref": r.ref, "scope": "all", "alpha": float(r.alpha), "metric": r.metric,
+                     "mean": (num(r.lo) + num(r.hi)) / 2 - num(r.mean)})
+    post_csv = p3.ROOT / POST / "table.csv"
+    params = {"plan": "plans/2026-11-03-ktp-supplement.md", "main_run": MAIN, "post_run": POST, "post_table_sha256": p3.sha256(post_csv),
+              "model": "deepseek-flash", "prompt": C.PROMPT_VERSION, "gamma_star": GSTAR, "k0": X.k0, "cap": C.CAP, "methods": SUPP,
+              "strata": "scaffold × tứ phân vị T trên run S của scaffold (np.quantile 0,25/0,5/0,75; searchsorted right)",
+              "selfcheck": "Δ(C0.5 − Gt) gộp trùng test_post; hiệu nhãn thô trùng labels pfa_run (≤ 1e-12)",
+              "scores_sha256": p3.sha256(C.out_path("deepseek-flash")), "p3_predictions_sha256": X.pred_sha,
+              "p4_ablate_predictions_sha256": X.ab_sha, "n_runs": len(X.runs)}
+    res = p3.write_run("cascade-supp", rows, params, started, p3.ROOT / "results", extra=["qcd/cascade_post.py", "qcd/cascade.py"])
+    print("→", res)
+
+
 # ---------- test–retest (plan §4H) ----------
 
 RETEST = "retest"
@@ -706,7 +842,7 @@ def kappa(a, b):
 
 def retest_cmd():
     """R1–R5 (plan §4H) → results/cascade-retest."""
-    from scipy.stats import spearmanr
+    from scipy.stats import binomtest, spearmanr
     started = p3._now()
     X = load()
     path = out_path("deepseek-flash", RETEST)
@@ -738,10 +874,18 @@ def retest_cmd():
             {"section": "retest", "metric": "R3_kappa_100", "mean": kappa(a == 100, b == 100), "n_steps": len(eq)},
             {"section": "retest", "metric": "R3_share100_orig", "mean": float(np.mean(a == 100)), "n_steps": len(eq)},
             {"section": "retest", "metric": "R3_share100_retest", "mean": float(np.mean(b == 100)), "n_steps": len(eq)}]
+    rows += [{"section": "retest", "metric": k, "mean": v, "n_steps": len(eq)} for k, v in  # plan bổ sung S7
+             (("R2_up_share", float(np.mean(b > a))), ("R2_down_share", float(np.mean(b < a))), ("R3_n_distinct_orig", len(np.unique(a))),
+              ("R3_n_distinct_retest", len(np.unique(b))), ("R3_share0_orig", float(np.mean(a == 0))), ("R3_share0_retest", float(np.mean(b == 0))))]
     Pre = {t: C.series(raw2[t], T[t])[0] for t in runs_c}
     for name, P in (("orig", X.P), ("retest", Pre)):
         S_c = [t for t in runs_c if X.runs[X.R.pos[t]]["pop"] == "S"]
         rows.append({"section": "retest", "metric": f"R3_max100_share_S_{name}", "mean": float(np.mean([max(P[t]) == 100 for t in S_c])), "n_runs": len(S_c)})
+    o100, r100 = (np.array([max(P[t]) == 100 for t in S_c]) for P in (X.P, Pre))
+    n10, n01 = int((o100 & ~r100).sum()), int((~o100 & r100).sum())
+    rows += [{"section": "retest", "metric": k, "mean": v, "n_runs": len(S_c)} for k, v in
+             (("R3_max100_S_orig_only", n10), ("R3_max100_S_retest_only", n01),
+              ("R3_max100_S_mcnemar_p", binomtest(n01, n01 + n10, 0.5).pvalue if n01 + n10 else math.nan))]
     fns = stat_fns(X)
     OUT, TH, _ = slow(X, fns, ("L", "L2", CS))
     re_fns = {"L": lambda s, k, t: Pre[t], "L2": lambda s, k, t: C.l2(Pre[t]),
@@ -750,7 +894,7 @@ def retest_cmd():
     pop = X.R.pop[pos]
     for m in ("L", "L2", CS):
         for alpha in p3.ALPHAS:
-            flips, d0, d1, f0, f1 = [], [], [], [], []
+            flips, fl_s, fl_f, d0, d1, f0, f1 = [], [], [], [], [], [], []
             for s in range(5):
                 a0 = OUT[(m, alpha)][s][0][pos]
                 a1 = np.array([C.alarm(re_fns[m](s, X.runs[i]["fold"], t), tie_u(s, t), TH[(m, s, X.runs[i]["fold"], X.runs[i]["agent"], alpha)][0])
@@ -759,16 +903,20 @@ def retest_cmd():
                 cls = lambda a_: np.where(pop == "S", (a_ > 0).astype(int), np.where(a_ == 0, 2, np.where(a_ < tau, 3, 4)))
                 flips.append(np.mean(cls(a0) != cls(a1)))
                 fp, sp = pop == "F+", pop == "S"
+                fl_s.append(np.mean((cls(a0) != cls(a1))[sp]))
+                fl_f.append(np.mean((cls(a0) != cls(a1))[fp]))
                 d0.append(np.mean(((a0 > 0) & (a0 >= tau))[fp]))
                 d1.append(np.mean(((a1 > 0) & (a1 >= tau))[fp]))
                 f0.append(np.mean((a0 > 0)[sp]))
                 f1.append(np.mean((a1 > 0)[sp]))
             rows += [{"section": "retest", "method": m, "alpha": alpha, "metric": k, "mean": float(np.mean(v)), "n_runs": len(pos)} for k, v in
-                     (("R4_outcome_flip", flips), ("R5_detect_orig", d0), ("R5_detect_retest", d1), ("R5_pfa_run_orig", f0), ("R5_pfa_run_retest", f1))]
+                     (("R4_outcome_flip", flips), ("R4_outcome_flip_S", fl_s), ("R4_outcome_flip_F+", fl_f), ("R5_detect_orig", d0),
+                      ("R5_detect_retest", d1), ("R5_pfa_run_orig", f0), ("R5_pfa_run_retest", f1))]
     logs = [json.loads(x) for x in (path.parent / "run_log.jsonl").read_text(encoding="utf-8").splitlines()]
     seen = Counter((d.get("model"), d.get("fingerprint")) for v in raw2.values() for d in v.values() if d.get("score") is not None)
     refused = sum(1 for v in raw2.values() for d in v.values() if d.get("refused"))
-    params = {"plan": "plans/2026-11-03-post-review-analyses.md", "main_run": MAIN, "retest_scores": str(path), "retest_scores_sha256": p3.sha256(path),
+    params = {"plan": "plans/2026-11-03-post-review-analyses.md", "supplement_plan": "plans/2026-11-03-ktp-supplement.md", "main_run": MAIN,
+              "retest_scores": str(path), "retest_scores_sha256": p3.sha256(path),
               "scores_sha256": p3.sha256(C.out_path("deepseek-flash")), "order_file": str(path.parent / "order.txt"), "n_runs_scored": len(raw2),
               "n_runs_complete": len(runs_c), "n_steps_compared": len(eq), "refused_steps_retest": refused,
               "models_fingerprints": {f"{m}|{f}": n for (m, f), n in seen.items()}, "scoring_logs": logs, "boot_reps": BOOT}
@@ -807,9 +955,9 @@ def qual_cmd():
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["check", "all", "order", "retest", "qual"])
+    ap.add_argument("cmd", choices=["check", "all", "order", "retest", "qual", "supp"])
     a = ap.parse_args(argv)
-    {"check": check, "all": run_all, "order": order_cmd, "retest": retest_cmd, "qual": qual_cmd}[a.cmd]()
+    {"check": check, "all": run_all, "order": order_cmd, "retest": retest_cmd, "qual": qual_cmd, "supp": supp_cmd}[a.cmd]()
 
 
 if __name__ == "__main__":

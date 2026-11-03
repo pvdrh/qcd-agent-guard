@@ -4,8 +4,8 @@ import random
 import numpy as np
 
 from qcd.cascade import alarm, calls_tokens
-from qcd.cascade_post import (exact_oracle, flat_alarm, flat_calls, flat_prepost, lcs, lm, pick_k0, rand_u, time_gate,
-                              wthreshold)
+from qcd.cascade_post import (exact_oracle, flat_alarm, flat_calls, flat_prepost, interp_at, lcs, lm, pick_k0, rand_u,
+                              strat_diff, time_gate, wthreshold)
 from qcd.detect import conformal_threshold, tie_u
 
 INF = float("inf")
@@ -121,3 +121,24 @@ def test_pick_k0_smallest_with_open_share_at_most_cap():
 def test_rand_u_draw_zero_reproduces_main_random_gate():
     assert rand_u(2, 0, "r1", 3) == [tie_u(2, f"r1:{k}") for k in (1, 2, 3)]
     assert rand_u(2, 1, "r1", 3) == [tie_u("2#1", f"r1:{k}") for k in (1, 2, 3)]
+
+
+def test_strat_diff_weights_strata_by_incorrect_count_and_drops_one_group_strata():
+    # tầng 0: inc [1, 1], không [0, 1] → 0,5 (trọng số 2); tầng 1: inc [1], không [0, 0, 0] → 1 (trọng số 1); tầng 2 chỉ có nhóm "không" → bỏ
+    al = np.array([[1, 1, 0, 1, 1, 0, 0, 0, 1], [0] * 9], float)
+    inc = np.array([1, 1, 0, 0, 1, 0, 0, 0, 0], bool)
+    strata = np.array([0, 0, 0, 0, 1, 1, 1, 1, 2])
+    idx = np.arange(9)
+    W = np.ones((2, 9))
+    W[1, 3] = 0  # lần rút 2 bỏ task của run "không" có báo động ở tầng 0 → tầng 0 thành 1 − 0 = 1
+    pt, boot = strat_diff(al, inc, strata, idx, 9, W)
+    assert np.allclose(pt, [2 / 3, 0.0])
+    assert np.allclose(boot[0], pt)
+    assert np.allclose(boot[1], [1.0, 0.0])
+
+
+def test_interp_at_interpolates_inside_increasing_curve_else_nan():
+    x, y = [0.01, 0.03, 0.05], [0.1, 0.3, 0.4]
+    assert math.isclose(interp_at(x, y, 0.04), 0.35)
+    assert math.isnan(interp_at(x, y, 0.06))
+    assert math.isnan(interp_at([0.01, 0.03, 0.03], y, 0.02))
