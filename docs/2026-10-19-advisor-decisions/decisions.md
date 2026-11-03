@@ -809,6 +809,22 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - Script dựng PDF: `manuscript/scripts/build_pdf.py`.
 - **Hệ quả:** khi chọn tạp chí (Q5) phải dựng lại theo template thật; số trang có thể đổi.
 
+## #38 — Sau review độc lập: làm phân tích Bậc 2 trước khi định vị lại bài; dùng số dư DeepSeek cho test–retest (2026-11-03)
+
+- **Căn cứ:** review độc lập 5 người (`docs/2026-11-03-paper-review/summary.md`). Bốn người review khoa học đều khuyến nghị major revision.
+  - Lý do chính: prompt cho LLM biết số bước, trong khi M1 không có đồng hồ; phần lợi của cổng M1 bị nói quá.
+  - Đối chiếu số liệu: 920/922 số khớp.
+- **Phương án đã trình:**
+  - giữ khung hiện tại, thêm cảnh báo;
+  - chuyển thành bài đánh giá, lấy M1k làm comparator rẻ chính;
+  - làm Bậc 2 (phân tích lại miễn phí trên điểm đã có) trước rồi mới quyết.
+- **User quyết:**
+  - làm Bậc 2 trước rồi mới quyết cách định vị;
+  - đồng ý dùng 3,75 USD DeepSeek còn lại cho test–retest trên một tập con. Việc này điều chỉnh hệ quả "số dư không dùng thêm" của #36; vẫn không nạp thêm.
+- **Hệ quả:**
+  - Plan `plans/2026-11-03-post-review-analyses.md` (chờ user duyệt).
+  - Bậc 1 (sửa văn bản) và việc sửa bản thảo làm sau khi user chọn cách định vị.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)
