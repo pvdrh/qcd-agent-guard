@@ -1,0 +1,117 @@
+{
+  "plan": "plans/2026-11-03-post-review-analyses.md",
+  "main_run": "results/cascade-eval/20261103-013308_seed0",
+  "model": "deepseek-flash",
+  "prompt": "v1",
+  "gamma_star": 0.5,
+  "k0": 34,
+  "k0_open_share": 0.24244060475161988,
+  "gamma_K": 0.5,
+  "gamma_K_open_share": 0.17095032397408208,
+  "cap": 0.25,
+  "k0_grid": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    12,
+    16,
+    20,
+    25,
+    30,
+    40
+  ],
+  "q_grid": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.24,
+    0.3,
+    0.4,
+    0.5,
+    0.75
+  ],
+  "q_star": 0.24,
+  "draws": 100,
+  "boot_reps": 2000,
+  "boot_seed": 0,
+  "betas": [
+    0.01,
+    0.02,
+    0.03,
+    0.04,
+    0.05,
+    0.06,
+    0.07,
+    0.08,
+    0.09,
+    0.1,
+    0.11,
+    0.12,
+    0.13,
+    0.14,
+    0.15,
+    0.16,
+    0.17,
+    0.18,
+    0.19,
+    0.2
+  ],
+  "families": {
+    "P1": [
+      [
+        "C0.5",
+        "M1k"
+      ],
+      [
+        "L",
+        "M1k"
+      ],
+      [
+        "C0.5",
+        "Gt"
+      ],
+      [
+        "C0.5",
+        "Grand_bar"
+      ]
+    ],
+    "P2": [
+      [
+        "Lm",
+        "L"
+      ],
+      [
+        "Lcs",
+        "L"
+      ]
+    ]
+  },
+  "selfcheck_keys": 184,
+  "selfcheck_max_abs_diff": 0.0,
+  "scores": "E:\\paper_ai\\data\\processed\\codetracebench-aa213b8\\llm\\deepseek-flash-v1\\scores.jsonl",
+  "scores_sha256": "f6b627151024ef9b5050a7c4d228a7a590f0d268f7f678335d8ac6b3728fde10",
+  "p3_predictions_sha256": "69346217d53d5c1990082dc2fd6090f87f945a3774fdbc589d71a3f22bcbcfa4",
+  "p4_ablate_predictions_sha256": "670d361efa215fe66c1635887c9df751b2afa68ea7628b7586e163bd0a734685",
+  "n_runs": 2226,
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "dubey_python": "3.13.10",
+    "dubey_numpy": "2.4.6",
+    "dubey_scipy": "1.17.1",
+    "dubey_commit": "d756e2d509f7e01967aee43b713112ef29eb89ba",
+    "dubey_threads": "OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1"
+  },
+  "code_commit": "91ac794f0c2a565e8a4cfd2aab17ea9e001868b2",
+  "code_dirty": false,
+  "code_commit_start": "91ac794f0c2a565e8a4cfd2aab17ea9e001868b2",
+  "code_dirty_start": false,
+  "started_at": "2026-11-03T16:10:26",
+  "finished_at": "2026-11-03T16:24:46"
+}

@@ -1,0 +1,57 @@
+{
+  "plan": "plans/2026-11-03-post-review-analyses.md",
+  "main_run": "results/cascade-eval/20261103-013308_seed0",
+  "retest_scores": "E:\\paper_ai\\data\\processed\\codetracebench-aa213b8\\llm\\deepseek-flash-v1-retest\\scores.jsonl",
+  "retest_scores_sha256": "20911f1cab189a18658057811457192c8c88628d1886dc5e682924aa01801dad",
+  "scores_sha256": "f6b627151024ef9b5050a7c4d228a7a590f0d268f7f678335d8ac6b3728fde10",
+  "order_file": "E:\\paper_ai\\data\\processed\\codetracebench-aa213b8\\llm\\deepseek-flash-v1-retest\\order.txt",
+  "n_runs_scored": 561,
+  "n_runs_complete": 561,
+  "n_steps_compared": 23463,
+  "refused_steps_retest": 9,
+  "models_fingerprints": {
+    "deepseek-flash|bc19ba97cbe016479903222bb1578db6": 23511
+  },
+  "scoring_logs": [
+    {
+      "start": "2026-11-03T10:33:02.886291+00:00",
+      "conc": 200,
+      "budget": 3.2,
+      "hard": 3.45,
+      "order": "E:/paper_ai/data/processed/codetracebench-aa213b8/llm/deepseek-flash-v1-retest/order.txt",
+      "balance_before": [
+        [
+          "USD",
+          "3.75"
+        ]
+      ],
+      "spent_usd_offpeak": 1.491884750999997,
+      "end": "2026-11-03T10:50:28.937383+00:00",
+      "balance_after": [
+        [
+          "USD",
+          "2.28"
+        ]
+      ]
+    }
+  ],
+  "boot_reps": 2000,
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "dubey_python": "3.13.10",
+    "dubey_numpy": "2.4.6",
+    "dubey_scipy": "1.17.1",
+    "dubey_commit": "d756e2d509f7e01967aee43b713112ef29eb89ba",
+    "dubey_threads": "OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1"
+  },
+  "code_commit": "91ac794f0c2a565e8a4cfd2aab17ea9e001868b2",
+  "code_dirty": false,
+  "code_commit_start": "91ac794f0c2a565e8a4cfd2aab17ea9e001868b2",
+  "code_dirty_start": false,
+  "started_at": "2026-11-03T17:50:46",
+  "finished_at": "2026-11-03T17:51:01"
+}
