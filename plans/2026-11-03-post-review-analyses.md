@@ -1,6 +1,6 @@
 # Plan — Bậc 2 sau review độc lập: phân tích lại trên điểm đã có và test–retest DeepSeek
 
-- **Trạng thái:** chờ user duyệt.
+- **Trạng thái:** user duyệt 2026-11-03; thực thi native trên `main`.
 - **Căn cứ:**
   - Review độc lập `docs/2026-11-03-paper-review/summary.md`, các chủ đề T1–T3 và T5–T7.
   - Quyết định của user (#38, 2026-11-03): làm Bậc 2 trước, rồi mới chọn cách định vị bài; dùng 3,75 USD DeepSeek còn lại cho test–retest trên một tập con.

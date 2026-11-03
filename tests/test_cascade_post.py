@@ -1,0 +1,123 @@
+import math
+import random
+
+import numpy as np
+
+from qcd.cascade import alarm, calls_tokens
+from qcd.cascade_post import (exact_oracle, flat_alarm, flat_calls, flat_prepost, lcs, lm, pick_k0, rand_u, time_gate,
+                              wthreshold)
+from qcd.detect import conformal_threshold, tie_u
+
+INF = float("inf")
+
+
+def _runs(rng, n=300):
+    """Chuỗi tổng hợp: điểm 0–100 nhiều hòa ở 100, bước cổng đóng −1, τ ∈ [1, T]."""
+    out = []
+    for _ in range(n):
+        T = rng.randint(1, 12)
+        s = [-1.0 if rng.random() < 0.3 else float(rng.choice([0, 20, 50, 99, 100, 100])) for _ in range(T)]
+        out.append((s, rng.randint(1, T), rng.random()))
+    return out
+
+
+def _thr(rng):
+    return rng.choice([(INF, 1.0), (-1.0, rng.random()), (100.0, rng.random()), (50.0, rng.random()), (99.0, 0.0)])
+
+
+def _flat(runs):
+    s = np.concatenate([np.asarray(x, float) for x, _, _ in runs])
+    T = np.array([len(x) for x, _, _ in runs])
+    return s, np.concatenate([[0], np.cumsum(T)[:-1]]), T
+
+
+def test_flat_alarm_matches_cascade_alarm():
+    rng = random.Random(0)
+    runs = _runs(rng)
+    s, starts, T = _flat(runs)
+    u = np.array([x for _, _, x in runs])
+    thr = [_thr(rng) for _ in runs]
+    a = flat_alarm(s, starts, T, u, np.array([h for h, _ in thr]), np.array([v for _, v in thr]))
+    assert a.tolist() == [alarm(x, ui, t) for (x, _, ui), t in zip(runs, thr)]
+
+
+def test_flat_calls_matches_calls_tokens():
+    rng = random.Random(1)
+    runs = _runs(rng)
+    s, starts, T = _flat(runs)
+    a = np.array([rng.choice([0, rng.randint(1, len(x))]) for x, _, _ in runs])
+    ones = lambda x: [1] * len(x)
+    assert flat_calls(s, starts, T, a).tolist() == [calls_tokens(x, int(ai), ones(x), ones(x))[0] for (x, _, _), ai in zip(runs, a)]
+
+
+def test_flat_prepost_gives_same_outcome_as_alarm():
+    """Phát hiện ⇔ không bước mở nào trước τ vượt ngưỡng và có bước mở từ τ vượt; sớm ⇔ có bước mở trước τ vượt."""
+    rng = random.Random(2)
+    runs = _runs(rng)
+    s, starts, T = _flat(runs)
+    tau = np.array([t for _, t, _ in runs])
+    pre, post, M = flat_prepost(s, starts, T, tau)
+    assert M.tolist() == [max(x) for x, _, _ in runs]
+    for i, (x, t, ui) in enumerate(runs):
+        thr = _thr(rng)
+        a = alarm(x, ui, thr)
+        exc = lambda v: not math.isnan(v) and (v, ui) > thr
+        want = "missed" if a == 0 else "premature" if a < t else "detected"
+        got = "premature" if exc(pre[i]) else "detected" if exc(post[i]) else "missed"
+        assert got == want, (x, t, ui, thr)
+
+
+def test_wthreshold_equals_conformal_threshold_on_expanded_multiset():
+    rng = np.random.default_rng(0)
+    pairs = sorted((float(m), float(u)) for m, u in zip(rng.choice([0, 50, 100], 15), rng.random(15)))
+    counts = rng.integers(0, 3, size=(40, 15)).astype(float)
+    counts[0] = 0  # không còn task nào → h = +∞
+    for alpha in (0.05, 0.1, 0.5):
+        h, uh = wthreshold(pairs, counts, alpha)
+        for b in range(len(counts)):
+            want = conformal_threshold([p for p, c in zip(pairs, counts[b]) for _ in range(int(c))], alpha)
+            assert (h[b], uh[b]) == want
+
+
+def test_exact_oracle_hits_beta_exactly():
+    rng = random.Random(3)
+    mplus = [None if rng.random() < 0.2 else float(rng.choice([0, 50, 100])) for _ in range(40)]
+    u = [rng.random() for _ in mplus]
+    tasks = [f"t{rng.randint(0, 14)}" for _ in mplus]
+    per = {t: tasks.count(t) for t in set(tasks)}
+
+    def pfa(thr):
+        al = {t: 0 for t in per}
+        for m, ui, t in zip(mplus, u, tasks):
+            al[t] += m is not None and (m, ui) > thr
+        return sum(al[t] / per[t] for t in per) / len(per)
+
+    for beta in (0.0, 0.05, 0.1, 0.3):
+        thr_a, thr_b, lam = exact_oracle(mplus, u, tasks, beta)
+        assert pfa(thr_a) <= beta < pfa(thr_b) and 0 <= lam < 1
+        assert math.isclose((1 - lam) * pfa(thr_a) + lam * pfa(thr_b), beta, abs_tol=1e-12)
+    assert exact_oracle(mplus, u, tasks, 1.0)[2] == 0.0  # β = 1: mọi run có bước mở đều báo, không cần trộn
+
+
+def test_time_gate_opens_from_k0():
+    assert time_gate([10, 20, 30, 40], 3) == [-1.0, -1.0, 30.0, 40.0]
+    assert time_gate([10, 20], 1) == [10.0, 20.0]
+
+
+def test_lm_keeps_score_order_and_breaks_ties_by_running_mean():
+    v = lm([100, 50, 100])
+    assert v == [100 + 100 / 101, 50 + 75 / 101, 100 + (250 / 3) / 101]
+    assert lm([99, 100])[0] < lm([0, 100])[1]  # p = 99 với trung bình cao vẫn dưới p = 100 với trung bình thấp
+
+
+def test_lcs_accumulates_above_half():
+    assert lcs([100, 100, 0, 0, 0]) == [0.5, 1.0, 0.5, 0.0, 0.0]
+
+
+def test_pick_k0_smallest_with_open_share_at_most_cap():
+    assert pick_k0([4, 8], cap=0.25) == 6  # 12 step; k0 = 5: 4/12 mở; k0 = 6: 3/12
+
+
+def test_rand_u_draw_zero_reproduces_main_random_gate():
+    assert rand_u(2, 0, "r1", 3) == [tie_u(2, f"r1:{k}") for k in (1, 2, 3)]
+    assert rand_u(2, 1, "r1", 3) == [tie_u("2#1", f"r1:{k}") for k in (1, 2, 3)]
