@@ -795,6 +795,20 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - Kết quả cuối của hướng #34 là run `results/cascade-eval/20261103-013308_seed0`.
 - **Còn chờ user:** chọn tạp chí (Q5); tra các citation `[CITE: …]`/NOT-IN-BIB; quyết có công bố code và điểm theo step (`{{ARTIFACT_URL}}`) hay không.
 
+## #37 — Rút bản thảo còn 15 trang hai cột; phần cắt sang tài liệu bổ sung (2026-11-03)
+
+- **User quyết:**
+  - bài báo tối đa 15 trang;
+  - tính theo khổ hai cột (IEEE/ACM);
+  - phần cắt ra chuyển sang tài liệu bổ sung, không bỏ hẳn.
+- **Phương án đã trình:** một cột (khoảng 6,5 nghìn từ, cắt khoảng 60%), hai cột (cắt khoảng 40%), hoặc một tạp chí cụ thể; phần cắt bỏ hẳn hay chuyển sang tài liệu bổ sung.
+- **Thực hiện** (plan `plans/2026-11-03-manuscript-15p.md`, Claude tự duyệt theo #34):
+  - Dựng thử bản đầy đủ bằng IEEEtran journal 10 pt được 19 trang. Bản rút gọn `manuscript/en-short/main/` còn 13 trang, tính cả tài liệu tham khảo; 2 trang dư để dành cho các mục bắt buộc chưa viết.
+  - Tài liệu bổ sung `manuscript/en-short/supplement/` (S1–S4) chép nguyên văn các phần đã cắt.
+  - Bản đầy đủ `manuscript/en/` giữ nguyên làm hồ sơ.
+  - Script dựng PDF: `manuscript/scripts/build_pdf.py`.
+- **Hệ quả:** khi chọn tạp chí (Q5) phải dựng lại theo template thật; số trang có thể đổi.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)

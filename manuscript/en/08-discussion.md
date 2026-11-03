@@ -66,7 +66,7 @@ Proposition 1 bounds the expected probability of a false alarm on a new successf
 
 All detectors leave most failures undetected:
 - At $\alpha = 0.1$, $C_{0.5}$ missed 0.548 of the $F^{+}$ runs; at $\alpha = 0.05$ it missed 0.754.
-- A correct alarm left on average 12.2% of a failed run's steps still to come at $\alpha = 0.1$. An alarm exactly at the onset would leave 55.9%.
+- Averaged over all $F^{+}$ runs, with 0 for runs without a correct alarm, the share of steps that remained after a correct alarm was 0.122 at $\alpha = 0.1$, against 0.559 if every run had alarmed exactly at the onset.
 - Detection varied by scaffold at $\alpha = 0.1$: from 0.227 on SWE-agent (15 runs) and 0.255 on Terminus2 to 0.508 on OpenHands.
 
 At these rates, an alarm suits a low-cost action better than termination. Examples are a prompt to re-check the last step, a confirmation request, or flagging the run for a human. A monitor calibrated on one scaffold should be recalibrated before use on another.

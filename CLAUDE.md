@@ -16,7 +16,8 @@
   - plan `plans/2026-11-03-llm-cascade.md`;
   - kết quả (#35): run `results/cascade-eval/20261103-013308_seed0`, báo cáo `docs/2026-11-03-llm-cascade/report.md` user duyệt 2026-11-03 (#36);
   - không nạp thêm tiền DeepSeek (#36), nên plan điểm liên tục `plans/2026-11-03-llm-continuous-score.md` không chạy;
-  - bản thảo tiếng Anh theo hướng mới ở `manuscript/en/`;
+  - bản thảo tiếng Anh theo hướng mới ở `manuscript/en/` (bản đầy đủ, giữ làm hồ sơ);
+  - bản nộp 15 trang hai cột (#37): `manuscript/en-short/main/` (13 trang) và tài liệu bổ sung `manuscript/en-short/supplement/`; dựng PDF bằng `python -X utf8 manuscript/scripts/build_pdf.py <thư mục>` (ra `manuscript/build/`, không commit);
   - plan P5 và plan arXiv dừng hẳn.
 - Dữ liệu thô đặt ở ổ D: (ổ E: chỉ còn ~16 GB trống), xem decisions #7.
 
