@@ -1,6 +1,6 @@
 # Plan — Điểm LLM liên tục từ logprobs: kiểm trực tiếp giả thuyết "trần điểm"
 
-- **Trạng thái:** đề xuất, chờ user quyết nạp thêm tiền DeepSeek (số dư 3,75 USD lúc 2026-11-03 ~01:50, giờ VN). Claude tự duyệt nội dung theo #34.
+- **Trạng thái:** không thực hiện. User quyết không nạp thêm tiền DeepSeek (#36, 2026-11-03). Giữ lại làm hướng tiếp theo. Claude đã tự duyệt nội dung theo #34; số dư lúc đó 3,75 USD.
 - **Căn cứ:** báo cáo `docs/2026-11-03-llm-cascade/report.md` §2.6 và §3; bản thảo `manuscript/en/08-discussion.md` §8.1.
 - **Tính chất:** thí nghiệm tiếp nối, thiết kế **sau** khi thấy kết quả chính. Phần chốt dưới đây được chốt trước khi chấm.
 

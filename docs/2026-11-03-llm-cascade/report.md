@@ -1,7 +1,7 @@
 # Báo cáo — bộ giám sát hai tầng M1 → DeepSeek có hiệu chỉnh conformal (#34)
 
 - **Ngày:** 2026-11-03.
-- **Trạng thái:** chờ user duyệt.
+- **Trạng thái:** user duyệt 2026-11-03 (#36).
 - **Căn cứ:**
   - quyết định #34 (user giao toàn quyền đổi hướng, câu hỏi, mục tiêu);
   - plan `plans/2026-11-03-llm-cascade.md`.

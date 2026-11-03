@@ -4,7 +4,7 @@
 - **Hạn:** 2026-11-03 (user).
 - **Thực thi (2026-11-03):** bước 0–6 xong (#35).
   - Run chính `results/cascade-eval/20261103-013308_seed0`.
-  - Báo cáo `docs/2026-11-03-llm-cascade/report.md`, chờ user duyệt.
+  - Báo cáo `docs/2026-11-03-llm-cascade/report.md`, user duyệt 2026-11-03 (#36).
   - Bản thảo `manuscript/en/` mục 0–10. Số đã đối chiếu bằng script ở scratchpad; bảng kết quả sinh từ `render.py`.
 
 ## 1. Mục tiêu và tiêu chí xong (DoD)

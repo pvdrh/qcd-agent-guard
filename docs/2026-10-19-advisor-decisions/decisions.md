@@ -758,7 +758,7 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - Chọn γ\*: `results/cascade-gamma/20261103-000441_seed0`.
   - Đánh giá chính: `results/cascade-eval/20261103-013308_seed0` (commit `7f8e54d`, `code_dirty: false`). Run trước `…/20261103-010859_seed0` trùng ở mọi hàng chung.
   - Run đầu `…/20261103-005244_seed0` có metric trùng hoàn toàn với run chính.
-- **Báo cáo:** `docs/2026-11-03-llm-cascade/report.md` (chờ user duyệt).
+- **Báo cáo:** `docs/2026-11-03-llm-cascade/report.md` (user duyệt 2026-11-03, #36).
 - **Lựa chọn theo ủy quyền #34**, đều ghi trong plan trước khi chạy đánh giá, trừ mục cuối:
   - Họ kiểm định dùng p hai phía cho cả 5 so sánh (bản đầu của plan ghi một phía cho 4 so sánh).
   - Step bị bộ lọc nội dung DeepSeek từ chối: step đó và mọi step sau của run mang điểm gần nhất, đếm riêng, không tính vào trần 0,5%.
@@ -783,6 +783,17 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 - **Hệ quả:**
   - Bản thảo tiếng Anh `manuscript/en/` có đủ mục 0–10 và phụ lục A.
   - Bản Việt cũ (`manuscript/vi/`, hướng M1) không sửa.
+
+## #36 — Duyệt báo cáo bộ giám sát hai tầng; không nạp thêm tiền DeepSeek (2026-11-03)
+
+- **User quyết:**
+  - duyệt báo cáo `docs/2026-11-03-llm-cascade/report.md`;
+  - không nạp thêm tiền DeepSeek.
+- **Hệ quả:**
+  - Plan điểm liên tục `plans/2026-11-03-llm-continuous-score.md` không chạy. Giả thuyết "trần điểm" (báo cáo §3, bản thảo §8.1) vẫn là giả thuyết và được nêu là hướng tiếp theo (bản thảo §10).
+  - Tổng chi DeepSeek dừng ở 8,86 USD; số dư 3,75 USD không dùng thêm.
+  - Kết quả cuối của hướng #34 là run `results/cascade-eval/20261103-013308_seed0`.
+- **Còn chờ user:** chọn tạp chí (Q5); tra các citation `[CITE: …]`/NOT-IN-BIB; quyết có công bố code và điểm theo step (`{{ARTIFACT_URL}}`) hay không.
 
 ---
 
