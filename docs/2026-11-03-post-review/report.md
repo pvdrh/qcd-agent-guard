@@ -1,16 +1,18 @@
 # Báo cáo Bậc 2 — phân tích hậu nghiệm sau review độc lập
 
-- **Trạng thái:** bản 2, đã sửa theo review độc lập (`review-independent.md`, xem §7). Chờ user duyệt và chọn cách định vị bài.
-- **Plan:** `plans/2026-11-03-post-review-analyses.md` (user duyệt 2026-11-03, #38).
-- **Run** (đều commit `91ac794`, `code_dirty: false`):
-  - `results/cascade-post/20261103-162445_seed0`: phần A–G;
-  - `results/cascade-retest/20261103-175059_seed0`: phần H, test–retest (§3.6).
+- **Trạng thái:** bản 3. Bản 2 đã sửa theo review độc lập (`review-independent.md`, xem §7). Sau khi đọc bản 2, user chọn định vị B, bài đánh giá (#39). Bản 3 thay các số [KTP] bằng hai run bổ sung (§8).
+- **Plan:** `plans/2026-11-03-post-review-analyses.md` (user duyệt 2026-11-03, #38); run bổ sung theo `plans/2026-11-03-ktp-supplement.md` (user duyệt 2026-11-03, #39).
+- **Run** (đều `code_dirty: false`):
+  - `results/cascade-post/20261103-162445_seed0` (commit `91ac794`): phần A–G;
+  - `results/cascade-retest/20261103-175059_seed0` (commit `91ac794`): phần H, test–retest (§3.6);
+  - `results/cascade-supp/20261103-185251_seed0` (commit `6fbc11f`): run bổ sung S1–S6;
+  - `results/cascade-retest/20261103-185306_seed0` (commit `6fbc11f`): chạy lại phần H, thêm các chỉ số S7. Mọi hàng của run retest cũ trùng trong run này.
 - **Phân tích định tính:** `qualitative.md` (cùng thư mục).
 - **Tính chất:** mọi so sánh ở đây là **hậu nghiệm**.
   - Fold test đã mở từ P4. Các câu hỏi do review độc lập đặt ra sau khi đã thấy kết quả chính.
   - Biến thể, tham số, họ kiểm định và cách đọc được chốt trong plan trước khi chạy.
   - Báo cáo in đủ, kể cả kết quả bất lợi.
-- **Ký hiệu nguồn số:** số không đánh dấu lấy từ bảng của hai run trên. Số đánh dấu **[KTP]** là kiểm tra phụ của người review độc lập: script nháp trong `scratchpad/review-bac2/`, chỉ đọc dữ liệu đã có, **chưa thành run có `params.json`**. Muốn đưa số [KTP] vào bài thì phải chạy lại thành run (§4, việc tiếp theo).
+- **Nguồn số:** mọi số lấy từ bảng của bốn run trên. Ở bản 2, một số con số là kiểm tra phụ [KTP] của người review độc lập, chưa thành run. Ở bản 3 chúng đều đã thành run; §8 đối chiếu giá trị cũ với giá trị của run.
 
 ## 1. Câu hỏi và cách đọc định trước (plan §4J)
 
@@ -109,16 +111,23 @@
 | 0,05 | C₀.₅ − Grand̄ | 0,023 [0,010; 0,038] | 0,0024 | [−0,011; 0,071] |
 
 - **Theo cách đọc định trước: Q-gate "có."** Nhưng cả hai vế đều yếu hơn bề ngoài.
-- **Vế cổng thời gian (C₀.₅ − Gt) bị nhiễu bởi tỷ lệ mở khác nhau theo scaffold.**
-  - Theo scaffold (α = 0,1): OpenHands 0,114, mini-SWE-agent **0,142** [0,080; 0,202], Terminus2 −0,074 [−0,130; −0,018], SWE-agent −0,093.
-  - Phần của mini-SWE-agent là tác dụng phụ của một k₀ chung:
-    - với k₀ = 34, Gt mở ở 4,5% số bước run S của mini-SWE-agent, so với 16,2% ở OpenHands, 18,6% ở SWE-agent và 34,9% ở Terminus2 [KTP];
-    - trung vị T của run S mini-SWE-agent là 16, và chỉ 8,7% có T ≥ 34 [KTP];
-    - ở α = 0,1, 9/25 ô ngưỡng của Gt trên mini-SWE-agent có h = −1, tức mọi run chạm bước 34 đều báo [KTP];
-    - 86% báo động của Gt trên mini-SWE-agent rơi đúng vào bước 34 [KTP].
-  - Trên scaffold này, Gt thực chất là luật độ dài "báo khi run dài tới bước 34".
-  - mini-SWE-agent đóng góp khoảng 70% Δ gộp; bỏ scaffold này thì Δ ≈ 0,030 [KTP].
-  - Trên Terminus2, Gt mở nhiều hơn cổng M1, và đó là nơi Gt thắng. Dấu của Δ theo scaffold đi theo tỷ lệ mở, không nói được gì về chất lượng chọn bước.
+- **Vế cổng thời gian (C₀.₅ − Gt) không đồng đều theo scaffold.**
+  - Theo scaffold, α = 0,1: OpenHands 0,114, mini-SWE-agent **0,142** [0,080; 0,202], Terminus2 −0,074 [−0,130; −0,018], SWE-agent −0,093 [−0,347; 0,160].
+  - Theo scaffold, α = 0,05: OpenHands 0,124 [0,086; 0,161], mini-SWE-agent 0,021 [−0,010; 0,052], Terminus2 −0,043 [−0,068; −0,018], SWE-agent 0,067 [−0,133; 0,280].
+  - **Trên mini-SWE-agent, một k₀ chung làm Gt suy biến:**
+    - với k₀ = 34, Gt mở ở 4,5% số bước run S của mini-SWE-agent, so với 16,2% ở OpenHands, 18,6% ở SWE-agent và 34,9% ở Terminus2;
+    - trung vị T của run S mini-SWE-agent là 16, và chỉ 8,7% có T ≥ 34;
+    - 9/25 ô ngưỡng của Gt trên mini-SWE-agent có h = −1 ở α = 0,1 (3/25 ở α = 0,05), tức mọi run chạm bước 34 đều báo;
+    - 86% báo động của Gt trên mini-SWE-agent rơi đúng vào bước 34 ở α = 0,1 (76% ở α = 0,05).
+    - Trên scaffold này, Gt thực chất là luật độ dài "báo khi run dài tới bước 34".
+  - **Phần của mini-SWE-agent trong Δ gộp phụ thuộc α:**
+    - ở α = 0,1, mini-SWE-agent chiếm 71% tổng Δ trên run F⁺; bỏ scaffold này thì Δ = 0,030 [−0,011; 0,070];
+    - ở α = 0,05, chỉ chiếm 17%; bỏ scaffold này thì Δ = 0,052 [0,027; 0,077], vẫn dương, chủ yếu từ OpenHands.
+  - **Trên Terminus2, cổng M1 mở nhiều bước hơn Gt mà vẫn thua.** Cổng M1 (γ = 0,5) mở ở 41,0% số bước run S của Terminus2, Gt ở 34,9%; Gt thắng ở cả hai mức α.
+    - Bản 2 viết "trên Terminus2, Gt mở nhiều hơn cổng M1"; câu đó sai và không có run làm căn cứ.
+    - Vậy trên Terminus2, các bước muộn mang nhiều thông tin hơn các bước M1 chọn, dù số bước mở ít hơn.
+  - Tỷ lệ mở của cổng M1 trên run S theo scaffold: OpenHands 22,9%, SWE-agent 17,7%, Terminus2 41,0%, mini-SWE-agent 37,0%. SWE-agent chỉ có 15 run F⁺, CI rất rộng.
+  - k₀ theo scaffold theo cùng quy tắc pilot (mô tả, chưa đánh giá): OpenHands 25, SWE-agent 29, Terminus2 72, mini-SWE-agent 13.
   - Tiền đề "cùng tỷ lệ mở" chỉ đúng trên pilot. Trên dữ liệu đánh giá ở α = 0,1, số lời gọi / run S là 5,06 (Gt) so với 7,66 (C₀.₅).
 - **Vế cổng ngẫu nhiên (C₀.₅ − Grand̄) chỉ đến từ OpenHands.**
   - Theo scaffold, α = 0,1: OpenHands 0,086 [0,049; 0,123]; Terminus2 −0,038 [−0,064; −0,012].
@@ -145,7 +154,7 @@
 - Trần điểm ràng buộc L ở **cả hai** mức α:
   - ngưỡng của L nằm ở 100 trong 84/100 ô ở α = 0,1 và 85/100 ô ở α = 0,05 (run chính);
   - phần lợi của Lm và Lcs gần như bằng nhau ở hai mức.
-  - Điểm LLM chấm lại chỉ có khoảng 12 giá trị khác nhau; 66% số bước là 0 và 15,5% là 100 [KTP].
+  - Điểm LLM tập trung ở hai đầu thang: trên 23.463 bước chấm lại so được, 66,0% là 0 và 15,5% là 100; có 46 giá trị khác nhau (lần gốc 44). Bản 2 ghi "khoảng 12 giá trị" là đọc nhầm script của người review (script in 12 giá trị phổ biến nhất).
 - Lcs có phát hiện cao nhất ở α = 0,1 (0,427). Ở α = 0,05 (0,231) nó thấp hơn C₀.₅L2 (0,243) và CK (0,237), và trên mức M1k (0,220) không kiểm định. PFA của các detector này khác nhau.
   - Lcs chỉ được đưa vào như một phép kiểm cơ chế, chạy trên fold test đã mở, với c = 0,5 không tune. Muốn coi là detector đề xuất thì phải kiểm trên dữ liệu mới.
 - **Theo nhãn** (mô tả; ngưỡng của run chính; α = 0,1; PFA theo task):
@@ -158,18 +167,20 @@
   | M1k | 0,118 | 0,055 |
   | B0 (thuần độ dài) | 0,118 | 0,066 |
 
-  - **Mức tăng thô bị nhiễu bởi độ dài.** B0, chỉ đếm số bước, cũng tăng ngang các detector khác, vì run S có `incorrect` dài hơn (trên Terminus2, trung vị T là 38 so với 26 [KTP]).
-  - Sau khi phân tầng theo scaffold × tứ phân vị T [KTP], chênh lệch PFA theo run giữa hai nhóm:
+  - **Mức tăng thô bị nhiễu bởi độ dài.** B0, chỉ đếm số bước, cũng tăng ngang các detector khác, vì run S có `incorrect` dài hơn (trên Terminus2, trung vị T là 38 so với 26).
+  - Sau khi phân tầng theo scaffold × tứ phân vị T, chênh lệch PFA theo run giữa hai nhóm (CI bootstrap theo task):
 
-    | Detector | Thô | Phân tầng |
-    |---|---|---|
-    | L | 0,076 | 0,073 |
-    | C₀.₅ | 0,112 | 0,108 |
-    | M1 | 0,062 | 0,028 |
-    | M1k | 0,066 | 0,032 |
-    | B0 | 0,063 | 0,040 |
+    | Detector | α = 0,1: thô | α = 0,1: phân tầng | α = 0,05: thô | α = 0,05: phân tầng |
+    |---|---|---|---|---|
+    | L | 0,076 | 0,073 [0,038; 0,109] | 0,027 | 0,024 [0,008; 0,041] |
+    | C₀.₅ | 0,112 | 0,108 [0,069; 0,149] | 0,046 | 0,042 [0,021; 0,065] |
+    | M1 | 0,062 | 0,028 [−0,017; 0,071] | 0,028 | −0,005 [−0,043; 0,031] |
+    | M1k | 0,066 | 0,032 [−0,011; 0,076] | 0,025 | −0,001 [−0,034; 0,032] |
+    | B0 | 0,063 | 0,040 [0,003; 0,076] | 0,052 | 0,034 [0,000; 0,067] |
 
-    Với detector LLM, mức tăng giữ được; với detector rẻ thì giảm khoảng một nửa.
+    - Với L và C₀.₅, chênh lệch gần như giữ nguyên và CI không chứa 0 ở cả hai mức α. Với M1 và M1k, chênh lệch giảm một nửa trở lên và CI chứa 0.
+    - B0 chỉ đếm số bước mà vẫn còn 0,040 sau phân tầng ở α = 0,1, nên tứ phân vị chưa khử hết độ dài. Phần còn lại của L và C₀.₅ lớn hơn của B0, nhưng một phần có thể vẫn do độ dài.
+    - Cách viết đúng là "còn sau khi kiểm soát độ dài theo tứ phân vị", không phải "do nhãn".
   - Tỷ lệ run S có max p = 100 là 0,197 (có `incorrect`) so với 0,081 (không có).
   - Định tính: 8/10 báo động giả mẫu rơi vào run có lỗi được sửa về sau. Trong đó 4 run theo nhãn `incorrect`, và 4 run theo nhận định của Claude (một run, get-bitcoin-nodes, là "vật lộn với cổng", khó gọi là lỗi).
   - Cách đọc "một phần báo động giả của detector LLM là báo động về lỗi agent tự sửa được" hợp lý hơn với detector LLM, nhưng vẫn là mô tả, chưa kiểm định.
@@ -197,9 +208,9 @@
 - **Công cụ chưa được kiểm chứng ở vùng α này:**
   1. **Lệch có hệ thống.** Rút có hoàn lại làm lặp các cặp hiệu chỉnh, nên thống kê thứ tự gần đuôi trên thấp đi.
      - Ước lượng điểm của từng detector thường nằm sát hoặc dưới cận dưới CI. Ví dụ L ở α = 0,05: phát hiện 0,140, CI [0,134; 0,233]; PFA theo task 0,037, CI [0,038; 0,068].
-     - Mức mất độ phủ kỳ vọng ước bằng tính toán là 0,006–0,027, tùy cỡ hiệu chỉnh từ khoảng 19 (SWE-agent) đến 72 (OpenHands) task [KTP].
-  2. **Lệch khác nhau theo detector.** Ở α = 0,05, tâm CI phát hiện dịch +0,036 đến +0,049 với các detector LLM, nhưng chỉ +0,011 đến +0,015 với M1, M1k, B0 [KTP].
-     - Vì vậy CI của các Δ (LLM − rẻ) ở α = 0,05 cũng dịch khoảng +0,026 đến +0,030 [KTP].
+     - Người review còn ước tay mức mất độ phủ kỳ vọng; con số đó không có script nên bản 3 bỏ (§8).
+  2. **Lệch khác nhau theo detector.** Ở α = 0,05, tâm CI phát hiện dịch +0,036 đến +0,049 với L, L2, C₀.₅, Lm, Lcs (+0,026 với Gt, +0,033 với Grand̄), nhưng chỉ +0,011 đến +0,014 với M1, M1k, B0.
+     - Vì vậy CI của các Δ (LLM − rẻ) ở α = 0,05 cũng dịch khoảng +0,026 đến +0,030.
      - Với Lcs và Gt ở α = 0,1, tâm CI phát hiện lại nằm dưới ước lượng điểm, vì ngưỡng thấp hơn cũng làm tăng báo động sớm.
   3. **Độ rộng.** Với số cặp vượt ngưỡng k = α(n+1) chỉ khoảng 2–7, đây là vùng thống kê thứ tự cực trị, nơi bootstrap n-out-of-n được biết là không nhất quán. Người review dẫn Bickel & Freedman (1981) và Bickel, Götze & van Zwet (1997); **chưa xác minh, user phải tra**.
      - Nên chưa biết CI rộng gần gấp đôi (L − M1: độ rộng 0,080 → 0,141) là biến thiên calibration thật hay do công cụ.
@@ -220,9 +231,20 @@
 | Lcs | 0,467 | 0,099 | 0,381 | 0,049 |
 
 - PFA bằng đúng β **trong từng ô** (seed, fold, scaffold). **PFA gộp không bằng β, và cao hơn ở các detector LLM.** Lý do: ô tính trọng số theo 805 cặp (task, scaffold), còn số gộp tính theo 502 task S duy nhất.
-- Ở cùng PFA gộp thì thứ tự có thể khác:
-  - quanh PFA gộp 0,047, L đạt 0,244 còn M1 khoảng 0,269 (nội suy): L **dưới** M1 [KTP];
-  - quanh 0,044, C₀.₅ đạt 0,316 còn M1k khoảng 0,298 [KTP].
+- Ở cùng PFA gộp thì thứ tự có thể khác. Nội suy tuyến tính phát hiện của detector rẻ theo đường oracle (β = 0,01…0,20) tại PFA gộp của detector LLM (mô tả, trong mẫu, không có CI):
+
+  | Cặp | β | PFA gộp đích | Detector LLM | Detector rẻ (nội suy) | Δ |
+  |---|---|---|---|---|---|
+  | L − M1 | 0,05 | 0,047 | 0,244 | 0,269 | **−0,025** |
+  | L − M1k | 0,05 | 0,047 | 0,244 | 0,309 | **−0,065** |
+  | C₀.₅ − M1 | 0,05 | 0,044 | 0,316 | 0,261 | 0,055 |
+  | C₀.₅ − M1k | 0,05 | 0,044 | 0,316 | 0,298 | 0,018 |
+  | L − M1 | 0,1 | 0,095 | 0,422 | 0,358 | 0,064 |
+  | L − M1k | 0,1 | 0,095 | 0,422 | 0,407 | 0,015 |
+  | C₀.₅ − M1 | 0,1 | 0,089 | 0,428 | 0,350 | 0,078 |
+  | C₀.₅ − M1k | 0,1 | 0,089 | 0,428 | 0,398 | 0,030 |
+
+  - Ở β = 0,05, L dưới cả M1 và M1k khi khớp PFA gộp.
 - Oracle vẫn phá hòa bằng U, nên không loại được vấn đề trần điểm.
 - Trong bài, mọi câu "ở PFA khớp" phải nói rõ là khớp theo ô.
 
@@ -246,22 +268,22 @@
 | R3 | Tỷ lệ run S có max p = 100 (306 run S; gốc / lại) | 0,105 / 0,147 |
 
 **Ảnh hưởng lên kết cục** (ngưỡng của run chính, trung bình 5 seed, 561 run):
-- R4 gộp run S và F⁺ thành một tỷ lệ. Plan muốn tách hai quần thể; đây là lệch khỏi plan.
+- R4 tách theo quần thể (run retest mới, bản 3): run S đổi báo động/không báo; run F⁺ đổi phát hiện/sớm/sót.
 
-| Detector | α | Tỷ lệ run đổi kết cục (R4) | Phát hiện gốc / lại | PFA theo run gốc / lại |
-|---|---|---|---|---|
-| L | 0,1 | 0,046 | 0,309 / 0,315 | 0,070 / 0,084 |
-| L | 0,05 | 0,019 | 0,140 / 0,145 | 0,024 / 0,032 |
-| L2 | 0,1 | 0,041 | 0,372 / 0,370 | 0,072 / 0,073 |
-| L2 | 0,05 | 0,019 | 0,209 / 0,205 | 0,027 / 0,027 |
-| C₀.₅ | 0,1 | 0,042 | 0,366 / 0,363 | 0,088 / 0,086 |
-| C₀.₅ | 0,05 | 0,022 | 0,221 / 0,217 | 0,027 / 0,027 |
+| Detector | α | R4 gộp | R4 run S | R4 run F⁺ | Phát hiện gốc / lại | PFA theo run gốc / lại |
+|---|---|---|---|---|---|---|
+| L | 0,1 | 0,046 | 0,030 | 0,065 | 0,309 / 0,315 | 0,070 / 0,084 |
+| L | 0,05 | 0,019 | 0,012 | 0,028 | 0,140 / 0,145 | 0,024 / 0,032 |
+| L2 | 0,1 | 0,041 | 0,033 | 0,050 | 0,372 / 0,370 | 0,072 / 0,073 |
+| L2 | 0,05 | 0,019 | 0,007 | 0,035 | 0,209 / 0,205 | 0,027 / 0,027 |
+| C₀.₅ | 0,1 | 0,042 | 0,016 | 0,074 | 0,366 / 0,363 | 0,088 / 0,086 |
+| C₀.₅ | 0,05 | 0,022 | 0,005 | 0,042 | 0,221 / 0,217 | 0,027 / 0,027 |
 
 **Cách đọc:**
 - **Giả định replay không được ủng hộ: R1 = 0,845 < 0,99.** Cùng một prefix cho điểm khác nhau ở khoảng 15% số bước giữa hai phiên. Đánh giá C_γ bằng replay các lời gọi đã ghi vì vậy chỉ gần đúng.
 - **Có dấu hiệu lệch giữa hai phiên, không chỉ nhiễu:**
-  - ở mức bước, thay đổi gần đối xứng: điểm tăng ở 7,72% số bước, giảm ở 7,78% [KTP];
-  - ở mức run S thì không: 15 run S mới chạm max p = 100, chỉ 2 run mất. McNemar chính xác p = 0,0023, kiểm định hậu nghiệm [KTP];
+  - ở mức bước, thay đổi gần đối xứng: điểm tăng ở 7,72% số bước, giảm ở 7,78%;
+  - ở mức run S thì không: trên 306 run S chấm đủ bước, 15 run mới chạm max p = 100, chỉ 2 run mất. McNemar chính xác p = 0,0023, kiểm định hậu nghiệm;
   - nếu chỉ có nhiễu trong phiên thì max khuếch đại dao động như nhau ở cả hai phiên, nên tỷ lệ chạm trần phải ngang nhau. Chiều tăng 0,105 → 0,147 vì vậy chỉ ra khác biệt giữa hai phiên: snapshot, cách phục vụ, hoặc thời điểm.
 - **Hệ quả:** tỷ lệ phát hiện gộp gần như không đổi (lệch ≤ 0,006), nhưng PFA thì không ổn định. Áp ngưỡng hiệu chỉnh trên điểm ngày 1 cho điểm ngày 2, PFA theo run của L tăng từ 0,070 lên 0,084 (α = 0,1) và từ 0,024 lên 0,032 (α = 0,05).
 - **Đảm bảo conformal cần bộ chấm LLM dừng** (không đổi giữa lúc hiệu chỉnh và lúc chạy). Đây vừa là hạn chế cho mọi cách định vị, vừa có thể là một phát hiện nội dung cho bài đánh giá.
@@ -301,8 +323,8 @@
 - So sánh LLM với detector rẻ vì vậy chủ yếu là so sánh trên Terminal-Bench, ở các mức PFA khác nhau.
 
 **Backbone cùng nhà cung cấp** với monitor (DeepSeek-V3.2 và DeepSeekChat):
-- Là quan sát yếu, mô tả. Run S của DeepSeek đều là task TB (196 run) [KTP], nên chỉ so trong TB.
-- Trong TB, PFA theo task của L trên DeepSeek-V3.2 là 0,048 [0,023; 0,076], thấp hơn Kimi 0,080 [0,042; 0,125], Claude 0,094 và Qwen 0,102 [KTP]. CI chồng nhau.
+- Là quan sát yếu, mô tả. Run S của DeepSeek đều là task TB (192 run DeepSeek-V3.2, 4 run DeepSeekChat), nên chỉ so trong TB.
+- Trong TB, PFA theo task của L trên DeepSeek-V3.2 là 0,048 [0,023; 0,076], thấp hơn Kimi 0,080 [0,042; 0,125], Claude 0,094 và Qwen 0,102. CI chồng nhau.
 - Phát hiện trên run F⁺ DeepSeek không thấp hơn: L 0,351 so với 0,322 ở nhóm còn lại.
 - Giả thuyết monitor "dễ dãi" với run cùng nhà cung cấp vì vậy không được ủng hộ rõ.
 
@@ -317,39 +339,31 @@
 | Câu hỏi | Kết quả | Cách đọc |
 |---|---|---|
 | Q-clock | C₀.₅ − M1k = 0,040, p 0,042, p Holm 0,084 (α = 0,1); L − M1k ≈ 0 (α = 0,1), −0,080 (α = 0,05) | **Không chứng minh được** (suýt đạt với C₀.₅; L không hơn M1k) |
-| Q-gate | C₀.₅ − Gt = 0,067 (p Holm 0,001); C₀.₅ − Grand̄ = 0,027 (p Holm 0,030) | **Có**, nhưng vế Gt bị nhiễu bởi tỷ lệ mở theo scaffold (suy biến thành luật độ dài trên mini-SWE-agent); vế Grand̄ chỉ từ OpenHands, CI tính lại chứa 0, và đảo chiều trên 2 scaffold ở α = 0,05 |
+| Q-gate | C₀.₅ − Gt = 0,067 (p Holm 0,001); C₀.₅ − Grand̄ = 0,027 (p Holm 0,030) | **Có**, nhưng không đồng đều theo scaffold: vế Gt dương nhờ OpenHands và mini-SWE-agent (nơi Gt suy biến thành luật độ dài ở α = 0,1), còn trên Terminus2 Gt thắng dù mở ít bước hơn; vế Grand̄ chỉ từ OpenHands, CI tính lại chứa 0, và đảo chiều trên 2 scaffold ở α = 0,05 |
 | Q-ceiling | Lm − L = 0,062; Lcs − L = 0,092 (α = 0,05; p Holm < 10⁻⁴) | **Phù hợp với** giới hạn độ phân giải; trần ràng buộc L ở cả hai mức α |
 | Q-robust | CI tính lại của L − M1 (α = 0,1) chứa 0 | **L > M1 nhạy với calibration theo công cụ định trước**; công cụ chưa được kiểm chứng ở vùng α này |
-| Retest | R1 = 0,845; 2–5% run đổi kết cục; PFA của L tăng khi chấm lại | **Replay chỉ gần đúng**; có dấu hiệu lệch giữa hai phiên, nên bộ chấm có thể không dừng |
+| Retest | R1 = 0,845; 2–5% run đổi kết cục (run S 0,5–3,3%, run F⁺ 2,8–7,4%); PFA của L tăng khi chấm lại | **Replay chỉ gần đúng**; có dấu hiệu lệch giữa hai phiên, nên bộ chấm có thể không dừng |
 
-**Gợi ý định vị theo plan §4J** (user quyết; Claude không tự chọn): Q-clock là "không chứng minh được", nên theo quy tắc định trước, gợi ý chuyển sang **bài đánh giá** lấy M1k làm comparator rẻ chính. Các điểm có thể viết, mỗi điểm đúng với mức bằng chứng của nó:
+**Gợi ý định vị theo plan §4J** (user quyết; Claude không tự chọn; user đã chọn bài đánh giá, #39): Q-clock là "không chứng minh được", nên theo quy tắc định trước, gợi ý chuyển sang **bài đánh giá** lấy M1k làm comparator rẻ chính. Các điểm có thể viết, mỗi điểm đúng với mức bằng chứng của nó:
 - **L (LLM chấm mọi bước) không hơn M1k:** ngang ở α = 0,1, thua có ý nghĩa ở α = 0,05.
 - **C₀.₅ hơn M1k 0,040 ở α = 0,1 nhưng không qua ngưỡng Holm định trước,** và không hơn ở α = 0,05. Chưa có bằng chứng vững cho phần hơn này. Không được viết thành "không có khác biệt".
 - **Giới hạn của L phù hợp với độ phân giải của thang điểm, ở cả hai mức α.** Phá hòa hoặc tích lũy điểm (Lm, Lcs) tăng phát hiện 0,05–0,10 so với L. Kết quả hậu nghiệm, cần dữ liệu mới.
-- **Cổng M1 hơn cổng ngẫu nhiên chỉ trên OpenHands;** so với cổng thời gian thì bị nhiễu bởi tỷ lệ mở.
+- **Cổng M1 hơn cổng ngẫu nhiên chỉ trên OpenHands.** So với cổng thời gian: hơn trên OpenHands, thua trên Terminus2 dù mở nhiều bước hơn; trên mini-SWE-agent so sánh bị nhiễu vì Gt suy biến.
 - **Trên task SWE, không detector nào phân biệt được;** kết luận chủ yếu là về Terminal-Bench.
 - **Bộ chấm LLM chấm lại cho điểm khác ở 15% số bước,** và có dấu hiệu lệch giữa hai phiên. Đảm bảo conformal cần bộ chấm dừng.
-- **Báo động giả của detector LLM liên quan tới các run có lỗi tự sửa,** và vẫn còn khi kiểm soát độ dài. Hiện là mô tả, cần thành run.
+- **Báo động giả của detector LLM liên quan tới các run có lỗi tự sửa,** và còn sau khi phân tầng theo độ dài (CI không chứa 0 với L và C₀.₅; chứa 0 với M1 và M1k). Phân tầng chưa khử hết độ dài (B0 còn 0,040). Mô tả, không kiểm định.
 
-**Việc tiếp theo nếu dùng các số [KTP] trong bài:** chạy lại thành một run bổ sung (miễn phí, không gọi API), gồm:
-- tỷ lệ mở và ô h = −1 của Gt theo scaffold;
-- PFA theo nhãn phân tầng theo độ dài;
-- McNemar cho retest;
-- PFA theo backbone trong TB;
-- nội suy oracle theo PFA gộp.
-
-Đây là thay đổi ngoài plan, cần user duyệt.
+**Các số [KTP] của bản 2 đã thành run** theo plan bổ sung (#39); đối chiếu ở §8.
 
 ## 5. Hạn chế
 
 - **Hậu nghiệm:** fold test đã mở; các detector mới thiết kế sau khi thấy kết quả chính. Không kết quả nào ở đây thay được kiểm định trên dữ liệu mới.
-- **Cổng thời gian:** một k₀ chung cho mọi scaffold làm Gt suy biến thành luật độ dài trên mini-SWE-agent (§3.3). k₀ chọn trên pilot như γ\*, nên kế thừa hạn chế M4. Plan hứa báo cáo k₀ theo scaffold; ở đây mới có tỷ lệ mở theo scaffold [KTP].
+- **Cổng thời gian:** một k₀ chung cho mọi scaffold làm Gt suy biến thành luật độ dài trên mini-SWE-agent (§3.3). k₀ chọn trên pilot như γ\*, nên kế thừa hạn chế M4. k₀ theo scaffold theo quy tắc pilot là 25, 29, 72, 13 (§3.3); Gt với k₀ riêng từng scaffold chưa được đánh giá.
 - **Bootstrap tính lại calibration** lệch và chưa được kiểm chứng ở vùng α này (§3.5).
 - **Oracle** trong mẫu, khớp PFA theo ô chứ không theo PFA gộp.
-- **Retest:** không so được snapshot; R4 gộp S và F⁺.
+- **Retest:** không so được snapshot; chỉ 25% số run được chấm lại.
 - **Phân nhóm:** không có đảm bảo theo nhóm; một số nhóm nhỏ (SWE-agent: 15 run F⁺; DeepSeekChat: 33 run); thành phần TB/SWE khác nhau giữa các nhóm.
 - **Định tính:** 30 run, một người mã hóa.
-- **Số [KTP]** chưa thành run.
 
 ## 6. Review 3 vòng
 
@@ -357,16 +371,16 @@
 1. **Số liệu.**
    - Script `scratchpad/check_report.py` khớp mỗi số thập phân với **bất kỳ** ô nào của ba run. Phép khớp này yếu, và bản 1 vẫn lọt 6 số làm tròn hai lần (đọc từ bản tóm tắt 4 chữ số). Review độc lập phát hiện; cả 6 số đã sửa ở bản 2 theo giá trị đầy đủ.
    - Các số then chốt được review độc lập đối chiếu với đúng hàng (P1, P2, `recal`, `metric`, `calls`, `frontier`, `p1_scaffold`, `oracle_exact`, `labels`, `timing`, `saved`, `subgroup`, R1–R5).
-   - Số [KTP] chưa thành run.
+   - Bản 3: số mới kiểm bằng script với từng hàng của `cascade-supp` và run retest mới (§8).
 2. **Trích dẫn.** Bickel & Freedman (1981) và Bickel, Götze & van Zwet (1997) do review gợi ý, **chưa xác minh**.
 3. **Logic.** Cách đọc áp đúng plan §4J. Hai chỗ bản 1 làm sai đã sửa: câu "L/LLM không hơn M1k" và cách đọc "giữ" ở Q-robust.
-4. **Nguồn số liệu.** Số định lượng lấy từ run thật hoặc [KTP], đã ghi rõ. Phần định tính là nhận định của Claude.
+4. **Nguồn số liệu.** Số định lượng lấy từ run thật; bản 3 không còn số [KTP]. Phần định tính là nhận định của Claude.
 
 **Vòng 2, thiết kế:**
 1. Hai điểm thiết kế yếu lộ ra sau khi chạy, đều đã nêu và không sửa ngầm:
    - một k₀ chung cho cổng thời gian;
    - bootstrap n-out-of-n cho thống kê thứ tự cực trị.
-2. **DoD của plan:** mục 1–4 xong; review độc lập xong (§7); mục 5 chờ user.
+2. **DoD của plan:** mục 1–4 xong; review độc lập xong (§7); mục 5: user chọn B (#39).
 3. **Lỗ hổng phương pháp:**
    - Fold test đã mở.
    - Chỉ P1, P2 có hiệu chỉnh đa so sánh.
@@ -375,7 +389,7 @@
 
 **Vòng 3, phản biện:**
 1. **"Lcs là detector tốt nhất, có phải chọn sau khi thấy số?"** Lcs được chốt trước khi chạy như phép kiểm cơ chế. Nó chỉ cao nhất ở α = 0,1, và là hậu nghiệm so với run chính. Báo cáo không đề xuất Lcs.
-2. **"Q-gate có, vậy cổng M1 có giá trị?"** Chỉ trên OpenHands. Vế cổng thời gian bị nhiễu bởi thiết kế k₀ chung.
+2. **"Q-gate có, vậy cổng M1 có giá trị?"** Chỉ rõ trên OpenHands. Trên Terminus2, cổng thời gian thắng dù mở ít bước hơn; trên mini-SWE-agent so sánh bị nhiễu bởi k₀ chung.
 3. **"Kết quả có tái lập khi chấm lại không?"** Tỷ lệ phát hiện gộp có, PFA thì kém hơn. Có dấu hiệu bộ chấm không dừng.
 4. **Mâu thuẫn với bản thảo hiện tại** (sửa ở bước sau, tùy cách định vị):
    - đóng góp 3;
@@ -404,3 +418,45 @@ Review của subagent context sạch: `review-independent.md`, gồm 2 High, 8 M
 - **§3.1:** ghi rõ và liệt kê đủ các ô vượt α ở cả hai mức.
 - **Tự kiểm:** ghi rõ cái nào lưu trong run, cái nào không.
 - **Mục plan chưa báo cáo:** thêm trung vị vị trí, CI `post_alarm_share`, phân vị lần rút; k₀ theo scaffold mới ở dạng [KTP].
+
+Ở bản 3, các số đánh dấu [KTP] nói ở trên đã thành run (§8).
+
+## 8. Bản 3: run bổ sung cho các số [KTP]
+
+- Plan `plans/2026-11-03-ktp-supplement.md` (user duyệt 2026-11-03, #39). Run `results/cascade-supp/20261103-185251_seed0` và `results/cascade-retest/20261103-185306_seed0`, commit `6fbc11f`, `code_dirty: false`.
+- **Tự kiểm của run bổ sung** (lệch thì lệnh dừng, không ghi run): Δ(C₀.₅ − Gt) gộp trùng hàng `test_post` của `cascade-post`; hiệu nhãn thô trùng hàng `labels` (≤ 1e-12).
+- **Run retest mới:** 39/39 hàng của run cũ trùng (≤ 1e-12), kiểm bằng script; thêm 21 hàng.
+
+**Đối chiếu [KTP] → run:**
+
+| Số (mục) | Bản 2 [KTP] | Run | Ghi chú |
+|---|---|---|---|
+| Tỷ lệ mở của Gt trên run S (§3.3) | 4,5 / 16,2 / 18,6 / 34,9% | 4,5 / 16,2 / 18,6 / 34,9% | mini-SWE-agent / OpenHands / SWE-agent / Terminus2 |
+| Trung vị T; tỷ lệ T ≥ 34 (run S mini-SWE-agent) | 16; 8,7% | 16; 8,7% | |
+| Ô h = −1 của Gt trên mini-SWE-agent, α = 0,1 | 9/25 | 9/25 | thêm α = 0,05: 3/25 |
+| Báo động của Gt rơi đúng bước 34 (mini-SWE-agent) | 86% | 86% (α = 0,1) | thêm α = 0,05: 76% |
+| Phần của mini-SWE-agent trong Δ(C₀.₅ − Gt); Δ khi bỏ | khoảng 70%; ≈ 0,030 | 71%; 0,030 [−0,011; 0,070] (α = 0,1) | **mới:** ở α = 0,05 chỉ 17%, Δ khi bỏ 0,052 [0,027; 0,077] |
+| Số giá trị điểm khác nhau khi chấm lại (§3.4) | khoảng 12 | 46 (lần gốc 44) | **sửa:** bản 2 đọc nhầm (script in 12 giá trị phổ biến nhất) |
+| Tỷ lệ bước điểm 0 / 100 khi chấm lại | 66% / 15,5% | 66,0% / 15,5% | trên 23.463 bước so được |
+| Trung vị T có / không `incorrect`, Terminus2 | 38 / 26 | 38 / 26 | |
+| Hiệu nhãn phân tầng, α = 0,1 (L / C₀.₅ / M1 / M1k / B0) | 0,073 / 0,108 / 0,028 / 0,032 / 0,040 | trùng | thêm CI và α = 0,05 |
+| Mức mất độ phủ kỳ vọng của bootstrap (§3.5) | 0,006–0,027 | không có | **bỏ:** người review tính tay, không có script |
+| Lệch tâm CI phát hiện, α = 0,05 | LLM +0,036…+0,049; rẻ +0,011…+0,015 | LLM +0,036…+0,049; rẻ +0,011…+0,014 | **sửa nhỏ:** cận trên nhóm rẻ là 0,014; Gt và Grand̄ tách riêng |
+| Lệch tâm CI của Δ (LLM − rẻ), α = 0,05 | +0,026…+0,030 | +0,026…+0,030 | |
+| Oracle nội suy (§3.5) | L 0,244 / M1 0,269; C₀.₅ 0,316 / M1k 0,298 | trùng | thêm 6 cặp |
+| Điểm tăng / giảm khi chấm lại (§3.6) | 7,72% / 7,78% | 7,72% / 7,78% | |
+| McNemar, run S chạm max p = 100 | 15 so với 2; p = 0,0023 | 15 so với 2; p = 0,0023 | trên 306 run S chấm đủ bước |
+| Run S DeepSeek đều thuộc TB (§3.7) | 196 | 192 + 4 | DeepSeek-V3.2 + DeepSeekChat |
+| PFA theo task của L trong TB | 0,048 / 0,080 / 0,094 / 0,102 | trùng | DeepSeek-V3.2 / Kimi / Claude / Qwen |
+| k₀ theo scaffold (§3.3, §5) | chưa có | 25 / 29 / 72 / 13 | OpenHands / SWE-agent / Terminus2 / mini-SWE-agent; mô tả |
+| R4 tách run S / F⁺ (§3.6) | gộp | có | sửa lệch plan Bậc 2 |
+
+**Sửa ngoài các số [KTP]:** câu "trên Terminus2, Gt mở nhiều hơn cổng M1" ở bản 2 là sai và không có run làm căn cứ. Run bổ sung cho thấy cổng M1 mở 41,0% số bước run S của Terminus2, Gt 34,9%. §3.3, bảng §4, gợi ý định vị và §6 đã sửa theo.
+
+**Review 3 vòng (bản 3):**
+1. **Đúng/sai:** mọi số mới ở §3.3–§3.7 và §8 kiểm bằng script với đúng hàng của run (không phải phép khớp "bất kỳ ô nào" của bản 1–2).
+2. **Thiết kế:** định nghĩa theo plan bổ sung. Hai chỗ khác script của người review (McNemar trên run chấm đủ bước; CI cho hiệu phân tầng) đều đã chốt trong plan trước khi chạy. Không chỉnh định nghĩa cho khớp số cũ.
+3. **Phản biện:**
+   - "Bản 3 đổi cách đọc Q-gate sau khi thấy run bổ sung?" Phần mô tả theo scaffold đổi vì bản 2 có một câu sai; cách đọc định trước (Q-gate "có") không đổi.
+   - "Hiệu nhãn còn sau phân tầng có phải do độ dài còn sót?" Có thể một phần: B0 còn 0,040. Đã ghi ở §3.4.
+   - "Gt thắng trên Terminus2 có phải vì PFA cao hơn?" Ở α = 0,1 thì có thể một phần: PFA theo task của Gt trên Terminus2 là 0,114, của C₀.₅ là 0,096. Ở α = 0,05 hai PFA gần bằng nhau (0,038 và 0,037) mà Gt vẫn thắng, Δ = −0,043 [−0,068; −0,018].

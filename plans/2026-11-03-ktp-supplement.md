@@ -1,6 +1,7 @@
 # Plan — Run bổ sung cho các số kiểm tra phụ [KTP] của Bậc 2
 
 - **Trạng thái:** user duyệt 2026-11-03; thực thi native trên `main`.
+- **Thực thi (2026-11-03):** bước 0–4 xong. Run `results/cascade-supp/20261103-185251_seed0` và `results/cascade-retest/20261103-185306_seed0` (commit `6fbc11f`, `code_dirty: false`); báo cáo Bậc 2 bản 3 (§8 đối chiếu [KTP] → run).
 - **Căn cứ:**
   - Quyết định #39 (2026-11-03): user chọn định vị B, bài đánh giá.
   - Báo cáo Bậc 2 bản 2 `docs/2026-11-03-post-review/report.md`. Các số đánh dấu [KTP] đến từ script nháp của người review độc lập (`scratchpad/review-bac2/`), chưa thành run.
