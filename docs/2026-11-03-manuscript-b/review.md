@@ -198,3 +198,111 @@ Plan `plans/2026-11-03-manuscript-b.md`.
 - **Xử lý:**
   - 6 Major và 12 Minor/câu chữ đã sửa.
   - Mục 18 (các ghi chú nháp cho tác giả) giữ lại, chờ tác giả: kiểm 30 run mã hóa; trang của hướng dẫn CodeTracer; ghi chú `[CITE: own earlier report — TBD]`.
+
+## 8. Viết lại quanh kết luận chính (2026-11-04, #43)
+
+### 8.1 Thay đổi
+
+- **Kết luận chính** (user chọn): lợi thế của monitor LLM so với detector rẻ không bền.
+- **Tóm tắt** viết lại, 249 từ:
+  - còn các số: 2,226; −0,047 [−0,081; −0,014]; 0,072 [0,039; 0,103]; 12%; 58%; "more than half";
+  - bỏ: 0,327/0,276; 0,140/0,191; 0,370; 26%; 84,5%; 0,102; 0,025; 0,054. Các số này vẫn ở §7.
+- **Mở đầu:**
+  - đoạn kết quả tách làm hai: kết luận chính, rồi các kết quả phụ;
+  - đóng góp 1 là kết luận chính, đóng góp 3 rút gọn;
+  - bỏ "although each was fixed before it was run".
+- **§10:**
+  - thêm câu kết luận chính, câu về Bảng S9, câu gợi ý cho người đánh giá;
+  - rút câu đầu;
+  - "That calibration" đổi thành "Per-scaffold calibration".
+- **Kiểm số:** `pin_numbers.py` 220/220 (bỏ 14 pin của câu đã xóa, thêm 12). Bài chính 15 trang.
+
+### 8.2 Vòng 1 — đúng/sai
+
+- **Kiểm suy diễn mới trong `pin_numbers.py`:**
+  - đảo chiều ở α = 0,1: khi hiệu chỉnh theo scaffold và bỏ báo động 3 bước cuối, L − M1k có cận trên < 0; khi hiệu chỉnh theo họ, cận dưới > 0;
+  - C0.5 giữ phần hơn khi bỏ báo động cuối run chỉ khi hiệu chỉnh theo họ (cận dưới > 0 theo họ, ≤ 0 theo scaffold);
+  - α = 0,05: không bộ LLM nào có cận dưới > 0 so với M1k, dưới cả hai cách hiệu chỉnh, ở mọi mốc cắt;
+  - Bảng S9: L − M1, L − M1k, C0.5 − M1k chứa 0 ở cả hai mức α.
+- **Bốn lỗi bắt được khi tự review, đã sửa:**
+  1. Cảnh báo "sensitive to calibration variability" chỉ gắn với L − M1 ở α = 0,1. Theo Bảng S9, L − M1k ở α = 0,05 ([−0,113; 0,009]) và L − M1 ở α = 0,05 cũng chứa 0. Thay bằng câu chung "None of these differences excluded 0 when the calibration was also resampled".
+  2. "although each was fixed before it was run" không đúng với phân tích mốc cắt (định nghĩa sau khi thấy thời điểm báo động).
+  3. Gợi ý "calibrate within groups" thiếu điều kiện cỡ nhóm: ở α = 0,05 có 7/30 ô ngưỡng vô hạn. Thêm "large enough".
+  4. "That calibration" ở §10 mơ hồ sau câu về bootstrap.
+- **Trích dẫn:** không có trích dẫn mới. Không có số mới: mọi số đã có ở §7 hoặc trong tài liệu bổ sung.
+
+### 8.3 Vòng 2 — thiết kế
+
+- **Kết luận chính đứng được ở cả ba mức bằng chứng:**
+  - đăng ký trước: L − M1 trái dấu giữa hai mức α;
+  - P1: L − M1k ≈ 0 ở α = 0,1 và âm ở α = 0,05;
+  - mô tả: đảo chiều theo mốc cắt và theo cách nhóm hiệu chỉnh.
+- **Không đổi metric, không thêm phân tích:** chỉ đổi cách trình bày.
+- **Nhất quán với quyết định:** #39 (M1k là comparator rẻ chính), #41 (không phát hành code, không ghi phần AI làm), #42.
+- **Tiêu đề** "What Limits LLM Monitors…?" vẫn hợp nhưng không nói kết luận chính. Để user quyết.
+
+### 8.4 Vòng 3 — phản biện
+
+- **Câu khó nhất:** "kết luận 'không bền' dựa vào phân tích hậu nghiệm; tác giả đi tìm sự mong manh?"
+  - Ngay ở mức đăng ký trước và P1 đã không có phần hơn bền.
+  - Mọi hiệu so với M1/M1k chứa 0 khi hiệu chỉnh lại.
+  - Phân tích hậu nghiệm chỉ cho thấy hiệu lệch được về cả hai phía.
+- **Phản biện ngược:** "C0.5 hơn M1k ở mọi mốc cắt khi hiệu chỉnh theo họ, sao gọi là không bền?"
+  - Phần hơn đó chỉ có dưới một cách hiệu chỉnh hậu nghiệm, chỉ ở α = 0,1, với CI giữ ngưỡng cố định.
+  - Tóm tắt và mở đầu nói rõ cả ba điều kiện.
+- **Mâu thuẫn với chương khác:** §7.1 vẫn dùng quy tắc định trước ("sensitive to calibration variability" cho L − M1). Câu chung ở tóm tắt bao luôn trường hợp đó, nên không mâu thuẫn.
+
+### 8.5 Review độc lập (subagent context sạch, opus) và xử lý
+
+- **Báo cáo:** `docs/2026-11-04-independent-review/review.md`, đọc bản ở commit `bbef922`.
+- **Kết quả:** `pin_numbers.py` 220/220. Quyết định: major revision.
+- **Kiểm lại số:** Claude đối chiếu các số reviewer dẫn với `cascade-rev` và `cascade-revx`; tất cả đều đúng, gồm L2 theo ô, M1k ≈ B0, PFA của C0.5 trên TB.
+- **User chọn** (AskUserQuestion): sửa chữ ngay, sau đó lập plan cho lưới độ bền; đổi nhãn "pre-registered" thành "pre-specified".
+
+| Mục | Xử lý ở bản này | Còn lại |
+|---|---|---|
+| M1: kết luận chính nói rộng quá | Đã sửa. Kết luận thu hẹp về M1k. Kết quả bền C0.5 > M1 (0,094; giữ khi hiệu chỉnh lại, khi bỏ báo động cuối run, khi hiệu chỉnh theo ô) đưa vào tóm tắt, §1, §10 | — |
+| M2: bỏ sót L2 | Đã định nghĩa "LLM monitors (L, L2, C0.5)". Số của L2 theo ô và theo mốc cắt đưa vào §7.1; §1 nói L2 hơn M1k 0,054 ở α = 0,05, chưa có khoảng tin cậy. Bỏ câu "neither exceeded M1k under either calibration" | CI cho L2 − M1k (plan lưới) |
+| M3: hai chuẩn bất định | Ghi "fixed-threshold intervals; neither was recalibrated" ở tóm tắt, §1, §8.1. §9 thêm: bootstrap hiệu chỉnh lại đẩy khoảng của bộ LLM lên ở α = 0,05; phân tích theo ô và theo mốc cắt chưa hiệu chỉnh lại | Khoảng hiệu chỉnh lại hoặc subsampling cho theo ô và mốc cắt (plan lưới) |
+| M4: thước đo báo động muộn lệch một phía | Gọi là "credit-only" ở §7.1, §9; ghi vị trí báo động giả trên S chưa đo | Biến thể đối xứng, vị trí báo động giả trên S (plan lưới) |
+| M5: hiệu chỉnh theo ô là estimand khác | §8.1: là câu hỏi triển khai khác, không phải phép sửa. M1k ≈ B0 ở §1, §7.1, §8.1, §10, tóm tắt. C0.5 cũng dồn báo động nhầm về TB (0,156 so với 0,066) ở §1, §7.1, §8.1, §10 | Oracle khớp PFA theo ô (plan lưới) |
+| M6: nhãn "pre-registered" | Đổi thành "pre-specified" toàn bài (cả `tables.py`). §6.3, §9, S2.4 ghi rõ kế hoạch nội bộ, không đăng ký công khai | Đưa nguyên văn kế hoạch vào phụ lục: kế hoạch viết tiếng Việt, cần user quyết |
+| M7: quá dày điều kiện | Tóm tắt viết lại theo bố cục reviewer gợi ý (monitor đơn lẻ và có cổng; so với M1 rồi M1k), 245 từ | Hình lưới độ bền (plan lưới) |
+| Minor 1, 5–9, 11–13, 15, 16 | Đã sửa | — |
+| Minor 2, 3 | Không còn áp dụng sau khi viết lại tóm tắt | — |
+| Minor 4 (58%) | Giữ 58% | Có thể thay bằng số ở mức run khi viết lại từ lưới |
+| Minor 10 (PFA kỳ vọng không phụ thuộc detector) | Chưa thêm, vì giới hạn trang | — |
+| Minor 14 (tiêu đề) | Chưa đổi | User quyết |
+
+- **Giữ 15 trang:** chuyển sang tài liệu bổ sung các chi tiết sau:
+  - cổng thời gian trên mini-SWE-agent (S3.10);
+  - đường cổng ngẫu nhiên (S3.10, vốn đã có);
+  - thứ tự số ô trần (S3.5);
+  - điểm dồn ở hai đầu thang (S3.14, vốn đã có);
+  - backbone cùng nhà cung cấp (S3.12);
+  - độ dài run có lỗi được sửa (S3.13).
+- **Bỏ các câu trùng:**
+  - chi phí ở §7.2 (§8.2 đã có);
+  - SWE/GPT-5 ở §8.5 (§7.5, §10 đã có);
+  - thời điểm báo động ở §10;
+  - γ = 2 ở §7.2 (bảng đã có).
+- **Kiểm số:** `pin_numbers.py` 233/233. Thêm 23 pin cho câu mới, gồm kiểm suy diễn:
+  - C0.5 − M1 bền (khoảng hiệu chỉnh lại, mốc cắt, theo ô);
+  - không phần hơn nào so với M1k được chứng minh khi hiệu chỉnh theo scaffold;
+  - M1k ≤ B0 theo ô;
+  - đảo chiều với khoảng ngưỡng cố định, và run `cascade-rev` không có hàng `recal`;
+  - L2 − M1k = 0,054.
+- **Kích thước:** bài chính 15 trang; tài liệu bổ sung 19 trang.
+
+### 8.6 Review 3 vòng cho lần sửa sau review
+
+- **Vòng 1 (đúng/sai):**
+  - Mọi số mới đều có pin.
+  - Câu "M1k detected no more than B0" chỉ đúng ở α = 0,1 (ở α = 0,05 M1k 0,123 > B0 0,112). §1 đã ghi "at α = 0.1"; tóm tắt và §10 đặt câu này trong ngữ cảnh α = 0,1.
+  - Câu "Against M1k, no advantage was demonstrated" đúng vì L2 không được kiểm định. §7.1 nêu số của L2 để người đọc tự thấy.
+- **Vòng 2 (thiết kế):**
+  - Không thêm phân tích; chỉ trình bày lại số đã có.
+  - Kết luận chính hẹp hơn nhưng vẫn là phương án user chọn ở #43, vì phương án đó vốn nói về detector biết số bước.
+- **Vòng 3 (phản biện):**
+  - Câu khó nhất còn lại: "đảo chiều chỉ có khoảng ngưỡng cố định, và thước đo báo động muộn lệch một phía". Bài đã nói rõ cả hai điều. Lời đáp đầy đủ cần lưới độ bền, nên lập plan riêng.
+

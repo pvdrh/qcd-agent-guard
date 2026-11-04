@@ -72,7 +72,7 @@ def tests_table():
     pre = [("L", "M1"), ("C0.5", "M1"), ("L", "B0"), ("C0.5", "B0"), ("C0.5", "L")]
     for m, ref in pre:
         r = [one(E, section="test", method=m, ref=ref, alpha=a) for a in AL]
-        print(f"| {nm(m)} − {nm(ref)} | pre-registered | {ci(r[0])} | {fp(r[0]['p_holm'])} | {ci(r[1])} | {fp(r[1]['p_holm'])} |")
+        print(f"| {nm(m)} − {nm(ref)} | pre-specified | {ci(r[0])} | {fp(r[0]['p_holm'])} | {ci(r[1])} | {fp(r[1]['p_holm'])} |")
     for fam, pairs in (("P1", [("C0.5", "M1k"), ("L", "M1k"), ("C0.5", "Gt"), ("C0.5", "Grand_bar")]), ("P2", [("Lm", "L"), ("Lcs", "L")])):
         for m, ref in pairs:
             r = [one(P, section="test_post", method=m, ref=ref, alpha=a) for a in AL]
@@ -84,7 +84,7 @@ def controls_table():
     print("| Detector | Status | Detection, $\\alpha = 0.1$ | Detection, $\\alpha = 0.05$ | PFA (task), $\\alpha = 0.1$ | LLM calls / $S$ run, $\\alpha = 0.1$ |")
     print("|---|---|---|---|---|---|")
     rows = []
-    for m, st in (("C0.5", "pre-registered"), ("Gper4", "descriptive"), ("C2", "descriptive"), ("C0.5L2", "descriptive")):
+    for m, st in (("C0.5", "pre-specified"), ("Gper4", "descriptive"), ("C2", "descriptive"), ("C0.5L2", "descriptive")):
         d = [ci(metric(E, m, a, "detect")) for a in AL]
         rows.append((m, st, d, f(metric(E, m, 0.1, "pfa_task")["mean"]), f(calls_eval(m, 0.1, "S")["calls_per_run"], 1)))
     for m in ("Gt", "CK", "Lm", "Lcs"):

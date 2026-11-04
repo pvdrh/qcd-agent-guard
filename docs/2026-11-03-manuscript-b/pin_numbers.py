@@ -95,16 +95,6 @@ pins = [
     ("08-discussion", "disagreed on 42% of the steps", 1 - float(one(X, section="retest_nonzero", metric="R1_exact_agree_nonzero")["mean"]), "pct0"),
     ("08-discussion", "about 0.0009 USD", None, None),
     # hiệu chỉnh theo scaffold × họ task, mốc cắt (plans/2026-11-04-reviewer-analyses.md)
-    ("00-abstract", "at $\\alpha = 0.05$ neither exceeded M1k under either calibration", None, None),
-    ("00-abstract", "None of these excluded 0 when the calibration was also resampled.", None, None),
-    ("01-introduction", "None of these differences excluded 0 when the calibration was also resampled.", None, None),
-    ("10-conclusion", "None of these differences excluded 0 when the calibration was also resampled.", None, None),
-    ("00-abstract", "to −0.047 [−0.081, −0.014]", [ci(cut_det("scaffold", "L", ref="M1k"))], "ci"),
-    ("00-abstract", "to 0.072 [0.039, 0.103]", [ci(vrow("cell", "L", "M1k"))], "ci"),
-    ("00-abstract", "no detectable difference at $\\alpha = 0.1$ and a deficit at $\\alpha = 0.05$", None, None),
-    ("00-abstract", "kept a lead over M1k without late alarms only when calibrated per task family", None, None),
-    ("01-introduction", "excluding alarms in the last three steps of a run put the LLM-only monitor below M1k, while calibrating per scaffold and task family put it above", None, None),
-    ("01-introduction", "the gated monitor kept its lead without late alarms, and at $\\alpha = 0.05$ neither monitor exceeded M1k under either calibration", None, None),
     ("01-introduction", "with a quarter of the calls on successful runs", calls("C0.5", 0.1, "S") / calls("L", 0.1, "S"), "quarter"),
     ("01-introduction", "100 on 12% of the successful runs", float(one(E, section="profile", method="L", metric="max100_share_S")["mean"]), "pct0"),
     ("01-introduction", "every monitor missed more than half", min(float(r["mean"]) for _, r in P[(P.section == "metric") & (P.scope == "all") & (P.metric == "missed")].iterrows()), "half"),
@@ -124,7 +114,33 @@ pins = [
     ("08-discussion", "M1k detected 0.202 and M1 0.189", (float(cal_det("cell", "M1k")["mean"]), float(cal_det("cell", "M1")["mean"])), 3),
     ("08-discussion", "a gap of 0.013 instead of 0.054", None, None),
     ("08-discussion", "Between 30% and 75% of the remaining lead", None, None),
-    ("08-discussion", "at least 19 successful runs per group", None, None),
+    ("08-discussion", "successful runs from at least 19 tasks per group", None, None),
+    # sau review độc lập (#43): kết luận chính thu hẹp về M1k, C0.5 > M1 bền, L2, B0
+    ("00-abstract", "by 0.094 [0.055, 0.133]", [ci(vrow("scaffold", "C0.5", "M1"))], "ci"),
+    ("00-abstract", "this lead held under recalibration and, with fixed-threshold intervals, without credit for end-of-run alarms and under calibration per task family", None, None),
+    ("00-abstract", "none was demonstrated under per-scaffold calibration, the LLM-only monitor fell below M1k at $\\alpha = 0.05$", None, None),
+    ("00-abstract", "to −0.047 without credit for alarms in the last three steps and to 0.072 under calibration per scaffold and task family",
+     (float(cut_det("scaffold", "L", ref="M1k")["mean"]), vd("cell", "L", "M1k")), 3),
+    ("00-abstract", "where M1k detected no more than a step counter", None, None),
+    ("00-abstract", "Both fixed-threshold intervals excluded 0; neither was recalibrated.", None, None),
+    ("01-introduction", "only the lead of $C_{0.5}$ held when the calibration was also resampled", None, None),
+    ("01-introduction", "with fixed-threshold intervals it also held without credit for end-of-run alarms and under calibration per task family", None, None),
+    ("01-introduction", "At $\\alpha = 0.05$, L detected fewer failed runs than either cheap detector", None, None),
+    ("01-introduction", "Against M1k, no advantage was demonstrated under per-scaffold calibration", None, None),
+    ("01-introduction", "not crediting correct alarms in the last three steps put L below M1k, while calibrating per scaffold and task family put all three LLM monitors above it", None, None),
+    ("01-introduction", "Under the latter calibration M1k detected no more than the step counter B0 at $\\alpha = 0.1$", None, None),
+    ("01-introduction", "the intervals of L − M1k and $C_{0.5}$ − M1k contained 0, while L2 led M1k by 0.054 without an interval", None, None),
+    ("07-results", "0.156 and 0.066 for $C_{0.5}$", (vp("scaffold", "C0.5", "TB"), vp("scaffold", "C0.5", "SWE")), 3),
+    ("07-results", "M1 0.060, B0 0.092", (vp("cell", "M1", "all"), vp("cell", "B0", "all")), 3),
+    ("07-results", "$C_{0.5}$ − M1 was 0.115 [0.080, 0.149]", [ci(vrow("cell", "C0.5", "M1"))], "ci"),
+    ("07-results", "M1k detected no more than B0 (0.202 against 0.203)", (float(cal_det("cell", "M1k")["mean"]), float(cal_det("cell", "B0")["mean"])), 3),
+    ("07-results", "$C_{0.5}$ − M1k 0.007 [−0.021, 0.035]", [ci(vrow("cell", "C0.5", "M1k", a=0.05))], "ci"),
+    ("07-results", "it detected 0.271 against 0.287 for M1k", (float(cut_det("scaffold", "L2")["mean"]), float(cut_det("scaffold", "M1k")["mean"])), 3),
+    ("07-results", "0.361 against 0.202 at $\\alpha = 0.1$ and 0.177 against 0.123 at $\\alpha = 0.05$",
+     tuple(float(cal_det("cell", m_, a_)["mean"]) for a_ in (0.1, 0.05) for m_ in ("L2", "M1k")), 3),
+    ("08-discussion", "no more than the step counter B0 (0.203)", float(cal_det("cell", "B0")["mean"]), 3),
+    ("10-conclusion", "the lead of the LLM-only monitor did not survive recalibration", None, None),
+    ("10-conclusion", "which then detected no more than a step counter", None, None),
     ("03-s3-results", "7 of the 30 cell–fold combinations at $\\alpha = 0.05$", None, None),
     ("03-s3-results", "3 of 20 combinations (SWE-agent) with 7 $F^{+}$ runs", None, None),
 ]
@@ -153,7 +169,12 @@ def ok(v, d, text):
 fr = lambda q, a: float(one(P, section="frontier", method=f"Grand{q}", alpha=a)["detect"])
 recal_null = all(float(r["lo"]) <= 0 <= float(r["hi"]) for r in [one(P[P.section == "recal"], method=m_, ref=ref, alpha=a_, metric="delta_detect")
                                                                 for m_, ref in (("L", "M1"), ("L", "M1k"), ("C0.5", "M1k")) for a_ in (0.1, 0.05)])  # Table S9
+rc = lambda meth, ref, a: one(P[P.section == "recal"], method=meth, ref=ref, alpha=a, metric="delta_detect")  # Table S9
+c05m1_fixed = float(cut_det("scaffold", "C0.5", ref="M1")["lo"]) > 0 and float(vrow("cell", "C0.5", "M1")["lo"]) > 0
+m1k_le_b0 = float(cal_det("cell", "M1k")["mean"]) <= float(cal_det("cell", "B0")["mean"])
+reversal = float(cut_det("scaffold", "L", ref="M1k")["hi"]) < 0 and float(vrow("cell", "L", "M1k")["lo"]) > 0
 tp = lambda meth, a: one(P, section="test_post", method=meth, ref="M1k", alpha=a)
+no_adv_m1k = float(tp("L", 0.1)["lo"]) < 0 < float(tp("L", 0.1)["hi"]) and float(tp("C0.5", 0.1)["p_holm"]) >= 0.05
 no_lead_05 = all(float(r["lo"]) <= 0 for r in [vrow(cal, m_, "M1k", a=0.05) for cal in ("scaffold", "cell") for m_ in ("L", "C0.5")]
                  + [cut_det(cal, m_, 0.05, c, "M1k") for cal in ("scaffold", "cell") for m_ in ("L", "C0.5") for c in CUTS])  # 0,05: không bộ LLM nào hơn M1k
 derived = {
@@ -169,6 +190,24 @@ derived = {
     "at $\\alpha = 0.05$ neither exceeded M1k under either calibration": no_lead_05,
     "None of these excluded 0 when the calibration was also resampled.": recal_null,
     "None of these differences excluded 0 when the calibration was also resampled.": recal_null,
+    "this lead held under recalibration and, with fixed-threshold intervals, without credit for end-of-run alarms and under calibration per task family":
+        float(rc("C0.5", "M1", 0.1)["lo"]) > 0 and c05m1_fixed,
+    "none was demonstrated under per-scaffold calibration, the LLM-only monitor fell below M1k at $\\alpha = 0.05$": no_adv_m1k and float(tp("L", 0.05)["hi"]) < 0,
+    "where M1k detected no more than a step counter": m1k_le_b0,
+    "Both fixed-threshold intervals excluded 0; neither was recalibrated.": reversal and "recal" not in set(V.section.dropna()),
+    "only the lead of $C_{0.5}$ held when the calibration was also resampled": float(rc("L", "M1", 0.1)["lo"]) <= 0 < float(rc("C0.5", "M1", 0.1)["lo"]),
+    "with fixed-threshold intervals it also held without credit for end-of-run alarms and under calibration per task family": c05m1_fixed,
+    "At $\\alpha = 0.05$, L detected fewer failed runs than either cheap detector": float(one(E, section="test", method="L", ref="M1", alpha=0.05)["hi"]) < 0
+                                                                                  and float(tp("L", 0.05)["hi"]) < 0,
+    "Against M1k, no advantage was demonstrated under per-scaffold calibration": no_adv_m1k,
+    "not crediting correct alarms in the last three steps put L below M1k, while calibrating per scaffold and task family put all three LLM monitors above it":
+        reversal and float(vrow("cell", "C0.5", "M1k")["lo"]) > 0 and float(cal_det("cell", "L2")["mean"]) > float(cal_det("cell", "M1k")["mean"]),
+    "Under the latter calibration M1k detected no more than the step counter B0 at $\\alpha = 0.1$": m1k_le_b0,
+    "the intervals of L − M1k and $C_{0.5}$ − M1k contained 0, while L2 led M1k by 0.054 without an interval":
+        all(float(vrow("cell", m_, "M1k", a=0.05)["lo"]) <= 0 <= float(vrow("cell", m_, "M1k", a=0.05)["hi"]) for m_ in ("L", "C0.5"))
+        and f3(float(cal_det("cell", "L2", 0.05)["mean"]) - float(cal_det("cell", "M1k", 0.05)["mean"])) == "0.054",
+    "the lead of the LLM-only monitor did not survive recalibration": float(rc("L", "M1", 0.1)["lo"]) <= 0,
+    "which then detected no more than a step counter": m1k_le_b0,
     "no detectable difference at $\\alpha = 0.1$ and a deficit at $\\alpha = 0.05$": float(tp("L", 0.1)["lo"]) < 0 < float(tp("L", 0.1)["hi"]) and float(tp("L", 0.05)["hi"]) < 0,
     "kept a lead over M1k without late alarms only when calibrated per task family": float(cut_det("cell", "C0.5", ref="M1k")["lo"]) > 0
                                                                                     and float(cut_det("scaffold", "C0.5", ref="M1k")["lo"]) <= 0,
@@ -188,7 +227,7 @@ derived = {
                                                                                        and sum(float(cut_det("cell", "L", 0.05, c, "M1k")["hi"]) < 0 for c in CUTS) == 4,
     "a gap of 0.013 instead of 0.054": (f3(float(cal_det("cell", "M1k")["mean"]) - float(cal_det("cell", "M1")["mean"])),
                                         f3(float(cal_det("scaffold", "M1k")["mean"]) - float(cal_det("scaffold", "M1")["mean"]))) == ("0.013", "0.054"),
-    "at least 19 successful runs per group": math.ceil(round(20 * 0.95, 9)) <= 19 and math.ceil(round(19 * 0.95, 9)) > 18,  # n = 19 hữu hạn, n = 18 vô hạn
+    "successful runs from at least 19 tasks per group": math.ceil(round(20 * 0.95, 9)) <= 19 and math.ceil(round(19 * 0.95, 9)) > 18,  # n = 19 hữu hạn, n = 18 vô hạn
     "about 0.0009 USD": round(float(one(E, section="cost", method="L", scope="all", alpha=0.1, pop="S")["usd_per_run_offpeak"])
                               - float(one(E, section="cost", method="C0.5", scope="all", alpha=0.1, pop="S")["usd_per_run_offpeak"]), 4) == 0.0009,
 }

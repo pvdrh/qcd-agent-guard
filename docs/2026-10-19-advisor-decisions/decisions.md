@@ -908,6 +908,32 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - ghi chú `[CITE: own earlier report — TBD]`;
   - push.
 
+## #43 — Kết luận chính của bài: lợi thế của monitor LLM so với detector rẻ không bền (2026-11-04)
+
+- **Căn cứ:**
+  - User hỏi Claude có tự tin với bài không. Claude nêu rủi ro lớn nhất là thông điệp không gọn: tóm tắt có hơn chục con số kèm điều kiện.
+  - User giao hai việc: viết lại tóm tắt và mở đầu quanh một kết luận chính, chuyển bớt số sang §7; chạy thêm một lượt review độc lập trên bản hiện tại.
+- **Phương án** (Claude đề xuất, user chọn):
+  1. **Lợi thế không bền** (chọn): lợi thế của monitor LLM so với detector rẻ mất đi khi detector rẻ biết số bước, và đổi chiều tùy cách nhóm hiệu chỉnh và tùy có tính báo động cuối run hay không.
+  2. **Kết quả âm**: monitor LLM một prompt không hơn ổn định detector rẻ có đồng hồ.
+  3. **Nút thắt là điểm số**: trần điểm và điểm trôi giữa hai lần chấm.
+- **Lý do chọn 1:**
+  - Bao được mọi kết quả, kể cả kết quả bất lợi.
+  - Khớp §8.1 và §10.
+  - Phương án 2 bỏ qua phần hơn của monitor có cổng khi hiệu chỉnh theo họ task. Phương án 3 dựa vào cách khắc phục hậu nghiệm (CUSUM).
+- **Hệ quả trên bản thảo** (commit `bbef922`):
+  - Tóm tắt (249 từ), mở đầu, §10 viết lại; số chi tiết để ở §7.
+  - Thêm câu: mọi hiệu L − M1, L − M1k, C0.5 − M1k chứa 0 khi hiệu chỉnh lại (Bảng S9).
+  - Gợi ý cho người đánh giá monitor: comparator biết số bước; hiệu chỉnh trong nhóm đủ lớn; tách báo động cuối run.
+  - Không thêm run, không đổi metric.
+  - Kiểm số: `pin_numbers.py` 220/220. Bài chính 15 trang.
+- **Tiêu đề giữ nguyên** ("What Limits LLM Monitors…?"). Đổi tiêu đề cho khớp kết luận chính là việc của user.
+- **Review:** tự review 3 vòng và review độc lập ghi ở `docs/2026-11-03-manuscript-b/review.md` §8.
+- **Sau review độc lập** (cùng ngày; `docs/2026-11-04-independent-review/review.md`, major revision): user chọn sửa chữ ngay rồi lập plan lưới độ bền, và đổi nhãn "pre-registered" thành "pre-specified".
+  - **Kết luận chính thu hẹp:** "the LLM monitors (L, L2, $C_{0.5}$) had no robust advantage over a cheap detector that knows the step index". Kết quả bền $C_{0.5}$ > M1 ở α = 0,1 đưa vào tóm tắt.
+  - **Thêm:** số của L2, M1k ≈ B0 khi hiệu chỉnh theo ô, nhãn khoảng ngưỡng cố định, thước đo "credit-only".
+  - Bảng xử lý ở `review.md` §8.5. Pin 233/233, 15 trang.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)

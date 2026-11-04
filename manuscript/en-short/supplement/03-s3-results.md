@@ -1,6 +1,6 @@
 ## S3 Additional results
 
-Sources: the main evaluation run `cascade-eval/20261103-013308_seed0` (S3.1–S3.6 and S3.8, unless stated otherwise), the post hoc runs `cascade-post/20261103-162445_seed0`, `cascade-supp/20261103-185251_seed0` and `cascade-extra/20261103-195545_seed0`, and the rescoring run `cascade-retest/20261103-185306_seed0`. Differences are computed before rounding.
+Sources: the main evaluation run `cascade-eval/20261103-013308_seed0` (S3.1–S3.6 and S3.8, unless stated otherwise), the post hoc runs `cascade-post/20261103-162445_seed0`, `cascade-supp/20261103-185251_seed0`, `cascade-extra/20261103-195545_seed0`, `cascade-rev/20261104-094545_seed0` and `cascade-revx/20261104-095756_seed0`, and the rescoring run `cascade-retest/20261103-185306_seed0`. Differences are computed before rounding.
 
 ### S3.1 False-alarm probability per scaffold
 
@@ -74,6 +74,8 @@ Across all detectors evaluated, including the post hoc ones, the smallest missed
 | Cells with $h = 100$, $C_{0.5}$ | 51 / 62 |
 | Cells with $h = 100$, $C_8$ | 39 / 48 |
 | Cells with $h = +\infty$, every detector ($\alpha = 0.05$, SWE-agent) | 15 |
+
+The order is not monotone across statistics: the random and periodic gates had lower shares of $S$ runs reaching 100 (0.070 and 0.074) but more ceiling cells (53 and 58) than $C_{0.5}$ (0.083; 51) at $\alpha = 0.1$.
 
 ### S3.6 Scoring facts
 
@@ -166,7 +168,7 @@ The standard intervals keep the calibrated thresholds fixed. The recalibrating b
 | Terminus2 | 0.410 / 0.349 | 72 | 0 / 0 | 0.301 / 0.255 |
 | mini-SWE-agent | 0.370 / 0.045 | 13 | 9 / 3 | 0.860 / 0.759 |
 
-The median length of successful mini-SWE-agent runs is 16 steps, and only 8.7% of them reach step 34. The $k_0$ per scaffold is descriptive; the time gate was evaluated only with the shared $k_0 = 34$. Along the random-gate curve, detection at $\alpha = 0.05$ fell from 0.201 at $q = 0.1$ (3.0 calls per successful run) to 0.148 at $q = 0.75$ (22.6 calls), and at $\alpha = 0.1$ it lay between 0.288 and 0.349; over the 100 draws at $q = 0.24$, the 2.5–97.5% range of detection was [0.328, 0.360] at $\alpha = 0.1$ and [0.169, 0.207] at $\alpha = 0.05$.
+The median length of successful mini-SWE-agent runs is 16 steps, and only 8.7% of them reach step 34. On mini-SWE-agent the time gate is in effect a length rule, which accounts for 71% of the net pooled $C_{0.5}$ − time gate difference at $\alpha = 0.1$ but only 17% at $\alpha = 0.05$. The $k_0$ per scaffold is descriptive; the time gate was evaluated only with the shared $k_0 = 34$. Along the random-gate curve, detection at $\alpha = 0.05$ fell from 0.201 at $q = 0.1$ (3.0 calls per successful run) to 0.148 at $q = 0.75$ (22.6 calls), and at $\alpha = 0.1$ it lay between 0.288 and 0.349; over the 100 draws at $q = 0.24$, the 2.5–97.5% range of detection was [0.328, 0.360] at $\alpha = 0.1$ and [0.169, 0.207] at $\alpha = 0.05$.
 
 ### S3.11 Late alarms
 
@@ -209,7 +211,11 @@ Differences in detection before the last three steps (95% task-cluster intervals
 | GPT-5 | 118 / 74 | 0.238 [0.162, 0.318] | 0.113 [0.064, 0.169] | 0.227 [0.136, 0.325] | 0.043 [0.016, 0.077] |
 | Qwen3-Coder-480B | 119 / 204 | 0.364 [0.308, 0.419] | 0.102 [0.055, 0.155] | 0.404 [0.337, 0.471] | 0.142 [0.080, 0.211] |
 
+The 394 runs whose backbone comes from the monitor's provider (DeepSeek-V3.2 and DeepSeek-Chat) are all TB runs. The PFA of L on DeepSeek-V3.2 runs was the lowest, with intervals overlapping those of the other backbones; we found no clear sign that the monitor treats runs of its own provider differently.
+
 ### S3.13 Successful runs with a labelled mistake
+
+Successful runs with a labelled mistake are longer on three of the four scaffolds (on Terminus2, median 38 against 26 steps).
 
 **Table S14.** Run-level PFA on $S$ runs with and without a step labelled `incorrect` (post hoc run), and the difference stratified by scaffold × quartile of run length within the scaffold, weighted by the number of runs with a labelled mistake per stratum (supplementary run; 95% task-cluster intervals).
 
