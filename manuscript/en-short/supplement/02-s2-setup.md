@@ -117,7 +117,7 @@ The study plan of the main evaluation, including the test family and the rule fo
 - the supplementary run `cascade-extra/20261103-195545_seed0` (commit `269af9e`).
 
 Two earlier evaluation runs, `cascade-eval/20261103-005244_seed0` (commit `c8f7694`) and `cascade-eval/20261103-010859_seed0` (commit `5dcb08f`), produced identical values in every row they share with the main evaluation run; the later run only adds descriptive rows. An earlier rescoring run, `cascade-retest/20261103-175059_seed0` (commit `91ac794`), produced the same values in all of its rows; the later run adds rows. Before writing new numbers, the post hoc run reproduced the detection, premature, missed and PFA values of every detector of the main evaluation run exactly, and each supplementary run checks one quantity against an earlier run.
-Code, prompt and per-step LLM scores of both sessions are released at {{ARTIFACT_URL}}.
+The prompt is given in Section S4. The code and the per-step LLM scores of both sessions are not publicly released; they are available from the corresponding author on reasonable request.
 
 ### S2.5 Post hoc analyses
 

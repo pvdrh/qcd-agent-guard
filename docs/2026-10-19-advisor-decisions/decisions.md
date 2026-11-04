@@ -862,6 +862,23 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - tra trích dẫn (`docs/2026-11-03-manuscript-b/citations-to-verify.md`);
   - Q5 (tạp chí, ẩn danh hai chiều); `{{ARTIFACT_URL}}` (phát hành code và điểm; cần kiểm điều khoản CodeTraceBench và DeepSeek).
 
+## #41 — Sau bản thảo B: hai phân tích reviewer đề nghị, thu hẹp tiêu đề, không phát hành code, bài không ghi phần AI làm (2026-11-04)
+
+- **User quyết** ("Đồng ý theo đề xuất. Không phát hành code. không ghi do AI làm trong bài"):
+  - **Hai phân tích.** Làm cả hai phân tích reviewer đề nghị, theo đề xuất của Claude. Plan `plans/2026-11-04-reviewer-analyses.md`, chờ duyệt.
+  - **Tiêu đề.** Claude hiểu "theo đề xuất" gồm cả đề nghị thu hẹp tiêu đề. Tiêu đề mới: *What Limits LLM Monitors of Coding-Agent Runs under Calibrated False-Alarm Control? An Empirical Study with One LLM Monitor on CodeTraceBench*. Chỉ cần sửa ở `manuscript/scripts/build_pdf.py`, nên đổi lại dễ.
+  - **Không phát hành code và điểm.**
+    - Bỏ `{{ARTIFACT_URL}}` ở §6.5 và S2.
+    - Bài ghi: prompt ở S4; code và điểm từng bước "available from the corresponding author on reasonable request". Cách viết này do Claude chọn. Nếu user không muốn cam kết cung cấp theo yêu cầu, đổi thành "not publicly available".
+  - **Bài không ghi rằng AI làm phần mã hóa định tính.** Ghi chú nháp ở §7 và S3.15 đổi thành "the authors must check the codes of the 30 runs before submission", không nhắc AI.
+- **Hệ quả:**
+  - **Trước khi nộp, tác giả phải tự kiểm mã hóa 30 run** (`docs/2026-11-03-post-review/qualitative.md`).
+    - Câu "A single coder read 30 runs" chỉ đúng khi tác giả đã kiểm và nhận các mã đó.
+    - Nếu không kiểm được, bỏ đoạn mẫu định tính khỏi bài.
+  - **Chính sách khai báo dùng AI tạo sinh** của tạp chí vẫn áp dụng cho cả bài (nhiều nhà xuất bản như IEEE, Elsevier, Springer Nature có quy định này; cần kiểm đúng chính sách khi chọn tạp chí, Q5).
+  - **Còn chờ user:** tra trích dẫn (`docs/2026-11-03-manuscript-b/citations-to-verify.md`); Q5 và ẩn danh hai chiều.
+  - **Kiểm sau khi sửa văn bản:** PDF dựng lại, bài chính 15 trang, bổ sung 16 trang; `pin_numbers.py` 135/135.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)
