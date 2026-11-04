@@ -1,0 +1,64 @@
+{
+  "plan": "plans/2026-11-04-reviewer-analyses.md §4",
+  "main_run": "results/cascade-eval/20261103-013308_seed0",
+  "extra_run": "results/cascade-extra/20261103-195545_seed0",
+  "methods": [
+    "M1",
+    "M1k",
+    "B0",
+    "L",
+    "L2",
+    "C0.5"
+  ],
+  "pairs": [
+    [
+      "L",
+      "M1"
+    ],
+    [
+      "C0.5",
+      "M1"
+    ],
+    [
+      "L",
+      "M1k"
+    ],
+    [
+      "C0.5",
+      "M1k"
+    ]
+  ],
+  "cells": "(scaffold, họ task); ngưỡng conformal_threshold trên run S hiệu chỉnh của ô, cùng fold (k+1) mod 5 và cùng run rút theo seed",
+  "cuts": {
+    "last1": 1,
+    "last3": 3,
+    "last5": 5,
+    "rel10": 0.1,
+    "rel20": 0.2
+  },
+  "definition_cut": "F+ run có a ≥ τ và a ≤ T − c; c tuyệt đối hoặc ⌈f·T⌉; trung bình 5 seed; CI bootstrap theo task",
+  "selfcheck": "1 slow trùng phát hiện run chính; 2 fast_alarm trùng slow; 3 ô chia đúng run test và tập hiệu chỉnh; 4 c = 3 trùng cascade-extra",
+  "boot_reps_task": 10000,
+  "scores_sha256": "f6b627151024ef9b5050a7c4d228a7a590f0d268f7f678335d8ac6b3728fde10",
+  "p3_predictions_sha256": "69346217d53d5c1990082dc2fd6090f87f945a3774fdbc589d71a3f22bcbcfa4",
+  "p4_ablate_predictions_sha256": "670d361efa215fe66c1635887c9df751b2afa68ea7628b7586e163bd0a734685",
+  "n_runs": 2226,
+  "versions": {
+    "lightgbm": "4.6.0",
+    "sklearn": "1.7.1",
+    "numpy": "1.26.4",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "dubey_python": "3.13.10",
+    "dubey_numpy": "2.4.6",
+    "dubey_scipy": "1.17.1",
+    "dubey_commit": "d756e2d509f7e01967aee43b713112ef29eb89ba",
+    "dubey_threads": "OMP_NUM_THREADS=1,OPENBLAS_NUM_THREADS=1,MKL_NUM_THREADS=1"
+  },
+  "code_commit": "e040d60e24b2d17a10807c00da996e13cd701217",
+  "code_dirty": false,
+  "code_commit_start": "e040d60e24b2d17a10807c00da996e13cd701217",
+  "code_dirty_start": false,
+  "started_at": "2026-11-04T09:45:32",
+  "finished_at": "2026-11-04T09:45:45"
+}
