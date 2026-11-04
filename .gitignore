@@ -8,3 +8,4 @@ paper/related-v2/
 graphify-out/
 manuscript/build/*
 !manuscript/build/en-short-*.pdf
+!manuscript/build/en-short-*-overleaf.zip
