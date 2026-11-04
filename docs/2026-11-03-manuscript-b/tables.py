@@ -310,9 +310,65 @@ def s_cuts():
                 print(f"| {CALN[cal]} | {CUTN[cut]} | {a} | {share} | " + " | ".join(ci(cut_det(cal, m, a, cut, ref)) for m, ref in PAIRS4) + " |")
 
 
+GRID = "results/cascade-grid/20261104-154601_seed0"  # plans/2026-11-04-robustness-grid.md
+G = pd.read_csv(f"{GRID}/table.csv")
+PAIRS7 = (("L", "M1"), ("L2", "M1"), ("C0.5", "M1"), ("L", "M1k"), ("L2", "M1k"), ("C0.5", "M1k"), ("B0", "M1k"))
+COUNTN = {"all": "all alarms", "credit": "credit-only", "sym": "symmetric"}
+
+
+def gd(m, ref, a, cal, cnt, cut="last3"):
+    return G[(G.section == "grid") & (G.method == m) & (G.ref == ref) & (G.alpha == a) & (G.calibration == cal) & (G["count"] == cnt)
+             & ((G.cut == cut) if cnt != "all" else G.cut.isna()) & (G.metric == "delta_detect")].pipe(lambda x: (x.iloc[0] if len(x) == 1 else None))
+
+
+def gci(r):
+    return f"{f(r['mean'])} [{f(r['lo'])}, {f(r['hi'])}] / [{f(r['rlo'])}, {f(r['rhi'])}]"
+
+
+def s_grid():
+    print("| $\\alpha$ | Pair | Calibration | All alarms | Credit-only | Symmetric |")
+    print("|---|---|---|---|---|---|")
+    for a in AL:
+        for m, ref in PAIRS7:
+            for cal in ("scaffold", "cell"):
+                print(f"| {a} | {nm(m)} − {ref} | {CALN[cal]} | " + " | ".join(gci(gd(m, ref, a, cal, c)) for c in COUNTN) + " |")
+
+
+def s_grid_cuts():
+    both = lambda r: (r["lo"] > 0 and r["rlo"] > 0) or (r["hi"] < 0 and r["rhi"] < 0)
+    print("| $\\alpha$ | Pair | Calibration | Rule | " + " | ".join(CUTN.values()) + " |")
+    print("|---|---|---|---|" + "---|" * len(CUTN))
+    for a in AL:
+        for m, ref in PAIRS7:
+            for cal in ("scaffold", "cell"):
+                for c in ("credit", "sym"):
+                    rs = [gd(m, ref, a, cal, c, cut) for cut in CUTN]
+                    print(f"| {a} | {nm(m)} − {ref} | {CALN[cal]} | {COUNTN[c]} | " + " | ".join(f(r["mean"]) + ("*" if both(r) else "") for r in rs) + " |")
+
+
+def s_fa_end():
+    print("| $\\alpha$ | Calibration | Detector | " + " | ".join(CUTN.values()) + " |")
+    print("|---|---|---|" + "---|" * len(CUTN))
+    fa = G[G.section == "fa_end"]
+    for a in AL:
+        for cal in ("scaffold", "cell"):
+            for m in ("M1", "M1k", "B0", "L", "L2", "C0.5"):
+                print(f"| {a} | {CALN[cal]} | {nm(m)} | " + " | ".join(f(one(fa, calibration=cal, method=m, alpha=a, cut=c)["mean"]) for c in CUTN) + " |")
+
+
+def s_oracle_cell():
+    M6 = ("M1", "M1k", "B0", "L", "L2", "C0.5")
+    print("| $\\beta$ | " + " | ".join(nm(m) for m in M6) + " |")
+    print("|---|" + "---|" * len(M6))
+    oc = G[G.section == "oracle_cell"]
+    for b in (0.01, 0.02, 0.05, 0.1, 0.15, 0.2):
+        print(f"| {b} | " + " | ".join(f(one(oc, method=m, alpha=b)["detect"]) for m in M6) + " |")
+
+
 TABLES = {"main": main_table, "tests": tests_table, "controls": controls_table, "retest": retest_table, "family": family_table, "pfa_cells": s_pfa_cells,
           "oracle": s_oracle, "recal": s_recal, "scaffold_gates": s_scaffold_gates, "late": s_late, "labels": s_labels, "backbone": s_backbone,
-          "cellcal": cellcal_table, "s_cellcal": s_cellcal, "s_cellcal_delta": s_cellcal_delta, "s_cuts": s_cuts}
+          "cellcal": cellcal_table, "s_cellcal": s_cellcal, "s_cellcal_delta": s_cellcal_delta, "s_cuts": s_cuts,
+          "s_grid": s_grid, "s_grid_cuts": s_grid_cuts, "s_fa_end": s_fa_end, "s_oracle_cell": s_oracle_cell}
 
 if __name__ == "__main__":
     for w in sys.argv[1:] or ["main", "tests", "controls", "retest", "family"]:

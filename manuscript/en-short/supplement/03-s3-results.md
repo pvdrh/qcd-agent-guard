@@ -1,6 +1,6 @@
 ## S3 Additional results
 
-Sources: the main evaluation run `cascade-eval/20261103-013308_seed0` (S3.1–S3.6 and S3.8, unless stated otherwise), the post hoc runs `cascade-post/20261103-162445_seed0`, `cascade-supp/20261103-185251_seed0`, `cascade-extra/20261103-195545_seed0`, `cascade-rev/20261104-094545_seed0` and `cascade-revx/20261104-095756_seed0`, and the rescoring run `cascade-retest/20261103-185306_seed0`. Differences are computed before rounding.
+Sources: the main evaluation run `cascade-eval/20261103-013308_seed0` (S3.1–S3.6 and S3.8, unless stated otherwise), the post hoc runs `cascade-post/20261103-162445_seed0`, `cascade-supp/20261103-185251_seed0`, `cascade-extra/20261103-195545_seed0`, `cascade-rev/20261104-094545_seed0`, `cascade-revx/20261104-095756_seed0` and `cascade-grid/20261104-154601_seed0`, and the rescoring run `cascade-retest/20261103-185306_seed0`. Differences are computed before rounding.
 
 ### S3.1 False-alarm probability per scaffold
 
@@ -351,3 +351,141 @@ Under calibration per scaffold and task family, 7 of the 30 cell–fold combinat
 | Per scaffold and family | last 10% | 0.05 | 0.087 | −0.022 [−0.045, −0.001] | −0.006 [−0.030, 0.019] | −0.024 [−0.046, −0.002] | −0.007 [−0.032, 0.018] |
 | Per scaffold and family | last 20% | 0.1 | 0.150 | 0.029 [0.003, 0.055] | 0.047 [0.022, 0.071] | 0.034 [0.010, 0.059] | 0.052 [0.028, 0.076] |
 | Per scaffold and family | last 20% | 0.05 | 0.150 | −0.013 [−0.032, 0.006] | −0.003 [−0.023, 0.018] | −0.011 [−0.031, 0.008] | −0.001 [−0.022, 0.020] |
+
+### S3.18 Robustness grid
+
+The grid (post hoc run `cascade-grid/20261104-154601_seed0`; descriptive) crosses the two calibrations of Section S3.16 with three ways of counting alarms. **All alarms** is the rule of the main evaluation. **Credit-only** does not credit correct alarms in the last $c$ steps of an $F^{+}$ run but keeps the thresholds and false alarms of all alarms, as in Section S3.17. **Symmetric** turns every step after $T - c$ into a closed step in every run, including the calibration runs, recalibrates, and then counts alarms as usual; like credit-only, it needs the run length and describes when alarms fall rather than how an online monitor would perform. Every cell reports the fixed-threshold 95% task-bootstrap interval and the 95% interval of the recalibrating bootstrap (Section S2.5; the draws of Table S9). The reading rules were fixed before the grid was run: a pair counts as robustly ahead at a level of $\alpha$ if its difference is positive and both intervals exclude 0 in all six primary conditions (two calibrations × all alarms, credit-only and symmetric with $c = 3$), robustly behind in the mirror case, and dependent on the evaluation if point estimates of opposite sign occur. No pair was robustly ahead or behind at either level; at $\alpha = 0.1$, every pair except $C_{0.5}$ − M1 and L2 − M1 had point estimates of both signs. Under the recalibrating bootstrap, 15.0% of the draw × cell–fold × seed combinations had an infinite threshold at $\alpha = 0.05$ under per-scaffold calibration and 23.1% under per-family calibration (0.3% and 1.0% at $\alpha = 0.1$).
+
+**Table S20.** Robustness grid, primary conditions ($c = 3$): difference in detection on $F^{+}$ runs, fixed-threshold 95% interval / recalibrating-bootstrap 95% interval.
+
+| $\alpha$ | Pair | Calibration | All alarms | Credit-only | Symmetric |
+|---|---|---|---|---|---|
+| 0.1 | L − M1 | Per scaffold | 0.052 [0.013, 0.092] / [−0.027, 0.114] | −0.004 [−0.036, 0.030] / [−0.068, 0.041] | −0.009 [−0.044, 0.027] / [−0.060, 0.053] |
+| 0.1 | L − M1 | Per scaffold and family | 0.084 [0.048, 0.119] / [0.018, 0.171] | 0.029 [−0.001, 0.059] / [−0.026, 0.093] | 0.049 [0.018, 0.079] / [−0.010, 0.117] |
+| 0.1 | L2 − M1 | Per scaffold | 0.099 [0.057, 0.143] / [0.020, 0.148] | 0.028 [−0.006, 0.064] / [−0.037, 0.069] | 0.034 [−0.001, 0.071] / [−0.035, 0.083] |
+| 0.1 | L2 − M1 | Per scaffold and family | 0.172 [0.133, 0.212] / [0.094, 0.235] | 0.085 [0.053, 0.117] / [0.027, 0.145] | 0.104 [0.071, 0.139] / [0.032, 0.160] |
+| 0.1 | $C_{0.5}$ − M1 | Per scaffold | 0.094 [0.055, 0.133] / [0.030, 0.151] | 0.036 [0.004, 0.069] / [−0.017, 0.078] | 0.028 [−0.005, 0.061] / [−0.024, 0.076] |
+| 0.1 | $C_{0.5}$ − M1 | Per scaffold and family | 0.115 [0.080, 0.149] / [0.044, 0.182] | 0.058 [0.029, 0.088] / [0.002, 0.114] | 0.074 [0.044, 0.104] / [0.012, 0.127] |
+| 0.1 | L − M1k | Per scaffold | −0.002 [−0.040, 0.036] / [−0.069, 0.068] | −0.047 [−0.081, −0.014] / [−0.104, 0.006] | −0.044 [−0.080, −0.008] / [−0.092, 0.023] |
+| 0.1 | L − M1k | Per scaffold and family | 0.072 [0.039, 0.103] / [−0.001, 0.148] | 0.025 [−0.002, 0.051] / [−0.040, 0.078] | 0.038 [0.010, 0.066] / [−0.025, 0.099] |
+| 0.1 | L2 − M1k | Per scaffold | 0.045 [0.006, 0.086] / [−0.025, 0.104] | −0.016 [−0.050, 0.018] / [−0.073, 0.032] | −0.001 [−0.036, 0.035] / [−0.063, 0.053] |
+| 0.1 | L2 − M1k | Per scaffold and family | 0.159 [0.122, 0.196] / [0.073, 0.212] | 0.081 [0.051, 0.110] / [0.015, 0.129] | 0.093 [0.062, 0.124] / [0.018, 0.140] |
+| 0.1 | $C_{0.5}$ − M1k | Per scaffold | 0.040 [0.001, 0.078] / [−0.017, 0.105] | −0.008 [−0.041, 0.026] / [−0.054, 0.041] | −0.007 [−0.042, 0.028] / [−0.056, 0.048] |
+| 0.1 | $C_{0.5}$ − M1k | Per scaffold and family | 0.102 [0.069, 0.134] / [0.024, 0.158] | 0.054 [0.027, 0.081] / [−0.012, 0.097] | 0.063 [0.035, 0.090] / [−0.006, 0.107] |
+| 0.1 | B0 − M1k | Per scaffold | −0.084 [−0.113, −0.055] / [−0.128, −0.044] | −0.070 [−0.098, −0.042] / [−0.114, −0.034] | −0.072 [−0.100, −0.043] / [−0.114, −0.036] |
+| 0.1 | B0 − M1k | Per scaffold and family | 0.001 [−0.023, 0.025] / [−0.062, 0.015] | 0.002 [−0.020, 0.024] / [−0.053, 0.016] | 0.002 [−0.022, 0.026] / [−0.053, 0.017] |
+| 0.05 | L − M1 | Per scaffold | −0.051 [−0.082, −0.021] / [−0.082, 0.037] | −0.068 [−0.096, −0.041] / [−0.096, −0.004] | −0.059 [−0.089, −0.030] / [−0.092, 0.014] |
+| 0.05 | L − M1 | Per scaffold and family | −0.019 [−0.044, 0.006] / [−0.032, 0.074] | −0.029 [−0.052, −0.006] / [−0.047, 0.034] | −0.018 [−0.043, 0.006] / [−0.037, 0.049] |
+| 0.05 | L2 − M1 | Per scaffold | 0.016 [−0.018, 0.050] / [−0.029, 0.107] | −0.020 [−0.048, 0.007] / [−0.058, 0.045] | −0.033 [−0.062, −0.004] / [−0.069, 0.049] |
+| 0.05 | L2 − M1 | Per scaffold and family | 0.054 [0.025, 0.083] / [0.030, 0.140] | 0.021 [−0.004, 0.046] / [−0.001, 0.082] | 0.016 [−0.009, 0.042] / [−0.003, 0.087] |
+| 0.05 | $C_{0.5}$ − M1 | Per scaffold | 0.021 [−0.013, 0.053] / [−0.016, 0.109] | −0.014 [−0.043, 0.014] / [−0.044, 0.055] | −0.008 [−0.038, 0.023] / [−0.041, 0.062] |
+| 0.05 | $C_{0.5}$ − M1 | Per scaffold and family | 0.007 [−0.022, 0.036] / [−0.011, 0.100] | −0.011 [−0.037, 0.014] / [−0.028, 0.058] | 0.001 [−0.026, 0.027] / [−0.016, 0.071] |
+| 0.05 | L − M1k | Per scaffold | −0.080 [−0.110, −0.051] / [−0.113, 0.009] | −0.086 [−0.112, −0.060] / [−0.118, −0.023] | −0.080 [−0.108, −0.053] / [−0.115, −0.005] |
+| 0.05 | L − M1k | Per scaffold and family | −0.019 [−0.044, 0.006] / [−0.040, 0.064] | −0.032 [−0.056, −0.010] / [−0.053, 0.027] | −0.017 [−0.042, 0.006] / [−0.044, 0.043] |
+| 0.05 | L2 − M1k | Per scaffold | −0.013 [−0.044, 0.019] / [−0.061, 0.079] | −0.038 [−0.064, −0.012] / [−0.081, 0.027] | −0.054 [−0.082, −0.027] / [−0.092, 0.030] |
+| 0.05 | L2 − M1k | Per scaffold and family | 0.054 [0.025, 0.083] / [0.023, 0.127] | 0.017 [−0.008, 0.042] / [−0.010, 0.074] | 0.017 [−0.009, 0.042] / [−0.008, 0.078] |
+| 0.05 | $C_{0.5}$ − M1k | Per scaffold | −0.008 [−0.040, 0.022] / [−0.045, 0.080] | −0.032 [−0.058, −0.006] / [−0.062, 0.036] | −0.028 [−0.057, −0.001] / [−0.062, 0.044] |
+| 0.05 | $C_{0.5}$ − M1k | Per scaffold and family | 0.007 [−0.021, 0.035] / [−0.019, 0.089] | −0.015 [−0.040, 0.010] / [−0.034, 0.049] | 0.001 [−0.025, 0.027] / [−0.021, 0.064] |
+| 0.05 | B0 − M1k | Per scaffold | −0.049 [−0.075, −0.023] / [−0.094, −0.010] | −0.040 [−0.065, −0.015] / [−0.080, −0.006] | −0.042 [−0.068, −0.017] / [−0.085, −0.003] |
+| 0.05 | B0 − M1k | Per scaffold and family | −0.011 [−0.027, 0.006] / [−0.038, 0.011] | −0.011 [−0.027, 0.005] / [−0.035, 0.010] | −0.010 [−0.026, 0.006] / [−0.034, 0.011] |
+
+**Table S21.** Late-alarm cutoffs in the grid: difference in detection on $F^{+}$ runs; * marks cells where both intervals exclude 0 in the direction of the difference.
+
+| $\alpha$ | Pair | Calibration | Rule | last step | last 3 steps | last 5 steps | last 10% | last 20% |
+|---|---|---|---|---|---|---|---|---|
+| 0.1 | L − M1 | Per scaffold | credit-only | 0.022 | −0.004 | −0.013 | 0.002 | −0.002 |
+| 0.1 | L − M1 | Per scaffold | symmetric | 0.025 | −0.009 | −0.019 | −0.006 | −0.003 |
+| 0.1 | L − M1 | Per scaffold and family | credit-only | 0.061 | 0.029 | 0.018 | 0.039 | 0.029 |
+| 0.1 | L − M1 | Per scaffold and family | symmetric | 0.078* | 0.049 | 0.039 | 0.056 | 0.040 |
+| 0.1 | L2 − M1 | Per scaffold | credit-only | 0.060 | 0.028 | 0.018 | 0.031 | 0.021 |
+| 0.1 | L2 − M1 | Per scaffold | symmetric | 0.073 | 0.034 | 0.022 | 0.036 | 0.035 |
+| 0.1 | L2 − M1 | Per scaffold and family | credit-only | 0.131* | 0.085* | 0.072* | 0.093* | 0.072* |
+| 0.1 | L2 − M1 | Per scaffold and family | symmetric | 0.141* | 0.104* | 0.094* | 0.109* | 0.109* |
+| 0.1 | $C_{0.5}$ − M1 | Per scaffold | credit-only | 0.059* | 0.036 | 0.020 | 0.042 | 0.033 |
+| 0.1 | $C_{0.5}$ − M1 | Per scaffold | symmetric | 0.055 | 0.028 | 0.008 | 0.031 | 0.030 |
+| 0.1 | $C_{0.5}$ − M1 | Per scaffold and family | credit-only | 0.086* | 0.058* | 0.040 | 0.065* | 0.047* |
+| 0.1 | $C_{0.5}$ − M1 | Per scaffold and family | symmetric | 0.104* | 0.074* | 0.058* | 0.085* | 0.059* |
+| 0.1 | L − M1k | Per scaffold | credit-only | −0.030 | −0.047 | −0.043 | −0.036 | −0.031 |
+| 0.1 | L − M1k | Per scaffold | symmetric | −0.021 | −0.044 | −0.049 | −0.034 | −0.036 |
+| 0.1 | L − M1k | Per scaffold and family | credit-only | 0.050 | 0.025 | 0.018 | 0.036 | 0.034 |
+| 0.1 | L − M1k | Per scaffold and family | symmetric | 0.066 | 0.038 | 0.028 | 0.043 | 0.017 |
+| 0.1 | L2 − M1k | Per scaffold | credit-only | 0.009 | −0.016 | −0.013 | −0.007 | −0.008 |
+| 0.1 | L2 − M1k | Per scaffold | symmetric | 0.027 | −0.001 | −0.007 | 0.007 | 0.002 |
+| 0.1 | L2 − M1k | Per scaffold and family | credit-only | 0.121* | 0.081* | 0.072* | 0.091* | 0.077* |
+| 0.1 | L2 − M1k | Per scaffold and family | symmetric | 0.128* | 0.093* | 0.084* | 0.096* | 0.086* |
+| 0.1 | $C_{0.5}$ − M1k | Per scaffold | credit-only | 0.008 | −0.008 | −0.011 | 0.004 | 0.005 |
+| 0.1 | $C_{0.5}$ − M1k | Per scaffold | symmetric | 0.009 | −0.007 | −0.022 | 0.003 | −0.003 |
+| 0.1 | $C_{0.5}$ − M1k | Per scaffold and family | credit-only | 0.076* | 0.054 | 0.040 | 0.062 | 0.052 |
+| 0.1 | $C_{0.5}$ − M1k | Per scaffold and family | symmetric | 0.091* | 0.063 | 0.048 | 0.072* | 0.036 |
+| 0.1 | B0 − M1k | Per scaffold | credit-only | −0.080* | −0.070* | −0.053* | −0.072* | −0.070* |
+| 0.1 | B0 − M1k | Per scaffold | symmetric | −0.080* | −0.072* | −0.069* | −0.073* | −0.065* |
+| 0.1 | B0 − M1k | Per scaffold and family | credit-only | 0.003 | 0.002 | 0.006 | −0.001 | −0.002 |
+| 0.1 | B0 − M1k | Per scaffold and family | symmetric | 0.003 | 0.002 | 0.006 | 0.006 | −0.002 |
+| 0.05 | L − M1 | Per scaffold | credit-only | −0.060 | −0.068* | −0.066* | −0.057 | −0.046 |
+| 0.05 | L − M1 | Per scaffold | symmetric | −0.055 | −0.059 | −0.049 | −0.044 | −0.044 |
+| 0.05 | L − M1 | Per scaffold and family | credit-only | −0.022 | −0.029 | −0.028 | −0.022 | −0.013 |
+| 0.05 | L − M1 | Per scaffold and family | symmetric | −0.007 | −0.018 | −0.016 | −0.013 | −0.018 |
+| 0.05 | L2 − M1 | Per scaffold | credit-only | −0.002 | −0.020 | −0.021 | −0.012 | −0.010 |
+| 0.05 | L2 − M1 | Per scaffold | symmetric | −0.006 | −0.033 | −0.020 | −0.018 | −0.004 |
+| 0.05 | L2 − M1 | Per scaffold and family | credit-only | 0.040* | 0.021 | 0.016 | 0.025* | 0.026* |
+| 0.05 | L2 − M1 | Per scaffold and family | symmetric | 0.039* | 0.016 | 0.019 | 0.026 | 0.022 |
+| 0.05 | $C_{0.5}$ − M1 | Per scaffold | credit-only | 0.003 | −0.014 | −0.018 | −0.006 | −0.008 |
+| 0.05 | $C_{0.5}$ − M1 | Per scaffold | symmetric | 0.017 | −0.008 | −0.008 | 0.003 | 0.002 |
+| 0.05 | $C_{0.5}$ − M1 | Per scaffold and family | credit-only | −0.003 | −0.011 | −0.015 | −0.006 | −0.003 |
+| 0.05 | $C_{0.5}$ − M1 | Per scaffold and family | symmetric | 0.014 | 0.001 | −0.002 | 0.009 | 0.001 |
+| 0.05 | L − M1k | Per scaffold | credit-only | −0.087* | −0.086* | −0.079* | −0.075* | −0.051* |
+| 0.05 | L − M1k | Per scaffold | symmetric | −0.082 | −0.080* | −0.061* | −0.067 | −0.067* |
+| 0.05 | L − M1k | Per scaffold and family | credit-only | −0.025 | −0.032 | −0.032 | −0.024 | −0.011 |
+| 0.05 | L − M1k | Per scaffold and family | symmetric | −0.007 | −0.017 | −0.012 | −0.015 | −0.020 |
+| 0.05 | L2 − M1k | Per scaffold | credit-only | −0.029 | −0.038 | −0.034 | −0.031 | −0.015 |
+| 0.05 | L2 − M1k | Per scaffold | symmetric | −0.033 | −0.054 | −0.032 | −0.041 | −0.027 |
+| 0.05 | L2 − M1k | Per scaffold and family | credit-only | 0.037* | 0.017 | 0.012 | 0.024 | 0.028* |
+| 0.05 | L2 − M1k | Per scaffold and family | symmetric | 0.039* | 0.017 | 0.023 | 0.024 | 0.021 |
+| 0.05 | $C_{0.5}$ − M1k | Per scaffold | credit-only | −0.024 | −0.032 | −0.030 | −0.024 | −0.013 |
+| 0.05 | $C_{0.5}$ − M1k | Per scaffold | symmetric | −0.010 | −0.028 | −0.020 | −0.020 | −0.021 |
+| 0.05 | $C_{0.5}$ − M1k | Per scaffold and family | credit-only | −0.006 | −0.015 | −0.019 | −0.007 | −0.001 |
+| 0.05 | $C_{0.5}$ − M1k | Per scaffold and family | symmetric | 0.014 | 0.001 | 0.002 | 0.007 | −0.001 |
+| 0.05 | B0 − M1k | Per scaffold | credit-only | −0.046* | −0.040* | −0.031* | −0.041* | −0.031* |
+| 0.05 | B0 − M1k | Per scaffold | symmetric | −0.047* | −0.042* | −0.031* | −0.037* | −0.039* |
+| 0.05 | B0 − M1k | Per scaffold and family | credit-only | −0.011 | −0.011 | −0.008 | −0.011 | −0.008 |
+| 0.05 | B0 − M1k | Per scaffold and family | symmetric | −0.009 | −0.010 | −0.005 | −0.007 | −0.010 |
+
+**Table S22.** Share of the false alarms on $S$ runs that fall in the last $c$ steps (thresholds of all alarms; mean over five seeds).
+
+| $\alpha$ | Calibration | Detector | last step | last 3 steps | last 5 steps | last 10% | last 20% |
+|---|---|---|---|---|---|---|---|
+| 0.1 | Per scaffold | M1 | 0.048 | 0.150 | 0.253 | 0.184 | 0.355 |
+| 0.1 | Per scaffold | M1k | 0.062 | 0.142 | 0.248 | 0.217 | 0.425 |
+| 0.1 | Per scaffold | B0 | 0.082 | 0.201 | 0.271 | 0.282 | 0.486 |
+| 0.1 | Per scaffold | L | 0.111 | 0.204 | 0.301 | 0.235 | 0.356 |
+| 0.1 | Per scaffold | L2 | 0.110 | 0.228 | 0.346 | 0.295 | 0.451 |
+| 0.1 | Per scaffold | $C_{0.5}$ | 0.066 | 0.156 | 0.254 | 0.187 | 0.339 |
+| 0.1 | Per scaffold and family | M1 | 0.009 | 0.097 | 0.209 | 0.186 | 0.304 |
+| 0.1 | Per scaffold and family | M1k | 0.027 | 0.146 | 0.237 | 0.223 | 0.406 |
+| 0.1 | Per scaffold and family | B0 | 0.085 | 0.259 | 0.322 | 0.336 | 0.495 |
+| 0.1 | Per scaffold and family | L | 0.100 | 0.173 | 0.250 | 0.216 | 0.323 |
+| 0.1 | Per scaffold and family | L2 | 0.092 | 0.188 | 0.296 | 0.254 | 0.399 |
+| 0.1 | Per scaffold and family | $C_{0.5}$ | 0.057 | 0.123 | 0.194 | 0.145 | 0.329 |
+| 0.05 | Per scaffold | M1 | 0.040 | 0.117 | 0.188 | 0.181 | 0.359 |
+| 0.05 | Per scaffold | M1k | 0.054 | 0.180 | 0.275 | 0.280 | 0.448 |
+| 0.05 | Per scaffold | B0 | 0.044 | 0.187 | 0.255 | 0.311 | 0.543 |
+| 0.05 | Per scaffold | L | 0.113 | 0.185 | 0.272 | 0.210 | 0.311 |
+| 0.05 | Per scaffold | L2 | 0.043 | 0.088 | 0.252 | 0.161 | 0.348 |
+| 0.05 | Per scaffold | $C_{0.5}$ | 0.125 | 0.218 | 0.271 | 0.242 | 0.391 |
+| 0.05 | Per scaffold and family | M1 | 0.042 | 0.099 | 0.173 | 0.184 | 0.310 |
+| 0.05 | Per scaffold and family | M1k | 0.039 | 0.104 | 0.187 | 0.201 | 0.442 |
+| 0.05 | Per scaffold and family | B0 | 0.058 | 0.131 | 0.185 | 0.319 | 0.569 |
+| 0.05 | Per scaffold and family | L | 0.132 | 0.187 | 0.262 | 0.213 | 0.317 |
+| 0.05 | Per scaffold and family | L2 | 0.000 | 0.067 | 0.165 | 0.136 | 0.293 |
+| 0.05 | Per scaffold and family | $C_{0.5}$ | 0.076 | 0.164 | 0.260 | 0.226 | 0.404 |
+
+**Table S23.** In-sample oracle that matches the task-weighted PFA exactly (randomising between adjacent thresholds) within each seed, test fold, scaffold and task family: detection on $F^{+}$ runs (mean over five seeds). Table S8 gives the same oracle per scaffold.
+
+| $\beta$ | M1 | M1k | B0 | L | L2 | $C_{0.5}$ |
+|---|---|---|---|---|---|---|
+| 0.01 | 0.128 | 0.140 | 0.132 | 0.130 | 0.223 | 0.139 |
+| 0.02 | 0.152 | 0.169 | 0.157 | 0.166 | 0.274 | 0.177 |
+| 0.05 | 0.210 | 0.216 | 0.193 | 0.261 | 0.378 | 0.277 |
+| 0.1 | 0.294 | 0.320 | 0.256 | 0.415 | 0.473 | 0.418 |
+| 0.15 | 0.322 | 0.376 | 0.295 | 0.513 | 0.515 | 0.513 |
+| 0.2 | 0.359 | 0.403 | 0.347 | 0.587 | 0.548 | 0.554 |

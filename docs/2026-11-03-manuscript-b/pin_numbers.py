@@ -21,7 +21,7 @@ bad, n = [], 0
 
 # (A) bảng
 for name in ("main", "tests", "controls", "family", "oracle", "recal", "scaffold_gates", "late", "labels", "backbone", "cellcal", "s_cellcal",
-             "s_cellcal_delta", "s_cuts"):
+             "s_cellcal_delta", "s_cuts", "s_grid", "s_grid_cuts", "s_fa_end", "s_oracle_cell"):
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         T["TABLES"][name]()
@@ -40,6 +40,7 @@ def m(t, meth, a, k, scope="all", section="metric"):
 
 
 V, cal_det, cut_det, ci, f3 = T["V"], T["cal_det"], T["cut_det"], T["ci"], T["f"]
+G, gd, gci = T["G"], T["gd"], T["gci"]
 
 
 def vrow(cal, meth, ref, a=0.1, scope="all"):
@@ -86,8 +87,6 @@ pins = [
     ("01-introduction", "yet a quarter of them fell in the last three steps", [m(P, d, 0.1, "near_end_share", section="timing") for d in ("L", "L2", "C0.5")], "quarter"),
     ("00-abstract", "missed more than half", min(float(r["mean"]) for _, r in P[(P.section == "metric") & (P.scope == "all") & (P.metric == "missed")].iterrows()), "half"),
     ("01-introduction", "only 58% of the step scores above zero", float(one(X, section="retest_nonzero", metric="R1_exact_agree_nonzero")["mean"]), "pct0"),
-    ("07-results", "detected 0.240, against 0.243 for M1", (m(X, "L", 0.1, "detect_before_last3", section="late"), m(X, "M1", 0.1, "detect_before_last3", section="late")), 3),
-    ("07-results", "0.287 for M1k (−0.047 [−0.081, −0.014])", m(X, "M1k", 0.1, "detect_before_last3", section="late"), 3),
     ("07-results", "7.5% of $F^{+}$ runs", float(one(X, section="late", metric="tau_in_last3_share")["mean"]), "pct1"),
     ("07-results", "(random gate − L = 0.015)", m(P, "Grand0.24", 0.1, "detect", section="frontier") if False else None, None),
     ("07-results", "accounted for 0.048 of the 0.072 gain", None, None),
@@ -99,48 +98,55 @@ pins = [
     ("01-introduction", "100 on 12% of the successful runs", float(one(E, section="profile", method="L", metric="max100_share_S")["mean"]), "pct0"),
     ("01-introduction", "every monitor missed more than half", min(float(r["mean"]) for _, r in P[(P.section == "metric") & (P.scope == "all") & (P.metric == "missed")].iterrows()), "half"),
     ("07-results", "closer (0.080–0.083", None, None),
-    ("07-results", "fell from 0.167 to 0.070, and that of M1 from 0.169 to 0.067", (vp("scaffold", "M1k", "TB"), vp("cell", "M1k", "TB"), vp("scaffold", "M1", "TB"),
-                                                                                  vp("cell", "M1", "TB")), 3),
-    ("07-results", "by 0.072 [0.039, 0.103] and 0.102 [0.069, 0.134]", [ci(vrow("cell", "L", "M1k")), ci(vrow("cell", "C0.5", "M1k"))], "ci"),
-    ("07-results", "only the lead of $C_{0.5}$, 0.054 [0.027, 0.081]", [ci(cut_det("cell", "C0.5", ref="M1k"))], "ci"),
-    ("07-results", "(L: 0.025 [−0.002, 0.051])", [ci(cut_det("cell", "L", ref="M1k"))], "ci"),
-    ("07-results", "on TB its PFA was 0.098, against 0.070 for M1k", (vp("cell", "C0.5", "TB"), vp("cell", "M1k", "TB")), 3),
-    ("07-results", "L − M1k was −0.019 [−0.044, 0.006]", [ci(vrow("cell", "L", "M1k", a=0.05))], "ci"),
     ("07-results", "7 of the 30 cell–fold combinations", None, None),
-    ("07-results", "L − M1k at $\\alpha = 0.1$ stayed between −0.047 and −0.030", None, None),
-    ("07-results", "L − M1k at $\\alpha = 0.1$ ranged from 0.018 to 0.050, with an interval excluding 0 at one step, 10% and 20%", None, None),
-    ("07-results", "$C_{0.5}$ − M1k stayed between 0.040 and 0.076 with intervals excluding 0", None, None),
-    ("07-results", "L was below M1k at every cutoff, with intervals excluding 0 at four of the five", None, None),
     ("08-discussion", "M1k detected 0.202 and M1 0.189", (float(cal_det("cell", "M1k")["mean"]), float(cal_det("cell", "M1")["mean"])), 3),
     ("08-discussion", "a gap of 0.013 instead of 0.054", None, None),
-    ("08-discussion", "Between 30% and 75% of the remaining lead", None, None),
     ("08-discussion", "successful runs from at least 19 tasks per group", None, None),
     # sau review độc lập (#43): kết luận chính thu hẹp về M1k, C0.5 > M1 bền, L2, B0
-    ("00-abstract", "by 0.094 [0.055, 0.133]", [ci(vrow("scaffold", "C0.5", "M1"))], "ci"),
-    ("00-abstract", "this lead held under recalibration and, with fixed-threshold intervals, without credit for end-of-run alarms and under calibration per task family", None, None),
-    ("00-abstract", "none was demonstrated under per-scaffold calibration, the LLM-only monitor fell below M1k at $\\alpha = 0.05$", None, None),
-    ("00-abstract", "to −0.047 without credit for alarms in the last three steps and to 0.072 under calibration per scaffold and task family",
-     (float(cut_det("scaffold", "L", ref="M1k")["mean"]), vd("cell", "L", "M1k")), 3),
-    ("00-abstract", "where M1k detected no more than a step counter", None, None),
-    ("00-abstract", "Both fixed-threshold intervals excluded 0; neither was recalibrated.", None, None),
     ("01-introduction", "only the lead of $C_{0.5}$ held when the calibration was also resampled", None, None),
-    ("01-introduction", "with fixed-threshold intervals it also held without credit for end-of-run alarms and under calibration per task family", None, None),
-    ("01-introduction", "At $\\alpha = 0.05$, L detected fewer failed runs than either cheap detector", None, None),
-    ("01-introduction", "Against M1k, no advantage was demonstrated under per-scaffold calibration", None, None),
-    ("01-introduction", "not crediting correct alarms in the last three steps put L below M1k, while calibrating per scaffold and task family put all three LLM monitors above it", None, None),
-    ("01-introduction", "Under the latter calibration M1k detected no more than the step counter B0 at $\\alpha = 0.1$", None, None),
-    ("01-introduction", "the intervals of L − M1k and $C_{0.5}$ − M1k contained 0, while L2 led M1k by 0.054 without an interval", None, None),
     ("07-results", "0.156 and 0.066 for $C_{0.5}$", (vp("scaffold", "C0.5", "TB"), vp("scaffold", "C0.5", "SWE")), 3),
     ("07-results", "M1 0.060, B0 0.092", (vp("cell", "M1", "all"), vp("cell", "B0", "all")), 3),
-    ("07-results", "$C_{0.5}$ − M1 was 0.115 [0.080, 0.149]", [ci(vrow("cell", "C0.5", "M1"))], "ci"),
     ("07-results", "M1k detected no more than B0 (0.202 against 0.203)", (float(cal_det("cell", "M1k")["mean"]), float(cal_det("cell", "B0")["mean"])), 3),
-    ("07-results", "$C_{0.5}$ − M1k 0.007 [−0.021, 0.035]", [ci(vrow("cell", "C0.5", "M1k", a=0.05))], "ci"),
-    ("07-results", "it detected 0.271 against 0.287 for M1k", (float(cut_det("scaffold", "L2")["mean"]), float(cut_det("scaffold", "M1k")["mean"])), 3),
-    ("07-results", "0.361 against 0.202 at $\\alpha = 0.1$ and 0.177 against 0.123 at $\\alpha = 0.05$",
-     tuple(float(cal_det("cell", m_, a_)["mean"]) for a_ in (0.1, 0.05) for m_ in ("L2", "M1k")), 3),
     ("08-discussion", "no more than the step counter B0 (0.203)", float(cal_det("cell", "B0")["mean"]), 3),
     ("10-conclusion", "the lead of the LLM-only monitor did not survive recalibration", None, None),
-    ("10-conclusion", "which then detected no more than a step counter", None, None),
+    # lưới độ bền (plans/2026-11-04-robustness-grid.md bước 5; định vị A, #44)
+    ("00-abstract", "a two-step variant by 0.159 [0.122, 0.196]", [ci(gd("L2", "M1k", 0.1, "cell", "all"))], "ci"),
+    ("00-abstract", "robustly to recalibration and to end-of-run alarms", None, None),
+    ("00-abstract", "Under per-scaffold calibration, no LLM monitor's lead over M1k survived recalibration", None, None),
+    ("00-abstract", "the LLM-only monitor fell below M1k at $\\alpha = 0.05$", None, None),
+    ("00-abstract", "all three LLM monitors led M1k at $\\alpha = 0.1$", None, None),
+    ("00-abstract", "while M1k detected no more than a step counter", None, None),
+    ("00-abstract", "Across these choices, no LLM monitor led M1k in every condition", None, None),
+    ("00-abstract", "positive everywhere at $\\alpha = 0.1$, was not robust once end-of-run alarms were set aside under per-scaffold calibration", None, None),
+    ("01-introduction", "and at $\\alpha = 0.05$ L detected fewer failed runs than either cheap detector", None, None),
+    ("01-introduction", "under per-scaffold calibration, no LLM monitor's lead survived recalibration", None, None),
+    ("01-introduction", "all three LLM monitors led M1k at $\\alpha = 0.1$, L2 under every counting rule with both kinds of interval, and M1k fell to the level of the step counter B0", None, None),
+    ("01-introduction", "setting aside end-of-run alarms put L below M1k, with a fixed-threshold interval excluding 0 but a recalibrated one that did not", None, None),
+    ("01-introduction", "At $\\alpha = 0.05$, only L2 led M1k with both intervals excluding 0, under per-family calibration with all alarms", None, None),
+    ("07-results", "lowered that of M1k on TB from 0.167 to 0.070", (vp("scaffold", "M1k", "TB"), vp("cell", "M1k", "TB")), 3),
+    ("07-results", "No pair led or trailed in all six conditions with both intervals excluding 0.", None, None),
+    ("07-results", "no LLM monitor led M1k with a recalibrated interval excluding 0", None, None),
+    ("07-results", "the credit-only rule put L below M1k (−0.047 [−0.081, −0.014]; recalibrated [−0.104, 0.006])", [gci(gd("L", "M1k", 0.1, "scaffold", "credit")).replace(" / ", "; recalibrated ")], "ci"),
+    ("07-results", "led M1k by 0.072 [0.039, 0.103], 0.159 [0.122, 0.196] and 0.102 [0.069, 0.134]", [ci(gd(m_, "M1k", 0.1, "cell", "all")) for m_ in ("L", "L2", "C0.5")], "ci"),
+    ("07-results", "only L2 kept both intervals above 0 under all three rules", None, None),
+    ("07-results", "whereas per scaffold it exceeded B0 by 0.084", None, None),
+    ("07-results", "$C_{0.5}$ − M1 was positive in all six conditions", None, None),
+    ("07-results", "(0.036 [0.004, 0.069]; recalibrated [−0.017, 0.078]) and both intervals did with the symmetric rule", [gci(gd("C0.5", "M1", 0.1, "scaffold", "credit")).replace(" / ", "; recalibrated ")], "ci"),
+    ("07-results", "and both intervals did with the symmetric rule", None, None),
+    ("07-results", "higher PFA on TB than M1k (0.098 against 0.070)", (vp("cell", "C0.5", "TB"), vp("cell", "M1k", "TB")), 3),
+    ("07-results", "above M1k by 0.095, 0.153 and 0.098 at $\\beta = 0.1$", None, None),
+    ("07-results", "L was below M1k in all six conditions", None, None),
+    ("07-results", "by 0.054 [0.025, 0.083] under per-family calibration with all alarms", [ci(gd("L2", "M1k", 0.05, "cell", "all"))], "ci"),
+    ("07-results", "in 0.156–0.228 of cases, against 0.142–0.201", None, None),
+    ("08-discussion", "Between 30% and 75% of the lead of L", None, None),
+    ("08-discussion", "while L2 kept a lead with both intervals above 0 without them", None, None),
+    ("10-conclusion", "none beat it under every evaluation choice", None, None),
+    ("10-conclusion", "though not robustly once end-of-run alarms were set aside under per-scaffold calibration", None, None),
+    ("10-conclusion", "Under per-scaffold calibration, no LLM monitor's lead over M1k survived recalibration", None, None),
+    ("10-conclusion", "the two-step variant robustly, while M1k detected no more than a step counter", None, None),
+    ("03-s3-results", "every pair except $C_{0.5}$ − M1 and L2 − M1 had point estimates of both signs", None, None),
+    ("03-s3-results", "15.0% of the draw × cell–fold × seed combinations", None, None),
+    ("03-s3-results", "under per-family calibration (0.3% and 1.0% at", None, None),
     ("03-s3-results", "7 of the 30 cell–fold combinations at $\\alpha = 0.05$", None, None),
     ("03-s3-results", "3 of 20 combinations (SWE-agent) with 7 $F^{+}$ runs", None, None),
 ]
@@ -169,6 +175,16 @@ def ok(v, d, text):
 fr = lambda q, a: float(one(P, section="frontier", method=f"Grand{q}", alpha=a)["detect"])
 recal_null = all(float(r["lo"]) <= 0 <= float(r["hi"]) for r in [one(P[P.section == "recal"], method=m_, ref=ref, alpha=a_, metric="delta_detect")
                                                                 for m_, ref in (("L", "M1"), ("L", "M1k"), ("C0.5", "M1k")) for a_ in (0.1, 0.05)])  # Table S9
+LLM3 = ("L", "L2", "C0.5")
+PRIM = [(cal, c_, "last3") for cal in ("scaffold", "cell") for c_ in ("all", "credit", "sym")]
+PAIRS7 = T["PAIRS7"]
+both = lambda r, sg: (float(r["mean"]) > 0 and float(r["lo"]) > 0 and float(r["rlo"]) > 0) if sg > 0 else (float(r["mean"]) < 0 and float(r["hi"]) < 0 and float(r["rhi"]) < 0)
+no_recal_lead = all(float(gd(m_, "M1k", 0.1, "scaffold", c_)["rlo"]) <= 0 for m_ in LLM3 for c_ in ("all", "credit", "sym"))
+no_r1_m1k = not any(all(both(gd(m_, "M1k", a_, cal, c_), 1) for cal, c_, _ in PRIM) for m_ in LLM3 for a_ in (0.1, 0.05))
+c05m1_grid = (all(float(gd("C0.5", "M1", 0.1, cal, c_)["mean"]) > 0 for cal, c_, _ in PRIM) and float(gd("C0.5", "M1", 0.1, "scaffold", "credit")["rlo"]) <= 0
+              and float(gd("C0.5", "M1", 0.1, "scaffold", "sym")["lo"]) <= 0)
+orc = lambda m_: float(one(G[G.section == "oracle_cell"], method=m_, alpha=0.1)["detect"])
+fae = lambda m_: float(one(G[G.section == "fa_end"], calibration="scaffold", method=m_, alpha=0.1, cut="last3")["mean"])
 rc = lambda meth, ref, a: one(P[P.section == "recal"], method=meth, ref=ref, alpha=a, metric="delta_detect")  # Table S9
 c05m1_fixed = float(cut_det("scaffold", "C0.5", ref="M1")["lo"]) > 0 and float(vrow("cell", "C0.5", "M1")["lo"]) > 0
 m1k_le_b0 = float(cal_det("cell", "M1k")["mean"]) <= float(cal_det("cell", "B0")["mean"])
@@ -208,6 +224,46 @@ derived = {
         and f3(float(cal_det("cell", "L2", 0.05)["mean"]) - float(cal_det("cell", "M1k", 0.05)["mean"])) == "0.054",
     "the lead of the LLM-only monitor did not survive recalibration": float(rc("L", "M1", 0.1)["lo"]) <= 0,
     "which then detected no more than a step counter": m1k_le_b0,
+    "robustly to recalibration and to end-of-run alarms": all(both(gd("L2", "M1k", 0.1, "cell", c_), 1) for c_ in ("all", "credit", "sym")),
+    "Under per-scaffold calibration, no LLM monitor's lead over M1k survived recalibration": no_recal_lead,
+    "under per-scaffold calibration, no LLM monitor's lead survived recalibration": no_recal_lead,
+    "the LLM-only monitor fell below M1k at $\\alpha = 0.05$": float(tp("L", 0.05)["hi"]) < 0,
+    "all three LLM monitors led M1k at $\\alpha = 0.1$": all(float(gd(m_, "M1k", 0.1, "cell", "all")["lo"]) > 0 for m_ in LLM3),
+    "while M1k detected no more than a step counter": m1k_le_b0,
+    "Across these choices, no LLM monitor led M1k in every condition": no_r1_m1k,
+    "none beat it under every evaluation choice": no_r1_m1k,
+    "positive everywhere at $\\alpha = 0.1$, was not robust once end-of-run alarms were set aside under per-scaffold calibration": c05m1_grid,
+    "though not robustly once end-of-run alarms were set aside under per-scaffold calibration": c05m1_grid,
+    "and at $\\alpha = 0.05$ L detected fewer failed runs than either cheap detector": float(one(E, section="test", method="L", ref="M1", alpha=0.05)["hi"]) < 0
+                                                                                     and float(tp("L", 0.05)["hi"]) < 0,
+    "all three LLM monitors led M1k at $\\alpha = 0.1$, L2 under every counting rule with both kinds of interval, and M1k fell to the level of the step counter B0":
+        all(float(gd(m_, "M1k", 0.1, "cell", "all")["lo"]) > 0 for m_ in LLM3) and all(both(gd("L2", "M1k", 0.1, "cell", c_), 1) for c_ in ("all", "credit", "sym"))
+        and m1k_le_b0,
+    "setting aside end-of-run alarms put L below M1k, with a fixed-threshold interval excluding 0 but a recalibrated one that did not":
+        all(float(gd("L", "M1k", 0.1, "scaffold", c_)["hi"]) < 0 < float(gd("L", "M1k", 0.1, "scaffold", c_)["rhi"]) for c_ in ("credit", "sym")),
+    "At $\\alpha = 0.05$, only L2 led M1k with both intervals excluding 0, under per-family calibration with all alarms":
+        [(m_, cal, c_) for m_ in LLM3 for cal, c_, _ in PRIM if both(gd(m_, "M1k", 0.05, cal, c_), 1)] == [("L2", "cell", "all")],
+    "No pair led or trailed in all six conditions with both intervals excluding 0.": not any(all(both(gd(m_, r_, a_, cal, c_), sg) for cal, c_, _ in PRIM)
+                                                                                         for m_, r_ in PAIRS7 for a_ in (0.1, 0.05) for sg in (1, -1)),
+    "no LLM monitor led M1k with a recalibrated interval excluding 0": no_recal_lead,
+    "only L2 kept both intervals above 0 under all three rules": [m_ for m_ in LLM3 if all(both(gd(m_, "M1k", 0.1, "cell", c_), 1) for c_ in ("all", "credit", "sym"))] == ["L2"],
+    "whereas per scaffold it exceeded B0 by 0.084": f3(-float(gd("B0", "M1k", 0.1, "scaffold", "all")["mean"])) == "0.084",
+    "$C_{0.5}$ − M1 was positive in all six conditions": all(float(gd("C0.5", "M1", 0.1, cal, c_)["mean"]) > 0 for cal, c_, _ in PRIM),
+    "and both intervals did with the symmetric rule": (lambda r: float(r["lo"]) <= 0 <= float(r["hi"]) and float(r["rlo"]) <= 0 <= float(r["rhi"]))(gd("C0.5", "M1", 0.1, "scaffold", "sym")),
+    "above M1k by 0.095, 0.153 and 0.098 at $\\beta = 0.1$": [f3(orc(m_) - orc("M1k")) for m_ in LLM3] == ["0.095", "0.153", "0.098"],
+    "L was below M1k in all six conditions": all(float(gd("L", "M1k", 0.05, cal, c_)["mean"]) < 0 for cal, c_, _ in PRIM),
+    "in 0.156–0.228 of cases, against 0.142–0.201": (lambda v, w: (f3(min(v)), f3(max(v)), f3(min(w)), f3(max(w))) == ("0.156", "0.228", "0.142", "0.201"))(
+        [fae(m_) for m_ in LLM3], [fae(m_) for m_ in ("M1", "M1k", "B0")]),
+    "Between 30% and 75% of the lead of L": shrink() == ("30", "75"),
+    "while L2 kept a lead with both intervals above 0 without them": all(both(gd("L2", "M1k", 0.1, "cell", c_), 1) for c_ in ("credit", "sym")),
+    "Under per-scaffold calibration, no LLM monitor's lead over M1k survived recalibration": no_recal_lead,
+    "the two-step variant robustly, while M1k detected no more than a step counter": all(both(gd("L2", "M1k", 0.1, "cell", c_), 1) for c_ in ("all", "credit", "sym")) and m1k_le_b0,
+    "every pair except $C_{0.5}$ − M1 and L2 − M1 had point estimates of both signs": [(m_, r_) for m_, r_ in PAIRS7
+                                                                                    if len({float(gd(m_, r_, 0.1, cal, c_)["mean"]) > 0 for cal, c_, _ in PRIM}) == 1] == [("L2", "M1"), ("C0.5", "M1")],
+    "15.0% of the draw × cell–fold × seed combinations": f"{100 * float(one(G, section='inf_draws', calibration='scaffold', alpha=0.05)['mean']):.1f}" == "15.0"
+                                                         and f"{100 * float(one(G, section='inf_draws', calibration='cell', alpha=0.05)['mean']):.1f}" == "23.1",
+    "under per-family calibration (0.3% and 1.0% at": f"{100 * float(one(G, section='inf_draws', calibration='scaffold', alpha=0.1)['mean']):.1f}" == "0.3"
+                                                       and f"{100 * float(one(G, section='inf_draws', calibration='cell', alpha=0.1)['mean']):.1f}" == "1.0",
     "no detectable difference at $\\alpha = 0.1$ and a deficit at $\\alpha = 0.05$": float(tp("L", 0.1)["lo"]) < 0 < float(tp("L", 0.1)["hi"]) and float(tp("L", 0.05)["hi"]) < 0,
     "kept a lead over M1k without late alarms only when calibrated per task family": float(cut_det("cell", "C0.5", ref="M1k")["lo"]) > 0
                                                                                     and float(cut_det("scaffold", "C0.5", ref="M1k")["lo"]) <= 0,
