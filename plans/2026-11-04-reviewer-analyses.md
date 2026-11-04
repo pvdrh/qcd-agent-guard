@@ -188,3 +188,36 @@ Rủi ro thứ hai: đổi `subsets`/`fast_alarm` làm lệch các run cũ. Tự
   - §8.5 cũng phải sửa;
   - §7.5 báo động muộn thêm câu về độ nhạy.
 - **"Nghe xuôi tai nhưng chưa có bằng chứng":** câu "per-scaffold calibration let false alarms concentrate on one family" dựa trên phân nhóm PFA của run `cascade-post`. Mục A in thêm PFA theo họ dưới cả hai cách hiệu chỉnh để kiểm lại câu này.
+
+## 9. Bổ sung sau checkpoint (user chọn "đo thêm rồi sửa", 2026-11-04)
+
+**Lý do.** Run `cascade-rev` chạm điểm dừng §6. Khi hiệu chỉnh theo ô, ở α = 0,1, L − M1k = +0,072 [0,039; 0,103]. Mục B lại cho thấy phần hơn của L so với M1 khi hiệu chỉnh theo scaffold nằm ở các bước cuối. Cần biết điều này có lặp lại khi hiệu chỉnh theo ô không, trước khi viết lại định vị.
+
+**C — mục B dưới hiệu chỉnh theo ô** (chốt trước khi chạy):
+- **Đầu vào chung với mục A:** hiệu chỉnh theo ô (scaffold, họ task); detector `EXTRA`; α 0,1 và 0,05; seed 0–4.
+- **Mốc cắt như mục B:** c ∈ {1, 3, 5} và ⌈f·T⌉ với f ∈ {0,1; 0,2}.
+- **Phạm vi:** tất cả, TB, SWE.
+- **Đầu ra:**
+  - phát hiện với CI;
+  - bốn tương phản của mục A, với CI;
+  - tỷ lệ τ rơi vào vùng bị loại, theo phạm vi.
+- **Tính chất:** mô tả, không kiểm định.
+- **Run:** `results/cascade-revx/<ts>_seed0`, lệnh `revx`.
+- **Tự kiểm** (lệch thì không ghi run):
+  1. phát hiện không cắt, theo ô, trùng hàng `cellcal`/`cell`/`detect` của run `cascade-rev` ở cả ba phạm vi (≤ 1e-12);
+  2. cùng hàm tính mốc cắt, chạy trên báo động hiệu chỉnh theo scaffold, trùng mọi hàng `late_cut` của run `cascade-rev` (mean, lo, hi; ≤ 1e-12).
+
+**Bước 4–6 viết lại** (thay §5 bước 4):
+- **Bằng chứng chính** vẫn là kết quả đăng ký trước (hiệu chỉnh theo scaffold).
+- **Tóm tắt, đóng góp, kết luận** nêu rõ: so sánh với M1k đổi chiều theo cách hiệu chỉnh; ở α = 0,05, hiệu chỉnh theo ô không kết luận được; thêm kết quả mục C.
+- **§7:**
+  - thêm đoạn về hiệu chỉnh theo họ task (bảng hai cách hiệu chỉnh: L, C0.5, M1, M1k ở α = 0,1, phạm vi tất cả và TB);
+  - thêm một câu về độ nhạy của báo động muộn.
+- **§8.1** viết lại: đồng hồ và họ task là cùng một lối tắt.
+- **§9:**
+  - thêm giới hạn: phân tích theo ô là hậu nghiệm;
+  - thêm giới hạn: ô nhỏ ở α = 0,05.
+- **Tài liệu bổ sung:** S3.16 (mục A), S3.17 (mục B và C).
+- **Giới hạn trang:** bài chính ≤ 15 trang; cắt bớt ở chính các mục bị viết lại.
+- **Review:** review 3 vòng, rồi một lượt review độc lập (subagent context sạch) cho phần định vị mới, vì tóm tắt và đóng góp đổi.
+- **Điểm dừng:** không giữ được 15 trang mà không bỏ nội dung user đã duyệt.

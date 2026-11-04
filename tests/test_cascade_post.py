@@ -6,7 +6,8 @@ import numpy as np
 
 from qcd.cascade import alarm, calls_tokens
 from qcd.cascade_post import (cluster_ci, detect_before_end, exact_oracle, flat_alarm, flat_calls, flat_prepost, interp_at, lcs, lm,
-                              pick_k0, rand_u, strat_diff, subsets, time_gate, wthreshold)
+                              pick_k0, rand_u, strat_diff, subsets, time_gate, wthreshold, cut_rows, EXTRA)
+from qcd import p3, p4_eval
 from qcd.detect import conformal_threshold, tie_u
 
 INF = float("inf")
@@ -191,3 +192,14 @@ def test_subsets_by_scaffold_and_family_split_test_runs_and_calibration_draws_by
             for (ag, b) in c.test:
                 want = [t for t in ids(a, a.cal[(s, ag)]) if X.runs[X.R.pos[t]]["bench"] == b]
                 assert ids(c, c.cal[(s, (ag, b))]) == want and len(want) == 3
+
+
+def test_cut_rows_counts_detections_inside_each_cut_and_tau_inside_excluded_window():
+    R = SimpleNamespace(tau=np.array([1, 2, 3, 1]), T=np.array([4, 4, 5, 3]), task=np.array(["a", "a", "b", "b"]), pop=np.array(["F+"] * 4))
+    c = p4_eval.cell(R, np.ones(4, bool))
+    O = {(m, al): [np.array([4, 2, 3, 0]) if m == "L" else np.zeros(4, np.int64)] * 5 for m in EXTRA for al in p3.ALPHAS}
+    got = {(r["metric"], r["cut"], r.get("method"), r.get("ref")): r["mean"] for r in cut_rows(R, O, c) if r.get("alpha", 0.1) == 0.1}
+    assert got[("detect_before_end", "last1", "L", None)] == 0.5 and got[("detect_before_end", "rel20", "L", None)] == 0.5
+    assert got[("detect_before_end", "last3", "L", None)] == 0.0
+    assert got[("delta_detect_before_end", "last1", "L", "M1")] == 0.5
+    assert got[("tau_in_cut_share", "last1", None, None)] == 0.0 and got[("tau_in_cut_share", "last3", None, None)] == 0.75

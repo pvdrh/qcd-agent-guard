@@ -6,6 +6,7 @@
   python -I -X utf8 qcd/cascade_post.py supp     # plans/2026-11-03-ktp-supplement.md S1–S6 → results/cascade-supp
   python -I -X utf8 qcd/cascade_post.py extra    # plans/2026-11-03-manuscript-b.md §9 → results/cascade-extra
   python -I -X utf8 qcd/cascade_post.py rev      # plans/2026-11-04-reviewer-analyses.md §4 → results/cascade-rev
+  python -I -X utf8 qcd/cascade_post.py revx     # plans/2026-11-04-reviewer-analyses.md §9 → results/cascade-revx
 Mọi biến thể, tham số, họ kiểm định chốt trong plan §4 trước khi chạy. Thống kê, fold, hiệu chỉnh như run chính
 results/cascade-eval/20261103-013308_seed0; trước khi ghi số mới phải tái tạo đúng mọi detector của run đó (plan DoD 1).
 """
@@ -970,6 +971,68 @@ def rev_cmd():
     print("→", res)
 
 
+REV_RUN = "results/cascade-rev/20261104-094545_seed0"
+
+
+def cut_rows(R, O, c, scope="all", **extra):
+    """Mốc cắt CUTS trên run F⁺ của cell c: phát hiện và Δ của PAIRS4 (CI bootstrap theo task), tỷ lệ τ trong vùng loại; O[(m, α)] = a theo seed."""
+    ix, rows = c["ix"], []
+    tau, T = R.tau[ix], R.T[ix]
+    for name, cut in CUTS:
+        last = cut if isinstance(cut, int) else np.ceil(cut * T).astype(np.int64)
+        D = {k: detect_before_end(np.stack([a[ix] for a in v]), tau, T, last).astype(float) for k, v in O.items()}
+        for (m, alpha), d in D.items():
+            rows.append(p4_eval.row("late_cut", m, scope, alpha, "detect_before_end",
+                                    *metrics.ratio(d, np.ones_like(d), c["idx"], c["n"], c["W"]), c=c, cut=name, **extra))
+        for alpha in p3.ALPHAS:
+            for m, ref in PAIRS4:
+                d = D[(m, alpha)] - D[(ref, alpha)]
+                rows.append(p4_eval.row("late_cut", m, scope, alpha, "delta_detect_before_end",
+                                        *metrics.ratio(d, np.ones_like(d), c["idx"], c["n"], c["W"]), c=c, ref=ref, cut=name, **extra))
+        rows.append({"section": "late_cut", "metric": "tau_in_cut_share", "cut": name, "mean": float(np.mean(tau > T - last)), "n_runs": len(ix),
+                     "scope": scope, **extra})
+    return rows
+
+
+def revx_cmd():
+    """plans/2026-11-04-reviewer-analyses.md §9 mục C: mốc cắt báo động muộn dưới hiệu chỉnh theo ô (scaffold × họ task) → results/cascade-revx."""
+    started = p3._now()
+    X = load()
+    fns = stat_fns(X)
+    R, rows, fp = X.R, [], X.R.pop == "F+"
+    SUB2 = subsets(X, key=lambda r: (r["agent"], r["bench"]))
+    A1 = {(m, alpha): [fast_alarm(X, flats(X, fns[m]), s, alpha)[0] for s in range(5)] for m in EXTRA for alpha in p3.ALPHAS}
+    A2 = {(m, alpha): [fast_alarm(X, flats(X, fns[m]), s, alpha, SUB2)[0] for s in range(5)] for m in EXTRA for alpha in p3.ALPHAS}
+    rev = p4_eval._table(REV_RUN)
+    rev["a"] = rev.alpha.map(lambda v: float(v) if v != "" else math.nan)
+
+    def same(got, ref, what):
+        if len(ref) != 1 or any(abs(float(ref[k].iloc[0]) - got[k]) > 1e-12 for k in ("mean", "lo", "hi") if got.get(k) is not None):
+            raise RuntimeError(f"{what} không trùng run cascade-rev: {got}")
+
+    for r_ in cut_rows(R, A1, p4_eval.cell(R, fp)):  # tự kiểm 2
+        e = rev[(rev.section == "late_cut") & (rev.cut == r_["cut"]) & (rev.metric == r_["metric"])]
+        if "alpha" in r_:
+            e = e[(e.method == r_["method"]) & (e.a == r_["alpha"]) & (e.ref == r_.get("ref", ""))]
+        same(r_, e, "mốc cắt theo scaffold")
+    for scope, sm in (("all", np.ones(len(X.runs), bool)), ("SWE", R.bench == "SWE"), ("TB", R.bench == "TB")):
+        c = p4_eval.cell(R, sm & fp)
+        for m in EXTRA:  # tự kiểm 1
+            for alpha in p3.ALPHAS:
+                got = p4_eval.f_rows("x", m, scope, alpha, [(a, None, None) for a in A2[(m, alpha)]], R, c, names=("detect",))[0]
+                same(got, rev[(rev.section == "cellcal") & (rev.calibration == "cell") & (rev.method == m) & (rev.scope == scope)
+                              & (rev.a == alpha) & (rev.metric == "detect")], "phát hiện theo ô")
+        rows += cut_rows(R, A2, c, scope=scope, calibration="cell")
+    params = {"plan": "plans/2026-11-04-reviewer-analyses.md §9 mục C", "rev_run": REV_RUN, "methods": EXTRA, "pairs": PAIRS4, "cuts": dict(CUTS),
+              "cells": "(scaffold, họ task), như mục A của run cascade-rev", "scopes": ["all", "SWE", "TB"],
+              "definition_cut": "F+ run có a ≥ τ và a ≤ T − c; c tuyệt đối hoặc ⌈f·T⌉; trung bình 5 seed; CI bootstrap theo task",
+              "selfcheck": "1 phát hiện theo ô không cắt trùng cascade-rev (cellcal/cell/detect); 2 cut_rows trên báo động theo scaffold trùng mọi hàng late_cut của cascade-rev",
+              "boot_reps_task": metrics.REPS, "scores_sha256": p3.sha256(C.out_path("deepseek-flash")), "p3_predictions_sha256": X.pred_sha,
+              "p4_ablate_predictions_sha256": X.ab_sha, "n_runs": len(X.runs)}
+    res = p3.write_run("cascade-revx", rows, params, started, p3.ROOT / "results", extra=["qcd/cascade_post.py", "qcd/cascade.py"])
+    print("→", res)
+
+
 # ---------- test–retest (plan §4H) ----------
 
 RETEST = "retest"
@@ -1120,9 +1183,9 @@ def qual_cmd():
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["check", "all", "order", "retest", "qual", "supp", "extra", "rev"])
+    ap.add_argument("cmd", choices=["check", "all", "order", "retest", "qual", "supp", "extra", "rev", "revx"])
     a = ap.parse_args(argv)
-    {"check": check, "all": run_all, "order": order_cmd, "retest": retest_cmd, "qual": qual_cmd, "supp": supp_cmd, "extra": extra_cmd, "rev": rev_cmd}[a.cmd]()
+    {"check": check, "all": run_all, "order": order_cmd, "retest": retest_cmd, "qual": qual_cmd, "supp": supp_cmd, "extra": extra_cmd, "rev": rev_cmd, "revx": revx_cmd}[a.cmd]()
 
 
 if __name__ == "__main__":
