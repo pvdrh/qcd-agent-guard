@@ -80,20 +80,12 @@ def calls(meth, a, pop):
 
 pins = [
     ("00-abstract", "2,226", 2226, 0),
-    ("00-abstract", "(0.327 against 0.276, a result", (m(E, "L", 0.1, "detect"), m(E, "M1", 0.1, "detect")), 3),
-    ("00-abstract", "(0.140 against 0.191)", (m(E, "L", 0.05, "detect"), m(E, "M1", 0.05, "detect")), 3),
     ("07-results", "−0.080 [−0.110, −0.051] at $\\alpha = 0.05$", float(one(P, section="test_post", method="L", ref="M1k", alpha=0.05)["mean"]), 3),
-    ("00-abstract", "to 0.370", m(E, "C0.5", 0.1, "detect"), 3),
-    ("00-abstract", "26% of the calls on successful runs", calls("C0.5", 0.1, "S") / calls("L", 0.1, "S"), "pct0"),
-    ("01-introduction", "and 44% on failed runs", calls("C0.5", 0.1, "F+") / calls("L", 0.1, "F+"), "pct0"),
-    ("00-abstract", "reproduced 84.5% of the step scores", float(one(R, section="retest", metric="R1_exact_agree")["mean"]), "pct1"),
     ("00-abstract", "100 on 12% of successful runs", float(one(E, section="profile", method="L", metric="max100_share_S")["mean"]), "pct0"),
-    ("00-abstract", "only 58% of those above zero", float(one(X, section="retest_nonzero", metric="R1_exact_agree_nonzero")["mean"]), "pct0"),
+    ("00-abstract", "only 58% of the step scores above zero", float(one(X, section="retest_nonzero", metric="R1_exact_agree_nonzero")["mean"]), "pct0"),
     ("01-introduction", "yet a quarter of them fell in the last three steps", [m(P, d, 0.1, "near_end_share", section="timing") for d in ("L", "L2", "C0.5")], "quarter"),
     ("00-abstract", "missed more than half", min(float(r["mean"]) for _, r in P[(P.section == "metric") & (P.scope == "all") & (P.metric == "missed")].iterrows()), "half"),
-    ("01-introduction", "detected 0.327 of the failed runs", m(E, "L", 0.1, "detect"), 3),
-    ("01-introduction", "M1k (0.329 and 0.220)", (m(E, "M1k", 0.1, "detect"), m(E, "M1k", 0.05, "detect")), 3),
-    ("01-introduction", "only 58% of those above zero", float(one(X, section="retest_nonzero", metric="R1_exact_agree_nonzero")["mean"]), "pct0"),
+    ("01-introduction", "only 58% of the step scores above zero", float(one(X, section="retest_nonzero", metric="R1_exact_agree_nonzero")["mean"]), "pct0"),
     ("07-results", "detected 0.240, against 0.243 for M1", (m(X, "L", 0.1, "detect_before_last3", section="late"), m(X, "M1", 0.1, "detect_before_last3", section="late")), 3),
     ("07-results", "0.287 for M1k (−0.047 [−0.081, −0.014])", m(X, "M1k", 0.1, "detect_before_last3", section="late"), 3),
     ("07-results", "7.5% of $F^{+}$ runs", float(one(X, section="late", metric="tau_in_last3_share")["mean"]), "pct1"),
@@ -103,13 +95,19 @@ pins = [
     ("08-discussion", "disagreed on 42% of the steps", 1 - float(one(X, section="retest_nonzero", metric="R1_exact_agree_nonzero")["mean"]), "pct0"),
     ("08-discussion", "about 0.0009 USD", None, None),
     # hiệu chỉnh theo scaffold × họ task, mốc cắt (plans/2026-11-04-reviewer-analyses.md)
-    ("00-abstract", "by 0.072 and 0.102", (vd("cell", "L", "M1k"), vd("cell", "C0.5", "M1k")), 3),
-    ("00-abstract", "the differences were 0.025 [−0.002, 0.051] and 0.054 [0.027, 0.081]", [ci(cut_det("cell", "L", ref="M1k")), ci(cut_det("cell", "C0.5", ref="M1k"))], "ci"),
-    ("00-abstract", "at $\\alpha = 0.05$ neither exceeded M1k", None, None),
-    ("01-introduction", "exceeded M1k by 0.072 [0.039, 0.103]", [ci(vrow("cell", "L", "M1k"))], "ci"),
-    ("01-introduction", "the difference was 0.025 [−0.002, 0.051]", [ci(cut_det("cell", "L", ref="M1k"))], "ci"),
-    ("01-introduction", "against 0.054 [0.027, 0.081]", [ci(cut_det("cell", "C0.5", ref="M1k"))], "ci"),
-    ("01-introduction", "shrank by 30–75%", None, None),
+    ("00-abstract", "at $\\alpha = 0.05$ neither exceeded M1k under either calibration", None, None),
+    ("00-abstract", "None of these excluded 0 when the calibration was also resampled.", None, None),
+    ("01-introduction", "None of these differences excluded 0 when the calibration was also resampled.", None, None),
+    ("10-conclusion", "None of these differences excluded 0 when the calibration was also resampled.", None, None),
+    ("00-abstract", "to −0.047 [−0.081, −0.014]", [ci(cut_det("scaffold", "L", ref="M1k"))], "ci"),
+    ("00-abstract", "to 0.072 [0.039, 0.103]", [ci(vrow("cell", "L", "M1k"))], "ci"),
+    ("00-abstract", "no detectable difference at $\\alpha = 0.1$ and a deficit at $\\alpha = 0.05$", None, None),
+    ("00-abstract", "kept a lead over M1k without late alarms only when calibrated per task family", None, None),
+    ("01-introduction", "excluding alarms in the last three steps of a run put the LLM-only monitor below M1k, while calibrating per scaffold and task family put it above", None, None),
+    ("01-introduction", "the gated monitor kept its lead without late alarms, and at $\\alpha = 0.05$ neither monitor exceeded M1k under either calibration", None, None),
+    ("01-introduction", "with a quarter of the calls on successful runs", calls("C0.5", 0.1, "S") / calls("L", 0.1, "S"), "quarter"),
+    ("01-introduction", "100 on 12% of the successful runs", float(one(E, section="profile", method="L", metric="max100_share_S")["mean"]), "pct0"),
+    ("01-introduction", "every monitor missed more than half", min(float(r["mean"]) for _, r in P[(P.section == "metric") & (P.scope == "all") & (P.metric == "missed")].iterrows()), "half"),
     ("07-results", "closer (0.080–0.083", None, None),
     ("07-results", "fell from 0.167 to 0.070, and that of M1 from 0.169 to 0.067", (vp("scaffold", "M1k", "TB"), vp("cell", "M1k", "TB"), vp("scaffold", "M1", "TB"),
                                                                                   vp("cell", "M1", "TB")), 3),
@@ -153,6 +151,11 @@ def ok(v, d, text):
 
 
 fr = lambda q, a: float(one(P, section="frontier", method=f"Grand{q}", alpha=a)["detect"])
+recal_null = all(float(r["lo"]) <= 0 <= float(r["hi"]) for r in [one(P[P.section == "recal"], method=m_, ref=ref, alpha=a_, metric="delta_detect")
+                                                                for m_, ref in (("L", "M1"), ("L", "M1k"), ("C0.5", "M1k")) for a_ in (0.1, 0.05)])  # Table S9
+tp = lambda meth, a: one(P, section="test_post", method=meth, ref="M1k", alpha=a)
+no_lead_05 = all(float(r["lo"]) <= 0 for r in [vrow(cal, m_, "M1k", a=0.05) for cal in ("scaffold", "cell") for m_ in ("L", "C0.5")]
+                 + [cut_det(cal, m_, 0.05, c, "M1k") for cal in ("scaffold", "cell") for m_ in ("L", "C0.5") for c in CUTS])  # 0,05: không bộ LLM nào hơn M1k
 derived = {
     "(random gate − L = 0.015)": round(fr(0.24, 0.1) - m(E, "L", 0.1, "detect"), 3) == 0.015,
     "accounted for 0.048 of the 0.072 gain": round(fr(0.24, 0.05) - m(E, "L", 0.05, "detect"), 3) == 0.048
@@ -163,8 +166,16 @@ derived = {
     "7 of the 30 cell–fold combinations": inf_ok("cell", 7, 30, 250),
     "7 of the 30 cell–fold combinations at $\\alpha = 0.05$": inf_ok("cell", 7, 30, 250),
     "3 of 20 combinations (SWE-agent) with 7 $F^{+}$ runs": inf_ok("scaffold", 3, 20, 7),
-    "at $\\alpha = 0.05$ neither exceeded M1k": all(float(r["lo"]) <= 0 for r in [vrow("cell", m_, "M1k", a=0.05) for m_ in ("L", "C0.5")]
-                                                    + [cut_det("cell", m_, 0.05, c, "M1k") for m_ in ("L", "C0.5") for c in CUTS]),
+    "at $\\alpha = 0.05$ neither exceeded M1k under either calibration": no_lead_05,
+    "None of these excluded 0 when the calibration was also resampled.": recal_null,
+    "None of these differences excluded 0 when the calibration was also resampled.": recal_null,
+    "no detectable difference at $\\alpha = 0.1$ and a deficit at $\\alpha = 0.05$": float(tp("L", 0.1)["lo"]) < 0 < float(tp("L", 0.1)["hi"]) and float(tp("L", 0.05)["hi"]) < 0,
+    "kept a lead over M1k without late alarms only when calibrated per task family": float(cut_det("cell", "C0.5", ref="M1k")["lo"]) > 0
+                                                                                    and float(cut_det("scaffold", "C0.5", ref="M1k")["lo"]) <= 0,
+    "excluding alarms in the last three steps of a run put the LLM-only monitor below M1k, while calibrating per scaffold and task family put it above":
+        float(cut_det("scaffold", "L", ref="M1k")["hi"]) < 0 and float(vrow("cell", "L", "M1k")["lo"]) > 0,
+    "the gated monitor kept its lead without late alarms, and at $\\alpha = 0.05$ neither monitor exceeded M1k under either calibration":
+        float(vrow("cell", "C0.5", "M1k")["lo"]) > 0 and float(cut_det("cell", "C0.5", ref="M1k")["lo"]) > 0 and no_lead_05,
     "shrank by 30–75%": shrink() == ("30", "75"),
     "Between 30% and 75% of the remaining lead": shrink() == ("30", "75"),
     "closer (0.080–0.083": (f3(min(vpa)), f3(max(vpa))) == ("0.080", "0.083"),
