@@ -181,7 +181,7 @@ The median length of successful mini-SWE-agent runs is 16 steps, and only 8.7% o
 | L2 | 0.375 [0.337, 0.411] | 0.271 [0.238, 0.304] | 0.207 [0.181, 0.233] | 0.152 [0.129, 0.176] | 0.277 [0.226, 0.329] |
 | $C_{0.5}$ | 0.370 [0.335, 0.403] | 0.279 [0.249, 0.310] | 0.212 [0.187, 0.236] | 0.158 [0.136, 0.182] | 0.244 [0.200, 0.289] |
 
-Differences in detection before the last three steps (95% task-cluster intervals; no test): L − M1 −0.004 [−0.036, 0.030] at $\alpha = 0.1$ and −0.068 [−0.096, −0.041] at $\alpha = 0.05$; $C_{0.5}$ − M1 0.036 [0.004, 0.069] and −0.014 [−0.043, 0.014]; L − M1k −0.047 [−0.081, −0.014] and −0.086 [−0.112, −0.060]; $C_{0.5}$ − M1k −0.008 [−0.041, 0.026] and −0.032 [−0.058, −0.006]. In 7.5% of the $F^{+}$ runs the onset lies within the last three steps, so these runs can only be detected there.
+Differences in detection before the last three steps (95% task-cluster intervals; no test): L − M1 −0.004 [−0.036, 0.030] at $\alpha = 0.1$ and −0.068 [−0.096, −0.041] at $\alpha = 0.05$; $C_{0.5}$ − M1 0.036 [0.004, 0.069] and −0.014 [−0.043, 0.014]; L − M1k −0.047 [−0.081, −0.014] and −0.086 [−0.112, −0.060]; $C_{0.5}$ − M1k −0.008 [−0.041, 0.026] and −0.032 [−0.058, −0.006]. In 7.5% of the $F^{+}$ runs the onset lies within the last three steps, so these runs can only be detected there. Table S19 varies the cutoff.
 
 ### S3.12 Task family and backbone
 
@@ -257,3 +257,91 @@ The second session returned model `deepseek-flash` with a single `system_fingerp
 ### S3.15 Qualitative sample
 
 A single coder read 30 runs of $C_{0.5}$ at $\alpha = 0.1$ and seed 0, drawn at random: 10 false alarms, 10 detections and 10 misses, with the two steps before the alarm (or before $\tau$ for misses). Eight of the 10 false alarms fell on runs with a mistake that the agent later repaired: four where the repaired step is labelled `incorrect`, and four by the coder's judgement (two of these have `incorrect` labels at other steps). Seven of the 10 detections followed a mistake that was visible in the middle of the run, and two came at the last or second-to-last step. Six of the 10 misses had a score of 0 at every step, mostly because the error was not visible in the text; two had a score of 100 at an open step but did not alarm because of the ceiling threshold and tie-breaking. [Draft note: the authors must check the codes of the 30 runs (`docs/2026-11-03-post-review/qualitative.md`) before submission.]
+
+### S3.16 Calibration per scaffold and task family
+
+**Table S16.** Detection on $F^{+}$ runs at $\alpha = 0.1$ under per-scaffold calibration (main run, recomputed in run `cascade-rev/20261104-094545_seed0`) and calibration per scaffold and task family (runs `cascade-rev/20261104-094545_seed0` and `cascade-revx/20261104-095756_seed0`; post hoc, descriptive), counting all correct alarms (task-weighted PFA in parentheses) or only those before the last three steps. Contrasts with 95% task-cluster intervals.
+
+| Detector | Per scaffold: all correct alarms (PFA) | before the last three steps | Per scaffold and family: all correct alarms (PFA) | before the last three steps |
+|---|---|---|---|---|
+| M1 | 0.276 (0.072) | 0.243 | 0.189 (0.060) | 0.175 |
+| M1k | 0.329 (0.070) | 0.287 | 0.202 (0.080) | 0.179 |
+| L | 0.327 (0.095) | 0.240 | 0.273 (0.082) | 0.204 |
+| $C_{0.5}$ | 0.370 (0.096) | 0.279 | 0.304 (0.083) | 0.233 |
+| L − M1k | −0.002 [−0.040, 0.036] | −0.047 [−0.081, −0.014] | 0.072 [0.039, 0.103] | 0.025 [−0.002, 0.051] |
+| $C_{0.5}$ − M1k | 0.040 [0.001, 0.078] | −0.008 [−0.041, 0.026] | 0.102 [0.069, 0.134] | 0.054 [0.027, 0.081] |
+
+**Table S17.** Detection on $F^{+}$ runs / task-weighted PFA on $S$ runs under per-scaffold calibration (main run) and calibration per scaffold and task family (run `cascade-rev/20261104-094545_seed0`; descriptive).
+
+| Detector | $\alpha$ | All: per scaffold | All: per scaffold and family | TB: per scaffold | TB: per scaffold and family | SWE: per scaffold | SWE: per scaffold and family |
+|---|---|---|---|---|---|---|---|
+| M1 | 0.1 | 0.276 / 0.072 | 0.189 / 0.060 | 0.299 / 0.169 | 0.202 / 0.067 | 0.033 / 0.023 | 0.053 / 0.056 |
+| M1k | 0.1 | 0.329 / 0.070 | 0.202 / 0.080 | 0.356 / 0.167 | 0.213 / 0.070 | 0.056 / 0.021 | 0.091 / 0.086 |
+| B0 | 0.1 | 0.245 / 0.085 | 0.203 / 0.092 | 0.263 / 0.125 | 0.214 / 0.110 | 0.064 / 0.065 | 0.089 / 0.083 |
+| L | 0.1 | 0.327 / 0.095 | 0.273 / 0.082 | 0.350 / 0.097 | 0.293 / 0.087 | 0.096 / 0.095 | 0.071 / 0.080 |
+| L2 | 0.1 | 0.375 / 0.095 | 0.361 / 0.078 | 0.403 / 0.081 | 0.393 / 0.085 | 0.082 / 0.101 | 0.031 / 0.075 |
+| $C_{0.5}$ | 0.1 | 0.370 / 0.096 | 0.304 / 0.083 | 0.396 / 0.156 | 0.324 / 0.098 | 0.100 / 0.066 | 0.091 / 0.076 |
+| M1 | 0.05 | 0.191 / 0.035 | 0.123 / 0.033 | 0.208 / 0.071 | 0.129 / 0.039 | 0.020 / 0.017 | 0.060 / 0.030 |
+| M1k | 0.05 | 0.220 / 0.027 | 0.123 / 0.038 | 0.240 / 0.074 | 0.132 / 0.035 | 0.018 / 0.003 | 0.031 / 0.040 |
+| B0 | 0.05 | 0.171 / 0.047 | 0.112 / 0.038 | 0.183 / 0.076 | 0.119 / 0.040 | 0.047 / 0.032 | 0.044 / 0.036 |
+| L | 0.05 | 0.140 / 0.037 | 0.104 / 0.034 | 0.150 / 0.041 | 0.111 / 0.035 | 0.036 / 0.035 | 0.031 / 0.034 |
+| L2 | 0.05 | 0.207 / 0.039 | 0.177 / 0.032 | 0.226 / 0.027 | 0.193 / 0.033 | 0.016 / 0.046 | 0.016 / 0.032 |
+| $C_{0.5}$ | 0.05 | 0.212 / 0.038 | 0.130 / 0.034 | 0.226 / 0.061 | 0.137 / 0.036 | 0.060 / 0.026 | 0.056 / 0.033 |
+
+**Table S18.** Differences in detection (95% task-cluster intervals; no test) under the two calibrations.
+
+| Contrast | $\alpha$ | Scope | Per scaffold | Per scaffold and family |
+|---|---|---|---|---|
+| L − M1 | 0.1 | all | 0.052 [0.013, 0.092] | 0.084 [0.048, 0.119] |
+| L − M1 | 0.1 | TB | 0.051 [0.006, 0.095] | 0.091 [0.052, 0.129] |
+| L − M1 | 0.1 | SWE | 0.062 [0.012, 0.115] | 0.018 [−0.033, 0.070] |
+| $C_{0.5}$ − M1 | 0.1 | all | 0.094 [0.055, 0.133] | 0.115 [0.080, 0.149] |
+| $C_{0.5}$ − M1 | 0.1 | TB | 0.097 [0.054, 0.138] | 0.122 [0.083, 0.160] |
+| $C_{0.5}$ − M1 | 0.1 | SWE | 0.067 [0.021, 0.120] | 0.038 [−0.009, 0.090] |
+| L − M1k | 0.1 | all | −0.002 [−0.040, 0.036] | 0.072 [0.039, 0.103] |
+| L − M1k | 0.1 | TB | −0.006 [−0.048, 0.036] | 0.080 [0.045, 0.114] |
+| L − M1k | 0.1 | SWE | 0.040 [−0.018, 0.099] | −0.020 [−0.075, 0.035] |
+| $C_{0.5}$ − M1k | 0.1 | all | 0.040 [0.001, 0.078] | 0.102 [0.069, 0.134] |
+| $C_{0.5}$ − M1k | 0.1 | TB | 0.040 [−0.002, 0.082] | 0.112 [0.076, 0.147] |
+| $C_{0.5}$ − M1k | 0.1 | SWE | 0.044 [−0.002, 0.098] | 0.000 [−0.067, 0.062] |
+| L − M1 | 0.05 | all | −0.051 [−0.082, −0.021] | −0.019 [−0.044, 0.006] |
+| L − M1 | 0.05 | TB | −0.058 [−0.093, −0.024] | −0.018 [−0.046, 0.009] |
+| L − M1 | 0.05 | SWE | 0.016 [−0.016, 0.043] | −0.029 [−0.074, 0.010] |
+| $C_{0.5}$ − M1 | 0.05 | all | 0.021 [−0.013, 0.053] | 0.007 [−0.022, 0.036] |
+| $C_{0.5}$ − M1 | 0.05 | TB | 0.019 [−0.017, 0.054] | 0.008 [−0.023, 0.040] |
+| $C_{0.5}$ − M1 | 0.05 | SWE | 0.040 [0.005, 0.082] | −0.004 [−0.058, 0.047] |
+| L − M1k | 0.05 | all | −0.080 [−0.110, −0.051] | −0.019 [−0.044, 0.006] |
+| L − M1k | 0.05 | TB | −0.090 [−0.123, −0.058] | −0.021 [−0.050, 0.006] |
+| L − M1k | 0.05 | SWE | 0.018 [−0.002, 0.040] | 0.000 [−0.027, 0.024] |
+| $C_{0.5}$ − M1k | 0.05 | all | −0.008 [−0.040, 0.022] | 0.007 [−0.021, 0.035] |
+| $C_{0.5}$ − M1k | 0.05 | TB | −0.013 [−0.048, 0.021] | 0.005 [−0.027, 0.036] |
+| $C_{0.5}$ − M1k | 0.05 | SWE | 0.042 [0.009, 0.082] | 0.024 [−0.018, 0.067] |
+
+Under calibration per scaffold and task family, 7 of the 30 cell–fold combinations at $\alpha = 0.05$ had an infinite threshold (SWE-agent in three folds and mini-SWE-agent TB in four), and these cells contain 250 of the 1,012 $F^{+}$ runs, which no detector can detect; under per-scaffold calibration, 3 of 20 combinations (SWE-agent) with 7 $F^{+}$ runs. At $\alpha = 0.1$ no threshold was infinite.
+
+### S3.17 Late-alarm cutoffs
+
+**Table S19.** Differences in detection counting only correct alarms before the excluded window at the end of the run (95% task-cluster intervals; no test), and the share of $F^{+}$ runs whose onset lies in that window. Per scaffold: run `cascade-rev/20261104-094545_seed0`; per scaffold and family: run `cascade-revx/20261104-095756_seed0`, all scaffolds.
+
+| Calibration | Excluded window | $\alpha$ | Onsets in window | L − M1 | $C_{0.5}$ − M1 | L − M1k | $C_{0.5}$ − M1k |
+|---|---|---|---|---|---|---|---|
+| Per scaffold | last step | 0.1 | 0.018 | 0.022 [−0.016, 0.060] | 0.059 [0.023, 0.095] | −0.030 [−0.067, 0.007] | 0.008 [−0.029, 0.044] |
+| Per scaffold | last step | 0.05 | 0.018 | −0.060 [−0.090, −0.030] | 0.003 [−0.029, 0.034] | −0.087 [−0.116, −0.059] | −0.024 [−0.054, 0.005] |
+| Per scaffold | last 3 steps | 0.1 | 0.075 | −0.004 [−0.036, 0.030] | 0.036 [0.004, 0.069] | −0.047 [−0.081, −0.014] | −0.008 [−0.041, 0.026] |
+| Per scaffold | last 3 steps | 0.05 | 0.075 | −0.068 [−0.096, −0.041] | −0.014 [−0.043, 0.014] | −0.086 [−0.112, −0.060] | −0.032 [−0.058, −0.006] |
+| Per scaffold | last 5 steps | 0.1 | 0.139 | −0.013 [−0.042, 0.019] | 0.020 [−0.009, 0.050] | −0.043 [−0.074, −0.012] | −0.011 [−0.042, 0.019] |
+| Per scaffold | last 5 steps | 0.05 | 0.139 | −0.066 [−0.092, −0.040] | −0.018 [−0.044, 0.009] | −0.079 [−0.104, −0.054] | −0.030 [−0.056, −0.006] |
+| Per scaffold | last 10% | 0.1 | 0.087 | 0.002 [−0.031, 0.037] | 0.042 [0.011, 0.074] | −0.036 [−0.071, −0.002] | 0.004 [−0.030, 0.038] |
+| Per scaffold | last 10% | 0.05 | 0.087 | −0.057 [−0.083, −0.031] | −0.006 [−0.032, 0.021] | −0.075 [−0.100, −0.051] | −0.024 [−0.050, 0.001] |
+| Per scaffold | last 20% | 0.1 | 0.150 | −0.002 [−0.032, 0.029] | 0.033 [0.005, 0.062] | −0.031 [−0.062, 0.000] | 0.005 [−0.026, 0.035] |
+| Per scaffold | last 20% | 0.05 | 0.150 | −0.046 [−0.069, −0.023] | −0.008 [−0.031, 0.014] | −0.051 [−0.072, −0.031] | −0.013 [−0.034, 0.007] |
+| Per scaffold and family | last step | 0.1 | 0.018 | 0.061 [0.026, 0.095] | 0.086 [0.053, 0.119] | 0.050 [0.019, 0.081] | 0.076 [0.045, 0.106] |
+| Per scaffold and family | last step | 0.05 | 0.018 | −0.022 [−0.047, 0.002] | −0.003 [−0.030, 0.024] | −0.025 [−0.049, −0.001] | −0.006 [−0.033, 0.021] |
+| Per scaffold and family | last 3 steps | 0.1 | 0.075 | 0.029 [−0.001, 0.059] | 0.058 [0.029, 0.088] | 0.025 [−0.002, 0.051] | 0.054 [0.027, 0.081] |
+| Per scaffold and family | last 3 steps | 0.05 | 0.075 | −0.029 [−0.052, −0.006] | −0.011 [−0.037, 0.014] | −0.032 [−0.056, −0.010] | −0.015 [−0.040, 0.010] |
+| Per scaffold and family | last 5 steps | 0.1 | 0.139 | 0.018 [−0.009, 0.045] | 0.040 [0.014, 0.067] | 0.018 [−0.008, 0.043] | 0.040 [0.015, 0.066] |
+| Per scaffold and family | last 5 steps | 0.05 | 0.139 | −0.028 [−0.051, −0.006] | −0.015 [−0.039, 0.008] | −0.032 [−0.055, −0.009] | −0.019 [−0.043, 0.005] |
+| Per scaffold and family | last 10% | 0.1 | 0.087 | 0.039 [0.008, 0.068] | 0.065 [0.035, 0.095] | 0.036 [0.009, 0.063] | 0.062 [0.035, 0.089] |
+| Per scaffold and family | last 10% | 0.05 | 0.087 | −0.022 [−0.045, −0.001] | −0.006 [−0.030, 0.019] | −0.024 [−0.046, −0.002] | −0.007 [−0.032, 0.018] |
+| Per scaffold and family | last 20% | 0.1 | 0.150 | 0.029 [0.003, 0.055] | 0.047 [0.022, 0.071] | 0.034 [0.010, 0.059] | 0.052 [0.028, 0.076] |
+| Per scaffold and family | last 20% | 0.05 | 0.150 | −0.013 [−0.032, 0.006] | −0.003 [−0.023, 0.018] | −0.011 [−0.031, 0.008] | −0.001 [−0.022, 0.020] |

@@ -236,8 +236,83 @@ def s_backbone():
         print(f"| {mdl.split('/')[1]} | {n[0]} / {n[1]} | " + " | ".join(cells) + " |")
 
 
+# ---------- hiệu chỉnh theo scaffold × họ task, mốc cắt báo động muộn (plans/2026-11-04-reviewer-analyses.md) ----------
+
+REV = "results/cascade-rev/20261104-094545_seed0"
+REVX = "results/cascade-revx/20261104-095756_seed0"
+V, VX = pd.read_csv(f"{REV}/table.csv"), pd.read_csv(f"{REVX}/table.csv")
+PAIRS4 = (("L", "M1"), ("C0.5", "M1"), ("L", "M1k"), ("C0.5", "M1k"))
+CUTN = {"last1": "last step", "last3": "last 3 steps", "last5": "last 5 steps", "rel10": "last 10%", "rel20": "last 20%"}
+CALN = {"scaffold": "Per scaffold", "cell": "Per scaffold and family"}
+
+
+def cal_det(cal, m, a=0.1, scope="all"):
+    return one(V, section="cellcal", calibration=cal, method=m, scope=scope, alpha=a, metric="detect")
+
+
+def cut_det(cal, m, a=0.1, cut="last3", ref=None):
+    t = V[V.section == "late_cut"] if cal == "scaffold" else VX[VX.scope == "all"]
+    k = "detect_before_end" if ref is None else "delta_detect_before_end"
+    return one(t, method=m, alpha=a, cut=cut, metric=k) if ref is None else one(t, method=m, ref=ref, alpha=a, cut=cut, metric=k)
+
+
+def cellcal_table():
+    print("| Detector | Per scaffold: all correct alarms (PFA) | before the last three steps | Per scaffold and family: all correct alarms (PFA) | before the last three steps |")
+    print("|---|---|---|---|---|")
+    for m in ("M1", "M1k", "L", "C0.5"):
+        cells = []
+        for cal in ("scaffold", "cell"):
+            pfa = one(V, section="cellcal", calibration=cal, method=m, scope="all", alpha=0.1, metric="pfa_task")
+            cells += [f"{f(cal_det(cal, m)['mean'])} ({f(pfa['mean'])})", f(cut_det(cal, m)["mean"])]
+        print(f"| {nm(m)} | " + " | ".join(cells) + " |")
+    for m, ref in (("L", "M1k"), ("C0.5", "M1k")):
+        cells = []
+        for cal in ("scaffold", "cell"):
+            cells += [ci(one(V, section="cellcal", calibration=cal, method=m, ref=ref, scope="all", alpha=0.1, metric="delta_detect")), ci(cut_det(cal, m, ref=ref))]
+        print(f"| {nm(m)} − {ref} | " + " | ".join(cells) + " |")
+
+
+def s_cellcal():
+    print("| Detector | $\\alpha$ | All: per scaffold | All: per scaffold and family | TB: per scaffold | TB: per scaffold and family | SWE: per scaffold | SWE: per scaffold and family |")
+    print("|---|---|---|---|---|---|---|---|")
+    for a in AL:
+        for m in ("M1", "M1k", "B0", "L", "L2", "C0.5"):
+            cells = []
+            for scope in ("all", "TB", "SWE"):
+                for cal in ("scaffold", "cell"):
+                    pfa = one(V, section="cellcal", calibration=cal, method=m, scope=scope, alpha=a, metric="pfa_task")
+                    cells.append(f"{f(cal_det(cal, m, a, scope)['mean'])} / {f(pfa['mean'])}")
+            print(f"| {nm(m)} | {a} | " + " | ".join(cells) + " |")
+
+
+def s_cellcal_delta():
+    print("| Contrast | $\\alpha$ | Scope | Per scaffold | Per scaffold and family |")
+    print("|---|---|---|---|---|")
+    for a in AL:
+        for m, ref in PAIRS4:
+            for scope in ("all", "TB", "SWE"):
+                g = lambda cal: ci(one(V, section="cellcal", calibration=cal, method=m, ref=ref, scope=scope, alpha=a, metric="delta_detect"))
+                print(f"| {nm(m)} − {ref} | {a} | {scope} | {g('scaffold')} | {g('cell')} |")
+    for cal in ("scaffold", "cell"):
+        for a in AL:
+            r = one(V, section="cellcal", calibration=cal, alpha=a, metric="inf_threshold_cells")
+            print(f"infinite: {cal} {a}: {int(r['mean'])}/{int(r['n_cells'])} cell–folds, {int(r['fplus_runs_in_inf_cells'])} F+ runs")
+
+
+def s_cuts():
+    print("| Calibration | Excluded window | $\\alpha$ | Onsets in window | " + " | ".join(f"{nm(m)} − {ref}" for m, ref in PAIRS4) + " |")
+    print("|---|---|---|---|---|---|---|---|")
+    for cal in ("scaffold", "cell"):
+        t = V[V.section == "late_cut"] if cal == "scaffold" else VX[VX.scope == "all"]
+        for cut in CUTN:
+            share = f(one(t, cut=cut, metric="tau_in_cut_share")["mean"])
+            for a in AL:
+                print(f"| {CALN[cal]} | {CUTN[cut]} | {a} | {share} | " + " | ".join(ci(cut_det(cal, m, a, cut, ref)) for m, ref in PAIRS4) + " |")
+
+
 TABLES = {"main": main_table, "tests": tests_table, "controls": controls_table, "retest": retest_table, "family": family_table, "pfa_cells": s_pfa_cells,
-          "oracle": s_oracle, "recal": s_recal, "scaffold_gates": s_scaffold_gates, "late": s_late, "labels": s_labels, "backbone": s_backbone}
+          "oracle": s_oracle, "recal": s_recal, "scaffold_gates": s_scaffold_gates, "late": s_late, "labels": s_labels, "backbone": s_backbone,
+          "cellcal": cellcal_table, "s_cellcal": s_cellcal, "s_cellcal_delta": s_cellcal_delta, "s_cuts": s_cuts}
 
 if __name__ == "__main__":
     for w in sys.argv[1:] or ["main", "tests", "controls", "retest", "family"]:

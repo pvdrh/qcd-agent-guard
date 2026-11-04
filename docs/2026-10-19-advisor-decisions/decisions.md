@@ -879,6 +879,35 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - **Còn chờ user:** tra trích dẫn (`docs/2026-11-03-manuscript-b/citations-to-verify.md`); Q5 và ẩn danh hai chiều.
   - **Kiểm sau khi sửa văn bản:** PDF dựng lại, bài chính 15 trang, bổ sung 16 trang; `pin_numbers.py` 135/135.
 
+## #42 — Hai phân tích reviewer đề nghị: chạm điểm dừng, user chọn đo thêm rồi sửa định vị (2026-11-04)
+
+- **Căn cứ:**
+  - plan `plans/2026-11-04-reviewer-analyses.md` (user duyệt 2026-11-04; §9 bổ sung sau checkpoint);
+  - báo cáo `docs/2026-11-04-reviewer-analyses/report.md`.
+- **Kết quả:**
+  - Run `results/cascade-rev/20261104-094545_seed0` và `results/cascade-revx/20261104-095756_seed0`, cả hai `code_dirty: false`, tự kiểm qua.
+  - **Chạm điểm dừng.** Khi hiệu chỉnh theo scaffold × họ task, ở α = 0,1: L − M1k = +0,072 [0,039; 0,103], C0.5 − M1k = +0,102 [0,069; 0,134]. Run chính (theo scaffold) cho −0,002 và +0,040.
+  - **Nguyên nhân.** Hiệu chỉnh theo scaffold để detector rẻ dồn báo động nhầm vào TB: PFA của M1k trên TB là 0,167, của M1 là 0,169.
+  - **Bỏ báo động cuối run** (hiệu chỉnh theo họ, mục C): phần hơn của L co lại 30–75% tùy mốc cắt (3 bước: 0,025 [−0,002; 0,051]); C0.5 vẫn hơn M1k ở mọi mốc (3 bước: 0,054 [0,027; 0,081]).
+  - **Ở α = 0,05** không detector nào hơn M1k. Bỏ báo động muộn thì L thấp hơn M1k ở 4/5 mốc cắt.
+  - **Mốc cắt khi hiệu chỉnh theo scaffold:** kết luận báo động muộn không đổi.
+- **User quyết** (sau checkpoint): "Đo thêm rồi sửa". Đo mục C trước, rồi sửa định vị. Bằng chứng chính vẫn là kết quả đăng ký trước; kết quả theo họ gắn nhãn hậu nghiệm, mô tả.
+- **Hệ quả trên bản thảo:**
+  - Tóm tắt, mở đầu, đóng góp 2, §6.3, §7.1, §8.1 (đổi tên "The clock and the task family are confounded"), §8.5, §9, §10.
+  - Tài liệu bổ sung S2.4, S2.5, S3.16 (bảng S16–S18), S3.17 (bảng S19).
+  - Bài chính 15 trang, tóm tắt 249 từ, bổ sung 19 trang. Để giữ 15 trang:
+    - bảng tóm tắt hai cách hiệu chỉnh chuyển sang Table S16;
+    - câu oracle khớp PFA ở §7.1 rút còn một câu kèm con trỏ tới S3.7.
+  - Sửa sót của #41: đóng góp 4, §9, §10 còn nói phát hành code và điểm; đã bỏ.
+  - Review độc lập: 6 Major (cách kết luận theo mốc cắt, kết quả bất lợi ở α = 0,05, thứ tự phân tích…); đã sửa. `pin_numbers.py` 222/222.
+- **Còn chờ user:**
+  - tra trích dẫn;
+  - Q5 (tạp chí, ẩn danh hai chiều);
+  - kiểm mã hóa 30 run;
+  - trang trích của hướng dẫn CodeTracer;
+  - ghi chú `[CITE: own earlier report — TBD]`;
+  - push.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)

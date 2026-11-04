@@ -10,24 +10,28 @@ import pandas as pd
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 RUN = ROOT / "results/cascade-rev/20261104-094545_seed0/table.csv"
+RUNX = ROOT / "results/cascade-revx/20261104-095756_seed0/table.csv"
 REPORT = pathlib.Path(__file__).with_name("report.md")
 M = ("M1", "M1k", "B0", "L", "L2", "C0.5")
 PAIRS = (("L", "M1"), ("C0.5", "M1"), ("L", "M1k"), ("C0.5", "M1k"))
 
 t = pd.read_csv(RUN, keep_default_na=False)
 t["a"] = t.alpha.map(lambda v: float(v) if v != "" else float("nan"))
+tx = pd.read_csv(RUNX, keep_default_na=False)
+tx["a"] = tx.alpha.map(lambda v: float(v) if v != "" else float("nan"))
 
 
 def f(v):
-    return f"{float(v):.3f}".replace("-", "−")
+    s = f"{float(v):.3f}"
+    return s.lstrip("-") if float(s) == 0 else s.replace("-", "−")
 
 
 def ci(r):
     return f"{f(r['mean'])} [{f(r.lo)}, {f(r.hi)}]"
 
 
-def one(**kw):
-    x = t
+def one(_t=None, **kw):
+    x = t if _t is None else _t
     for k, v in kw.items():
         x = x[x.a == v] if k == "alpha" else x[x[k] == v]
     assert len(x) == 1, kw
@@ -71,6 +75,14 @@ def tables():
         for alpha in (0.1, 0.05):
             vals = [ci(one(section="late_cut", cut=cut, method=m, ref=ref, alpha=alpha, metric="delta_detect_before_end")) for m, ref in PAIRS]
             out.append(f"| {cut} | {alpha} | " + " | ".join(vals) + " |")
+    out.append("\n**Mục C — Δ phát hiện khi không tính báo động trong c bước cuối, hiệu chỉnh theo ô** (run cascade-revx; phạm vi tất cả / TB)\n")
+    out.append("| Ngưỡng | α | Phạm vi | τ trong vùng loại | " + " | ".join(f"{m} − {ref}" for m, ref in PAIRS) + " |\n|---|---|---|---|" + "---|" * len(PAIRS))
+    for cut in ("last1", "last3", "last5", "rel10", "rel20"):
+        for alpha in (0.1, 0.05):
+            for scope in ("all", "TB"):
+                share = f(one(tx, scope=scope, cut=cut, metric="tau_in_cut_share")["mean"])
+                vals = [ci(one(tx, scope=scope, cut=cut, method=m, ref=ref, alpha=alpha, metric="delta_detect_before_end")) for m, ref in PAIRS]
+                out.append(f"| {cut} | {alpha} | {scope} | {share} | " + " | ".join(vals) + " |")
     return "\n".join(out)
 
 
@@ -93,6 +105,10 @@ def pins():
         ci(one(section="late_cut", cut="last1", method="L", ref="M1", alpha=0.1, metric="delta_detect_before_end")),
         ci(one(section="late_cut", cut="rel20", method="L", ref="M1k", alpha=0.1, metric="delta_detect_before_end")),
         ci(one(section="late_cut", cut="last5", method="L", ref="M1k", alpha=0.1, metric="delta_detect_before_end")),
+        ci(one(tx, scope="all", cut="last3", method="L", ref="M1k", alpha=0.1, metric="delta_detect_before_end")),
+        ci(one(tx, scope="all", cut="last3", method="C0.5", ref="M1k", alpha=0.1, metric="delta_detect_before_end")),
+        ci(one(tx, scope="TB", cut="last3", method="L", ref="M1k", alpha=0.1, metric="delta_detect_before_end")),
+        ci(one(tx, scope="all", cut="rel20", method="L", ref="M1k", alpha=0.1, metric="delta_detect_before_end")),
     ]
 
 

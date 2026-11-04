@@ -127,3 +127,74 @@ Plan `plans/2026-11-03-manuscript-b.md`.
 - **Câu hỏi khó nhất:** "So sánh với M1k có công bằng không, khi M1k dồn báo động giả vào TB?" Bài nêu rõ ở §7.1 và §8.1. Phép kiểm trực tiếp (hiệu chỉnh theo họ task) chưa làm.
 - **"Nghe xuôi tai":** câu "LLM biết độ dài nhờ đọc prefix" là lập luận thiết kế, không phải phát hiện. Bài ghi rõ là chưa kiểm.
 - **Mâu thuẫn với chương khác:** bản đầy đủ `manuscript/en/` vẫn theo định vị cũ và chỉ là hồ sơ (#37). Báo cáo Bậc 2 có đính chính.
+
+## 7. Sau hai phân tích reviewer đề nghị (2026-11-04, plan `plans/2026-11-04-reviewer-analyses.md`)
+
+### 7.1 Thay đổi
+
+- **Run:** `cascade-rev/20261104-094545_seed0` (mục A, B) và `cascade-revx/20261104-095756_seed0` (mục C). Báo cáo: `docs/2026-11-04-reviewer-analyses/report.md`.
+- **Tóm tắt, mở đầu, đóng góp 2, kết luận:** thêm kết quả hiệu chỉnh theo scaffold × họ task (hậu nghiệm, mô tả). Ở α = 0,1, L và C0.5 hơn M1k. Bỏ báo động cuối run thì phần hơn của L co lại 30–75% tùy mốc cắt; C0.5 vẫn hơn ở mọi mốc. Ở α = 0,05 không detector nào hơn M1k.
+- **§7.1:**
+  - đoạn mới về hiệu chỉnh theo họ;
+  - câu về độ nhạy của mốc cắt, gồm kết quả bất lợi cho L ở α = 0,05;
+  - con trỏ từ câu "advantage over M1k was not demonstrated";
+  - câu oracle khớp PFA rút gọn còn một câu kèm con trỏ tới S3.7, để giữ 15 trang.
+- **§8.1** đổi tên thành "The clock and the task family are confounded". **§8.5, §9, §10** sửa cho khớp.
+- **Tài liệu bổ sung:** S2.4 (run, commit, kho riêng tư), S2.5 (định nghĩa), S3.16 (bảng S16–S18), S3.17 (bảng S19).
+- **Sửa lỗi của #41:** ba chỗ còn nói phát hành code và điểm (đóng góp 4, §9, §10) đã bỏ. Lần sửa #41 chỉ tìm `{{ARTIFACT_URL}}` nên bỏ sót ba chỗ này.
+- **Giới hạn trang:** bảng tóm tắt hai cách hiệu chỉnh chuyển từ §7 sang Table S16 vì bài chính lên 16 trang; §7.1 giữ các số chính trong văn bản.
+
+### 7.2 Vòng 1 — đúng/sai
+
+- **Script ghim số `pin_numbers.py`: 222/222.**
+  - Phần (A) gồm bốn bảng mới.
+  - Phần (B) thêm 26 mục, có kiểm suy diễn: khoảng giá trị theo mốc cắt, số mốc có CI loại 0, ô ngưỡng vô hạn, ngưỡng n ≥ 19, khoảng M1k − M1.
+  - **Lần chạy đầu bắt được hai số sai do trừ số đã làm tròn:**
+    - khoảng M1k − M1 khi hiệu chỉnh theo scaffold là 0,054, không phải 0,053;
+    - phần co lại là 30–75%, không phải 31–75%.
+    - Đã sửa trong bài.
+- **Báo cáo checkpoint:** `make_tables.py check` 22/22.
+- **Run:** cả hai có `code_dirty: false`; tự kiểm trong lệnh đều qua.
+- **Trích dẫn:** không có trích dẫn mới.
+
+### 7.3 Vòng 2 — thiết kế
+
+- **Bằng chứng chính vẫn là hiệu chỉnh theo scaffold, đã đăng ký trước.** Kết quả theo họ được gắn nhãn "post hoc, descriptive" ở mọi chỗ.
+- **Không rò rỉ:** cùng run hiệu chỉnh, cùng fold.
+- **PFA thực tế khớp nhau hơn** khi hiệu chỉnh theo họ (0,080–0,083), nên so sánh công bằng hơn. Bài có nêu điều này.
+- **Nhất quán với quyết định:** #39 (M1k là comparator rẻ chính), #40 (ba mức bằng chứng), #41 (không phát hành code).
+
+### 7.4 Vòng 3 — phản biện
+
+- **Câu khó nhất:** "phân tích hậu nghiệm đảo chiều kết luận; vì sao tin?"
+  - Bài in cả hai cách hiệu chỉnh, gắn nhãn mô tả.
+  - Bài nêu: thứ tự phân tích (mục C sau khi thấy mục A); CI giữ ngưỡng cố định nên bỏ qua dao động hiệu chỉnh lớn hơn ở ô nhỏ; không kiểm soát đa so sánh.
+- **Giả định chưa kiểm:**
+  - trao đổi được trong ô;
+  - thang điểm rời rạc có trần có thể chịu n nhỏ khác thang liên tục. Đã thêm ở §9.
+- **Rủi ro diễn giải:** thước đo mốc cắt cần biết độ dài run, nên chỉ mô tả vị trí báo động. Đã thêm ở §9.
+
+### 7.5 Review độc lập (subagent context sạch, opus)
+
+- **Số:** mọi số trong văn bản sửa đều khớp run. Không câu nào nói phát hành code.
+- **6 Major, đều về cách kết luận:**
+  1. Câu "các mốc cắt khác cho cùng bức tranh" sai khi hiệu chỉnh theo họ: CI của L − M1k loại 0 ở 3/5 mốc.
+  2. Thiếu kết quả bất lợi cho L ở α = 0,05 sau khi bỏ báo động muộn.
+  3. Thiếu cảnh báo α = 0,05 ở tóm tắt và kết luận.
+  4. CI giữ ngưỡng cố định.
+  5. Tiêu đề §8.1 và câu "M1k dồn báo động nhầm" nói quá, vì M1 cũng dồn báo động nhầm như vậy.
+  6. Chưa nêu thứ tự phân tích.
+- **Minor và câu chữ:** 13 mục, gồm:
+  - nhãn mức bằng chứng thống nhất;
+  - "exceeded" với CI chứa 0;
+  - thang rời rạc;
+  - đa so sánh;
+  - thước đo mốc cắt cần T;
+  - PFA khớp hơn;
+  - con trỏ;
+  - lý do hiệu chỉnh theo nhóm;
+  - "at a reviewer's suggestion" lộ quy trình nội bộ;
+  - kho git riêng tư.
+- **Xử lý:**
+  - 6 Major và 12 Minor/câu chữ đã sửa.
+  - Mục 18 (các ghi chú nháp cho tác giả) giữ lại, chờ tác giả: kiểm 30 run mã hóa; trang của hướng dẫn CodeTracer; ghi chú `[CITE: own earlier report — TBD]`.
