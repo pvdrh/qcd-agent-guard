@@ -1,6 +1,7 @@
 # Plan — Hai phân tích reviewer đề nghị: hiệu chỉnh theo scaffold × họ task, độ nhạy của báo động muộn
 
-- **Trạng thái:** chờ user duyệt.
+- **Trạng thái:** user duyệt 2026-11-04; thực thi native trên `main`.
+- **Thực thi (2026-11-04):** bước 0–3 xong. Code `e040d60`; run `results/cascade-rev/20261104-094545_seed0` (`code_dirty: false`, bốn tự kiểm qua); báo cáo checkpoint `docs/2026-11-04-reviewer-analyses/report.md`. **Chạm điểm dừng §6:** hiệu chỉnh theo ô, α = 0,1, L − M1k = +0,072 [0,039; 0,103]. Dừng trước bước 4, chờ user quyết định vị.
 - **Căn cứ:**
   - Quyết định #41 (2026-11-04): user đồng ý làm cả hai phân tích reviewer đề nghị (`docs/2026-11-03-manuscript-b/review.md` §4).
   - Bản thảo B `manuscript/en-short/` (#40) hiện chỉ nêu hai điểm này như giới hạn:
