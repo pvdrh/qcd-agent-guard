@@ -81,6 +81,18 @@ def flat_alarm(s, starts, T, u, h, uh):
     return np.where(first == BIG, 0, first)
 
 
+def mask_last(s, starts, T, last):
+    """Che `last` bước cuối của mỗi run: bước k > T − last thành −1 như bước cổng đóng (plans/2026-11-04-robustness-grid.md §4, đối xứng)."""
+    run, k = _steps(starts, T)
+    return np.where(k > (np.asarray(T) - last)[run], -1.0, s)
+
+
+def fa_end_share(a, T, last):
+    """Tỷ lệ báo động (a > 0) rơi vào `last` bước cuối (a > T − last) trên các run có báo động; NaN khi không run nào báo."""
+    al = a > 0
+    return float((al & (a > T - last)).sum() / al.sum()) if al.any() else math.nan
+
+
 def flat_calls(s, starts, T, a):
     """Như cascade.calls_tokens (số lời gọi): số bước mở (s ≥ 0) tới báo động a, hoặc tới hết run khi a = 0."""
     run, k = _steps(starts, T)
@@ -349,23 +361,28 @@ def boot_counts_folds(X, B=BOOT, seed=0):
     return out
 
 
-def boot_seed(X, flat_of, Wf, alpha, s):
-    """Một seed: ở mỗi lần rút, ngưỡng tính lại từ run S hiệu chỉnh (lặp theo số lần task được rút) → (phát hiện, PFA theo task) theo lần rút."""
+def boot_seed(X, flat_of, Wf, alpha, s, sub=None, last=None):
+    """Một seed: ở mỗi lần rút, ngưỡng tính lại từ run S hiệu chỉnh (lặp theo số lần task được rút) → (phát hiện, PFA theo task) theo lần rút.
+
+    sub = subsets(X, key): hiệu chỉnh theo nhóm khác scaffold; last (theo run): chỉ tính phát hiện có a ≤ T − last, ngưỡng và PFA giữ nguyên
+    (credit-only, plans/2026-11-04-robustness-grid.md §4).
+    """
     R, B = X.R, len(Wf[0])
     num, den, pnum, pden = np.zeros(B), np.zeros(B), np.zeros(B), np.zeros(B)
     for k in range(5):
-        sb, c_f = X.SUB[k], (k + 1) % 5
-        pre, post, M = flat_prepost(flat_of(s, k), sb.starts, sb.T, sb.tau)
+        sb, c_f = (sub or X.SUB)[k], (k + 1) % 5
+        x = flat_of(s, k)
+        pre, post, M = flat_prepost(x, sb.starts, sb.T, sb.tau)
+        postf = post if last is None else flat_prepost(mask_last(x, sb.starts, sb.T, last[sb.idx]), sb.starts, sb.T, sb.tau)[1]  # chỉ cho F⁺
         u = X.U[s][sb.idx]
         A = np.zeros((B, len(X.ftasks[k])))
-        for ag in p3.AGENTS:
-            c = sb.cal[(s, ag)]
+        for g, te in sb.test.items():
+            c = sb.cal[(s, g)]
             c = c[np.lexsort((u[c], M[c]))]
             h, uh = wthreshold(list(zip(M[c].tolist(), u[c].tolist())), Wf[c_f][:, X.tidx[sb.idx[c]]], alpha)
             h, uh = h[:, None], uh[:, None]
-            te = sb.test[ag]
             F, S = te[R.pop[sb.idx[te]] == "F+"], te[R.pop[sb.idx[te]] == "S"]
-            d = ~exceed(pre[F], u[F], h, uh) & exceed(post[F], u[F], h, uh)
+            d = ~exceed(pre[F], u[F], h, uh) & exceed(postf[F], u[F], h, uh)
             w = Wf[k][:, X.tidx[sb.idx[F]]]
             num, den = num + (d * w).sum(1), den + w.sum(1)
             oh = np.zeros((len(S), len(X.ftasks[k])))
@@ -376,17 +393,17 @@ def boot_seed(X, flat_of, Wf, alpha, s):
     return num / den, pnum / pden
 
 
-def oracle_seed(X, flat_of, s, betas):
-    """Oracle khớp PFA đúng β trong từng ô (seed, fold test, scaffold) → {β: (phát hiện, PFA theo task gộp)}; kỳ vọng theo trộn ngẫu nhiên."""
+def oracle_seed(X, flat_of, s, betas, sub=None):
+    """Oracle khớp PFA đúng β trong từng ô (seed, fold test, nhóm của sub; mặc định scaffold) → {β: (phát hiện, PFA theo task gộp)};
+    kỳ vọng theo trộn ngẫu nhiên."""
     R = X.R
     dsum = {b: np.zeros(len(X.runs)) for b in betas}
     asum = {b: np.zeros(len(X.runs)) for b in betas}
     for k in range(5):
-        sb = X.SUB[k]
+        sb = (sub or X.SUB)[k]
         pre, post, _ = flat_prepost(flat_of(s, k), sb.starts, sb.T, sb.tau)
         u = X.U[s][sb.idx]
-        for ag in p3.AGENTS:
-            te = sb.test[ag]
+        for te in sb.test.values():
             F, S = te[R.pop[sb.idx[te]] == "F+"], te[R.pop[sb.idx[te]] == "S"]
             mplus = [None if math.isnan(v) else v for v in post[S].tolist()]
             for b in betas:
@@ -1033,6 +1050,116 @@ def revx_cmd():
     print("→", res)
 
 
+# ---------- lưới độ bền (plans/2026-11-04-robustness-grid.md) ----------
+
+PAIRS7 = (("L", "M1"), ("L2", "M1"), (CS, "M1"), ("L", "M1k"), ("L2", "M1k"), (CS, "M1k"), ("B0", "M1k"))
+REVX_RUN = "results/cascade-revx/20261104-095756_seed0"
+
+
+def grid_cmd():
+    """Plan lưới §4: 7 cặp × {theo scaffold, theo ô} × {mọi báo động, credit-only, đối xứng} × mốc cắt × α, mỗi ô hai loại khoảng;
+    vị trí báo động nhầm trên S; oracle khớp PFA theo ô → results/cascade-grid."""
+    started = p3._now()
+    X = load()
+    fns = stat_fns(X)
+    R, n0 = X.R, len(X.runs)
+    fp, sp = R.pop == "F+", R.pop == "S"
+    c = p4_eval.cell(R, fp)
+    ix, tau, T = c["ix"], R.tau[c["ix"]], R.T[c["ix"]]
+    SUB2 = subsets(X, key=lambda r: (r["agent"], r["bench"]))
+    Wf = boot_counts_folds(X)
+    lastc = {n: np.full(n0, x) if isinstance(x, int) else np.ceil(x * R.T).astype(np.int64) for n, x in CUTS}
+    ratio = lambda d: metrics.ratio(d, np.ones_like(d), c["idx"], c["n"], c["W"])
+    pct = lambda b: tuple(np.percentile(b.mean(0), [2.5, 97.5]))  # như recal_rows: trung bình 5 seed ở mỗi lần rút
+    rows = []
+    for cal, sub in (("scaffold", X.SUB), ("cell", SUB2)):
+        for count, cut in [("all", "")] + [(k, n) for k in ("credit", "sym") for n, _ in CUTS]:
+            last = lastc.get(cut)
+            DET, BD, BP, PF = {}, {}, {}, {}
+            for m in EXTRA:
+                fo = flats(X, fns[m])
+                if count == "sym":  # che c bước cuối của mọi run, kể cả run hiệu chỉnh
+                    fo = (lambda f_: lambda s, k: mask_last(f_(s, k), X.SUB[k].starts, X.SUB[k].T, last[X.SUB[k].idx]))(fo)
+                for alpha in p3.ALPHAS:
+                    A = [fast_alarm(X, fo, s, alpha, sub)[0] for s in range(5)]
+                    a = np.stack([x[ix] for x in A])
+                    DET[(m, alpha)] = (detect_before_end(a, tau, T, last[ix]) if count == "credit" else (a > 0) & (a >= tau)).astype(float)
+                    PF[(m, alpha)] = float(np.mean([point(X, x)[1] for x in A]))
+                    bb = [boot_seed(X, fo, Wf, alpha, s, sub, last if count == "credit" else None) for s in range(5)]
+                    BD[(m, alpha)], BP[(m, alpha)] = np.stack([x for x, _ in bb]), np.stack([y for _, y in bb])
+                    if count == "all":
+                        for n, _ in CUTS:
+                            rows.append({"section": "fa_end", "calibration": cal, "method": m, "alpha": alpha, "cut": n, "metric": "fa_end_share",
+                                         "mean": float(np.nanmean([fa_end_share(x[sp], R.T[sp], lastc[n][sp]) for x in A]))})
+            key = {"calibration": cal, "count": count, "cut": cut}
+            for alpha in p3.ALPHAS:
+                for m in EXTRA:
+                    rows.append(p4_eval.row("grid", m, "all", alpha, "detect", *ratio(DET[(m, alpha)]), c=c, **key, rlo_hi=pct(BD[(m, alpha)])))
+                    rows.append({"section": "grid", "method": m, "scope": "all", "alpha": alpha, "metric": "pfa_task", "mean": PF[(m, alpha)], **key,
+                                 "rlo_hi": pct(BP[(m, alpha)])})
+                for m, ref in PAIRS7:
+                    rows.append(p4_eval.row("grid", m, "all", alpha, "delta_detect", *ratio(DET[(m, alpha)] - DET[(ref, alpha)]), c=c, ref=ref, **key,
+                                            rlo_hi=pct(BD[(m, alpha)] - BD[(ref, alpha)])))
+        print(f"lưới: xong hiệu chỉnh {cal}", flush=True)
+    for r_ in rows:
+        if "rlo_hi" in r_:
+            r_["rlo"], r_["rhi"] = (float(v) for v in r_.pop("rlo_hi"))
+    for cal, sub in (("scaffold", X.SUB), ("cell", SUB2)):  # lần rút có ngưỡng vô hạn (ô hiệu chỉnh quá nhỏ)
+        for alpha in p3.ALPHAS:
+            inf = [np.array([math.ceil(round((x + 1) * (1 - alpha), 9)) > x for x in Wf[(k + 1) % 5][:, X.tidx[sub[k].idx[sub[k].cal[(s, g)]]]].sum(1)])
+                   for k in range(5) for g in sub[k].test for s in range(5)]
+            rows.append({"section": "inf_draws", "calibration": cal, "alpha": alpha, "metric": "inf_share", "mean": float(np.mean(inf)), "n_cells": len(inf)})
+    ORC = {}
+    for m in EXTRA:
+        for nm_, sub in (("scaffold", None), ("cell", SUB2)):
+            orc = [oracle_seed(X, flats(X, fns[m]), s, BETAS, sub) for s in range(5)]
+            ORC[(nm_, m)] = {b: (float(np.mean([o[b][0] for o in orc])), float(np.mean([o[b][1] for o in orc]))) for b in BETAS}
+        rows += [{"section": "oracle_cell", "method": m, "scope": "all", "alpha": b, "detect": d, "pfa_task": p_} for b, (d, p_) in ORC[("cell", m)].items()]
+    # tự kiểm (plan lưới §4): 1 khoảng cố định trùng cascade-rev/revx; 2 bootstrap mặc định trùng recal của cascade-post; 3 oracle theo scaffold trùng
+    G = [r_ for r_ in rows if r_["section"] == "grid"]
+    rev, revx, post = (p4_eval._table(x) for x in (REV_RUN, REVX_RUN, POST))
+    for t in (rev, revx, post):
+        t["a"] = t.alpha.map(lambda v: float(v) if v != "" else math.nan)
+
+    def same(got, ref, keys, what):
+        if len(ref) != 1 or any(abs(float(ref[k].iloc[0]) - got[k2]) > 1e-12 for k, k2 in keys):
+            raise RuntimeError(f"tự kiểm {what}: {got} / {ref.to_dict('records')}")
+
+    for g in G:
+        pair = g.get("ref", "")
+        if g["metric"] == "pfa_task" or (pair and (g["method"], pair) not in PAIRS4) or g["count"] == "sym":
+            continue
+        if g["count"] == "all":
+            e = rev[(rev.section == "cellcal") & (rev.calibration == g["calibration"]) & (rev.scope == "all") & (rev.method == g["method"]) & (rev.a == g["alpha"])
+                    & (rev.metric == g["metric"]) & (rev.ref == pair)]
+        else:
+            t = rev[rev.section == "late_cut"] if g["calibration"] == "scaffold" else revx[(revx.scope == "all") & (revx.calibration == "cell")]
+            e = t[(t.cut == g["cut"]) & (t.method == g["method"]) & (t.a == g["alpha"]) & (t.ref == pair)
+                  & (t.metric == ("delta_detect_before_end" if pair else "detect_before_end"))]
+        same(g, e, (("mean", "mean"), ("lo", "lo"), ("hi", "hi")), "1")
+    rc = post[post.section == "recal"]
+    for g in G:
+        if g["calibration"] != "scaffold" or g["count"] != "all" or (g.get("ref") and (g["method"], g["ref"]) not in PAIRS4):
+            continue
+        e = rc[(rc.method == g["method"]) & (rc.a == g["alpha"]) & (rc.metric == g["metric"]) & (rc.ref == g.get("ref", ""))]
+        same(g, e, (("mean", "mean"), ("lo", "rlo"), ("hi", "rhi")), "2")
+    oe = post[post.section == "oracle_exact"]
+    for m in EXTRA:
+        for b, (d, p_) in ORC[("scaffold", m)].items():
+            same({"detect": d, "pfa_task": p_}, oe[(oe.method == m) & (oe.a == b)], (("detect", "detect"), ("pfa_task", "pfa_task")), "3")
+    print("tự kiểm lưới xong", flush=True)
+    params = {"plan": "plans/2026-11-04-robustness-grid.md", "main_run": MAIN, "rev_run": REV_RUN, "revx_run": REVX_RUN, "post_run": POST,
+              "methods": EXTRA, "pairs": PAIRS7, "cuts": dict(CUTS), "counts": ["all", "credit", "sym"], "calibrations": ["scaffold", "cell"],
+              "definition": {"credit": "phát hiện a ∈ [τ, T − c], ngưỡng và PFA của mọi báo động", "sym": "mọi run (S, F⁺, hiệu chỉnh) che bước k > T − c, "
+                             "hiệu chỉnh lại; phát hiện a ≥ τ", "rlo_rhi": "bootstrap hiệu chỉnh lại (S2.5): Wf seed 0, B = 2000, percentile của trung bình 5 seed"},
+              "selfcheck": "1 khoảng cố định của PAIRS4 và phát hiện (mọi báo động, credit-only) trùng cascade-rev/revx; 2 rlo/rhi theo scaffold, mọi báo động "
+                           "trùng recal của cascade-post; 3 oracle theo scaffold trùng oracle_exact của cascade-post",
+              "boot_reps_task": metrics.REPS, "boot_reps_recal": BOOT, "betas": BETAS, "scores_sha256": p3.sha256(C.out_path("deepseek-flash")),
+              "p3_predictions_sha256": X.pred_sha, "p4_ablate_predictions_sha256": X.ab_sha, "n_runs": n0}
+    res = p3.write_run("cascade-grid", rows, params, started, p3.ROOT / "results", extra=["qcd/cascade_post.py", "qcd/cascade.py"])
+    print("→", res)
+
+
 # ---------- test–retest (plan §4H) ----------
 
 RETEST = "retest"
@@ -1183,9 +1310,10 @@ def qual_cmd():
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["check", "all", "order", "retest", "qual", "supp", "extra", "rev", "revx"])
+    ap.add_argument("cmd", choices=["check", "all", "order", "retest", "qual", "supp", "extra", "rev", "revx", "grid"])
     a = ap.parse_args(argv)
-    {"check": check, "all": run_all, "order": order_cmd, "retest": retest_cmd, "qual": qual_cmd, "supp": supp_cmd, "extra": extra_cmd, "rev": rev_cmd, "revx": revx_cmd}[a.cmd]()
+    {"check": check, "all": run_all, "order": order_cmd, "retest": retest_cmd, "qual": qual_cmd, "supp": supp_cmd, "extra": extra_cmd, "rev": rev_cmd, "revx": revx_cmd,
+     "grid": grid_cmd}[a.cmd]()
 
 
 if __name__ == "__main__":

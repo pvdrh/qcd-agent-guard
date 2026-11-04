@@ -6,7 +6,8 @@ import numpy as np
 
 from qcd.cascade import alarm, calls_tokens
 from qcd.cascade_post import (cluster_ci, detect_before_end, exact_oracle, flat_alarm, flat_calls, flat_prepost, interp_at, lcs, lm,
-                              pick_k0, rand_u, strat_diff, subsets, time_gate, wthreshold, cut_rows, EXTRA)
+                              pick_k0, rand_u, strat_diff, subsets, time_gate, wthreshold, cut_rows, EXTRA, boot_counts_folds, boot_seed,
+                              oracle_seed, mask_last, fa_end_share)
 from qcd import p3, p4_eval
 from qcd.detect import conformal_threshold, tie_u
 
@@ -203,3 +204,98 @@ def test_cut_rows_counts_detections_inside_each_cut_and_tau_inside_excluded_wind
     assert got[("detect_before_end", "last3", "L", None)] == 0.0
     assert got[("delta_detect_before_end", "last1", "L", "M1")] == 0.5
     assert got[("tau_in_cut_share", "last1", None, None)] == 0.0 and got[("tau_in_cut_share", "last3", None, None)] == 0.75
+
+
+def test_mask_last_closes_the_last_c_steps_of_each_run():
+    s, starts, T = _flat([([10.0, 20.0, 30.0, 40.0], 1, 0.0), ([5.0, 6.0], 1, 0.0), ([0.0, 100.0, 100.0], 1, 0.0)])
+    got = mask_last(s, starts, T, np.array([1, 2, 0]))
+    assert got.tolist() == [10.0, 20.0, 30.0, -1.0, -1.0, -1.0, 0.0, 100.0, 100.0]
+    assert s.tolist()[3] == 40.0  # không sửa tại chỗ
+    assert mask_last(s, starts, T, 0).tolist() == s.tolist()
+    h, uh = np.full(3, -1.0), np.zeros(3)  # ngưỡng thấp nhất có thể: run bị che hết vẫn không báo động
+    assert flat_alarm(got, starts, T, np.ones(3), h, uh).tolist() == [1, 0, 1]
+
+
+def test_fa_end_share_counts_false_alarms_inside_the_last_c_steps():
+    a, T = np.array([0, 3, 5, 4, 6]), np.array([5, 5, 5, 6, 10])
+    assert fa_end_share(a, T, 2) == 1 / 4  # báo động ở 3, 5, 4, 6; chỉ a = 5 > T − 2
+    assert fa_end_share(a, T, np.array([1, 1, 1, 3, 5])) == 3 / 4  # T − c = 4, 4, 3, 5: a = 5, 4, 6 trong vùng cuối
+    assert math.isnan(fa_end_share(np.zeros(3, np.int64), np.ones(3), 1))
+
+
+def _fake_full_X(seed=0):
+    """_fake_X thêm τ, U, điểm từng bước và các trường mà boot_seed/oracle_seed dùng."""
+    X = _fake_X()
+    rng = np.random.default_rng(seed)
+    X.R.task = np.array([r["task_name"] for r in X.runs])
+    X.R.tau = np.array([rng.integers(1, r["T"] + 1) if r["pop"] == "F+" else 1 for r in X.runs])
+    X.U = [rng.random(len(X.runs)) for _ in range(5)]
+    X.SUB = subsets(X)
+    fold = np.array([r["fold"] for r in X.runs])
+    X.ftasks = [sorted({r["task_name"] for r in X.runs if r["fold"] == f}) for f in range(5)]
+    pos = [{t: i for i, t in enumerate(fl)} for fl in X.ftasks]
+    X.tidx = np.array([pos[r["fold"]][r["task_name"]] for r in X.runs])
+    X.nS = [np.bincount(X.tidx[(X.R.pop == "S") & (fold == f)], minlength=len(X.ftasks[f])) for f in range(5)]
+    st = {r["traj_id"]: rng.choice([0.0, 20.0, 50.0, 100.0], r["T"]) for r in X.runs}
+    return X, st
+
+
+def _boot_ref(X, st, Wf, alpha, s, sub, last=None, mask=0):
+    """Tham chiếu thô cho boot_seed: ở từng lần rút bung multiset hiệu chỉnh theo trọng số, ngưỡng bằng conformal_threshold,
+    báo động bằng cascade.alarm trên chuỗi đã che `mask` bước cuối; phát hiện cần a ≥ τ và (last) a ≤ T − last."""
+    B, R = len(Wf[0]), X.R
+    ser = lambda i: [(-1.0 if k > R.T[i] - mask else float(v)) for k, v in enumerate(st[X.runs[i]["traj_id"]], 1)]
+    det, pfa = np.zeros(B), np.zeros(B)
+    for b in range(B):
+        num = den = pnum = pden = 0.0
+        for k in range(5):
+            sb, c_f = sub[k], (k + 1) % 5
+            A = np.zeros(len(X.ftasks[k]))
+            for g, te in sb.test.items():
+                pairs = [(max(ser(sb.idx[j])), X.U[s][sb.idx[j]]) for j in sb.cal[(s, g)]
+                         for _ in range(int(Wf[c_f][b, X.tidx[sb.idx[j]]]))]
+                thr = conformal_threshold(pairs, alpha)
+                for j in te:
+                    i = sb.idx[j]
+                    a = alarm(ser(i), X.U[s][i], thr)
+                    w = Wf[k][b, X.tidx[i]]
+                    if R.pop[i] == "F+":
+                        num += w * (a > 0 and a >= R.tau[i] and (last is None or a <= R.T[i] - last[i]))
+                        den += w
+                    else:
+                        A[X.tidx[i]] += a > 0
+            for t in np.flatnonzero(X.nS[k]):
+                pnum, pden = pnum + Wf[k][b, t] * A[t] / X.nS[k][t], pden + Wf[k][b, t]
+        det[b], pfa[b] = num / den, pnum / pden
+    return det, pfa
+
+
+def test_boot_seed_matches_expanded_multiset_reference_by_scaffold_cell_and_cut():
+    X, st = _fake_full_X()
+    Wf = boot_counts_folds(X, B=3, seed=0)
+    cells = subsets(X, key=lambda r: (r["agent"], r["bench"]))
+    flat = lambda s, k, mask=0: mask_last(np.concatenate([st[X.runs[i]["traj_id"]] for i in X.SUB[k].idx]), X.SUB[k].starts, X.SUB[k].T, mask)
+    last = np.full(len(X.runs), 1)
+    for alpha in (0.25, 0.5):
+        for s in (0, 3):
+            for sub in (X.SUB, cells):
+                ref = _boot_ref(X, st, Wf, alpha, s, sub)
+                got = boot_seed(X, flat, Wf, alpha, s, sub=sub)
+                assert np.allclose(got, ref, atol=1e-12)
+                ref_c = _boot_ref(X, st, Wf, alpha, s, sub, last=last)  # credit-only: chỉ phát hiện đổi
+                got_c = boot_seed(X, flat, Wf, alpha, s, sub=sub, last=last)
+                assert np.allclose(got_c, ref_c, atol=1e-12) and np.array_equal(got_c[1], got[1])
+                ref_m = _boot_ref(X, st, Wf, alpha, s, sub, mask=1)  # đối xứng: che cả S lẫn F⁺, hiệu chỉnh lại
+                got_m = boot_seed(X, lambda s_, k: flat(s_, k, 1), Wf, alpha, s, sub=sub)
+                assert np.allclose(got_m, ref_m, atol=1e-12)
+    assert np.allclose(boot_seed(X, flat, Wf, 0.5, 1), boot_seed(X, flat, Wf, 0.5, 1, sub=X.SUB), atol=0)  # mặc định = theo scaffold
+
+
+def test_oracle_seed_by_cell_hits_beta_in_pooled_task_weighted_pfa():
+    X, st = _fake_full_X(1)
+    cells = subsets(X, key=lambda r: (r["agent"], r["bench"]))
+    flat = lambda s, k: np.concatenate([st[X.runs[i]["traj_id"]] for i in X.SUB[k].idx])
+    for sub in (None, cells):
+        got = oracle_seed(X, flat, 2, (0.0, 0.1, 0.3), sub=sub)
+        for beta, (det, pfa) in got.items():
+            assert math.isclose(pfa, beta, abs_tol=1e-12) and 0 <= det <= 1
