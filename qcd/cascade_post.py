@@ -5,6 +5,7 @@
   python -I -X utf8 qcd/cascade_post.py qual     # mục 4I: in đoạn trajectory của 30 run mẫu (không ghi run)
   python -I -X utf8 qcd/cascade_post.py supp     # plans/2026-11-03-ktp-supplement.md S1–S6 → results/cascade-supp
   python -I -X utf8 qcd/cascade_post.py extra    # plans/2026-11-03-manuscript-b.md §9 → results/cascade-extra
+  python -I -X utf8 qcd/cascade_post.py rev      # plans/2026-11-04-reviewer-analyses.md §4 → results/cascade-rev
 Mọi biến thể, tham số, họ kiểm định chốt trong plan §4 trước khi chạy. Thống kê, fold, hiệu chỉnh như run chính
 results/cascade-eval/20261103-013308_seed0; trước khi ghi số mới phải tái tạo đúng mọi detector của run đó (plan DoD 1).
 """
@@ -283,20 +284,21 @@ def slow(X, fns, names):
     return OUT, TH, CALLS
 
 
-def subsets(X):
-    """Theo split k: run thuộc fold test k và run S của fold hiệu chỉnh k+1, nối liền; chỉ số run test theo scaffold; run S hiệu chỉnh đã rút theo seed."""
-    out = {}
+def subsets(X, key=lambda r: r["agent"]):
+    """Theo split k: run thuộc fold test k và run S của fold hiệu chỉnh k+1, nối liền; chỉ số run test theo nhóm hiệu chỉnh (mặc định scaffold);
+    run S hiệu chỉnh đã rút theo seed."""
+    out, groups = {}, sorted({key(r) for r in X.runs})
     for k in range(5):
         c = (k + 1) % 5
         idx = np.array([i for i, r in enumerate(X.runs) if r["fold"] == k or (r["fold"] == c and r["pop"] == "S")])  # thống kê M1 chỉ có cho vai trò test và hiệu chỉnh
         loc = {int(i): j for j, i in enumerate(idx)}
         T = X.R.T[idx]
-        test = {ag: np.array([j for j, i in enumerate(idx) if X.runs[i]["fold"] == k and X.runs[i]["agent"] == ag], np.int64) for ag in p3.AGENTS}
+        test = {g: np.array([j for j, i in enumerate(idx) if X.runs[i]["fold"] == k and key(X.runs[i]) == g], np.int64) for g in groups}
         cal = {}
-        for ag in p3.AGENTS:
-            pool = [(r["traj_id"], r["task_name"]) for r in X.runs if r["fold"] == c and r["pop"] == "S" and r["agent"] == ag]
+        for g in groups:
+            pool = [(r["traj_id"], r["task_name"]) for r in X.runs if r["fold"] == c and r["pop"] == "S" and key(r) == g]
             for s in range(5):
-                cal[(s, ag)] = np.array(sorted(loc[X.R.pos[t]] for t in one_run_per_task(pool, s)), np.int64)
+                cal[(s, g)] = np.array(sorted(loc[X.R.pos[t]] for t in one_run_per_task(pool, s)), np.int64)
         out[k] = SimpleNamespace(idx=idx, T=T, tau=np.where(X.R.pop[idx] == "F+", X.R.tau[idx], 1), starts=np.concatenate([[0], np.cumsum(T)[:-1]]),
                                  test=test, alltest=np.concatenate(list(test.values())), cal=cal)
     return out
@@ -307,17 +309,17 @@ def flats(X, stat):
     return lambda s, k: np.concatenate([np.asarray(stat(s, k, X.runs[i]["traj_id"]), float) for i in X.SUB[k].idx])
 
 
-def fast_alarm(X, flat_of, s, alpha):
-    """Như slow() cho một seed, vector hóa → (a, số lời gọi) theo thứ tự run."""
+def fast_alarm(X, flat_of, s, alpha, sub=None):
+    """Như slow() cho một seed, vector hóa → (a, số lời gọi) theo thứ tự run; sub = subsets(X, key) để hiệu chỉnh theo nhóm khác scaffold."""
     a, calls = np.zeros(len(X.runs), np.int64), np.zeros(len(X.runs), np.int64)
     for k in range(5):
-        sb = X.SUB[k]
+        sb = (sub or X.SUB)[k]
         x = flat_of(s, k)
         M, u = np.maximum.reduceat(x, sb.starts), X.U[s][sb.idx]
         h, uh = np.full(len(sb.idx), INF), np.ones(len(sb.idx))
-        for ag in p3.AGENTS:
-            c = sb.cal[(s, ag)]
-            h[sb.test[ag]], uh[sb.test[ag]] = conformal_threshold(list(zip(M[c].tolist(), u[c].tolist())), alpha)
+        for g in sb.test:
+            c = sb.cal[(s, g)]
+            h[sb.test[g]], uh[sb.test[g]] = conformal_threshold(list(zip(M[c].tolist(), u[c].tolist())), alpha)
         al = flat_alarm(x, sb.starts, sb.T, u, h, uh)
         t = sb.alltest
         a[sb.idx[t]], calls[sb.idx[t]] = al[t], flat_calls(x, sb.starts, sb.T, al)[t]
@@ -879,6 +881,95 @@ def extra_cmd():
     print("→", res)
 
 
+EXTRA_RUN = "results/cascade-extra/20261103-195545_seed0"
+PAIRS4 = (("L", "M1"), (CS, "M1"), ("L", "M1k"), (CS, "M1k"))
+CUTS = (("last1", 1), ("last3", 3), ("last5", 5), ("rel10", 0.1), ("rel20", 0.2))
+
+
+def rev_cmd():
+    """plans/2026-11-04-reviewer-analyses.md §4: (A) hiệu chỉnh theo scaffold × họ task; (B) ngưỡng báo động muộn → results/cascade-rev."""
+    started = p3._now()
+    X = load()
+    fns = stat_fns(X)
+    OUT, _, CALLS = slow(X, fns, EXTRA)
+    R, rows, n0 = X.R, [], len(X.runs)
+    fp = R.pop == "F+"
+    main = p4_eval._table(MAIN)
+    main["a"] = main.alpha.map(lambda v: float(v) if v != "" else math.nan)
+    for m in EXTRA:  # tự kiểm 1
+        for alpha in p3.ALPHAS:
+            a = np.stack([o[0] for o in OUT[(m, alpha)]])
+            ref = main[(main.section == "metric") & (main.method == m) & (main.scope == "all") & (main.metric == "detect") & (main.a == alpha)]
+            if abs(((a > 0) & (a >= R.tau))[:, fp].mean(1).mean() - float(ref["mean"].iloc[0])) > 1e-12:
+                raise RuntimeError(f"phát hiện tính lại không trùng run chính ({m}, α={alpha})")
+    fast_selfcheck(X, fns, OUT, CALLS, EXTRA)  # tự kiểm 2
+    # (A) hiệu chỉnh theo ô (scaffold, họ task)
+    SUB2 = subsets(X, key=lambda r: (r["agent"], r["bench"]))
+    for k in range(5):  # tự kiểm 3
+        a_, c_ = X.SUB[k], SUB2[k]
+        if not np.array_equal(a_.idx, c_.idx) or sorted(np.concatenate(list(c_.test.values())).tolist()) != sorted(a_.alltest.tolist()):
+            raise RuntimeError(f"run test theo ô không chia đúng fold {k}")
+        for s in range(5):
+            if sorted(np.concatenate([c_.cal[(s, g)] for g in c_.test]).tolist()) != sorted(np.concatenate([a_.cal[(s, g)] for g in a_.test]).tolist()):
+                raise RuntimeError(f"tập hiệu chỉnh theo ô khác tập theo scaffold (fold {k}, seed {s})")
+    OUT2 = {(m, alpha): [(fast_alarm(X, flats(X, fns[m]), s, alpha, SUB2)[0], np.zeros(n0, bool), np.zeros(n0, np.int64)) for s in range(5)]
+            for m in EXTRA for alpha in p3.ALPHAS}
+    masks = {"all": np.ones(n0, bool), "SWE": R.bench == "SWE", "TB": R.bench == "TB"}
+    for cal, O, sub in (("scaffold", OUT, X.SUB), ("cell", OUT2, SUB2)):
+        rows += [{**r_, "section": "cellcal", "calibration": cal} for r_ in subgroup_rows(X, O, EXTRA, masks)]
+        for scope, sm in masks.items():
+            c = p4_eval.cell(R, sm & fp)
+            for alpha in p3.ALPHAS:
+                det = {m: np.stack([((o[0] > 0) & (o[0] >= R.tau))[c["ix"]] for o in O[(m, alpha)]]).astype(float) for m in EXTRA}
+                for m, ref in PAIRS4:
+                    d = det[m] - det[ref]
+                    rows.append(p4_eval.row("cellcal", m, scope, alpha, "delta_detect", *metrics.ratio(d, np.ones_like(d), c["idx"], c["n"], c["W"]),
+                                            c=c, ref=ref, calibration=cal))
+        for alpha in p3.ALPHAS:
+            inf = [(k, g) for k in range(5) for g in sub[k].test if conformal_threshold([(0.0, 0.0)] * len(sub[k].cal[(0, g)]), alpha)[0] == INF]
+            nf = sum(int(fp[sub[k].idx[sub[k].test[g]]].sum()) for k, g in inf)
+            rows.append({"section": "cellcal", "calibration": cal, "alpha": alpha, "metric": "inf_threshold_cells", "mean": len(inf),
+                         "n_cells": sum(len(sub[k].test) for k in range(5)), "fplus_runs_in_inf_cells": nf,
+                         "cells": ";".join(f"{k}:{g}" for k, g in inf)})
+    # (B) ngưỡng báo động muộn, hiệu chỉnh theo scaffold như run chính
+    c = p4_eval.cell(R, fp)
+    ix, tau, T = c["ix"], R.tau[c["ix"]], R.T[c["ix"]]
+    for name, cut in CUTS:
+        last = cut if isinstance(cut, int) else np.ceil(cut * T).astype(np.int64)
+        D = {}
+        for m in EXTRA:
+            for alpha in p3.ALPHAS:
+                D[(m, alpha)] = detect_before_end(np.stack([o[0][ix] for o in OUT[(m, alpha)]]), tau, T, last).astype(float)
+                rows.append(p4_eval.row("late_cut", m, "all", alpha, "detect_before_end",
+                                        *metrics.ratio(D[(m, alpha)], np.ones_like(D[(m, alpha)]), c["idx"], c["n"], c["W"]), c=c, cut=name))
+        for alpha in p3.ALPHAS:
+            for m, ref in PAIRS4:
+                d = D[(m, alpha)] - D[(ref, alpha)]
+                rows.append(p4_eval.row("late_cut", m, "all", alpha, "delta_detect_before_end",
+                                        *metrics.ratio(d, np.ones_like(d), c["idx"], c["n"], c["W"]), c=c, ref=ref, cut=name))
+        rows.append({"section": "late_cut", "scope": "all", "metric": "tau_in_cut_share", "cut": name, "mean": float(np.mean(tau > T - last)),
+                     "n_runs": len(ix)})
+    ext = p4_eval._table(EXTRA_RUN)  # tự kiểm 4
+    ext["a"] = ext.alpha.map(lambda v: float(v) if v != "" else math.nan)
+    old = {"detect_before_end": "detect_before_last3", "delta_detect_before_end": "delta_detect_before_last3", "tau_in_cut_share": "tau_in_last3_share"}
+    for r_ in (r_ for r_ in rows if r_["section"] == "late_cut" and r_["cut"] == "last3"):
+        e = ext[ext.metric == old[r_["metric"]]]
+        if "alpha" in r_:
+            e = e[(e.method == r_["method"]) & (e.a == r_["alpha"])]
+            if "ref" in r_:
+                e = e[e.ref == r_["ref"]]
+        if len(e) != 1 or any(abs(float(e[k].iloc[0]) - r_[k]) > 1e-12 for k in ("mean", "lo", "hi") if r_.get(k) is not None):
+            raise RuntimeError(f"ngưỡng 3 bước không trùng run cascade-extra: {r_}")
+    params = {"plan": "plans/2026-11-04-reviewer-analyses.md §4", "main_run": MAIN, "extra_run": EXTRA_RUN, "methods": EXTRA, "pairs": PAIRS4,
+              "cells": "(scaffold, họ task); ngưỡng conformal_threshold trên run S hiệu chỉnh của ô, cùng fold (k+1) mod 5 và cùng run rút theo seed",
+              "cuts": dict(CUTS), "definition_cut": "F+ run có a ≥ τ và a ≤ T − c; c tuyệt đối hoặc ⌈f·T⌉; trung bình 5 seed; CI bootstrap theo task",
+              "selfcheck": "1 slow trùng phát hiện run chính; 2 fast_alarm trùng slow; 3 ô chia đúng run test và tập hiệu chỉnh; 4 c = 3 trùng cascade-extra",
+              "boot_reps_task": metrics.REPS, "scores_sha256": p3.sha256(C.out_path("deepseek-flash")), "p3_predictions_sha256": X.pred_sha,
+              "p4_ablate_predictions_sha256": X.ab_sha, "n_runs": n0}
+    res = p3.write_run("cascade-rev", rows, params, started, p3.ROOT / "results", extra=["qcd/cascade_post.py", "qcd/cascade.py"])
+    print("→", res)
+
+
 # ---------- test–retest (plan §4H) ----------
 
 RETEST = "retest"
@@ -1029,9 +1120,9 @@ def qual_cmd():
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["check", "all", "order", "retest", "qual", "supp", "extra"])
+    ap.add_argument("cmd", choices=["check", "all", "order", "retest", "qual", "supp", "extra", "rev"])
     a = ap.parse_args(argv)
-    {"check": check, "all": run_all, "order": order_cmd, "retest": retest_cmd, "qual": qual_cmd, "supp": supp_cmd, "extra": extra_cmd}[a.cmd]()
+    {"check": check, "all": run_all, "order": order_cmd, "retest": retest_cmd, "qual": qual_cmd, "supp": supp_cmd, "extra": extra_cmd, "rev": rev_cmd}[a.cmd]()
 
 
 if __name__ == "__main__":

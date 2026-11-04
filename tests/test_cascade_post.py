@@ -1,11 +1,12 @@
 import math
 import random
+from types import SimpleNamespace
 
 import numpy as np
 
 from qcd.cascade import alarm, calls_tokens
 from qcd.cascade_post import (cluster_ci, detect_before_end, exact_oracle, flat_alarm, flat_calls, flat_prepost, interp_at, lcs, lm,
-                              pick_k0, rand_u, strat_diff, time_gate, wthreshold)
+                              pick_k0, rand_u, strat_diff, subsets, time_gate, wthreshold)
 from qcd.detect import conformal_threshold, tie_u
 
 INF = float("inf")
@@ -159,3 +160,34 @@ def test_cluster_ci_resamples_whole_groups():
     assert lo == hi == 1.0
     lo, hi = cluster_ci(v, g, reps=2000, seed=0)
     assert lo == 0.0 and hi == 1.0  # chỉ có hai cụm: mỗi lần rút cho 0, 0,5 hoặc 1
+
+
+def _fake_X():
+    """2 scaffold × 2 họ × 5 fold; mỗi ô–fold 3 task, mỗi task 2 run S và 1 run F⁺."""
+    runs = []
+    for f in range(5):
+        for ag in ("OpenHands", "mini-SWE-agent"):
+            for b in ("SWE", "TB"):
+                for j in range(3):
+                    task = f"{b}-{ag}-{f}-{j}"
+                    for i, pop in enumerate(("S", "S", "F+")):
+                        runs.append({"traj_id": f"{task}#{i}", "task_name": task, "fold": f, "agent": ag, "bench": b, "pop": pop, "T": 2 + i})
+    R = SimpleNamespace(T=np.array([r["T"] for r in runs]), pop=np.array([r["pop"] for r in runs]), tau=np.ones(len(runs), np.int64),
+                        pos={r["traj_id"]: i for i, r in enumerate(runs)})
+    return SimpleNamespace(runs=runs, R=R)
+
+
+def test_subsets_by_scaffold_and_family_split_test_runs_and_calibration_draws_by_cell():
+    X = _fake_X()
+    by_ag, by_cell = subsets(X), subsets(X, key=lambda r: (r["agent"], r["bench"]))
+    for k in range(5):
+        a, c = by_ag[k], by_cell[k]
+        assert np.array_equal(a.idx, c.idx)
+        ids = lambda sb, j: [X.runs[sb.idx[i]]["traj_id"] for i in j]
+        assert sorted(sum((ids(c, j) for j in c.test.values()), [])) == sorted(r["traj_id"] for r in X.runs if r["fold"] == k)
+        for (ag, b), j in c.test.items():
+            assert {(X.runs[c.idx[i]]["agent"], X.runs[c.idx[i]]["bench"]) for i in j} == {(ag, b)}
+        for s in range(5):
+            for (ag, b) in c.test:
+                want = [t for t in ids(a, a.cal[(s, ag)]) if X.runs[X.R.pos[t]]["bench"] == b]
+                assert ids(c, c.cal[(s, (ag, b))]) == want and len(want) == 3
