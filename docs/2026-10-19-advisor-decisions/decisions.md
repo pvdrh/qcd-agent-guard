@@ -955,9 +955,8 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
 - **Hệ quả:**
   - Bài chính 15 trang, tóm tắt 247 từ, tài liệu bổ sung 25 trang, `pin_numbers.py` 363/363.
   - `refs.bib`: mục Terminal-Bench rút xuống 6 tác giả kèm "et al.".
-- **Còn chờ user:**
-  - tiêu đề: reviewer cho là "Decide" nói quá và chỉ đúng với M1k;
-  - tra trích dẫn; Q5; kiểm 30 run.
+- **Tiêu đề** (user chọn lại sau review lần 2, M2): "When Does an LLM Monitor Beat a Clock-Aware Detector? An Empirical Study with One LLM Monitor on CodeTraceBench".
+- **Còn chờ user:** tra trích dẫn; Q5; kiểm 30 run.
 
 ---
 

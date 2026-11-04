@@ -11,7 +11,7 @@
   - bản thảo `ad0c7c5`;
   - review độc lập lần 2 `docs/2026-11-04-robustness-grid/review.md`, các sửa ở commit kế tiếp;
   - quyết định #44.
-  - Lệch so với plan: bỏ chữ "mainly" của định vị A theo review (M1); tiêu đề chờ user xem lại (M2).
+  - Lệch so với plan: bỏ chữ "mainly" của định vị A theo review (M1); tiêu đề user chọn lại theo M2: "When Does an LLM Monitor Beat a Clock-Aware Detector?".
 - **Căn cứ:**
   - Review độc lập `docs/2026-11-04-independent-review/review.md` (major revision). Các Major M2, M3, M4, M5 cần số chưa có.
   - User chọn (2026-11-04): sửa chữ trước (commit `5656678`), sau đó lập plan lưới; xem bảng xử lý ở `docs/2026-11-03-manuscript-b/review.md` §8.5.
