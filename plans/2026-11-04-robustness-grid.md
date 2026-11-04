@@ -1,6 +1,12 @@
 # Plan — Lưới độ bền cho so sánh monitor LLM với detector rẻ (sau review độc lập #43)
 
 - **Trạng thái:** user duyệt 2026-11-04; thực thi native trên `main`. Cùng lúc user đồng ý đổi tiêu đề (đề xuất ở checkpoint, vì tiêu đề phụ thuộc kết quả R1–R3) và dịch kế hoạch đánh giá sang tiếng Anh làm phụ lục (M6).
+- **Thực thi (2026-11-04):** bước 0–4 xong.
+  - Code `2e84d95`; run `results/cascade-grid/20261104-154601_seed0` (`code_dirty: false`, ba tự kiểm qua).
+  - Báo cáo checkpoint `docs/2026-11-04-robustness-grid/report.md` (`make_tables.py check` 40/40).
+  - Không chạm điểm dừng: không cặp LLM − M1k nào đạt R1. Câu "$C_{0.5}$ > M1 bền" không đạt R1, phải sửa; phép đảo chiều chỉ đứng với khoảng ngưỡng cố định.
+  - Dừng trước bước 5, chờ user chọn định vị và tiêu đề.
+  - Phụ lục S5 (bản dịch kế hoạch đánh giá, M6) làm trong lúc chờ run.
 - **Căn cứ:**
   - Review độc lập `docs/2026-11-04-independent-review/review.md` (major revision). Các Major M2, M3, M4, M5 cần số chưa có.
   - User chọn (2026-11-04): sửa chữ trước (commit `5656678`), sau đó lập plan lưới; xem bảng xử lý ở `docs/2026-11-03-manuscript-b/review.md` §8.5.
