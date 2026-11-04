@@ -14,7 +14,7 @@ BLUE, ORANGE, INK, MUTED, RULE = "#2a78d6", "#eb6834", "#1a1a19", "#555555", "#b
 PAIRS = (("L", "M1k"), ("L2", "M1k"), ("C0.5", "M1k"), ("B0", "M1k"), ("C0.5", "M1"))
 ROWS = [(cal, cnt, cut) for cal in ("scaffold", "cell") for cnt, cut in (("all", ""), ("credit", "last3"), ("sym", "last3"))]
 ROWN = {"all": "all alarms", "credit": "credit-only", "sym": "symmetric"}
-LEFT, PANEL, GAP, TOP, RH, GG = 178, 108, 8, 62, 17, 10
+LEFT, PANEL, GAP, TOP, RH, GG = 178, 108, 8, 58, 16, 8
 XMIN, XMAX = -0.15, 0.25
 
 
@@ -50,9 +50,10 @@ def svg(d):
     # chú giải một hàng
     lx, ly = LEFT, 14
     o.append(f'<line x1="{lx}" y1="{ly}" x2="{lx + 30}" y2="{ly}" stroke="{INK}" stroke-width="1.5" stroke-opacity="0.55"/>')
+    o += [f'<line x1="{x}" y1="{ly - 4}" x2="{x}" y2="{ly + 4}" stroke="{INK}" stroke-width="1.5"/>' for x in (lx, lx + 30)]
     o.append(f'<line x1="{lx + 7}" y1="{ly}" x2="{lx + 23}" y2="{ly}" stroke="{INK}" stroke-width="4.5"/>')
     o.append(f'<circle cx="{lx + 15}" cy="{ly}" r="4" fill="{INK}" stroke="#ffffff" stroke-width="1.5"/>')
-    o.append(f'<text x="{lx + 38}" y="{ly + 4}" fill="{INK}">Δ detection; thick: fixed-threshold 95% CI; thin: recalibrating bootstrap 95% interval</text>')
+    o.append(f'<text x="{lx + 38}" y="{ly + 4}" fill="{INK}">Δ detection; thick: fixed-threshold 95% CI; thin, capped: recalibrating bootstrap 95% interval</text>')
     for k, (color, text) in enumerate(((BLUE, "calibrated per scaffold"), (ORANGE, "calibrated per scaffold and task family"))):
         x = LEFT + k * 190
         o.append(f'<rect x="{x}" y="{ly + 14}" width="10" height="10" fill="{color}"/>')
@@ -73,6 +74,8 @@ def svg(d):
             mean, lo, hi, rlo, rhi = d[(m, ref, cal, cnt)]
             c, y = (BLUE if cal == "scaffold" else ORANGE), yrow(i)
             o.append(f'<line x1="{sx(rlo)}" y1="{y}" x2="{sx(rhi)}" y2="{y}" stroke="{c}" stroke-width="1.5" stroke-opacity="0.7"/>')
+            for e in (rlo, rhi):  # đầu mút: phân biệt với vạch dày khi in nhỏ
+                o.append(f'<line x1="{sx(e)}" y1="{y - 4}" x2="{sx(e)}" y2="{y + 4}" stroke="{c}" stroke-width="1.5"/>')
             o.append(f'<line x1="{sx(lo)}" y1="{y}" x2="{sx(hi)}" y2="{y}" stroke="{c}" stroke-width="4.5"/>')
             o.append(f'<circle cx="{sx(mean)}" cy="{y}" r="4" fill="{c}" stroke="#ffffff" stroke-width="1.5"/>')
     o.append(f'<text x="{LEFT + (5 * PANEL + 4 * GAP) / 2}" y="{bottom + 28}" fill="{MUTED}" text-anchor="middle">'

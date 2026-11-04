@@ -306,3 +306,73 @@ Plan `plans/2026-11-03-manuscript-b.md`.
 - **Vòng 3 (phản biện):**
   - Câu khó nhất còn lại: "đảo chiều chỉ có khoảng ngưỡng cố định, và thước đo báo động muộn lệch một phía". Bài đã nói rõ cả hai điều. Lời đáp đầy đủ cần lưới độ bền, nên lập plan riêng.
 
+## 9. Viết lại theo lưới độ bền (2026-11-04, #44; plan `plans/2026-11-04-robustness-grid.md` bước 5)
+
+### 9.1 Thay đổi
+
+- **Run:** `cascade-grid/20261104-154601_seed0` (code `2e84d95`). Báo cáo checkpoint `docs/2026-11-04-robustness-grid/report.md`.
+- **User chọn ở checkpoint:** định vị A (giữ kết luận chính, giải thích lại); tiêu đề "Calibration Choices Decide…".
+- **Bản thảo:**
+  - viết lại tóm tắt, §1, §6.3, §7.1 (đoạn "Robustness grid" và Hình 1), §8.1, §9, §10;
+  - thêm S3.18 (Bảng S20–S23) và S5 (bản dịch kế hoạch đánh giá);
+  - rút gọn chi tiết phụ ở §7.2–§7.5 và §8; các số bị bỏ khỏi văn bản vẫn có trong bảng.
+- **Commit:** `ad0c7c5` là bản đưa review độc lập lần 2; các sửa sau review nằm ở commit kế tiếp.
+- **`refs.bib`:** mục Terminal-Bench (`merrill2026terminalbench`) rút từ 85 tác giả xuống 6 tác giả đầu kèm "and others" (in ra "et al."). Mục này chiếm 17 dòng và là nguyên nhân chính khiến bài lên 16 trang.
+
+### 9.2 Vòng 1 — đúng/sai
+
+- **Kiểm số:** `pin_numbers.py` 363/363.
+  - Phần (A) thêm bốn bảng S20–S23.
+  - Phần (B) có kiểm suy diễn trên bảng `grid` cho mọi câu kiểu "không cặp nào…", "chỉ L2…", "chỉ trên TB", "khoảng như bộ đếm bước", "biến lợi thế thành thâm hụt nhỏ", "8–76%", "24.7%".
+- **Bắt được khi tự review:**
+  1. Bản nháp §8.1 định viết "phần hơn của L2 không đến từ báo động cuối run". Câu này sai: theo ô, phần hơn giảm từ 0.159 xuống 0.081, dù vẫn bền. Đã sửa trước khi đưa vào bài.
+  2. Báo cáo checkpoint ghi "không cặp nào đổi dấu giữa hai thước đo". Ở α = 0,05 có hai cặp đổi dấu; đã sửa.
+  3. Chữ "where" trong câu oracle ở §7.1 gây mơ hồ; đã sửa.
+
+### 9.3 Vòng 2 — thiết kế
+
+- Đọc lưới theo quy tắc R1–R3 và theo các hệ quả đã chốt trong plan §4. Không đổi metric, không thêm kiểm định.
+- Nhất quán với #39 (M1k là comparator chính), #41 (không phát hành code, không ghi phần AI làm) và #43.
+
+### 9.4 Vòng 3 — phản biện
+
+- **Câu khó nhất:** "lưới thêm sau review; phần dương dựa vào hiệu chỉnh theo họ, là phân tích hậu nghiệm".
+  - Kết luận chính là âm và có điều kiện (không cặp nào đạt R1).
+  - Mọi kết quả theo họ đều gắn nhãn mô tả.
+  - Quy tắc đọc được commit trước khi chạy (`3a4d9da`).
+- **Giới hạn còn lại:**
+  - Độ phủ của bootstrap hiệu chỉnh lại chưa xác lập, và khoảng bị lệch tâm (ở α = 0,05, và theo họ cả ở α = 0,1).
+  - Oracle là trong mẫu.
+  - Lưới chỉ xét một cách nhóm thay thế.
+
+### 9.5 Review độc lập lần 2 (subagent opus, context sạch; `docs/2026-11-04-robustness-grid/review.md`)
+
+- **Kết quả:** quyết định major revision. `pin_numbers.py` 355/355. Quy tắc R1/R2 được áp đúng.
+- **Kiểm lại:** Claude đối chiếu các số mới reviewer dẫn, đều đúng:
+  - theo họ, L2 trên SWE phát hiện 0.031 ở PFA 0.075;
+  - oracle theo scaffold ở β = 0,1 cho +0.033 / +0.052 / +0.039.
+
+| Mục | Xử lý |
+|---|---|
+| M1: "depended mainly on grouping" vượt R1–R3 | Bỏ "mainly". Kết luận: so sánh phụ thuộc cả cách nhóm hiệu chỉnh lẫn cách đếm báo động cuối run. §7.1 thêm: theo scaffold, bỏ báo động cuối run biến phần hơn của L2 và $C_{0.5}$ thành thâm hụt nhỏ |
+| M2: tiêu đề nói quá và sai đối tượng | Chưa đổi. Trình user, vì tiêu đề do user chọn |
+| M3: khoảng hiệu chỉnh lại dùng không đối xứng | Phía theo họ nay viết "in point estimate"; với khoảng hiệu chỉnh lại chỉ L2 và $C_{0.5}$ (mọi báo động), và chỉ L2 ở mọi cách đếm |
+| M4: "robustly" cho L2 lệch nghĩa R1; chỉ trên TB | Bỏ "robustly"; ghi rõ "both kinds of interval under every counting rule … on Terminal-Bench tasks only"; §7.1 nêu số trên SWE |
+| M5: chi phí của hiệu chỉnh theo họ | §7.1 và §8.1 nêu 24.7% run $F^{+}$ không thể phát hiện ở α = 0,05 |
+| M6: trục của lưới chọn sau khi thấy số | §9 thêm câu: cả hai trục đã từng đổi dấu một so sánh; chỉ xét một cách nhóm thay thế |
+| M7: câu oracle theo scaffold sai | Sửa: theo scaffold, phần hơn nhỏ hơn ở β = 0,1 (0.033–0.052) và dấu lẫn lộn ở β = 0,05 |
+| Minor 1: thiếu run lưới ở §6.5, S2.4 | Đã thêm, kèm commit code và commit plan |
+| Minor 2: nhãn mức bằng chứng ở tóm tắt | Đã sửa: "(descriptive)" cho hiệu chỉnh theo họ; "(pre-specified)" cho $C_{0.5}$ > M1, kèm lưu ý không bền |
+| Minor 3: §6.3 | Thêm lý do lưới thuộc mức mô tả |
+| Minor 4: độ dài tóm tắt | 247 từ khi đếm mỗi công thức $…$ là một từ, theo quy ước dự án |
+| Minor 5: lưu ý ở α = 0,05 | Đặt cạnh câu về L2 ở §7.1; §1 bỏ câu α = 0,05 về L2 |
+| Minor 6: "no more than a step counter" | Đổi thành "about as much as"; §9 nêu khoảng lệch tâm theo họ ở α = 0,1 |
+| Minor 7: "step index mostly carried the task family" | Bỏ khỏi tóm tắt |
+| Minor 8: thiếu L2 trong khoảng PFA | Thêm (0.078–0.083) |
+| Minor 9: 30–75% | Ghi rõ credit-only; thêm 8–76% với thước đo đối xứng |
+| Minor 10: Hình 1 | Chú thích ghi 5/7 cặp, c = 3, định nghĩa "per family", trỏ tới S20–S21. Thêm đầu mút cho khoảng hiệu chỉnh lại |
+| Minor 11: S3.18 thiếu phân loại ở α = 0,05 | Đã thêm |
+| Minor 12: đoạn §1 dài | Rút gọn; không đổi sang gạch đầu dòng vì giới hạn trang |
+| Minor 13: §9 và 7,5% run | §7.1 nêu cả hai thước đo đều loại 7,5% run $F^{+}$ |
+| Minor 14: thiếu #44 | Đã ghi |
+

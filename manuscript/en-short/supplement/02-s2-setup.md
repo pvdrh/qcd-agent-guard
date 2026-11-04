@@ -115,7 +115,8 @@ The study plan of the main evaluation, including the test family and the rule fo
 - the post hoc run `cascade-post/20261103-162445_seed0` (commit `91ac794`);
 - the rescoring run `cascade-retest/20261103-185306_seed0` and the supplementary run `cascade-supp/20261103-185251_seed0` (commit `6fbc11f`);
 - the supplementary run `cascade-extra/20261103-195545_seed0` (commit `269af9e`);
-- the runs `cascade-rev/20261104-094545_seed0` (commit `e040d60`) and `cascade-revx/20261104-095756_seed0` (commit `1d3b2df`), added after the main results were known.
+- the runs `cascade-rev/20261104-094545_seed0` (commit `e040d60`) and `cascade-revx/20261104-095756_seed0` (commit `1d3b2df`), added after the main results were known;
+- the robustness-grid run `cascade-grid/20261104-154601_seed0` (commit `2e84d95`), whose plan and reading rules were committed before it was run (commit `3a4d9da`).
 
 Two earlier evaluation runs, `cascade-eval/20261103-005244_seed0` (commit `c8f7694`) and `cascade-eval/20261103-010859_seed0` (commit `5dcb08f`), produced identical values in every row they share with the main evaluation run; the later run only adds descriptive rows. An earlier rescoring run, `cascade-retest/20261103-175059_seed0` (commit `91ac794`), produced the same values in all of its rows; the later run adds rows. Before writing new numbers, the post hoc run reproduced the detection, premature, missed and PFA values of every detector of the main evaluation run exactly, and each supplementary run checks one quantity against an earlier run.
 The prompt is given in Section S4. The code and the per-step LLM scores of both sessions are not publicly released; they are available from the corresponding author on reasonable request.

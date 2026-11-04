@@ -934,6 +934,31 @@ Nguồn sự thật cho mọi quyết định của đề tài. Đánh số tăn
   - **Thêm:** số của L2, M1k ≈ B0 khi hiệu chỉnh theo ô, nhãn khoảng ngưỡng cố định, thước đo "credit-only".
   - Bảng xử lý ở `review.md` §8.5. Pin 233/233, 15 trang.
 
+## #44 — Lưới độ bền và viết lại bản thảo theo định vị A; sửa sau review độc lập lần 2 (2026-11-04)
+
+- **Căn cứ:**
+  - plan `plans/2026-11-04-robustness-grid.md` (user duyệt 2026-11-04; quy tắc đọc R1–R3 commit `3a4d9da` trước khi chạy);
+  - run `results/cascade-grid/20261104-154601_seed0` (code `2e84d95`, `code_dirty: false`);
+  - báo cáo checkpoint `docs/2026-11-04-robustness-grid/report.md`.
+- **Kết quả lưới:**
+  - Không cặp {L, L2, $C_{0.5}$} − M1k nào hơn bền (R1), nên kết luận chính giữ.
+  - $C_{0.5}$ > M1 dương ở cả 6 điều kiện nhưng không bền khi bỏ báo động cuối run theo scaffold.
+  - Phép đảo chiều của L − M1k chỉ có khoảng ngưỡng cố định.
+  - Theo họ task: L2 hơn M1k với hai loại khoảng ở mọi cách đếm, chỉ trên TB; M1k ≈ B0.
+- **User quyết ở checkpoint:**
+  - định vị A (giữ kết luận chính, giải thích lại);
+  - tiêu đề "Calibration Choices Decide Whether an LLM Monitor Beats Cheap Detectors on Coding-Agent Runs: An Empirical Study with One LLM Monitor on CodeTraceBench";
+  - dịch kế hoạch đánh giá thành phụ lục S5. Các phần hành chính bỏ theo #41, phụ lục ghi rõ là đã bỏ.
+- **Review độc lập lần 2** (`docs/2026-11-04-robustness-grid/review.md`): major revision.
+  - Chữ "mainly" (so sánh phụ thuộc *chủ yếu* vào cách nhóm) không được lưới đỡ, vì cách đếm báo động cuối run có hiệu ứng cùng cỡ. Đã bỏ; kết luận nay là so sánh phụ thuộc cả hai.
+  - Các Major còn lại (chuẩn khoảng đối xứng, "chỉ trên TB", chi phí 24.7% run không phát hiện được, trục chọn sau khi thấy số, câu oracle) đã sửa. Bảng xử lý ở `docs/2026-11-03-manuscript-b/review.md` §9.5.
+- **Hệ quả:**
+  - Bài chính 15 trang, tóm tắt 247 từ, tài liệu bổ sung 25 trang, `pin_numbers.py` 363/363.
+  - `refs.bib`: mục Terminal-Bench rút xuống 6 tác giả kèm "et al.".
+- **Còn chờ user:**
+  - tiêu đề: reviewer cho là "Decide" nói quá và chỉ đúng với M1k;
+  - tra trích dẫn; Q5; kiểm 30 run.
+
 ---
 
 ## Đang chờ quyết định (chưa đánh số)

@@ -97,7 +97,6 @@ pins = [
     ("01-introduction", "with a quarter of the calls on successful runs", calls("C0.5", 0.1, "S") / calls("L", 0.1, "S"), "quarter"),
     ("01-introduction", "100 on 12% of the successful runs", float(one(E, section="profile", method="L", metric="max100_share_S")["mean"]), "pct0"),
     ("01-introduction", "every monitor missed more than half", min(float(r["mean"]) for _, r in P[(P.section == "metric") & (P.scope == "all") & (P.metric == "missed")].iterrows()), "half"),
-    ("07-results", "closer (0.080–0.083", None, None),
     ("07-results", "7 of the 30 cell–fold combinations", None, None),
     ("08-discussion", "M1k detected 0.202 and M1 0.189", (float(cal_det("cell", "M1k")["mean"]), float(cal_det("cell", "M1")["mean"])), 3),
     ("08-discussion", "a gap of 0.013 instead of 0.054", None, None),
@@ -106,29 +105,15 @@ pins = [
     ("01-introduction", "only the lead of $C_{0.5}$ held when the calibration was also resampled", None, None),
     ("07-results", "0.156 and 0.066 for $C_{0.5}$", (vp("scaffold", "C0.5", "TB"), vp("scaffold", "C0.5", "SWE")), 3),
     ("07-results", "M1 0.060, B0 0.092", (vp("cell", "M1", "all"), vp("cell", "B0", "all")), 3),
-    ("07-results", "M1k detected no more than B0 (0.202 against 0.203)", (float(cal_det("cell", "M1k")["mean"]), float(cal_det("cell", "B0")["mean"])), 3),
-    ("08-discussion", "no more than the step counter B0 (0.203)", float(cal_det("cell", "B0")["mean"]), 3),
     ("10-conclusion", "the lead of the LLM-only monitor did not survive recalibration", None, None),
     # lưới độ bền (plans/2026-11-04-robustness-grid.md bước 5; định vị A, #44)
-    ("00-abstract", "a two-step variant by 0.159 [0.122, 0.196]", [ci(gd("L2", "M1k", 0.1, "cell", "all"))], "ci"),
-    ("00-abstract", "robustly to recalibration and to end-of-run alarms", None, None),
-    ("00-abstract", "Under per-scaffold calibration, no LLM monitor's lead over M1k survived recalibration", None, None),
     ("00-abstract", "the LLM-only monitor fell below M1k at $\\alpha = 0.05$", None, None),
     ("00-abstract", "all three LLM monitors led M1k at $\\alpha = 0.1$", None, None),
-    ("00-abstract", "while M1k detected no more than a step counter", None, None),
-    ("00-abstract", "Across these choices, no LLM monitor led M1k in every condition", None, None),
-    ("00-abstract", "positive everywhere at $\\alpha = 0.1$, was not robust once end-of-run alarms were set aside under per-scaffold calibration", None, None),
     ("01-introduction", "and at $\\alpha = 0.05$ L detected fewer failed runs than either cheap detector", None, None),
-    ("01-introduction", "under per-scaffold calibration, no LLM monitor's lead survived recalibration", None, None),
-    ("01-introduction", "all three LLM monitors led M1k at $\\alpha = 0.1$, L2 under every counting rule with both kinds of interval, and M1k fell to the level of the step counter B0", None, None),
-    ("01-introduction", "setting aside end-of-run alarms put L below M1k, with a fixed-threshold interval excluding 0 but a recalibrated one that did not", None, None),
-    ("01-introduction", "At $\\alpha = 0.05$, only L2 led M1k with both intervals excluding 0, under per-family calibration with all alarms", None, None),
     ("07-results", "lowered that of M1k on TB from 0.167 to 0.070", (vp("scaffold", "M1k", "TB"), vp("cell", "M1k", "TB")), 3),
     ("07-results", "No pair led or trailed in all six conditions with both intervals excluding 0.", None, None),
     ("07-results", "no LLM monitor led M1k with a recalibrated interval excluding 0", None, None),
-    ("07-results", "the credit-only rule put L below M1k (−0.047 [−0.081, −0.014]; recalibrated [−0.104, 0.006])", [gci(gd("L", "M1k", 0.1, "scaffold", "credit")).replace(" / ", "; recalibrated ")], "ci"),
     ("07-results", "led M1k by 0.072 [0.039, 0.103], 0.159 [0.122, 0.196] and 0.102 [0.069, 0.134]", [ci(gd(m_, "M1k", 0.1, "cell", "all")) for m_ in ("L", "L2", "C0.5")], "ci"),
-    ("07-results", "only L2 kept both intervals above 0 under all three rules", None, None),
     ("07-results", "whereas per scaffold it exceeded B0 by 0.084", None, None),
     ("07-results", "$C_{0.5}$ − M1 was positive in all six conditions", None, None),
     ("07-results", "(0.036 [0.004, 0.069]; recalibrated [−0.017, 0.078]) and both intervals did with the symmetric rule", [gci(gd("C0.5", "M1", 0.1, "scaffold", "credit")).replace(" / ", "; recalibrated ")], "ci"),
@@ -140,13 +125,38 @@ pins = [
     ("07-results", "in 0.156–0.228 of cases, against 0.142–0.201", None, None),
     ("08-discussion", "Between 30% and 75% of the lead of L", None, None),
     ("08-discussion", "while L2 kept a lead with both intervals above 0 without them", None, None),
-    ("10-conclusion", "none beat it under every evaluation choice", None, None),
     ("10-conclusion", "though not robustly once end-of-run alarms were set aside under per-scaffold calibration", None, None),
-    ("10-conclusion", "Under per-scaffold calibration, no LLM monitor's lead over M1k survived recalibration", None, None),
-    ("10-conclusion", "the two-step variant robustly, while M1k detected no more than a step counter", None, None),
     ("03-s3-results", "every pair except $C_{0.5}$ − M1 and L2 − M1 had point estimates of both signs", None, None),
     ("03-s3-results", "15.0% of the draw × cell–fold × seed combinations", None, None),
     ("03-s3-results", "under per-family calibration (0.3% and 1.0% at", None, None),
+    # sau review lưới (docs/2026-11-04-robustness-grid/review.md): bỏ "mainly", chuẩn khoảng đối xứng, chỉ TB, oracle theo scaffold
+    ("00-abstract", "(pre-specified), though not robustly once end-of-run alarms were set aside", None, None),
+    ("00-abstract", "No LLM monitor beat M1k under every evaluation choice", None, None),
+    ("00-abstract", "Under per-scaffold calibration, no LLM monitor led M1k once the calibration was also resampled", None, None),
+    ("00-abstract", "all three LLM monitors led M1k at $\\alpha = 0.1$ in point estimate", None, None),
+    ("00-abstract", "a two-step variant kept a lead of 0.081–0.159 with recalibrated intervals under every counting rule", None, None),
+    ("00-abstract", "on Terminal-Bench tasks only, while M1k detected about as much as a step counter", None, None),
+    ("01-introduction", "under per-scaffold calibration, no LLM monitor led once the calibration was resampled", None, None),
+    ("01-introduction", "setting aside end-of-run alarms turned the leads of L2 and $C_{0.5}$ over M1k into small deficits and put L below it", None, None),
+    ("01-introduction", "all three led M1k at $\\alpha = 0.1$ in point estimate, L2 with both kinds of interval under every counting rule, on Terminal-Bench tasks only, and M1k detected about as much as the step counter B0", None, None),
+    ("07-results", "closer (0.078–0.083", None, None),
+    ("07-results", "turned the leads of L2 and $C_{0.5}$ into small deficits and put L below M1k", None, None),
+    ("07-results", "(credit-only: −0.047 [−0.081, −0.014]; recalibrated [−0.104, 0.006])", [gci(gd("L", "M1k", 0.1, "scaffold", "credit")).replace(" / ", "; recalibrated ")], "ci"),
+    ("07-results", "with recalibrated intervals L2 and $C_{0.5}$ still did, and under every counting rule only L2", None, None),
+    ("07-results", "on SWE tasks L2 detected 0.031 at a PFA of 0.075, against 0.091 at 0.086 for M1k",
+     (float(cal_det("cell", "L2", 0.1, "SWE")["mean"]), vp("cell", "L2", "SWE"), float(cal_det("cell", "M1k", 0.1, "SWE")["mean"]), vp("cell", "M1k", "SWE")), 3),
+    ("07-results", "M1k detected about as much as B0 (0.202 against 0.203)", (float(cal_det("cell", "M1k")["mean"]), float(cal_det("cell", "B0")["mean"])), 3),
+    ("07-results", "so 250 $F^{+}$ runs (24.7%) could not be detected under per-family calibration", None, None),
+    ("07-results", "per scaffold, the same oracle gave smaller leads at $\\beta = 0.1$ (0.033–0.052) and mixed signs at $\\beta = 0.05$", None, None),
+    ("07-results", "only L2 led it with both intervals excluding 0", None, None),
+    ("08-discussion", "M1k about as much as the step counter B0 (0.203)", float(cal_det("cell", "B0")["mean"]), 3),
+    ("08-discussion", "(credit-only rule; 8–76% with the symmetric rule)", None, None),
+    ("08-discussion", "only under per-family calibration, and only on TB, did an LLM monitor lead M1k under every counting rule", None, None),
+    ("08-discussion", "at $\\alpha = 0.05$ a quarter of the $F^{+}$ runs fell in cells too small for a finite threshold", None, None),
+    ("10-conclusion", "no LLM monitor beat a cheap detector that knows the step index (M1k) under every evaluation choice", None, None),
+    ("10-conclusion", "Under per-scaffold calibration, no LLM monitor led M1k once the calibration was resampled", None, None),
+    ("10-conclusion", "the two-step variant with both kinds of interval under every counting rule but only on Terminal-Bench tasks, while M1k detected about as much as a step counter", None, None),
+    ("03-s3-results", "and at $\\alpha = 0.05$ every pair except L − M1, L − M1k and B0 − M1k", None, None),
     ("03-s3-results", "7 of the 30 cell–fold combinations at $\\alpha = 0.05$", None, None),
     ("03-s3-results", "3 of 20 combinations (SWE-agent) with 7 $F^{+}$ runs", None, None),
 ]
@@ -185,6 +195,23 @@ c05m1_grid = (all(float(gd("C0.5", "M1", 0.1, cal, c_)["mean"]) > 0 for cal, c_,
               and float(gd("C0.5", "M1", 0.1, "scaffold", "sym")["lo"]) <= 0)
 orc = lambda m_: float(one(G[G.section == "oracle_cell"], method=m_, alpha=0.1)["detect"])
 fae = lambda m_: float(one(G[G.section == "fa_end"], calibration="scaffold", method=m_, alpha=0.1, cut="last3")["mean"])
+l2_cell_all3 = all(both(gd("L2", "M1k", 0.1, "cell", c_), 1) for c_ in ("all", "credit", "sym"))
+tb_only = (float(cal_det("cell", "L2", 0.1, "SWE")["mean"]) < float(cal_det("cell", "M1k", 0.1, "SWE")["mean"])
+           and float(cal_det("cell", "L2", 0.1, "TB")["mean"]) > float(cal_det("cell", "M1k", 0.1, "TB")["mean"]))
+m1k_like_b0 = (lambda r: abs(float(r["mean"])) < 0.01 and float(r["lo"]) <= 0 <= float(r["hi"]) and float(r["rlo"]) <= 0 <= float(r["rhi"]))(gd("B0", "M1k", 0.1, "cell", "all"))
+flips_scaf = (all(float(gd(m_, "M1k", 0.1, "scaffold", "all")["mean"]) > 0 for m_ in ("L2", "C0.5"))
+              and all(-0.02 < float(gd(m_, "M1k", 0.1, "scaffold", c_)["mean"]) < 0 for m_ in ("L2", "C0.5") for c_ in ("credit", "sym"))
+              and all(float(gd("L", "M1k", 0.1, "scaffold", c_)["mean"]) < 0 for c_ in ("credit", "sym")))
+orc_s = lambda m_, b: float(one(P[P.section == "oracle_exact"], method=m_, alpha=b)["detect"])
+fp_n = int((E[(E.section == "metric") & (E.method == "M1") & (E.scope == "all") & (E.metric == "detect")]["n_runs"]).iloc[0])
+
+
+def shrink_sym():
+    full = float(gd("L", "M1k", 0.1, "cell", "all")["mean"])
+    r = [100 * (full - float(gd("L", "M1k", 0.1, "cell", "sym", c_)["mean"])) / full for c_ in CUTS]
+    return f"{min(r):.0f}", f"{max(r):.0f}"
+
+
 rc = lambda meth, ref, a: one(P[P.section == "recal"], method=meth, ref=ref, alpha=a, metric="delta_detect")  # Table S9
 c05m1_fixed = float(cut_det("scaffold", "C0.5", ref="M1")["lo"]) > 0 and float(vrow("cell", "C0.5", "M1")["lo"]) > 0
 m1k_le_b0 = float(cal_det("cell", "M1k")["mean"]) <= float(cal_det("cell", "B0")["mean"])
@@ -264,6 +291,37 @@ derived = {
                                                          and f"{100 * float(one(G, section='inf_draws', calibration='cell', alpha=0.05)['mean']):.1f}" == "23.1",
     "under per-family calibration (0.3% and 1.0% at": f"{100 * float(one(G, section='inf_draws', calibration='scaffold', alpha=0.1)['mean']):.1f}" == "0.3"
                                                        and f"{100 * float(one(G, section='inf_draws', calibration='cell', alpha=0.1)['mean']):.1f}" == "1.0",
+    "(pre-specified), though not robustly once end-of-run alarms were set aside": float(one(E, section="test", method="C0.5", ref="M1", alpha=0.1)["p_holm"]) < 0.05 and c05m1_grid,
+    "No LLM monitor beat M1k under every evaluation choice": no_r1_m1k,
+    "no LLM monitor beat a cheap detector that knows the step index (M1k) under every evaluation choice": no_r1_m1k,
+    "Under per-scaffold calibration, no LLM monitor led M1k once the calibration was also resampled": no_recal_lead,
+    "under per-scaffold calibration, no LLM monitor led once the calibration was resampled": no_recal_lead,
+    "Under per-scaffold calibration, no LLM monitor led M1k once the calibration was resampled": no_recal_lead,
+    "all three LLM monitors led M1k at $\\alpha = 0.1$ in point estimate": all(float(gd(m_, "M1k", 0.1, "cell", "all")["mean"]) > 0 for m_ in LLM3),
+    "a two-step variant kept a lead of 0.081–0.159 with recalibrated intervals under every counting rule": l2_cell_all3
+        and (lambda v: (f3(min(v)), f3(max(v))) == ("0.081", "0.159"))([float(gd("L2", "M1k", 0.1, "cell", c_)["mean"]) for c_ in ("all", "credit", "sym")]),
+    "on Terminal-Bench tasks only, while M1k detected about as much as a step counter": tb_only and m1k_like_b0,
+    "setting aside end-of-run alarms turned the leads of L2 and $C_{0.5}$ over M1k into small deficits and put L below it": flips_scaf,
+    "turned the leads of L2 and $C_{0.5}$ into small deficits and put L below M1k": flips_scaf,
+    "all three led M1k at $\\alpha = 0.1$ in point estimate, L2 with both kinds of interval under every counting rule, on Terminal-Bench tasks only, and M1k detected about as much as the step counter B0":
+        all(float(gd(m_, "M1k", 0.1, "cell", "all")["mean"]) > 0 for m_ in LLM3) and l2_cell_all3 and tb_only and m1k_like_b0,
+    "closer (0.078–0.083": (lambda v: (f3(min(v)), f3(max(v))) == ("0.078", "0.083"))([vp("cell", m_, "all") for m_ in ("M1k", "L", "L2", "C0.5")]),
+    "with recalibrated intervals L2 and $C_{0.5}$ still did, and under every counting rule only L2":
+        [m_ for m_ in LLM3 if both(gd(m_, "M1k", 0.1, "cell", "all"), 1)] == ["L2", "C0.5"]
+        and [m_ for m_ in LLM3 if all(both(gd(m_, "M1k", 0.1, "cell", c_), 1) for c_ in ("all", "credit", "sym"))] == ["L2"],
+    "so 250 $F^{+}$ runs (24.7%) could not be detected under per-family calibration": inf_ok("cell", 7, 30, 250) and f"{100 * 250 / int(fp_n):.1f}" == "24.7",
+    "per scaffold, the same oracle gave smaller leads at $\\beta = 0.1$ (0.033–0.052) and mixed signs at $\\beta = 0.05$":
+        (lambda v1, v05: (f3(min(v1)), f3(max(v1))) == ("0.033", "0.052") and min(v05) < 0 < max(v05))(
+            [orc_s(m_, 0.1) - orc_s("M1k", 0.1) for m_ in LLM3], [orc_s(m_, 0.05) - orc_s("M1k", 0.05) for m_ in LLM3]),
+    "only L2 led it with both intervals excluding 0": [(m_, cal, c_) for m_ in LLM3 for cal, c_, _ in PRIM if both(gd(m_, "M1k", 0.05, cal, c_), 1)] == [("L2", "cell", "all")],
+    "(credit-only rule; 8–76% with the symmetric rule)": shrink() == ("30", "75") and shrink_sym() == ("8", "76"),
+    "only under per-family calibration, and only on TB, did an LLM monitor lead M1k under every counting rule":
+        not any(all(both(gd(m_, "M1k", 0.1, "scaffold", c_), 1) for c_ in ("all", "credit", "sym")) for m_ in LLM3) and l2_cell_all3 and tb_only,
+    "at $\\alpha = 0.05$ a quarter of the $F^{+}$ runs fell in cells too small for a finite threshold": inf_ok("cell", 7, 30, 250) and 0.23 <= 250 / int(fp_n) < 0.27,
+    "the two-step variant with both kinds of interval under every counting rule but only on Terminal-Bench tasks, while M1k detected about as much as a step counter":
+        l2_cell_all3 and tb_only and m1k_like_b0,
+    "and at $\\alpha = 0.05$ every pair except L − M1, L − M1k and B0 − M1k": [(m_, r_) for m_, r_ in PAIRS7
+                                                                            if len({float(gd(m_, r_, 0.05, cal, c_)["mean"]) > 0 for cal, c_, _ in PRIM}) == 1] == [("L", "M1"), ("L", "M1k"), ("B0", "M1k")],
     "no detectable difference at $\\alpha = 0.1$ and a deficit at $\\alpha = 0.05$": float(tp("L", 0.1)["lo"]) < 0 < float(tp("L", 0.1)["hi"]) and float(tp("L", 0.05)["hi"]) < 0,
     "kept a lead over M1k without late alarms only when calibrated per task family": float(cut_det("cell", "C0.5", ref="M1k")["lo"]) > 0
                                                                                     and float(cut_det("scaffold", "C0.5", ref="M1k")["lo"]) <= 0,

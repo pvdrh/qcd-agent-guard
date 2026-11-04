@@ -7,6 +7,11 @@
   - Không chạm điểm dừng: không cặp LLM − M1k nào đạt R1. Câu "$C_{0.5}$ > M1 bền" không đạt R1, phải sửa; phép đảo chiều chỉ đứng với khoảng ngưỡng cố định.
   - Dừng trước bước 5, chờ user chọn định vị và tiêu đề.
   - Phụ lục S5 (bản dịch kế hoạch đánh giá, M6) làm trong lúc chờ run.
+- **Sau checkpoint (2026-11-04):** user chọn định vị A và tiêu đề "Calibration Choices Decide…". Bước 5 xong:
+  - bản thảo `ad0c7c5`;
+  - review độc lập lần 2 `docs/2026-11-04-robustness-grid/review.md`, các sửa ở commit kế tiếp;
+  - quyết định #44.
+  - Lệch so với plan: bỏ chữ "mainly" của định vị A theo review (M1); tiêu đề chờ user xem lại (M2).
 - **Căn cứ:**
   - Review độc lập `docs/2026-11-04-independent-review/review.md` (major revision). Các Major M2, M3, M4, M5 cần số chưa có.
   - User chọn (2026-11-04): sửa chữ trước (commit `5656678`), sau đó lập plan lưới; xem bảng xử lý ở `docs/2026-11-03-manuscript-b/review.md` §8.5.
